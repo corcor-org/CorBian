@@ -68,7 +68,10 @@ preinstalled end-user applications or application-specific services.
 
 ## Licensing
 Original CorBian components covered by the CorBian Personal Use License 1.0
-(CPUL-1.0) are available under a dual licensing model.
+(CPUL-1.0) are available under a dual licensing model. CPUL-1.0 is
+source-available, not OSI open source: it keeps CorBian open for private use
+by individuals while protecting the value of the self-developed technology
+for organizations and commercial use.
 
 - **Personal Edition:** Free for private, non-commercial use by individuals.
 - **Professional Edition:** Separate licensing required for commercial and

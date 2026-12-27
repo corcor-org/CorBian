@@ -21,6 +21,15 @@ are licensed under the **CorBian Personal Use License 1.0 (CPUL-1.0)**,
 
 Full text: `LICENSES/CPUL-1.0.txt`.
 
+### Why source-available?
+CPUL-1.0 keeps CorBian open for private individuals to use, study and modify,
+while organizational and commercial use, resale and redistribution remain
+protected. This safeguards the value of the self-developed technology behind
+CorBian - an operating system that, together with other programs, turns
+low-budget hardware into an AI-optimized platform that can continue to evolve
+locally on its own. GPL and third-party components remain under their original
+open-source licenses.
+
 ## GPL and kernel-related components
 - Linux kernel patches and kernel configuration derived from Linux remain
   **GPL-2.0-only** (with the Linux syscall note where applicable).
