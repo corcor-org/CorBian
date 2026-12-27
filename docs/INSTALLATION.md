@@ -29,6 +29,42 @@ the kernel image and base device tree and keep backups of replaced stock files.
 CorBian manages kernel, device tree, boot configuration, initramfs and boot
 chain components through versioned packages with backup and recovery.
 
+## Hardware detection and kernel channel selection
+`corbian-hw-detect` performs read-only hardware profile detection. It inspects
+device tree `model`/`compatible`, all CPU nodes (`compatible`,
+`riscv,isa-extensions`), `/proc/cpuinfo` and an optional `riscv_hwprobe`
+helper. Only a complete match for the Milk-V Duo S (Sophgo SG2000, T-Head C906
+on every CPU node) yields the profile `milkv-duos-sg2000-c906`; all other or
+incomplete data yields `unsupported` (fail-closed).
+
+```
+corbian-hw-detect              # human-readable output
+corbian-hw-detect --json       # machine-readable output
+corbian-hw-detect --format profile
+```
+
+Exit codes: `0` supported profile, `1` unsupported or incomplete data, `2`
+usage error. `--root PATH` (or `CORBIAN_DETECT_ROOT`) reads data below an
+alternate root for inspection or testing.
+
+`corbian-kernel-select` chooses the kernel channel and packages:
+
+```
+corbian-kernel-select
+corbian-kernel-select --json
+```
+
+- **Default (conservative):** kernel `7.3.10-corevo` with matching device tree,
+  without the experimental erratum exemption.
+- **Experimental:** `corbian-linux-image-7.3.10-corevo-xtheadvector-exp` and
+  `corbian-linux-dtb-7.3.10-corevo-xtheadvector-exp` are selected only if the
+  profile `milkv-duos-sg2000-c906` is confirmed **and** the experimental
+  channel is explicitly enabled via `CORBIAN_EXPERIMENTAL_KERNEL=1` or
+  `experimental_kernel=1` in `/etc/corbian/kernel-select.conf`.
+- Unknown, missing or unsupported hardware data always selects the
+  conservative channel; the experimental device tree is never selected
+  otherwise.
+
 ## Experimental components
 Components marked experimental in `docs/HARDWARE-MATRIX.md` are opt-in and not
 part of the stable feature set.

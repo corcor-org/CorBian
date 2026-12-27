@@ -25,7 +25,7 @@ Hardware functionality is rolled out in stages and tracked in
 `docs/HARDWARE-MATRIX.md`:
 - C906 Linux support: supported baseline; the XTheadVector test channel is
   experimental.
-- C906L RTOS startup and inter-core mailbox communication: planned.
+- C906L RTOS: supported by the platform baseline. Mailbox to the ARM co-processor: planned.
 - TPU (`cv181x_tpu`) and WLAN/Bluetooth (AIC8800): experimental pending
   CorBian package validation.
 

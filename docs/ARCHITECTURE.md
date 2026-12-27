@@ -16,6 +16,8 @@ CorBian contains no end-user applications or application-specific services.
 | CorBian device tree packages | Base device tree and overlays for the Milk-V Duo S |
 | Boot support | Boot configuration and controlled installation of kernel/DTB files |
 | Update tooling | `corbian-update` wrapper with pre-update backup and verification |
+| Hardware detection | `corbian-hw-detect` read-only profile detection with strict whitelist |
+| Kernel selection | `corbian-kernel-select` conservative default and opt-in experimental channel |
 | Recovery tooling | CorBian stock baseline and rollback of replaced boot files/modules |
 | APT repository | Signed repository at `https://corbian.corcor.org/apt/` |
 
@@ -41,6 +43,30 @@ The current kernel and device tree packages install the kernel image and base
 device tree. Bootloader/FIP, boot configuration and initramfs are part of the
 CorBian boot package roadmap and follow the same versioned packaging, backup
 and recovery model as the kernel packages.
+
+## Hardware profile and kernel channel selection
+- `corbian-hw-detect` reads device tree `model`/`compatible`, every CPU node
+  (`compatible`, `riscv,isa-extensions`, optional `riscv,isa` and
+  `thead,vlenb`), `/proc/cpuinfo` and an optional `riscv_hwprobe` helper.
+- The profile `milkv-duos-sg2000-c906` is reported only for a Milk-V Duo S
+  (Sophgo SG2000) where every CPU node is `thead,c906` with consistent
+  extension sets including `xtheadvector`. Missing, contradictory or foreign
+  data yields `unsupported`.
+- `corbian-kernel-select` maps the profile to a kernel channel (mapping is
+  encapsulated in the tool; the kernel release name keeps its upstream
+  `corevo` component):
+  - `stable` (default): `corbian-linux-image-7.3.10-corevo` and
+    `corbian-linux-dtb-7.3.10-corevo`, without experimental erratum exemption.
+  - `experimental`: `corbian-linux-image-7.3.10-corevo-xtheadvector-exp` and
+    `corbian-linux-dtb-7.3.10-corevo-xtheadvector-exp`, only with confirmed
+    `milkv-duos-sg2000-c906` profile and explicit opt-in
+    (`CORBIAN_EXPERIMENTAL_KERNEL=1` or `experimental_kernel=1` in
+    `/etc/corbian/kernel-select.conf`).
+- Selection is fail-closed: unknown, missing or unsupported hardware data
+  selects the conservative channel and never the experimental device tree.
+- Trust boundary: device tree and CPU identification data are detection
+  inputs, not a security proof; they cannot replace hardware root-of-trust
+  mechanisms.
 
 ## Updates and recovery
 - Kernel and boot components are versioned and installed only from CorBian
