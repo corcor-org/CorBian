@@ -159,13 +159,13 @@ if [ -n "$kernel_pkgs" ]; then
   for deb in "$iso/work"/corbian-linux-*.deb; do
     [ -f "$deb" ] || fail "kernel deb missing: $deb"
     content="$(dpkg-deb -c "$deb")"
-    printf '%s\n' "$content" | grep -Eq '^[d-][rwx-]{9} root/root' || fail "non root/root content in $(basename "$deb")"
-    if printf '%s\n' "$content" | grep -Eq ' -> |^l'; then fail "symlink in kernel/DTB package: $(basename "$deb")"; fi
+    grep -Eq '^[d-][rwx-]{9} root/root' <<<"$content" || fail "non root/root content in $(basename "$deb")"
+    if grep -Eq ' -> |^l' <<<"$content"; then fail "symlink in kernel/DTB package: $(basename "$deb")"; fi
     paths="$(printf '%s\n' "$content" | awk '{print $6}')"
-    if printf '%s\n' "$paths" | grep -Eq '^\./(boot/(Image|uInitrd|boot\.scr|boot\.cmd|armbianEnv\.txt)|etc/|var/)'; then
+    if grep -Eq '^\./(boot/(Image|uInitrd|boot\.scr|boot\.cmd|armbianEnv\.txt)|etc/|var/)' <<<"$paths"; then
       fail "package would directly write a protected boot file or /etc//var: $(basename "$deb")"
     fi
-    if printf '%s\n' "$paths" | grep -Eq 'lib/modules/.*/(build|source)$'; then fail "build/source entry in module tree"; fi
+    if grep -Eq 'lib/modules/.*/(build|source)$' <<<"$paths"; then fail "build/source entry in module tree"; fi
     dpkg-deb -e "$deb" "$tmp/ctrl-$(basename "$deb" .deb)"
     for sc in "$tmp/ctrl-$(basename "$deb" .deb)"/{preinst,postinst,postrm}; do
       [ -e "$sc" ] || continue
@@ -177,9 +177,9 @@ if [ -n "$kernel_pkgs" ]; then
   dtbdeb="$(ls "$iso/work"/corbian-linux-dtb-*.deb)"
   kver="$(dpkg-deb -f "$imgdeb" Package | sed 's/^corbian-linux-image-//')"
   content_img="$(dpkg-deb -c "$imgdeb")"
-  printf '%s\n' "$content_img" | grep -q "boot/corbian/$kver/Image" || fail "canonical Image missing from package"
-  printf '%s\n' "$content_img" | grep -q "lib/modules/$kver/updates/dkms/cvitek_rtos_cmdqu.ko" || fail "cvitek_rtos_cmdqu missing from package"
-  printf '%s\n' "$content_img" | grep -q "cv181x_tpu.ko" || fail "cv181x_tpu missing from package"
+  grep -q "boot/corbian/$kver/Image" <<<"$content_img" || fail "canonical Image missing from package"
+  grep -q "lib/modules/$kver/updates/dkms/cvitek_rtos_cmdqu.ko" <<<"$content_img" || fail "cvitek_rtos_cmdqu missing from package"
+  grep -q "cv181x_tpu.ko" <<<"$content_img" || fail "cv181x_tpu missing from package"
   modcount="$(printf '%s\n' "$content_img" | grep -c "lib/modules/$kver/.*\.ko")"
   [ "$modcount" -ge 100 ] || fail "too few modules in image package: $modcount"
   [ -f "$kroot/boot/corbian/$kver/dtb/sg2000-milkv-duo-s.dtb" ] || fail "canonical DTB missing"
