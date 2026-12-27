@@ -1,0 +1,558 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: LicenseRef-CPUL-1.0
+# corbian-hw-detect - read-only hardware profile detection for CorBian.
+#
+# Conservative whitelist: the profile "milkv-duos-sg2000-c906" is reported
+# only if device tree data, every CPU node and /proc/cpuinfo consistently
+# identify a Milk-V Duo S (Sophgo SG2000) with T-Head C906 cores and
+# explicit riscv,isa-extensions including xtheadvector on every CPU node.
+# Anything else (missing or contradictory data, foreign hardware) is
+# reported as "unsupported" (fail-closed).
+set -u
+
+PROG="corbian-hw-detect"
+VERSION="0.1.0"
+SUPPORTED_PROFILE="milkv-duos-sg2000-c906"
+RAW_ROOT="${CORBIAN_DETECT_ROOT:-/}"
+FORMAT="human"
+
+usage() {
+  cat <<'EOF'
+Usage: corbian-hw-detect [OPTIONS]
+
+Read-only hardware profile detection for CorBian.
+
+Options:
+  --root PATH        Read data below PATH instead of / (tests/chroots).
+                     CORBIAN_DETECT_ROOT provides the same default.
+  --format FORMAT    Output format: human (default), json, profile.
+  --json             Alias for --format json.
+  --version          Show version.
+  -h, --help         Show this help.
+
+Output formats:
+  human    Human-readable summary.
+  json     Machine-readable JSON object.
+  profile  Single profile identifier (or "unsupported").
+
+Exit codes:
+  0  supported profile detected
+  1  unsupported or incomplete hardware data (fail-closed)
+  2  usage error
+EOF
+}
+
+usage_error() {
+  printf '%s: error: %s\n' "$PROG" "$*" >&2
+  exit 2
+}
+
+while [ "$#" -gt 0 ]; do
+  case "$1" in
+    --root)
+      [ "$#" -ge 2 ] || usage_error "--root requires a path"
+      RAW_ROOT="$2"; shift 2 ;;
+    --root=*)
+      RAW_ROOT="${1#*=}"; shift ;;
+    --format)
+      [ "$#" -ge 2 ] || usage_error "--format requires a value"
+      FORMAT="$2"; shift 2 ;;
+    --format=*)
+      FORMAT="${1#*=}"; shift ;;
+    --json)
+      FORMAT="json"; shift ;;
+    --version)
+      printf '%s %s\n' "$PROG" "$VERSION"; exit 0 ;;
+    -h|--help)
+      usage; exit 0 ;;
+    *)
+      usage_error "unknown argument: $1 (see --help)" ;;
+  esac
+done
+
+case "$FORMAT" in
+  human|json|profile) ;;
+  *) usage_error "invalid format: $FORMAT (expected human, json or profile)" ;;
+esac
+[ -n "$RAW_ROOT" ] || usage_error "--root must not be empty"
+
+ROOT="$RAW_ROOT"
+while [ "${#ROOT}" -gt 1 ] && [ "${ROOT%/}" != "$ROOT" ]; do
+  ROOT="${ROOT%/}"
+done
+[ -n "$ROOT" ] || ROOT="/"
+
+rpath() {
+  if [ "$ROOT" = "/" ]; then
+    printf '%s' "$1"
+  else
+    printf '%s/%s' "$ROOT" "${1#/}"
+  fi
+}
+
+trim_ws() {
+  local v="$1"
+  v="${v#"${v%%[![:space:]]*}"}"
+  v="${v%"${v##*[![:space:]]}"}"
+  printf '%s' "$v"
+}
+
+join_by() {
+  local sep="$1" out="" x
+  shift
+  for x in "$@"; do
+    if [ -n "$out" ]; then out+="$sep"; fi
+    out+="$x"
+  done
+  printf '%s' "$out"
+}
+
+json_str() {
+  local s="$1"
+  s="${s//\\/\\\\}"
+  s="${s//\"/\\\"}"
+  s="${s//$'\n'/\\n}"
+  s="${s//$'\r'/\\r}"
+  s="${s//$'\t'/\\t}"
+  printf '"%s"' "$s"
+}
+
+json_str_array() {
+  local first=1 x
+  printf '['
+  for x in "$@"; do
+    if [ "$first" -eq 0 ]; then printf ', '; fi
+    first=0
+    json_str "$x"
+  done
+  printf ']'
+}
+
+REASON_CODES=()
+REASON_DETAILS=()
+add_reason() {
+  REASON_CODES+=("$1")
+  REASON_DETAILS+=("${2:-}")
+}
+
+# Read a NUL-separated device-tree string list into the global TOKENS array.
+TOKENS=()
+read_dt_list() {
+  local file="$1" line
+  TOKENS=()
+  while IFS= read -r line || [ -n "$line" ]; do
+    if [ -n "$line" ]; then
+      TOKENS+=("$line")
+    fi
+  done < <(tr '\0' '\n' < "$file" 2>/dev/null)
+}
+
+# Validate an rv64 C906-style base ISA string (e.g. rv64imafdc or
+# rv64imafdc_xtheadvector). The base letter set must be exactly i,m,a,f,d,c;
+# a standard vector 'v' is rejected.
+isa_is_c906() {
+  local isa="$1" rest base c
+  [[ "$isa" =~ ^rv64([a-z0-9_]+)$ ]] || return 1
+  rest="${BASH_REMATCH[1]}"
+  base="${rest%%_*}"
+  [ "${#base}" -eq 6 ] || return 1
+  [[ "$base" =~ ^[imafdc]{6}$ ]] || return 1
+  for c in i m a f d c; do
+    case "$base" in
+      *"$c"*) ;;
+      *) return 1 ;;
+    esac
+  done
+  return 0
+}
+
+# --- device tree base -------------------------------------------------------
+DT_BASE=""
+for rel in proc/device-tree sys/firmware/devicetree/base; do
+  p="$(rpath "$rel")"
+  if [ -d "$p" ]; then
+    DT_BASE="$p"
+    break
+  fi
+done
+
+if [ -z "$DT_BASE" ]; then
+  add_reason "device_tree_missing" "no device tree directory below root"
+fi
+
+# --- model ------------------------------------------------------------------
+MODEL=""
+if [ -n "$DT_BASE" ]; then
+  if [ -f "$DT_BASE/model" ] && [ -r "$DT_BASE/model" ]; then
+    MODEL="$(tr -d '\000' < "$DT_BASE/model" 2>/dev/null)"
+    MODEL="$(trim_ws "$MODEL")"
+    if [ "$MODEL" != "Milk-V Duo S" ]; then
+      add_reason "model_mismatch" "unexpected model: $MODEL"
+    fi
+  else
+    add_reason "model_missing" "device tree model unavailable"
+  fi
+fi
+
+# --- board/SoC compatible whitelist ----------------------------------------
+COMPAT_TOKENS=()
+if [ -n "$DT_BASE" ]; then
+  if [ -f "$DT_BASE/compatible" ] && [ -r "$DT_BASE/compatible" ]; then
+    read_dt_list "$DT_BASE/compatible"
+    COMPAT_TOKENS=("${TOKENS[@]}")
+    if [ "${#COMPAT_TOKENS[@]}" -eq 0 ]; then
+      add_reason "compatible_missing" "device tree compatible list is empty"
+    else
+      has_board=0
+      has_soc=0
+      UNEXPECTED_COMPAT=()
+      for tok in "${COMPAT_TOKENS[@]}"; do
+        case "$tok" in
+          milkv,duo-s) has_board=1 ;;
+          sophgo,sg2000) has_soc=1 ;;
+          *) UNEXPECTED_COMPAT+=("$tok") ;;
+        esac
+      done
+      [ "$has_board" -eq 1 ] || add_reason "compatible_mismatch" "missing compatible milkv,duo-s"
+      [ "$has_soc" -eq 1 ] || add_reason "compatible_mismatch" "missing compatible sophgo,sg2000"
+      if [ "${#UNEXPECTED_COMPAT[@]}" -gt 0 ]; then
+        add_reason "compatible_unexpected" "unexpected compatible: $(join_by ',' "${UNEXPECTED_COMPAT[@]}")"
+      fi
+    fi
+  else
+    add_reason "compatible_missing" "device tree compatible unavailable"
+  fi
+fi
+
+# --- CPU nodes --------------------------------------------------------------
+CPU_NODES=()
+CPU_COMPAT_JSON=()
+CPU_EXTS_JSON=()
+CPU_COMPAT_TEXT=()
+CPU_EXTS_TEXT=()
+CPU_ISAS=()
+CPU_XTHEAD=()
+
+CPU_DIRS=()
+if [ -n "$DT_BASE" ] && [ -d "$DT_BASE/cpus" ]; then
+  shopt -s nullglob
+  for p in "$DT_BASE/cpus"/cpu@*; do
+    if [ -d "$p" ]; then CPU_DIRS+=("$p"); fi
+  done
+  shopt -u nullglob
+fi
+
+if [ "${#CPU_DIRS[@]}" -eq 0 ]; then
+  add_reason "cpus_missing" "no CPU nodes found below cpus/"
+else
+  EXT_SIGNATURE_FIRST=""
+  cpu_index=0
+  for d in "${CPU_DIRS[@]}"; do
+    node="${d##*/}"
+    c_compat=()
+    if [ -f "$d/compatible" ] && [ -r "$d/compatible" ]; then
+      read_dt_list "$d/compatible"
+      c_compat=("${TOKENS[@]}")
+      if [ "${#c_compat[@]}" -eq 0 ]; then
+        add_reason "cpu_compatible_mismatch" "$node: empty compatible"
+      else
+        bad_compat=0
+        for tok in "${c_compat[@]}"; do
+          if [ "$tok" != "thead,c906" ]; then bad_compat=1; fi
+        done
+        if [ "$bad_compat" -ne 0 ]; then
+          add_reason "cpu_compatible_mismatch" "$node: compatible is not thead,c906"
+        fi
+      fi
+    else
+      add_reason "cpu_compatible_missing" "$node: compatible unavailable"
+    fi
+
+    c_ext=()
+    if [ -f "$d/riscv,isa-extensions" ] && [ -r "$d/riscv,isa-extensions" ]; then
+      read_dt_list "$d/riscv,isa-extensions"
+      c_ext=("${TOKENS[@]}")
+      if [ "${#c_ext[@]}" -eq 0 ]; then
+        add_reason "cpu_extensions_incomplete" "$node: riscv,isa-extensions is empty"
+      else
+        invalid_ext=0
+        for tok in "${c_ext[@]}"; do
+          if ! [[ "$tok" =~ ^[a-z0-9_]+$ ]]; then invalid_ext=1; fi
+        done
+        if [ "$invalid_ext" -ne 0 ]; then
+          add_reason "cpu_extensions_invalid" "$node: invalid extension token"
+        fi
+        MISSING_EXT=()
+        for req in i m a f d c xtheadvector; do
+          found=0
+          for tok in "${c_ext[@]}"; do
+            if [ "$tok" = "$req" ]; then found=1; break; fi
+          done
+          if [ "$found" -ne 1 ]; then MISSING_EXT+=("$req"); fi
+        done
+        if [ "${#MISSING_EXT[@]}" -gt 0 ]; then
+          add_reason "cpu_extensions_incomplete" "$node: missing extensions: $(join_by ',' "${MISSING_EXT[@]}")"
+        fi
+        for tok in "${c_ext[@]}"; do
+          if [ "$tok" = "v" ]; then
+            add_reason "cpu_extensions_std_vector" "$node: standard vector extension 'v' declared"
+          fi
+        done
+        # Extensions must be unambiguous: identical set on every CPU node.
+        sig="$(printf '%s\n' "${c_ext[@]}" | LC_ALL=C sort -u | paste -sd, -)"
+        if [ "$cpu_index" -eq 0 ]; then
+          EXT_SIGNATURE_FIRST="$sig"
+        elif [ "$sig" != "$EXT_SIGNATURE_FIRST" ]; then
+          add_reason "cpu_extensions_inconsistent" "$node: extension set differs from first CPU node"
+        fi
+      fi
+    else
+      add_reason "cpu_extensions_missing" "$node: riscv,isa-extensions unavailable"
+    fi
+
+    c_isa=""
+    if [ -f "$d/riscv,isa" ] && [ -r "$d/riscv,isa" ]; then
+      read_dt_list "$d/riscv,isa"
+      c_isa="${TOKENS[0]:-}"
+      if ! isa_is_c906 "$c_isa"; then
+        add_reason "cpu_isa_mismatch" "$node: unexpected riscv,isa: $c_isa"
+      fi
+    fi
+
+    if [ -e "$d/thead,vlenb" ]; then
+      if [ -f "$d/thead,vlenb" ] && [ "$(wc -c < "$d/thead,vlenb" 2>/dev/null || printf '0')" -eq 4 ]; then
+        vlenb_hex="$(od -An -tx1 --endian=big "$d/thead,vlenb" | tr -d ' \n')"
+        if [ "$vlenb_hex" != "00000010" ]; then
+          add_reason "cpu_vlenb_mismatch" "$node: unexpected thead,vlenb (raw $vlenb_hex)"
+        fi
+      else
+        add_reason "cpu_vlenb_mismatch" "$node: malformed thead,vlenb property"
+      fi
+    fi
+
+    xt=false
+    for tok in "${c_ext[@]}"; do
+      if [ "$tok" = "xtheadvector" ]; then xt=true; fi
+    done
+
+    CPU_NODES+=("$node")
+    CPU_COMPAT_JSON+=("$(json_str_array "${c_compat[@]}")")
+    CPU_EXTS_JSON+=("$(json_str_array "${c_ext[@]}")")
+    CPU_COMPAT_TEXT+=("$(join_by ',' "${c_compat[@]}")")
+    CPU_EXTS_TEXT+=("$(join_by ',' "${c_ext[@]}")")
+    CPU_ISAS+=("$c_isa")
+    CPU_XTHEAD+=("$xt")
+    cpu_index=$((cpu_index + 1))
+  done
+fi
+
+# --- /proc/cpuinfo ----------------------------------------------------------
+CPUINFO_STATUS="missing"
+CPUINFO_PROCS=()
+CPUINFO_ISAS=()
+cpuinfo_file="$(rpath proc/cpuinfo)"
+if [ -f "$cpuinfo_file" ] && [ -r "$cpuinfo_file" ]; then
+  cur=0
+  while IFS= read -r line || [ -n "$line" ]; do
+    if [[ "$line" =~ ^processor[[:space:]]*: ]]; then
+      val="$(trim_ws "${line#*:}")"
+      CPUINFO_PROCS+=("$val")
+      CPUINFO_ISAS+=("")
+      cur="${#CPUINFO_ISAS[@]}"
+    elif [[ "$line" =~ ^isa[[:space:]]*: ]] && [ "$cur" -gt 0 ]; then
+      val="$(trim_ws "${line#*:}")"
+      CPUINFO_ISAS[cur - 1]="$val"
+    fi
+  done < "$cpuinfo_file"
+  if [ "${#CPUINFO_PROCS[@]}" -eq 0 ]; then
+    CPUINFO_STATUS="invalid"
+    add_reason "cpuinfo_invalid" "/proc/cpuinfo has no processor entries"
+  else
+    CPUINFO_STATUS="ok"
+    cpuinfo_idx=0
+    for isa in "${CPUINFO_ISAS[@]}"; do
+      if [ -z "$isa" ]; then
+        CPUINFO_STATUS="invalid"
+        add_reason "cpuinfo_invalid" "processor ${CPUINFO_PROCS[$cpuinfo_idx]}: missing isa"
+      elif ! isa_is_c906 "$isa"; then
+        CPUINFO_STATUS="invalid"
+        add_reason "cpuinfo_isa_mismatch" "processor ${CPUINFO_PROCS[$cpuinfo_idx]}: unexpected isa: $isa"
+      fi
+      cpuinfo_idx=$((cpuinfo_idx + 1))
+    done
+  fi
+else
+  add_reason "cpuinfo_missing" "/proc/cpuinfo unavailable"
+fi
+
+# --- optional riscv_hwprobe helper -----------------------------------------
+# Interface of corbian-hwprobe (optional helper using riscv_hwprobe):
+# prints "key=value" lines; "xtheadvector=1" or "xtheadvector=0" is used.
+# The helper is only invoked when it is configured via CORBIAN_HWPROBE_CMD or
+# when running on a real riscv64 system with /usr/bin/corbian-hwprobe present.
+HWPROBE_STATUS="skipped"
+HWPROBE_XTHEAD=""
+PROBE_CMD="${CORBIAN_HWPROBE_CMD:-}"
+if [ -z "$PROBE_CMD" ] && [ "$ROOT" = "/" ] && [ "$(uname -m 2>/dev/null || true)" = "riscv64" ] \
+   && command -v corbian-hwprobe >/dev/null 2>&1; then
+  PROBE_CMD="corbian-hwprobe"
+fi
+if [ -n "$PROBE_CMD" ]; then
+  HWPROBE_STATUS="error"
+  hwprobe_out=""
+  hwprobe_rc=127
+  if [ -x "$PROBE_CMD" ]; then
+    hwprobe_out="$("$PROBE_CMD" 2>/dev/null)"
+    hwprobe_rc=$?
+  fi
+  if [ "$hwprobe_rc" -ne 0 ]; then
+    add_reason "hwprobe_error" "hardware probe command failed"
+  else
+    HWPROBE_STATUS="ok"
+    saw_key=0
+    while IFS= read -r line; do
+      line="$(trim_ws "$line")"
+      case "$line" in
+        ''|'#'*) continue ;;
+        xtheadvector=1)
+          saw_key=1
+          HWPROBE_XTHEAD="true"
+          ;;
+        xtheadvector=0)
+          saw_key=1
+          HWPROBE_XTHEAD="false"
+          add_reason "hwprobe_contradiction" "hardware probe reports xtheadvector=0"
+          ;;
+        *) ;;
+      esac
+    done <<< "$hwprobe_out"
+    if [ "$saw_key" -ne 1 ]; then
+      HWPROBE_STATUS="error"
+      add_reason "hwprobe_incomplete" "hardware probe output has no xtheadvector value"
+    fi
+  fi
+fi
+
+# --- result -----------------------------------------------------------------
+if [ "${#REASON_CODES[@]}" -eq 0 ]; then
+  PROFILE="$SUPPORTED_PROFILE"
+  STATUS="supported"
+  SUPPORTED="true"
+  EXIT_CODE=0
+else
+  PROFILE="unsupported"
+  STATUS="unsupported"
+  SUPPORTED="false"
+  EXIT_CODE=1
+fi
+
+if [ "$FORMAT" = "profile" ]; then
+  printf '%s\n' "$PROFILE"
+  exit "$EXIT_CODE"
+fi
+
+if [ "$FORMAT" = "json" ]; then
+  printf '{\n'
+  printf '  "schema_version": 1,\n'
+  printf '  "tool": %s,\n' "$(json_str "$PROG")"
+  printf '  "version": %s,\n' "$(json_str "$VERSION")"
+  printf '  "root": %s,\n' "$(json_str "$ROOT")"
+  printf '  "profile": %s,\n' "$(json_str "$PROFILE")"
+  printf '  "supported": %s,\n' "$SUPPORTED"
+  printf '  "exit_code": %d,\n' "$EXIT_CODE"
+  printf '  "device_tree": {\n'
+  printf '    "model": %s,\n' "$(json_str "$MODEL")"
+  printf '    "compatible": %s\n' "$(json_str_array "${COMPAT_TOKENS[@]}")"
+  printf '  },\n'
+  printf '  "cpus": ['
+  if [ "${#CPU_NODES[@]}" -gt 0 ]; then
+    printf '\n'
+    i=0
+    while [ "$i" -lt "${#CPU_NODES[@]}" ]; do
+      printf '    {\n'
+      printf '      "node": %s,\n' "$(json_str "${CPU_NODES[$i]}")"
+      printf '      "compatible": %s,\n' "${CPU_COMPAT_JSON[$i]}"
+      printf '      "isa_extensions": %s,\n' "${CPU_EXTS_JSON[$i]}"
+      printf '      "isa": %s,\n' "$(json_str "${CPU_ISAS[$i]}")"
+      printf '      "xtheadvector": %s\n' "${CPU_XTHEAD[$i]}"
+      printf '    }'
+      if [ "$i" -lt $(( ${#CPU_NODES[@]} - 1 )) ]; then printf ','; fi
+      printf '\n'
+      i=$((i + 1))
+    done
+    printf '  ],\n'
+  else
+    printf '],\n'
+  fi
+  printf '  "cpuinfo": {\n'
+  printf '    "status": %s,\n' "$(json_str "$CPUINFO_STATUS")"
+  printf '    "processors": %d,\n' "${#CPUINFO_PROCS[@]}"
+  printf '    "isa": %s\n' "$(json_str_array "${CPUINFO_ISAS[@]}")"
+  printf '  },\n'
+  printf '  "hwprobe": {\n'
+  printf '    "status": %s,\n' "$(json_str "$HWPROBE_STATUS")"
+  if [ -z "$HWPROBE_XTHEAD" ]; then
+    printf '    "xtheadvector": null\n'
+  else
+    printf '    "xtheadvector": %s\n' "$HWPROBE_XTHEAD"
+  fi
+  printf '  },\n'
+  printf '  "reasons": ['
+  if [ "${#REASON_CODES[@]}" -gt 0 ]; then
+    printf '\n'
+    i=0
+    while [ "$i" -lt "${#REASON_CODES[@]}" ]; do
+      printf '    {"code": %s, "detail": %s}' \
+        "$(json_str "${REASON_CODES[$i]}")" "$(json_str "${REASON_DETAILS[$i]}")"
+      if [ "$i" -lt $(( ${#REASON_CODES[@]} - 1 )) ]; then printf ','; fi
+      printf '\n'
+      i=$((i + 1))
+    done
+    printf '  ]\n'
+  else
+    printf ']\n'
+  fi
+  printf '}\n'
+  exit "$EXIT_CODE"
+fi
+
+# human format
+printf 'Profile: %s\n' "$PROFILE"
+printf 'Status: %s\n' "$STATUS"
+printf 'Root: %s\n' "$ROOT"
+if [ -n "$MODEL" ]; then printf 'Model: %s\n' "$MODEL"; else printf 'Model: <missing>\n'; fi
+printf 'Compatible: %s\n' "$(join_by ', ' "${COMPAT_TOKENS[@]}")"
+if [ "${#CPU_NODES[@]}" -eq 0 ]; then
+  printf 'CPUs: none\n'
+else
+  printf 'CPUs: %d\n' "${#CPU_NODES[@]}"
+  i=0
+  while [ "$i" -lt "${#CPU_NODES[@]}" ]; do
+    printf '  %s: compatible=%s isa-extensions=%s isa=%s xtheadvector=%s\n' \
+      "${CPU_NODES[$i]}" "${CPU_COMPAT_TEXT[$i]}" "${CPU_EXTS_TEXT[$i]}" \
+      "${CPU_ISAS[$i]:-<none>}" "${CPU_XTHEAD[$i]}"
+    i=$((i + 1))
+  done
+fi
+printf 'CPU info: %s (%d processor(s))\n' "$CPUINFO_STATUS" "${#CPUINFO_PROCS[@]}"
+i=0
+while [ "$i" -lt "${#CPUINFO_PROCS[@]}" ]; do
+  printf '  processor %s: isa=%s\n' "${CPUINFO_PROCS[$i]}" "${CPUINFO_ISAS[$i]:-<none>}"
+  i=$((i + 1))
+done
+if [ -z "$HWPROBE_XTHEAD" ]; then
+  printf 'Hardware probe: %s\n' "$HWPROBE_STATUS"
+else
+  printf 'Hardware probe: %s (xtheadvector=%s)\n' "$HWPROBE_STATUS" "$HWPROBE_XTHEAD"
+fi
+if [ "${#REASON_CODES[@]}" -eq 0 ]; then
+  printf 'Reasons: none\n'
+else
+  printf 'Reasons:\n'
+  i=0
+  while [ "$i" -lt "${#REASON_CODES[@]}" ]; do
+    printf '  - %s: %s\n' "${REASON_CODES[$i]}" "${REASON_DETAILS[$i]}"
+    i=$((i + 1))
+  done
+fi
+exit "$EXIT_CODE"

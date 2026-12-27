@@ -1,0 +1,3 @@
+# Source (relative to packaging/corbian-hw-detect) | Target in package | Mode
+files/usr/bin/corbian-hw-detect usr/bin/corbian-hw-detect 755
+files/usr/bin/corbian-kernel-select usr/bin/corbian-kernel-select 755

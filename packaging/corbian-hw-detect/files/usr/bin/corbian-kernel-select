@@ -1,0 +1,290 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: LicenseRef-CPUL-1.0
+# corbian-kernel-select - conservative kernel/DTB channel selection for CorBian.
+#
+# Default: conservative kernel channel (no GhostWrite exemption).
+# Experimental XTheadVector kernel + DTB: only if corbian-hw-detect confirms
+# the strict profile "milkv-duos-sg2000-c906" AND explicit opt-in is set via
+# CORBIAN_EXPERIMENTAL_KERNEL=1 or the config file. Unknown/failed detection
+# always falls back to the conservative channel (fail-closed).
+set -u
+
+PROG="corbian-kernel-select"
+VERSION="0.1.0"
+SUPPORTED_PROFILE="milkv-duos-sg2000-c906"
+RAW_ROOT="${CORBIAN_DETECT_ROOT:-/}"
+FORMAT="human"
+CONFIG_FILE=""
+
+# Kernel/package mapping (encapsulated here; kernel KVER keeps "corevo").
+STABLE_KVER="7.3.10-corevo"
+STABLE_IMAGE="corbian-linux-image-7.3.10-corevo"
+STABLE_DTB="corbian-linux-dtb-7.3.10-corevo"
+EXP_KVER="7.3.10-corevo-xtheadvector-exp"
+EXP_IMAGE="corbian-linux-image-7.3.10-corevo-xtheadvector-exp"
+EXP_DTB="corbian-linux-dtb-7.3.10-corevo-xtheadvector-exp"
+
+usage() {
+  cat <<'EOF'
+Usage: corbian-kernel-select [OPTIONS]
+
+Select the CorBian kernel channel and packages for this system (read-only).
+
+Options:
+  --root PATH        Read data below PATH instead of / (tests/chroots).
+                     CORBIAN_DETECT_ROOT provides the same default.
+  --config FILE      Config file (default: <root>/etc/corbian/kernel-select.conf).
+  --format FORMAT    Output format: human (default) or json.
+  --json             Alias for --format json.
+  --version          Show version.
+  -h, --help         Show this help.
+
+Opt-in for the experimental XTheadVector channel:
+  - Environment: CORBIAN_EXPERIMENTAL_KERNEL=1
+  - Config:      experimental_kernel=1
+  The experimental channel is only selected if the hardware profile is
+  confirmed as "milkv-duos-sg2000-c906" AND opt-in is active. In all other
+  cases the conservative channel is selected (fail-closed).
+
+Exit codes:
+  0  selection emitted (including conservative fallback)
+  2  usage error
+EOF
+}
+
+usage_error() {
+  printf '%s: error: %s\n' "$PROG" "$*" >&2
+  exit 2
+}
+
+while [ "$#" -gt 0 ]; do
+  case "$1" in
+    --root)
+      [ "$#" -ge 2 ] || usage_error "--root requires a path"
+      RAW_ROOT="$2"; shift 2 ;;
+    --root=*)
+      RAW_ROOT="${1#*=}"; shift ;;
+    --config)
+      [ "$#" -ge 2 ] || usage_error "--config requires a path"
+      CONFIG_FILE="$2"; shift 2 ;;
+    --config=*)
+      CONFIG_FILE="${1#*=}"; shift ;;
+    --format)
+      [ "$#" -ge 2 ] || usage_error "--format requires a value"
+      FORMAT="$2"; shift 2 ;;
+    --format=*)
+      FORMAT="${1#*=}"; shift ;;
+    --json)
+      FORMAT="json"; shift ;;
+    --version)
+      printf '%s %s\n' "$PROG" "$VERSION"; exit 0 ;;
+    -h|--help)
+      usage; exit 0 ;;
+    *)
+      usage_error "unknown argument: $1 (see --help)" ;;
+  esac
+done
+
+case "$FORMAT" in
+  human|json) ;;
+  *) usage_error "invalid format: $FORMAT (expected human or json)" ;;
+esac
+[ -n "$RAW_ROOT" ] || usage_error "--root must not be empty"
+
+ROOT="$RAW_ROOT"
+while [ "${#ROOT}" -gt 1 ] && [ "${ROOT%/}" != "$ROOT" ]; do
+  ROOT="${ROOT%/}"
+done
+[ -n "$ROOT" ] || ROOT="/"
+
+rpath() {
+  if [ "$ROOT" = "/" ]; then
+    printf '%s' "$1"
+  else
+    printf '%s/%s' "$ROOT" "${1#/}"
+  fi
+}
+
+trim_ws() {
+  local v="$1"
+  v="${v#"${v%%[![:space:]]*}"}"
+  v="${v%"${v##*[![:space:]]}"}"
+  printf '%s' "$v"
+}
+
+json_str() {
+  local s="$1"
+  s="${s//\\/\\\\}"
+  s="${s//\"/\\\"}"
+  s="${s//$'\n'/\\n}"
+  s="${s//$'\r'/\\r}"
+  s="${s//$'\t'/\\t}"
+  printf '"%s"' "$s"
+}
+
+# --- explicit opt-in --------------------------------------------------------
+OPT_IN=false
+OPT_IN_SOURCE="none"
+ENV_SET=0
+if [ "${CORBIAN_EXPERIMENTAL_KERNEL+x}" = "x" ]; then
+  ENV_SET=1
+  if [ "${CORBIAN_EXPERIMENTAL_KERNEL}" = "1" ]; then
+    OPT_IN=true
+    OPT_IN_SOURCE="env"
+  else
+    OPT_IN=false
+    OPT_IN_SOURCE="env-off"
+  fi
+fi
+
+CONFIG_STATUS="not_used"
+if [ "$ENV_SET" -eq 0 ]; then
+  if [ -z "$CONFIG_FILE" ]; then
+    CONFIG_FILE="$(rpath etc/corbian/kernel-select.conf)"
+  fi
+  if [ -e "$CONFIG_FILE" ]; then
+    if [ ! -r "$CONFIG_FILE" ] || [ ! -f "$CONFIG_FILE" ]; then
+      CONFIG_STATUS="unreadable"
+    else
+      valid=1
+      count=0
+      value=""
+      while IFS= read -r line || [ -n "$line" ]; do
+        line="${line%$'\r'}"
+        line="$(trim_ws "$line")"
+        case "$line" in
+          ''|'#'*) continue ;;
+        esac
+        if [[ "$line" =~ ^experimental_kernel[[:space:]]*=[[:space:]]*([A-Za-z0-9_.-]+)$ ]]; then
+          count=$((count + 1))
+          value="${BASH_REMATCH[1]}"
+        else
+          valid=0
+        fi
+      done < "$CONFIG_FILE"
+      if [ "$valid" -ne 1 ]; then
+        CONFIG_STATUS="invalid"
+      elif [ "$count" -eq 0 ]; then
+        CONFIG_STATUS="ok"
+      elif [ "$count" -eq 1 ] && [ "$value" = "1" ]; then
+        CONFIG_STATUS="ok"
+        OPT_IN=true
+        OPT_IN_SOURCE="config"
+      else
+        CONFIG_STATUS="disabled"
+      fi
+    fi
+  else
+    CONFIG_STATUS="missing"
+  fi
+fi
+
+# --- hardware profile detection --------------------------------------------
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+DETECTOR=""
+if [ -n "${CORBIAN_HW_DETECT_BIN:-}" ]; then
+  DETECTOR="$CORBIAN_HW_DETECT_BIN"
+elif [ -x "$SCRIPT_DIR/corbian-hw-detect" ]; then
+  DETECTOR="$SCRIPT_DIR/corbian-hw-detect"
+elif [ -x "/usr/bin/corbian-hw-detect" ]; then
+  DETECTOR="/usr/bin/corbian-hw-detect"
+fi
+
+PROFILE="unsupported"
+DETECTOR_STATUS="unavailable"
+if [ -n "$DETECTOR" ] && [ -x "$DETECTOR" ]; then
+  profile_out="$("$DETECTOR" --root "$ROOT" --format profile 2>/dev/null)"
+  detector_rc=$?
+  case "$detector_rc" in
+    0)
+      if [ "$profile_out" = "$SUPPORTED_PROFILE" ]; then
+        PROFILE="$SUPPORTED_PROFILE"
+        DETECTOR_STATUS="ok"
+      else
+        PROFILE="unsupported"
+        DETECTOR_STATUS="error"
+      fi
+      ;;
+    1)
+      PROFILE="unsupported"
+      DETECTOR_STATUS="unsupported"
+      ;;
+    *)
+      PROFILE="unsupported"
+      DETECTOR_STATUS="error"
+      ;;
+  esac
+fi
+
+# --- selection --------------------------------------------------------------
+CHANNEL="stable"
+KVER="$STABLE_KVER"
+IMAGE_PKG="$STABLE_IMAGE"
+DTB_PKG="$STABLE_DTB"
+EXPERIMENTAL_DTB_ALLOWED="false"
+REASON="stable_default"
+
+if [ "$PROFILE" = "$SUPPORTED_PROFILE" ] && [ "$OPT_IN" = "true" ]; then
+  CHANNEL="experimental"
+  KVER="$EXP_KVER"
+  IMAGE_PKG="$EXP_IMAGE"
+  DTB_PKG="$EXP_DTB"
+  EXPERIMENTAL_DTB_ALLOWED="true"
+  REASON="experimental_opt_in"
+elif [ "$PROFILE" != "$SUPPORTED_PROFILE" ]; then
+  if [ "$DETECTOR_STATUS" = "unavailable" ]; then
+    REASON="detector_unavailable"
+  elif [ "$DETECTOR_STATUS" = "error" ]; then
+    REASON="detector_error"
+  else
+    REASON="profile_unsupported"
+  fi
+else
+  REASON="stable_default"
+fi
+
+if [ "$FORMAT" = "json" ]; then
+  if [ "$PROFILE" = "$SUPPORTED_PROFILE" ]; then
+    profile_supported="true"
+  else
+    profile_supported="false"
+  fi
+  if [ "$OPT_IN" = "true" ]; then
+    opt_in_json="true"
+  else
+    opt_in_json="false"
+  fi
+  printf '{\n'
+  printf '  "schema_version": 1,\n'
+  printf '  "tool": %s,\n' "$(json_str "$PROG")"
+  printf '  "version": %s,\n' "$(json_str "$VERSION")"
+  printf '  "root": %s,\n' "$(json_str "$ROOT")"
+  printf '  "profile": %s,\n' "$(json_str "$PROFILE")"
+  printf '  "profile_supported": %s,\n' "$profile_supported"
+  printf '  "experimental_opt_in": %s,\n' "$opt_in_json"
+  printf '  "opt_in_source": %s,\n' "$(json_str "$OPT_IN_SOURCE")"
+  printf '  "config_status": %s,\n' "$(json_str "$CONFIG_STATUS")"
+  printf '  "detector_status": %s,\n' "$(json_str "$DETECTOR_STATUS")"
+  printf '  "channel": %s,\n' "$(json_str "$CHANNEL")"
+  printf '  "kernel_kver": %s,\n' "$(json_str "$KVER")"
+  printf '  "image_package": %s,\n' "$(json_str "$IMAGE_PKG")"
+  printf '  "dtb_package": %s,\n' "$(json_str "$DTB_PKG")"
+  printf '  "packages": [%s, %s],\n' "$(json_str "$IMAGE_PKG")" "$(json_str "$DTB_PKG")"
+  printf '  "experimental_dtb_allowed": %s,\n' "$EXPERIMENTAL_DTB_ALLOWED"
+  printf '  "reason": %s\n' "$(json_str "$REASON")"
+  printf '}\n'
+  exit 0
+fi
+
+printf 'Channel: %s\n' "$CHANNEL"
+printf 'Profile: %s\n' "$PROFILE"
+printf 'Experimental opt-in: %s (%s)\n' "$OPT_IN" "$OPT_IN_SOURCE"
+printf 'Config status: %s\n' "$CONFIG_STATUS"
+printf 'Detector status: %s\n' "$DETECTOR_STATUS"
+printf 'Kernel KVER: %s\n' "$KVER"
+printf 'Packages:\n'
+printf '  %s\n' "$IMAGE_PKG"
+printf '  %s\n' "$DTB_PKG"
+printf 'Experimental DTB allowed: %s\n' "$EXPERIMENTAL_DTB_ALLOWED"
+printf 'Reason: %s\n' "$REASON"
+exit 0

@@ -1,0 +1,12 @@
+Package: corbian-hw-detect
+Architecture: all
+Maintainer: CorBian Maintainers <apt@corbian.corcor.org>
+Section: admin
+Priority: optional
+Depends: bash (>= 5.0), coreutils
+Description: Read-only hardware detection and kernel channel selection
+ Provides corbian-hw-detect, a conservative read-only hardware profile
+ detector for the Milk-V Duo S (Sophgo SG2000, T-Head C906), and
+ corbian-kernel-select, which selects the conservative kernel channel
+ by default and the experimental XTheadVector channel only when the
+ hardware profile is confirmed and explicit opt-in is enabled.

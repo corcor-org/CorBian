@@ -34,7 +34,7 @@ while IFS= read -r f; do
   if ! grep -q "$expected" "$f"; then
     err "missing/wrong SPDX notice: $f (expected $expected)"
   fi
-done < <(git ls-files '*.sh' '*.py' '*.c' '*.h' 'packaging/corbian-repo/files/*')
+done < <(git ls-files '*.sh' '*.py' '*.c' '*.h' 'packaging/*/files/*')
 
 if [ "$fail" -ne 0 ]; then
   echo "license-check: FAILED" >&2

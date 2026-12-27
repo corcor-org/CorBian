@@ -1,0 +1,7 @@
+corbian-hw-detect (0.1.0) trixie; urgency=medium
+
+  * Initial release: read-only hardware profile detection
+    (corbian-hw-detect) and conservative kernel channel selection
+    (corbian-kernel-select) for the Milk-V Duo S.
+
+ -- CorBian Maintainers <apt@corbian.corcor.org>  Sun, 27 Dec 2026 16:00:00 +0000
