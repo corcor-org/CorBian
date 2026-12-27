@@ -1,21 +1,30 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: LicenseRef-CPUL-1.0
-# Verify the published CorBian APT repository:
-#   1) HTTPS fetch of InRelease, Release.gpg, Release, Packages(.gz), key, .deb
+# Verify the CorBian APT repository:
+#   1) fetch of InRelease, Release.gpg, Release, Packages(.gz) (main +
+#      experimental), key, .deb (HTTPS live URL or local staging directory)
 #   2) gpgv signature check (InRelease + Release.gpg)
 #   3) hash comparison Release <-> Packages, Packages <-> .deb
 #   4) isolated apt test (riscv64 architecture, private directories,
-#      host apt configuration untouched): update, policy, download
+#      host apt configuration untouched): update, policy, download, channel
+#      separation (experimental pin -10: no auto install/upgrade or
+#      dependency pull-in; explicit opt-in requires package=version)
 #   5) dpkg installation in a temp root + file modes/md5sums
 #   6) negative test: modified InRelease must be rejected by gpgv
 #   7) pin effect with offline fixture repos (CorBian 900, foreign -1)
 # No writes to the board or host apt configuration.
+#
+# Usage: apt/verify-repo.sh [REPO_DIR|REPO_URL]
+#   default: CORBIAN_REPO_URL (https://corbian.corcor.org/apt) or
+#   CORBIAN_REPO_DIR=/path/to/staging-repo for local verification.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 REPO_URL="${CORBIAN_REPO_URL:-https://corbian.corcor.org/apt}"
+REPO_DIR="${CORBIAN_REPO_DIR:-}"
 SUITE="trixie"
 ARCH="riscv64"
+REQUIRED_COMPONENTS="main experimental"
 KEYRING="$ROOT/packaging/corbian-keyring/corbian-archive-keyring.gpg"
 export LC_ALL=C
 
@@ -24,52 +33,103 @@ fail() { printf 'ERROR: %s\n' "$*" >&2; exit 1; }
 
 [ -r "$KEYRING" ] || fail "keyring missing: $KEYRING"
 
+if [ "$#" -gt 0 ]; then
+  case "$1" in
+    http://*|https://*) REPO_URL="${1%/}"; REPO_DIR="" ;;
+    *) [ -d "$1" ] || fail "repository directory not found: $1"; REPO_DIR="$1" ;;
+  esac
+fi
+if [ "$#" -gt 1 ]; then fail "usage: verify-repo.sh [REPO_DIR|REPO_URL]"; fi
+
+MODE="https"
+if [ -n "$REPO_DIR" ]; then
+  MODE="local"
+  [ -f "$REPO_DIR/dists/$SUITE/InRelease" ] || fail "missing $REPO_DIR/dists/$SUITE/InRelease"
+fi
+
+fetch_rel() { # <path relative to repo root> <output file>
+  if [ "$MODE" = "local" ]; then
+    [ -f "$REPO_DIR/$1" ] || fail "missing local repository file: $1"
+    cp -- "$REPO_DIR/$1" "$2"
+  else
+    curl -fsS --proto '=https' -o "$2" "$REPO_URL/$1"
+  fi
+}
+
 tmp="$(mktemp -d "${TMPDIR:-/tmp}/corbian-verify.XXXXXX")"
 trap 'rm -rf "$tmp"' EXIT
 
-log "1) HTTPS-Abruf"
+log "1) repository fetch ($MODE: ${REPO_DIR:-$REPO_URL})"
 mkdir -p "$tmp/http"
-curl -fsS --proto '=https' -D "$tmp/http/headers.txt" -o "$tmp/http/InRelease" \
-  "$REPO_URL/dists/$SUITE/InRelease"
-curl -fsS --proto '=https' -o "$tmp/http/Release"        "$REPO_URL/dists/$SUITE/Release"
-curl -fsS --proto '=https' -o "$tmp/http/Release.gpg"    "$REPO_URL/dists/$SUITE/Release.gpg"
-curl -fsS --proto '=https' -o "$tmp/http/Packages"       "$REPO_URL/dists/$SUITE/main/binary-$ARCH/Packages"
-curl -fsS --proto '=https' -o "$tmp/http/Packages.gz"    "$REPO_URL/dists/$SUITE/main/binary-$ARCH/Packages.gz"
-curl -fsS --proto '=https' -o "$tmp/http/corbian-archive-keyring.gpg" "$REPO_URL/corbian-archive-keyring.gpg"
+if [ "$MODE" = "local" ]; then
+  fetch_rel "dists/$SUITE/InRelease" "$tmp/http/InRelease"
+else
+  curl -fsS --proto '=https' -D "$tmp/http/headers.txt" -o "$tmp/http/InRelease" \
+    "$REPO_URL/dists/$SUITE/InRelease"
+fi
+fetch_rel "dists/$SUITE/Release"     "$tmp/http/Release"
+fetch_rel "dists/$SUITE/Release.gpg" "$tmp/http/Release.gpg"
+fetch_rel "corbian-archive-keyring.gpg" "$tmp/http/corbian-archive-keyring.gpg"
 sha256sum "$tmp/http/InRelease" "$tmp/http/Release" "$tmp/http/Release.gpg" \
-  "$tmp/http/Packages" "$tmp/http/Packages.gz" "$tmp/http/corbian-archive-keyring.gpg"
+  "$tmp/http/corbian-archive-keyring.gpg"
 cmp -s "$tmp/http/corbian-archive-keyring.gpg" "$KEYRING" \
   || fail "published keyring differs from packaging/corbian-keyring"
 echo "-- published keyring matches packaging/corbian-keyring: OK"
-grep -iE '^(HTTP/|content-type|content-length|last-modified)' "$tmp/http/headers.txt" || true
+[ "$MODE" = "local" ] || grep -iE '^(HTTP/|content-type|content-length|last-modified)' "$tmp/http/headers.txt" || true
+
+release_components="$(sed -n 's/^Components: //p' "$tmp/http/Release" | head -n1)"
+[ "$release_components" = "$REQUIRED_COMPONENTS" ] \
+  || fail "Release Components is '$release_components' (expected '$REQUIRED_COMPONENTS')"
+echo "-- Release Components: $release_components"
+for comp in $REQUIRED_COMPONENTS; do
+  fetch_rel "dists/$SUITE/$comp/binary-$ARCH/Packages" "$tmp/http/$comp.Packages"
+  fetch_rel "dists/$SUITE/$comp/binary-$ARCH/Packages.gz" "$tmp/http/$comp.Packages.gz"
+  sha256sum "$tmp/http/$comp.Packages" "$tmp/http/$comp.Packages.gz"
+done
 
 log "2) gpgv signature verification"
 gpgv --keyring "$KEYRING" "$tmp/http/InRelease" 2>&1
 gpgv --keyring "$KEYRING" "$tmp/http/Release.gpg" "$tmp/http/Release" 2>&1
 
 log "3) hash check Release <-> index"
-rel_sha_pkgs="$(awk '/^SHA256:/{s=1;next} /^[A-Za-z0-9-]+:/{s=0} s && $3=="main/binary-'"$ARCH"'/Packages"{print $1}' "$tmp/http/Release")"
-rel_sha_pkgsgz="$(awk '/^SHA256:/{s=1;next} /^[A-Za-z0-9-]+:/{s=0} s && $3=="main/binary-'"$ARCH"'/Packages.gz"{print $1}' "$tmp/http/Release")"
-act_pkgs="$(sha256sum "$tmp/http/Packages" | cut -d' ' -f1)"
-act_pkgsgz="$(sha256sum "$tmp/http/Packages.gz" | cut -d' ' -f1)"
-[ "$rel_sha_pkgs" = "$act_pkgs" ] || fail "Packages: SHA256 differs from Release"
-echo "Packages: SHA256 OK ($act_pkgs)"
-[ "$rel_sha_pkgsgz" = "$act_pkgsgz" ] || fail "Packages.gz: SHA256 differs from Release"
-echo "Packages.gz: SHA256 OK ($act_pkgsgz)"
+for comp in $REQUIRED_COMPONENTS; do
+  rel_sha_pkgs="$(awk '/^SHA256:/{s=1;next} /^[A-Za-z0-9-]+:/{s=0} s && $3=="'"$comp"'/binary-'"$ARCH"'/Packages"{print $1}' "$tmp/http/Release")"
+  rel_sha_pkgsgz="$(awk '/^SHA256:/{s=1;next} /^[A-Za-z0-9-]+:/{s=0} s && $3=="'"$comp"'/binary-'"$ARCH"'/Packages.gz"{print $1}' "$tmp/http/Release")"
+  act_pkgs="$(sha256sum "$tmp/http/$comp.Packages" | cut -d' ' -f1)"
+  act_pkgsgz="$(sha256sum "$tmp/http/$comp.Packages.gz" | cut -d' ' -f1)"
+  [ "$rel_sha_pkgs" = "$act_pkgs" ] || fail "$comp/Packages: SHA256 differs from Release"
+  echo "$comp/Packages: SHA256 OK ($act_pkgs)"
+  [ "$rel_sha_pkgsgz" = "$act_pkgsgz" ] || fail "$comp/Packages.gz: SHA256 differs from Release"
+  echo "$comp/Packages.gz: SHA256 OK ($act_pkgsgz)"
+done
 
 log "4) package download + SHA256 against Packages"
 mkdir -p "$tmp/debs"
-while IFS=$'\t' read -r fname sha pkg; do
-  url="$REPO_URL/$fname"
-  out="$tmp/debs/$(basename "$fname")"
-  curl -fsS --proto '=https' -o "$out" "$url"
-  act="$(sha256sum "$out" | cut -d' ' -f1)"
-  if [ "$act" = "$sha" ]; then
-    echo "$pkg $fname SHA256 OK"
-  else
-    fail "$pkg $fname SHA256 differs from Packages"
-  fi
-done < <(awk 'BEGIN{RS="";FS="\n"} {f="";s="";p=""; for(i=1;i<=NF;i++){ if($i ~ /^Filename: /) f=substr($i,11); if($i ~ /^SHA256: /) s=substr($i,9); if($i ~ /^Package: /) p=substr($i,10)} if(f!="") print f "\t" s "\t" p}' "$tmp/http/Packages")
+: > "$tmp/http/main.list"
+: > "$tmp/http/experimental.list"
+for comp in $REQUIRED_COMPONENTS; do
+  : > "$tmp/http/$comp.list"
+  while IFS=$'\t' read -r fname sha pkg; do
+    out="$tmp/debs/$(basename "$fname")"
+    fetch_rel "$fname" "$out"
+    act="$(sha256sum "$out" | cut -d' ' -f1)"
+    if [ "$act" = "$sha" ]; then
+      echo "$comp: $pkg $fname SHA256 OK"
+    else
+      fail "$comp: $pkg $fname SHA256 differs from Packages"
+    fi
+    printf '%s\n' "$pkg" >> "$tmp/http/$comp.list"
+  done < <(awk 'BEGIN{RS="";FS="\n"} {f="";s="";p=""; for(i=1;i<=NF;i++){ if($i ~ /^Filename: /) f=substr($i,11); if($i ~ /^SHA256: /) s=substr($i,9); if($i ~ /^Package: /) p=substr($i,10)} if(f!="") print f "\t" s "\t" p}' "$tmp/http/$comp.Packages")
+done
+# Channel separation cross-check: experimental packages only in experimental,
+# stable packages only in main.
+if grep -q 'xtheadvector-exp' "$tmp/http/main.list"; then
+  fail "experimental package found in main component"
+fi
+if grep -qE '^corbian-(keyring|repo|hw-detect)$' "$tmp/http/experimental.list"; then
+  fail "stable package found in experimental component"
+fi
+echo "OK: channel separation (main stable, experimental only *-xtheadvector-exp*)"
 
 log "5) isolated apt test (apt-get update, policy, download)"
 iso="$tmp/apt"
@@ -77,8 +137,8 @@ mkdir -p "$iso"/etc/{sources.list.d,preferences.d,apt.conf.d,trusted.gpg.d} \
          "$iso"/state/lists/partial "$iso"/cache/archives/partial "$iso"/log "$iso"/tmp "$iso"/work
 : > "$iso/state/status"
 
-kr_deb="$(find "$tmp/debs" -maxdepth 1 -name 'corbian-keyring_*_all.deb' -print -quit)"
-rp_deb="$(find "$tmp/debs" -maxdepth 1 -name 'corbian-repo_*_all.deb' -print -quit)"
+kr_deb="$(find "$tmp/debs" -maxdepth 1 -name 'corbian-keyring_*_all.deb' | sort -V | tail -n1)"
+rp_deb="$(find "$tmp/debs" -maxdepth 1 -name 'corbian-repo_*_all.deb' | sort -V | tail -n1)"
 if [ -z "$kr_deb" ] || [ -z "$rp_deb" ]; then
   fail "packages corbian-keyring/corbian-repo not downloaded"
 fi
@@ -87,9 +147,16 @@ dpkg-deb -x "$rp_deb" "$iso/root"
 cp "$iso/root/usr/share/keyrings/corbian-archive-keyring.gpg" "$iso/corbian-keyring.gpg"
 cp "$iso/root/etc/apt/preferences.d/corbian" "$iso/etc/preferences.d/corbian"
 
-# Source from the corbian-repo package (Signed-By pointed at the extracted keyring)
-sed "s|Signed-By: .*|Signed-By: $iso/corbian-keyring.gpg|" \
-  "$iso/root/etc/apt/sources.list.d/corbian.sources" > "$iso/etc/sources.list.d/corbian.sources"
+# Package source (corbian-repo package); Signed-By points at the extracted
+# keyring and, in local/staging mode, URIs point at the local repository.
+if [ "$MODE" = "local" ]; then
+  sed -e "s|Signed-By: .*|Signed-By: $iso/corbian-keyring.gpg|" \
+      -e "s|^URIs: .*|URIs: file:$REPO_DIR|" \
+    "$iso/root/etc/apt/sources.list.d/corbian.sources" > "$iso/etc/sources.list.d/corbian.sources"
+else
+  sed -e "s|Signed-By: .*|Signed-By: $iso/corbian-keyring.gpg|" \
+    "$iso/root/etc/apt/sources.list.d/corbian.sources" > "$iso/etc/sources.list.d/corbian.sources"
+fi
 : > "$iso/etc/sources.list"
 
 cat > "$iso/apt.conf" <<EOF
@@ -111,17 +178,180 @@ EOF
 
 echo "-- apt-get update (isolated)"
 apt-get -c "$iso/apt.conf" -o Acquire::Retries=2 update 2>&1
-kernel_pkgs="$(awk 'BEGIN{RS="";FS="\n"} {p="";for(i=1;i<=NF;i++) if($i ~ /^Package: corbian-linux-/) {p=substr($i,10)} if(p!="") print p}' "$tmp/http/Packages")"
-echo "-- apt-cache policy"
-apt-cache -c "$iso/apt.conf" policy corbian-keyring corbian-repo $kernel_pkgs 2>&1
-echo "-- apt-get download"
-( cd "$iso/work" && apt-get -c "$iso/apt.conf" download corbian-keyring corbian-repo $kernel_pkgs 2>&1 )
+stable_pkgs="$(tr '\n' ' ' < "$tmp/http/main.list")"
+kernel_pkgs="$(awk 'BEGIN{RS="";FS="\n"} {p="";for(i=1;i<=NF;i++) if($i ~ /^Package: corbian-linux-/) {p=substr($i,10)} if(p!="") print p}' "$tmp/http/experimental.Packages")"
+exp_img_pkg=""
+for kp in $kernel_pkgs; do
+  case "$kp" in corbian-linux-image-*) exp_img_pkg="$kp" ;; esac
+done
+[ -n "$exp_img_pkg" ] || fail "no experimental kernel image package found in experimental component"
+echo "-- apt-cache policy (stable + experimental)"
+apt-cache -c "$iso/apt.conf" policy $stable_pkgs $kernel_pkgs 2>&1
+echo "-- apt-get download (stable from main, experimental with explicit version)"
+( cd "$iso/work" && apt-get -c "$iso/apt.conf" download $stable_pkgs 2>&1 )
+exp_specs="$(awk 'BEGIN{RS="";FS="\n"} {p="";v=""; for(i=1;i<=NF;i++){ if($i ~ /^Package: /) p=substr($i,10); if($i ~ /^Version: /) v=substr($i,10)} if(p!="") print p "=" v}' "$tmp/http/experimental.Packages")"
+( cd "$iso/work" && apt-get -c "$iso/apt.conf" download $exp_specs 2>&1 )
 ls -la "$iso/work"
 [ -s "$iso/work/$(basename "$kr_deb")" ] || fail "download of corbian-keyring failed"
 [ -s "$iso/work/$(basename "$rp_deb")" ] || fail "download of corbian-repo failed"
 for kp in $kernel_pkgs; do
   ls "$iso/work/${kp}"_*_riscv64.deb >/dev/null 2>&1 || fail "download of $kp failed"
 done
+
+log "5b) channel policy (experimental opt-in only; never automatic)"
+sim="$tmp/sim"
+mkdir -p "$sim"
+# Minimal stub status entries for Debian base dependencies (simulation only).
+mk_stub_status() { # <outfile> [< extra entries on stdin]
+  local out="$1" pkg ver
+  : > "$out"
+  while read -r pkg ver; do
+    [ -n "$pkg" ] || continue
+    printf 'Package: %s\nStatus: install ok installed\nPriority: optional\nSection: misc\nInstalled-Size: 1\nMaintainer: Test <test@example.invalid>\nArchitecture: %s\nVersion: %s\nDescription: test stub\n\n' \
+      "$pkg" "$ARCH" "$ver" >> "$out"
+  done <<'EOF'
+bash 5.2
+coreutils 9.1
+apt 3.0.4
+gpgv 2.4
+tar 1.35
+curl 8.0
+kmod 30
+EOF
+  cat >> "$out"
+}
+simapt() { # <status-file> <apt-get args...>
+  local status="$1"; shift
+  apt-get -c "$iso/apt.conf" -o "Dir::State::status=$status" "$@"
+}
+
+exp_img_ver="$(dpkg-deb -f "$(find "$tmp/debs" -maxdepth 1 -name "${exp_img_pkg}_*_riscv64.deb" -print -quit)" Version)"
+[ -n "$exp_img_ver" ] || fail "cannot determine version of $exp_img_pkg"
+
+# (a) pin priority: experimental version shows priority -10 and no candidate
+pol_exp="$(apt-cache -c "$iso/apt.conf" policy "$exp_img_pkg" 2>&1)"
+printf '%s\n' "$pol_exp"
+printf '%s\n' "$pol_exp" | grep -q 'trixie/experimental' || fail "experimental source not listed in policy"
+printf '%s\n' "$pol_exp" | grep -Eq "^ +$exp_img_ver +-10\$" || fail "experimental pin priority is not -10"
+printf '%s\n' "$pol_exp" | grep -q '^  Candidate: (none)$' || fail "experimental package has a candidate without opt-in"
+echo "OK: experimental pin priority -10, candidate (none)"
+
+# (b) stable package install is resolvable
+mk_stub_status "$sim/status-fresh" </dev/null
+simapt "$sim/status-fresh" -s install corbian-hw-detect > "$sim/install-stable.txt" 2>&1 \
+  || fail "simulated install of stable corbian-hw-detect failed"
+grep -q '^Inst corbian-hw-detect ' "$sim/install-stable.txt" || fail "stable package not selected for install"
+echo "OK: stable install candidate works (corbian-hw-detect)"
+
+# (c) apt-get upgrade: stable updates only, no experimental package
+mk_stub_status "$sim/status-upgrade" <<'EOF'
+Package: corbian-keyring
+Status: install ok installed
+Priority: optional
+Section: misc
+Installed-Size: 1
+Maintainer: Test <test@example.invalid>
+Architecture: all
+Version: 0.1.0
+Description: old stub
+
+Package: corbian-repo
+Status: install ok installed
+Priority: optional
+Section: misc
+Installed-Size: 1
+Maintainer: Test <test@example.invalid>
+Architecture: all
+Version: 0.1.1
+Description: old stub
+
+Package: corbian-hw-detect
+Status: install ok installed
+Priority: optional
+Section: misc
+Installed-Size: 1
+Maintainer: Test <test@example.invalid>
+Architecture: all
+Version: 0.0.9
+Description: old stub
+
+EOF
+simapt "$sim/status-upgrade" -s upgrade > "$sim/upgrade.txt" 2>&1 \
+  || fail "simulated apt-get upgrade failed"
+grep -q '^Inst corbian-repo ' "$sim/upgrade.txt" || fail "stable update corbian-repo missing in apt upgrade"
+if grep -qE '^Inst .*xtheadvector-exp' "$sim/upgrade.txt"; then
+  fail "apt-get upgrade selects an experimental package"
+fi
+echo "OK: apt-get upgrade upgrades stable only, no experimental package"
+
+# (d) apt-get upgrade with an older experimental package installed:
+#     experimental version must stay kept back (no automatic upgrade)
+mk_stub_status "$sim/status-exp-installed" <<'EOF'
+Package: corbian-linux-image-7.3.10-corevo-xtheadvector-exp
+Status: install ok installed
+Priority: optional
+Section: kernel
+Installed-Size: 1
+Maintainer: Test <test@example.invalid>
+Architecture: riscv64
+Version: 1.0.0~exp1
+Description: old experimental stub
+
+Package: corbian-linux-dtb-7.3.10-corevo-xtheadvector-exp
+Status: install ok installed
+Priority: optional
+Section: kernel
+Installed-Size: 1
+Maintainer: Test <test@example.invalid>
+Architecture: riscv64
+Version: 1.0.0~exp1
+Description: old experimental stub
+
+Package: corbian-repo
+Status: install ok installed
+Priority: optional
+Section: misc
+Installed-Size: 1
+Maintainer: Test <test@example.invalid>
+Architecture: all
+Version: 0.1.2
+Description: stub
+
+Package: corbian-keyring
+Status: install ok installed
+Priority: optional
+Section: misc
+Installed-Size: 1
+Maintainer: Test <test@example.invalid>
+Architecture: all
+Version: 0.1.1
+Description: stub
+
+EOF
+simapt "$sim/status-exp-installed" -s upgrade > "$sim/upgrade-exp-installed.txt" 2>&1 \
+  || fail "simulated apt-get upgrade with installed experimental package failed"
+if grep -qE '^Inst .*xtheadvector-exp' "$sim/upgrade-exp-installed.txt"; then
+  fail "apt-get upgrade upgrades an installed experimental package"
+fi
+echo "OK: installed experimental packages are not upgraded by apt-get upgrade"
+
+# (e) experimental install without opt-in must be rejected
+if simapt "$sim/status-fresh" -s install "$exp_img_pkg" > "$sim/exp-no-optin.txt" 2>&1; then
+  fail "experimental package installable without explicit opt-in"
+fi
+if grep -qE "^Inst $exp_img_pkg " "$sim/exp-no-optin.txt"; then
+  fail "experimental package selected without explicit opt-in"
+fi
+echo "OK: experimental install without opt-in rejected ($(tr '\n' ' ' < "$sim/exp-no-optin.txt" | cut -c1-120))"
+
+# (f) explicit opt-in: exact version (apt-cache madison lists versions)
+madison="$(apt-cache -c "$iso/apt.conf" madison "$exp_img_pkg" 2>&1)"
+printf '%s\n' "$madison"
+printf '%s\n' "$madison" | grep -q "$exp_img_ver" || fail "apt-cache madison does not list experimental version"
+simapt "$sim/status-fresh" -s install "$exp_img_pkg=$exp_img_ver" > "$sim/exp-optin.txt" 2>&1 \
+  || { cat "$sim/exp-optin.txt" >&2; fail "experimental install with explicit version failed"; }
+grep -q "^Inst $exp_img_pkg " "$sim/exp-optin.txt" || fail "explicit version did not select experimental package"
+echo "OK: opt-in via 'apt-get install $exp_img_pkg=$exp_img_ver'"
 
 log "6) dpkg installation in isolated temp root + file checks"
 root="$iso/dpkgroot"

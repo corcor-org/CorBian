@@ -5,9 +5,15 @@
 # Output (default: apt/repo):
 #   dists/trixie/InRelease
 #   dists/trixie/Release, Release.gpg
-#   dists/trixie/main/binary-riscv64/Packages, Packages.gz
-#   pool/... (copy of packages)
+#   dists/trixie/<component>/binary-riscv64/Packages, Packages.gz
+#     for components main (stable) and experimental
+#   pool/main/... (copy of stable packages)
+#   pool/experimental/... (copy of experimental packages)
 #   corbian-archive-keyring.gpg / .asc (public key)
+#
+# The build pool (apt/pool/main/...) is not changed. Experimental packages
+# (package name matching *-xtheadvector-exp*) are published under the
+# experimental component only; everything else goes to main.
 #
 # Signing: GPG key from a local protected key directory (never in the repo).
 # Reproducible: Release Date follows SOURCE_DATE_EPOCH (packaging/SOURCE_DATE_EPOCH).
@@ -21,7 +27,9 @@ OUT_DIR="${CORBIAN_REPO_DIR:-$ROOT/apt/repo}"
 KEY_DIR="${CORBIAN_KEY_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/corbian}"
 SUITE="trixie"
 CODENAME="trixie"
-COMPONENT="main"
+STABLE_COMPONENT="main"
+EXPERIMENTAL_COMPONENT="experimental"
+COMPONENTS="$STABLE_COMPONENT $EXPERIMENTAL_COMPONENT"
 ARCH="riscv64"
 ORIGIN="CorBian"
 LABEL="CorBian"
@@ -71,21 +79,39 @@ cleanup() { rm -rf -- "$stage"; }
 trap cleanup EXIT
 
 log "building staging repo in $stage"
-mkdir -p "$stage/pool" "$stage/dists/$SUITE/$COMPONENT/binary-$ARCH"
+mkdir -p "$stage/pool/$STABLE_COMPONENT" "$stage/pool/$EXPERIMENTAL_COMPONENT"
+for comp in $COMPONENTS; do
+  mkdir -p "$stage/dists/$SUITE/$comp/binary-$ARCH" "$stage/pool/$comp"
+done
 
-# Copy pool (only .deb, normalized permissions)
+# Classify and copy pool (only .deb, normalized permissions)
+stable_count=0
+exp_count=0
 while IFS= read -r rel; do
-  dst="$stage/pool/$rel"
+  deb="$POOL_DIR/$rel"
+  pkgname="$(dpkg-deb -f "$deb" Package)"
+  [ -n "$pkgname" ] || die "cannot read Package field: $deb"
+  case "$pkgname" in
+    *-xtheadvector-exp*)
+      comp="$EXPERIMENTAL_COMPONENT"; exp_count=$((exp_count + 1)) ;;
+    *)
+      comp="$STABLE_COMPONENT"; stable_count=$((stable_count + 1)) ;;
+  esac
+  sub="${rel#main/}"
+  dst="$stage/pool/$comp/$sub"
   mkdir -p "$(dirname "$dst")"
-  install -m 0644 "$POOL_DIR/$rel" "$dst"
+  install -m 0644 "$deb" "$dst"
+  log "publish [$comp] $pkgname ($(basename "$rel"))"
 done < <(cd "$POOL_DIR" && find main -type f -name '*.deb' | sort)
+log "packages: main=$stable_count experimental=$exp_count"
 
-# Packages index (all packages in pool; architectures all/riscv64)
-( cd "$stage" && apt-ftparchive packages pool ) > "$stage/dists/$SUITE/$COMPONENT/binary-$ARCH/Packages"
-gzip -9n -c "$stage/dists/$SUITE/$COMPONENT/binary-$ARCH/Packages" \
-  > "$stage/dists/$SUITE/$COMPONENT/binary-$ARCH/Packages.gz"
-chmod 0644 "$stage/dists/$SUITE/$COMPONENT/binary-$ARCH/Packages" \
-  "$stage/dists/$SUITE/$COMPONENT/binary-$ARCH/Packages.gz"
+# Packages index per component (architectures all/riscv64)
+for comp in $COMPONENTS; do
+  idx="$stage/dists/$SUITE/$comp/binary-$ARCH"
+  ( cd "$stage" && apt-ftparchive packages "pool/$comp" ) > "$idx/Packages"
+  gzip -9n -c "$idx/Packages" > "$idx/Packages.gz"
+  chmod 0644 "$idx/Packages" "$idx/Packages.gz"
+done
 
 # Release file
 release="$stage/dists/$SUITE/Release"
@@ -98,7 +124,7 @@ suite_dir="$stage/dists/$SUITE"
   printf 'Codename: %s\n' "$CODENAME"
   printf 'Date: %s\n' "$release_date"
   printf 'Architectures: %s\n' "$ARCH"
-  printf 'Components: %s\n' "$COMPONENT"
+  printf 'Components: %s\n' "$COMPONENTS"
   printf 'Description: %s\n' "$DESCRIPTION"
   for alg in MD5Sum SHA1 SHA256 SHA512; do
     printf '%s:\n' "$alg"
@@ -111,7 +137,7 @@ suite_dir="$stage/dists/$SUITE"
       esac
       size="$(stat -c '%s' "$suite_dir/$rel")"
       printf ' %s %s %s\n' "$h" "$size" "$rel"
-    done < <(cd "$suite_dir" && find "$COMPONENT" -type f | sort)
+    done < <(cd "$suite_dir" && find $COMPONENTS -type f | sort)
   done
 } > "$release"
 chmod 0644 "$release"

@@ -13,6 +13,23 @@ Milk-V Duo S running Debian Trixie (riscv64).
 
 Repository URL: `https://corbian.corcor.org/apt/`
 
+The repository has two components: `main` (stable packages) and
+`experimental` (XTheadVector test-channel kernel and device tree packages).
+The `corbian-repo` package pins `experimental` with Pin-Priority -10, so
+`apt-get upgrade` installs and upgrades stable packages only; experimental
+packages are never selected automatically, not even as dependencies.
+
+To install an experimental package, select the exact version explicitly:
+
+```
+apt-cache madison corbian-linux-image-7.3.10-corevo-xtheadvector-exp
+apt-get install corbian-linux-image-7.3.10-corevo-xtheadvector-exp=<version> \
+  corbian-linux-dtb-7.3.10-corevo-xtheadvector-exp=<version>
+```
+
+Experimental packages are not upgraded by `apt-get upgrade`; a newer version
+is installed explicitly in the same way.
+
 ## Update
 ```
 apt update
@@ -24,10 +41,17 @@ corbian-update upgrade
 package updates. See `docs/UPDATE-POLICY.md` and `docs/RECOVERY.md`.
 
 ## Kernel and device tree packages
-Only CorBian kernel and device tree packages are used. The packages install
-the kernel image and base device tree and keep backups of replaced stock files.
-CorBian manages kernel, device tree, boot configuration, initramfs and boot
-chain components through versioned packages with backup and recovery.
+Only CorBian kernel and device tree packages are used. The packages currently
+provide the kernel image (with kernel modules, System.map and config) and the
+base device tree, and keep backups of replaced stock files. Bootloader/FIP,
+boot configuration and initramfs are not yet managed by CorBian (see
+`docs/ROADMAP.md`).
+
+A stable kernel/device tree package (`7.3.10-corevo`) is not yet published.
+Currently only the experimental test-channel packages
+(`corbian-linux-image/dtb-7.3.10-corevo-xtheadvector-exp`, version
+`1.0.0~exp2`) are available; they are verified on the target board in the
+experimental channel (`docs/HARDWARE-MATRIX.md`).
 
 ## Hardware detection and kernel channel selection
 `corbian-hw-detect` performs read-only hardware profile detection. It inspects
@@ -55,7 +79,8 @@ corbian-kernel-select --json
 ```
 
 - **Default (conservative):** kernel `7.3.10-corevo` with matching device tree,
-  without the experimental erratum exemption.
+  without the experimental erratum exemption. This stable package is not yet
+  published in the repository.
 - **Experimental:** `corbian-linux-image-7.3.10-corevo-xtheadvector-exp` and
   `corbian-linux-dtb-7.3.10-corevo-xtheadvector-exp` are selected only if the
   profile `milkv-duos-sg2000-c906` is confirmed **and** the experimental
@@ -64,7 +89,15 @@ corbian-kernel-select --json
 - Unknown, missing or unsupported hardware data always selects the
   conservative channel; the experimental device tree is never selected
   otherwise.
+- Note: the conservative default selects the stable `7.3.10-corevo`
+  packages, which are not yet published (see above). The experimental
+  packages are available and hardware-verified on the Milk-V Duo S.
 
 ## Experimental components
-Components marked experimental in `docs/HARDWARE-MATRIX.md` are opt-in and not
-part of the stable feature set.
+Components marked experimental in `docs/HARDWARE-MATRIX.md` (such as the
+XTheadVector kernel channel) are opt-in and not part of the stable feature
+set. Two independent opt-ins apply: `corbian-kernel-select` only selects the
+experimental channel for the confirmed hardware profile with explicit opt-in,
+and the APT repository keeps experimental packages in a pinned component that
+is installed only by explicit version selection. XTheadVector is verified on
+the Milk-V Duo S in the experimental channel; it is not a stable default.

@@ -1,3 +1,16 @@
+corbian-repo (0.1.2) trixie; urgency=medium
+
+  * Enable the experimental APT component (opt-in only): the source now
+    lists Components main experimental and the preferences pin the
+    experimental component to priority -10 so apt upgrade never installs
+    or upgrades experimental packages automatically.
+  * Experimental packages require explicit opt-in with the exact version,
+    for example apt-get install <package>=<version> (listed by
+    apt-cache madison <package>).
+  * corbian-update: bump helper version to 0.1.2.
+
+ -- CorBian Maintainers <apt@corbian.corcor.org>  Sun, 27 Dec 2026 22:30:00 +0000
+
 corbian-repo (0.1.1) trixie; urgency=medium
 
   * Rebuild with CorBian Personal Use License 1.0 (CPUL-1.0) metadata.

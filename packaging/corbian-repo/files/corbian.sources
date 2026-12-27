@@ -4,6 +4,6 @@
 Types: deb
 URIs: https://corbian.corcor.org/apt/
 Suites: trixie
-Components: main
+Components: main experimental
 Architectures: riscv64
 Signed-By: /usr/share/keyrings/corbian-archive-keyring.gpg

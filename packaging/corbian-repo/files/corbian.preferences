@@ -1,12 +1,27 @@
 # SPDX-License-Identifier: LicenseRef-CPUL-1.0
-# CorBian APT-Praeferenzen
+# CorBian APT preferences
 #
+# 0) Experimental component is opt-in only.
+#    Priority -10 prevents the version from being installed automatically
+#    (apt upgrade / dist-upgrade never select it, and it is not pulled in as
+#    an automatic dependency). It is not offered as an installation candidate.
+#    Explicit opt-in requires naming the exact version, e.g.
+#      apt-get install <package>=<version>
+#    (see apt-cache madison <package>). Note: "experimental" is an APT
+#    component, not a release/suite; options such as "-t experimental" or
+#    "<package>/experimental" do not work with components.
+#    This record must be listed BEFORE the generic o=CorBian record: APT uses
+#    the first matching specific-form record (verified in apt/verify-repo.sh).
+Package: *
+Pin: release o=CorBian,a=trixie,c=experimental
+Pin-Priority: -10
+
 # 1) Packages from the CorBian repository are preferred over other sources.
 Package: *
 Pin: release o=CorBian
 Pin-Priority: 900
 
-# 2) Kernel/boot packages come exclusively from CorBian.
+# 2) Kernel/boot packages come exclusively from CorBian (other origins).
 #    Same packages from foreign sources are blocked. Note: APT silently
 #    ignores "o!=CorBian" (empirically checked 2026-12-27),
 #    hence explicit origin stanzas; verified by apt/verify-repo.sh.

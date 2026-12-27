@@ -8,7 +8,7 @@
 set -euo pipefail
 
 PROG="${0##*/}"
-VERSION="0.1.1"
+VERSION="0.1.2"
 REPO_URL="https://corbian.corcor.org/apt"
 SUITE="trixie"
 KEYRING="/usr/share/keyrings/corbian-archive-keyring.gpg"
