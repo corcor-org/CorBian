@@ -38,6 +38,14 @@ CORBIAN_TEST_ROOT="$T/root" CORBIAN_SKIP_HW_CHECK=1 sh "$T/ctrl-dtb/postinst" co
 grep -q '/boot/Image' "$T/root/boot/corbian-stock-backup/stock-original/MANIFEST"
 ls -d "$T/root/lib/modules/$KVER".corbian-prev-* >/dev/null || { echo "previous module backup missing" >&2; exit 1; }
 
+# Mirror real dpkg state: dpkg creates var/lib/dpkg/info/<pkg>.list on install,
+# so the upgrade preinst sees the package as already installed.
+mkdir -p "$T/root/var/lib/dpkg/info"
+printf '/.\n/lib\n/lib/modules\n/lib/modules/%s\n' "$KVER" \
+  > "$T/root/var/lib/dpkg/info/corbian-linux-image-$KVER.list"
+printf '/.\n/boot\n/boot/dtb\n/boot/dtb/sophgo\n' \
+  > "$T/root/var/lib/dpkg/info/corbian-linux-dtb-$KVER.list"
+
 # Negative test: wrong device (without skip) must abort
 if CORBIAN_TEST_ROOT="$T/root" sh "$T/ctrl-img/postinst" configure >/dev/null 2>&1; then
   echo "hardware check is not fail-closed" >&2; exit 1
