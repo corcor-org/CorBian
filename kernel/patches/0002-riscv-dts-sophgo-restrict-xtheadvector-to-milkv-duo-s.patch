@@ -1,0 +1,40 @@
+From: CorBian <apt@corbian.corcor.org>
+Subject: [PATCH] riscv: dts: sophgo: restrict XTheadVector to Milk-V Duo S
+
+Scope the CorBian XTheadVector DT change to sg2000-milkv-duo-s.dts
+instead of cv180x-cpus.dtsi, so other SG2002/CV1800B/CV1812H boards are not changed.
+thead,vlenb=<16> (VLEN=128) is not independently measured.
+diff --git a/arch/riscv/boot/dts/sophgo/cv180x-cpus.dtsi b/arch/riscv/boot/dts/sophgo/cv180x-cpus.dtsi
+--- a/arch/riscv/boot/dts/sophgo/cv180x-cpus.dtsi
++++ b/arch/riscv/boot/dts/sophgo/cv180x-cpus.dtsi
+@@ -24,8 +24,7 @@
+ 			riscv,isa = "rv64imafdc";
+ 			riscv,isa-base = "rv64i";
+ 			riscv,isa-extensions = "i", "m", "a", "f", "d", "c", "zicntr", "zicsr",
+-					       "zifencei", "zihpm", "xtheadvector";
+-			thead,vlenb = <16>;
++					       "zifencei", "zihpm";
+ 
+ 			cpu0_intc: interrupt-controller {
+ 				compatible = "riscv,cpu-intc";
+diff --git a/arch/riscv/boot/dts/sophgo/sg2000-milkv-duo-s.dts b/arch/riscv/boot/dts/sophgo/sg2000-milkv-duo-s.dts
+--- a/arch/riscv/boot/dts/sophgo/sg2000-milkv-duo-s.dts
++++ b/arch/riscv/boot/dts/sophgo/sg2000-milkv-duo-s.dts
+@@ -585,3 +585,17 @@
+ };
+ 
+ /delete-node/ &coprocessor_rtos;
++
++/*
++ * CorBian: XTheadVector is an experimental feature and is declared only
++ * for the Milk-V Duo S (SG2000/C906), not for the entire
++ * cv180x family.  VLEN=128 (thead,vlenb=<16>, 16 bytes) is NOT
++ * independently measured; the value follows the CorBian reference configuration.
++ * Tests must not count VLEN!=128 or skipped vector tests as
++ * PASS.  See docs/HARDWARE-MATRIX.md for validation status.
++ */
++&cpu0 {
++	riscv,isa-extensions = "i", "m", "a", "f", "d", "c", "zicntr", "zicsr",
++			       "zifencei", "zihpm", "xtheadvector";
++	thead,vlenb = <16>;
++};

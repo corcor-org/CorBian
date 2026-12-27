@@ -1,0 +1,85 @@
+CorBian Personal Use License 1.0 (CPUL-1.0)
+SPDX-License-Identifier: LicenseRef-CPUL-1.0
+
+Copyright (c) 2026 CorBian Project <apt@corbian.corcor.org>. All rights reserved.
+
+This license is a source-available license for original CorBian works. It is
+not an Open Source Initiative approved license. Before any public release the
+license terms and their compatibility with included components must be reviewed
+by legal counsel.
+
+1. Definitions
+"Licensor" means the copyright holder(s) of the Software.
+"Software" means the original CorBian works made available under this license
+(including scripts, packaging, tools, documentation, configuration and the
+original CorBian mailbox driver).
+"Personal Use" means use by an individual natural person solely for that
+person's own private, non-commercial purposes, including personal hobby
+projects and private modifications of the source code, without any commercial
+or organizational purpose.
+"Organization" means any legal entity or organized group other than an
+individual natural person, including companies, commercial enterprises,
+associations (Vereine, registered or unregistered, whether non-profit or not),
+foundations, cooperatives, non-governmental organizations, schools,
+universities, research institutions, public authorities, municipalities and
+other organizations.
+"Commercial Use" means any use for or in connection with a commercial purpose,
+including use by companies, commercial services, paid products or services,
+internal business use, or use intended for commercial advantage, and any use by
+or on behalf of an Organization.
+
+2. Personal Edition - free license for natural persons
+Subject to these terms, the Licensor grants each natural person a free,
+non-exclusive, non-transferable and revocable license to use, copy and modify
+the Software solely for Personal Use.
+This permission does not include: use by or on behalf of an Organization; any
+Commercial Use; redistribution, publication, disclosure, sale, sublicensing or
+any other making available to third parties; or use in commercial services or
+products. Private modifications are allowed for Personal Use only, must be
+marked as modified and remain under this license.
+
+3. Professional Edition - separate written license
+Any use by or on behalf of an Organization (including associations/Vereine,
+non-profit organizations, foundations, schools, universities, public
+authorities and municipalities) and any Commercial Use requires a separate
+written license agreement ("Professional Edition") from the Licensor, subject
+to a license fee and individually agreed terms. Contact:
+apt@corbian.corcor.org.
+Without such an agreement, any such use is prohibited. Resale or
+re-publication without prior written permission is prohibited.
+
+4. Conditions
+- You must keep the copyright, license notices and this license text with all
+  copies of the Software.
+- Modifications must be marked with date and a short description.
+- You must not remove or alter any copyright or license notices.
+- You may not sublicense, assign or transfer any rights granted under this
+  license.
+- All rights not expressly granted are reserved by the Licensor.
+
+5. Third-party and GPL components
+This license applies only to original CorBian works. Linux kernel patches and
+kernel configuration derived from Linux remain under GPL-2.0-only (with the
+Linux syscall note where applicable); third-party components remain under their
+original licenses. Nothing in this license limits rights granted under those
+licenses; when distributing packages or images, all applicable GPL and
+third-party obligations must be met.
+
+6. No warranty and limitation of liability
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
+OTHER DEALINGS IN THE SOFTWARE.
+
+7. Termination
+Any breach of this license terminates all rights granted under it. Upon
+termination you must stop using the Software and destroy all copies.
+
+8. General
+Mandatory statutory rights remain unaffected. This license is governed by the
+laws of the Federal Republic of Germany, excluding its conflict of law rules
+and the UN Convention on Contracts for the International Sale of Goods. The
+place of jurisdiction, to the extent permitted by law, is the Licensor's
+registered office.

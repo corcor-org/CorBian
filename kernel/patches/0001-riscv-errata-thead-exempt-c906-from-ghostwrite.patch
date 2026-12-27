@@ -1,0 +1,137 @@
+diff --git a/arch/riscv/errata/thead/errata.c b/arch/riscv/errata/thead/errata.c
+index 6f1c683..67e2a3c 100644
+--- a/arch/riscv/errata/thead/errata.c
++++ b/arch/riscv/errata/thead/errata.c
+@@ -17,6 +17,7 @@
+ #include <asm/errata_list.h>
+ #include <asm/hwprobe.h>
+ #include <asm/io.h>
++#include <asm/pgtable.h>
+ #include <asm/text-patching.h>
+ #include <asm/vendorid_list.h>
+ #include <asm/vendor_extensions.h>
+@@ -24,6 +25,10 @@
+ #define CSR_TH_SXSTATUS		0x5c0
+ #define SXSTATUS_MAEE		_AC(0x200000, UL)
+ 
++#ifdef CONFIG_64BIT
++bool __pi_fdt_early_all_cpus_compatible(const void *fdt, const char *compat);
++#endif
++
+ static bool errata_probe_mae(unsigned int stage,
+ 			     unsigned long arch_id, unsigned long impid)
+ {
+@@ -152,10 +157,11 @@ static bool errata_probe_ghostwrite(unsigned int stage,
+ 	/*
+ 	 * target-c9xx cores report arch_id and impid as 0
+ 	 *
+-	 * While ghostwrite may not affect all c9xx cores that implement
+-	 * xtheadvector, there is no further granularity than c9xx. Assume
+-	 * vulnerable for this entire class of processors when xtheadvector is
+-	 * enabled.
++	 * Only C910 and C920 are affected by GhostWrite (CVE-2024-44067).
++	 * C906 reports the same arch_id/impid values, so identify it through
++	 * the firmware-provided Device Tree. Be conservative and exempt a
++	 * system only if every available CPU is a C906; any other or
++	 * unrecognized C9xx remains vulnerable and gets mitigated.
+ 	 */
+ 	if (arch_id != 0 || impid != 0)
+ 		return false;
+@@ -163,6 +169,12 @@ static bool errata_probe_ghostwrite(unsigned int stage,
+ 	if (stage != RISCV_ALTERNATIVES_EARLY_BOOT)
+ 		return false;
+ 
++#ifdef CONFIG_64BIT
++	if (__pi_fdt_early_all_cpus_compatible((const void *)dtb_early_pa,
++					       "thead,c906"))
++		return false;
++#endif
++
+ 	ghostwrite_set_vulnerable();
+ 
+ 	return true;
+diff --git a/arch/riscv/kernel/pi/fdt_early.c b/arch/riscv/kernel/pi/fdt_early.c
+index a12ff80..77a4a00 100644
+--- a/arch/riscv/kernel/pi/fdt_early.c
++++ b/arch/riscv/kernel/pi/fdt_early.c
+@@ -185,6 +185,43 @@ bool fdt_early_match_extension_isa(const void *fdt, const char *ext_name)
+ 	return ret;
+ }
+ 
++/**
++ *  fdt_early_all_cpus_compatible - check if all available cpu nodes are compatible
++ *
++ * @fdt: pointer to the device tree blob
++ * @compat: compatible string to search for
++ *
++ *  Returns true if at least one available cpu node exists and all available
++ *  cpu nodes contain @compat in their compatible property, false otherwise
++ */
++bool fdt_early_all_cpus_compatible(const void *fdt, const char *compat)
++{
++	int node, parent;
++	bool ret = false;
++
++	if (!fdt || fdt_check_header(fdt))
++		return false;
++
++	parent = fdt_path_offset(fdt, "/cpus");
++	if (parent < 0)
++		return false;
++
++	fdt_for_each_subnode(node, fdt, parent) {
++		if (!fdt_node_name_eq(fdt, node, "cpu"))
++			continue;
++
++		if (!fdt_device_is_available(fdt, node))
++			continue;
++
++		if (fdt_node_check_compatible(fdt, node, compat))
++			return false;
++
++		ret = true;
++	}
++
++	return ret;
++}
++
+ /**
+  *  set_satp_mode_from_fdt - determine SATP mode based on the MMU type in fdt
+  *
+diff --git a/arch/riscv/kernel/pi/pi.h b/arch/riscv/kernel/pi/pi.h
+index 3fee2cf..f85f19a 100644
+--- a/arch/riscv/kernel/pi/pi.h
++++ b/arch/riscv/kernel/pi/pi.h
+@@ -17,5 +17,6 @@ u64 set_satp_mode_from_cmdline(uintptr_t dtb_pa);
+ u64 set_satp_mode_from_fdt(uintptr_t dtb_pa);
+ 
+ bool fdt_early_match_extension_isa(const void *fdt, const char *ext_name);
++bool fdt_early_all_cpus_compatible(const void *fdt, const char *compat);
+ 
+ #endif /* _RISCV_PI_H_ */
+diff --git a/arch/riscv/mm/init.c b/arch/riscv/mm/init.c
+index 72e8ef4..b526927 100644
+--- a/arch/riscv/mm/init.c
++++ b/arch/riscv/mm/init.c
+@@ -961,8 +961,6 @@ static void __init create_fdt_early_page_table(uintptr_t fix_fdt_va,
+ 	 */
+ 	dtb_early_va = kernel_mapping_pa_to_va(dtb_pa);
+ #endif
+-
+-	dtb_early_pa = dtb_pa;
+ }
+ 
+ /*
+@@ -1111,6 +1109,12 @@ asmlinkage void __init setup_vm(uintptr_t dtb_pa)
+ 	relocate_kernel();
+ #endif
+ 
++	/*
++	 * Record the physical FDT address before early alternative patching so
++	 * that errata probing can inspect the raw device tree.
++	 */
++	dtb_early_pa = dtb_pa;
++
+ 	apply_early_boot_alternatives();
+ 	pt_ops_set_early();
+ 

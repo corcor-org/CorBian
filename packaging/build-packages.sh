@@ -1,0 +1,87 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: LicenseRef-CPUL-1.0
+# Build the CorBian packages (corbian-keyring, corbian-repo) reproducibly
+# with dpkg-deb and place them in apt/pool/main/<initial>/<package>/.
+#
+# Reproducibility: SOURCE_DATE_EPOCH (environment, else packaging/SOURCE_DATE_EPOCH,
+# else last git commit), fixed file modes, --root-owner-group, xz compression.
+set -euo pipefail
+umask 022
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+POOL="${CORBIAN_POOL_DIR:-$ROOT/apt/pool}"
+PACKAGES=("corbian-keyring" "corbian-repo")
+
+if [ -z "${SOURCE_DATE_EPOCH:-}" ]; then
+  if [ -s "$ROOT/packaging/SOURCE_DATE_EPOCH" ]; then
+    SOURCE_DATE_EPOCH="$(tr -d '[:space:]' < "$ROOT/packaging/SOURCE_DATE_EPOCH")"
+  else
+    SOURCE_DATE_EPOCH="$(git -C "$ROOT" log -1 --format=%ct)"
+  fi
+fi
+export SOURCE_DATE_EPOCH
+export LC_ALL=C
+
+log() { printf '== %s\n' "$*" >&2; }
+
+pkg_version() {
+  sed -n '1s/^[^ ]* (\([^)]*\)).*/\1/p' "$1/debian/changelog"
+}
+
+pkg_arch() {
+  awk -F': ' '/^Architecture:/ { print $2; exit }' "$1/debian/control"
+}
+
+for pkg in "${PACKAGES[@]}"; do
+  srcdir="$ROOT/packaging/$pkg"
+  ver="$(pkg_version "$srcdir")"
+  arch="$(pkg_arch "$srcdir")"
+  [ -n "$ver" ] || { echo "cannot determine version: $pkg" >&2; exit 1; }
+  [ -n "$arch" ] || { echo "cannot determine architecture: $pkg" >&2; exit 1; }
+
+  stage="$(mktemp -d)"
+  # shellcheck disable=SC2064
+  trap "rm -rf '$stage'" EXIT
+
+  mkdir -p "$stage/DEBIAN"
+  chmod 0755 "$stage"
+
+  # Payload per debian/install: "<source> <target> [<mode>]"
+  while read -r src dst mode; do
+    case "$src" in ''|'#'*) continue ;; esac
+    mode="${mode:-644}"
+    [ -f "$srcdir/$src" ] || { echo "missing file: $srcdir/$src" >&2; exit 1; }
+    install -d -m 0755 "$stage/$(dirname "$dst")"
+    install -m "$mode" "$srcdir/$src" "$stage/$dst"
+  done < "$srcdir/debian/install"
+
+  # copyright + changelog
+  install -d -m 0755 "$stage/usr/share/doc/$pkg"
+  install -m 0644 "$srcdir/debian/copyright" "$stage/usr/share/doc/$pkg/copyright"
+  gzip -9n -c "$srcdir/debian/changelog" > "$stage/usr/share/doc/$pkg/changelog.Debian.gz"
+  chmod 0644 "$stage/usr/share/doc/$pkg/changelog.Debian.gz"
+
+  # md5sums (without DEBIAN/)
+  ( cd "$stage" && find . -path ./DEBIAN -prune -o -type f -print | sed 's|^\./||' | sort \
+      | xargs -r md5sum > DEBIAN/md5sums )
+  chmod 0644 "$stage/DEBIAN/md5sums"
+
+  # control: add Version + Installed-Size
+  installed_size="$(du -sk --exclude=DEBIAN "$stage" | awk '{print $1}')"
+  {
+    awk -v v="$ver" 'NR==1 { print; print "Version: " v; next } { print }' "$srcdir/debian/control"
+    printf 'Installed-Size: %s\n' "$installed_size"
+  } > "$stage/DEBIAN/control"
+  chmod 0644 "$stage/DEBIAN/control"
+
+  outdir="$POOL/main/${pkg:0:1}/$pkg"
+  mkdir -p "$outdir"
+  chmod 0755 "$POOL" "$POOL/main" "$POOL/main/${pkg:0:1}" "$outdir"
+  outfile="$outdir/${pkg}_${ver}_${arch}.deb"
+  rm -f -- "$outfile"
+  dpkg-deb --root-owner-group -Zxz --build "$stage" "$outfile" >/dev/null
+  log "built: ${outfile#"$ROOT"/}"
+  sha256sum "$outfile" | sed "s|$ROOT/||"
+  rm -rf "$stage"
+  trap - EXIT
+done

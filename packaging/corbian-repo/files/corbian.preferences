@@ -1,0 +1,19 @@
+# SPDX-License-Identifier: LicenseRef-CPUL-1.0
+# CorBian APT-Praeferenzen
+#
+# 1) Packages from the CorBian repository are preferred over other sources.
+Package: *
+Pin: release o=CorBian
+Pin-Priority: 900
+
+# 2) Kernel/boot packages come exclusively from CorBian.
+#    Same packages from foreign sources are blocked. Note: APT silently
+#    ignores "o!=CorBian" (empirically checked 2026-12-27),
+#    hence explicit origin stanzas; verified by apt/verify-repo.sh.
+Package: linux-image-* linux-headers-* linux-dtb-* linux-modules-* armbian-* armbian-config armbian-firmware
+Pin: release o=Debian
+Pin-Priority: -1
+
+Package: linux-image-* linux-headers-* linux-dtb-* linux-modules-* armbian-* armbian-config armbian-firmware
+Pin: release o=Armbian
+Pin-Priority: -1

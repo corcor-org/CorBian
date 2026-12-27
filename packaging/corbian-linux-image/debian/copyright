@@ -1,0 +1,20 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: CorBian Linux kernel package
+Source: https://github.com/corcor-org/CorBian
+
+Files: *
+Copyright: CorBian contributors and upstream kernel contributors
+License: GPL-2.0-only
+ On Debian systems the full text of the GNU General Public License version 2
+ can be found in /usr/share/common-licenses/GPL-2. Built kernel/modules are
+ derived from Linux (GPL-2.0-only with Linux syscall note), Armbian patches
+ and vendor components; see the CorBian licensing documentation.
+
+Files: debian/* files/*
+Copyright: 2026 CorBian Project <apt@corbian.corcor.org>
+License: CPUL-1.0
+ CorBian Personal Use License 1.0 (CPUL-1.0), SPDX LicenseRef-CPUL-1.0.
+ Free Personal Edition for individual natural persons for private,
+ non-commercial use only. Organizations and any commercial use require a
+ separate paid Professional Edition license; redistribution requires written
+ permission. Full license text: LICENSES/CPUL-1.0.txt.

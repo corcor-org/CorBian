@@ -1,0 +1,18 @@
+#!/bin/sh
+# SPDX-License-Identifier: LicenseRef-CPUL-1.0
+set -e
+. "${CORBIAN_TEST_ROOT:-}/usr/lib/corbian/dtb-boot-common.sh"
+
+KVER="@KVER@"
+case "$1" in
+configure)
+    corbian_hw_check
+    corbian_backup_file "dtb/sophgo/sg2000-milkv-duo-s.dtb"
+    corbian_install_boot_file "dtb/sophgo/sg2000-milkv-duo-s.dtb" \
+        "/boot/corbian/$KVER/dtb/sg2000-milkv-duo-s.dtb" 644
+    mkdir -p "${R}/var/lib/corbian"
+    printf 'dtb %s %s\n' "$KVER" "@VERSION@" > "${R}/var/lib/corbian/active-dtb"
+    sync
+    ;;
+esac
+exit 0

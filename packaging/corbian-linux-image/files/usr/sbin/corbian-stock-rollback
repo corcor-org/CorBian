@@ -1,0 +1,36 @@
+#!/bin/sh
+# SPDX-License-Identifier: LicenseRef-CPUL-1.0
+# CorBian: restore replaced stock boot files from /boot/corbian-stock-backup/stock-original.
+# Restores the backed-up kernel image and base DTB; see docs/RECOVERY.md.
+set -e
+. "${CORBIAN_TEST_ROOT:-}/usr/lib/corbian/boot-common.sh"
+
+if [ "${1:-}" = "--list" ]; then
+    if [ -f "${R}${CORBIAN_BOOT_BACKUP}/MANIFEST" ]; then
+        cat "${R}${CORBIAN_BOOT_BACKUP}/MANIFEST"
+    else
+        echo "no stock backup present"
+    fi
+    exit 0
+fi
+
+[ -f "${R}${CORBIAN_BOOT_BACKUP}/MANIFEST" ] || { echo "no stock backup present" >&2; exit 1; }
+[ "$(id -u)" = "0" ] || [ -n "$R" ] || { echo "must run as root" >&2; exit 1; }
+awk '{print $2}' "${R}${CORBIAN_BOOT_BACKUP}/MANIFEST" | sed 's|^/boot/||' | sort -u | while IFS= read -r rel; do
+    [ -n "$rel" ] || continue
+    corbian_restore_file "$rel"
+done
+prev_file="${R}/var/lib/corbian/modules-prev-$CORBIAN_KVER"
+if [ -f "$prev_file" ]; then
+    prev="$(cat "$prev_file")"
+    cur="${R}/lib/modules/$CORBIAN_KVER"
+    if [ -d "$prev" ]; then
+        rm -rf "$cur.corbian-rollback-old"
+        [ -d "$cur" ] && mv "$cur" "$cur.corbian-rollback-old"
+        mv "$prev" "$cur"
+        corbian_log "vorheriges Modulverzeichnis restored: $cur"
+    fi
+    rm -f "$prev_file"
+fi
+sync
+echo "Stock files restored. Please verify and reboot manually."

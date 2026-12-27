@@ -1,0 +1,25 @@
+CorBian - Debian environment for the Milk-V Duo S
+Copyright (c) 2026 CorBian Project <apt@corbian.corcor.org>. All rights reserved.
+
+Original CorBian works are licensed under the CorBian Personal Use License 1.0
+(CPUL-1.0): free Personal Edition for individual natural persons for private,
+non-commercial purposes only. Organizations (including companies, associations
+/Vereine whether non-profit or not, foundations, schools, universities, public
+authorities, municipalities) and any commercial use require a separate paid
+Professional Edition license; resale or re-publication without prior written
+permission is prohibited. This is a source-available license, not an OSI
+open-source license.
+
+This repository contains or references components from:
+- Linux kernel (GPL-2.0-only with Linux syscall note)
+- Armbian build framework/patches (GPL-2.0)
+- U-Boot (GPL-2.0-or-later), OpenSBI (BSD-2-Clause), Sophgo FSBL/FIP (vendor terms)
+- AIC8800 drivers/firmware, Cvitek TPU driver (GPL-2.0-or-later) and firmware
+  (respective upstream/vendor terms)
+- Debian packages (respective DFSG licenses)
+
+Kernel patches and kernel configuration derived from Linux remain GPL-2.0-only.
+See docs/LICENSES.md and the licensing documentation for origin, commit and compliance status.
+
+"Armbian", "Milk-V", "Sophgo" and other names are marks of their owners; use
+of these names is descriptive only and does not imply endorsement.

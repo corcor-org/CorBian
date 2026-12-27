@@ -1,0 +1,2 @@
+# Source (relative to packaging/corbian-keyring) | Target in package | Mode
+corbian-archive-keyring.gpg usr/share/keyrings/corbian-archive-keyring.gpg 644

@@ -1,0 +1,4 @@
+# Source (relative to packaging/corbian-repo) | Target in package | Mode
+files/corbian.sources etc/apt/sources.list.d/corbian.sources 644
+files/corbian.preferences etc/apt/preferences.d/corbian 644
+files/corbian-update usr/bin/corbian-update 755

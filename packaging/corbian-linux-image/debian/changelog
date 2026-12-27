@@ -1,0 +1,5 @@
+corbian-linux-image (1.0.0~exp1) unstable; urgency=medium
+
+  * First experimental XTheadVector test package (7.3.10-corevo-xtheadvector-exp).
+
+ -- CorBian Maintainers <apt@corbian.corcor.org>  Sun, 27 Dec 2026 12:00:00 +0000

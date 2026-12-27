@@ -1,0 +1,20 @@
+#!/bin/sh
+# SPDX-License-Identifier: LicenseRef-CPUL-1.0
+set -e
+. "${CORBIAN_TEST_ROOT:-}/usr/lib/corbian/boot-common.sh"
+
+KVER="@KVER@"
+case "$1" in
+install|upgrade)
+    d="${R}/lib/modules/$KVER"
+    if [ -d "$d" ] && [ ! -f "${R}/var/lib/dpkg/info/@PKG@.list" ]; then
+        ts="$(date -u +%Y%m%dT%H%M%SZ)"
+        prev="$d.corbian-prev-$ts"
+        corbian_log "existing module directory is preserved: $prev"
+        mv "$d" "$prev"
+        mkdir -p "${R}/var/lib/corbian"
+        printf '%s\n' "$prev" > "${R}/var/lib/corbian/modules-prev-$KVER"
+    fi
+    ;;
+esac
+exit 0

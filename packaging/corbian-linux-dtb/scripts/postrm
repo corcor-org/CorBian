@@ -1,0 +1,13 @@
+#!/bin/sh
+# SPDX-License-Identifier: LicenseRef-CPUL-1.0
+set -e
+. "${CORBIAN_TEST_ROOT:-}/usr/lib/corbian/dtb-boot-common.sh"
+
+case "$1" in
+remove|purge)
+    corbian_restore_file "dtb/sophgo/sg2000-milkv-duo-s.dtb"
+    rm -f "${R}/var/lib/corbian/active-dtb"
+    sync
+    ;;
+esac
+exit 0

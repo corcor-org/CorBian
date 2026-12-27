@@ -1,0 +1,9 @@
+# SPDX-License-Identifier: LicenseRef-CPUL-1.0
+# CorBian APT-Repository (Milk-V Duo S, riscv64)
+# Signed metadata only; key from corbian-keyring.
+Types: deb
+URIs: https://corbian.corcor.org/apt/
+Suites: trixie
+Components: main
+Architectures: riscv64
+Signed-By: /usr/share/keyrings/corbian-archive-keyring.gpg

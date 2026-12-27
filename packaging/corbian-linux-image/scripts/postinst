@@ -1,0 +1,24 @@
+#!/bin/sh
+# SPDX-License-Identifier: LicenseRef-CPUL-1.0
+set -e
+. "${CORBIAN_TEST_ROOT:-}/usr/lib/corbian/boot-common.sh"
+
+KVER="@KVER@"
+case "$1" in
+configure)
+    corbian_hw_check
+    # Current step: manage the kernel image and base DTB paths only.
+    corbian_backup_file "Image"
+    corbian_install_boot_file "Image" "/boot/corbian/$KVER/Image" 644
+    corbian_secure_modules "$KVER"
+    if [ -z "$R" ]; then
+        depmod -a "$KVER"
+    elif [ "${CORBIAN_RUN_DEPMOD:-0}" = "1" ]; then
+        depmod -b "${R:-/}" -a "$KVER"
+    fi
+    mkdir -p "${R}/var/lib/corbian"
+    printf 'image %s %s\n' "$KVER" "@VERSION@" > "${R}/var/lib/corbian/active-image"
+    sync
+    ;;
+esac
+exit 0

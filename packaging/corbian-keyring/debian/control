@@ -1,0 +1,11 @@
+Package: corbian-keyring
+Architecture: all
+Maintainer: CorBian Maintainers <apt@corbian.corcor.org>
+Section: misc
+Priority: optional
+Depends: gpgv
+Multi-Arch: foreign
+Description: GnuPG archive key for the CorBian APT repository
+ Contains the public signing key of the CorBian APT repository for the
+ Milk-V Duo S (riscv64), installed to
+ /usr/share/keyrings/corbian-archive-keyring.gpg.

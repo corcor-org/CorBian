@@ -1,0 +1,205 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: LicenseRef-CPUL-1.0
+# corbian-update - update helper for CorBian (Milk-V Duo S, riscv64)
+#
+# Phase 1: signature check (InRelease), update package lists,
+# show available CorBian updates, upgrade with pre-update backup.
+# Health check/rollback are part of Phase 3 (board test).
+set -euo pipefail
+
+PROG="${0##*/}"
+VERSION="0.1.0"
+REPO_URL="https://corbian.corcor.org/apt"
+SUITE="trixie"
+KEYRING="/usr/share/keyrings/corbian-archive-keyring.gpg"
+BACKUP_ROOT="/var/backups/corbian"
+LOG_FILE="/var/log/corbian-update.log"
+ASSUME_YES=0
+BACKUP_DIR=""
+CORBIAN_UPGRADES=()
+
+die() { printf '%s: error: %s\n' "$PROG" "$*" >&2; exit 1; }
+say() { printf '%s: %s\n' "$PROG" "$*"; }
+log() {
+  [ -L "$LOG_FILE" ] && return 0
+  printf '%s %s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$*" >>"$LOG_FILE" 2>/dev/null || true
+}
+need_root() { [ "$(id -u)" -eq 0 ] || die "please run as root"; }
+require_cmd() { command -v "$1" >/dev/null 2>&1 || die "required tool missing: $1"; }
+
+usage() {
+  cat <<'EOF'
+Verwendung: corbian-update <Befehl> [Optionen]
+
+Befehle:
+  check      verify repo metadata signature, update package lists
+             and show available CorBian updates (default)
+  update     update package lists only (apt-get update)
+  upgrade    Pre-Update-Backup (/boot, /lib/modules, dpkg-Status), danach
+             upgrade installed packages from the CorBian repo
+  version    show version and configuration
+
+Optionen:
+  --yes      skip confirmation prompt on upgrade
+  -h, --help show this help
+EOF
+}
+
+verify_inrelease() {
+  require_cmd curl
+  require_cmd gpgv
+  [ -r "$KEYRING" ] || die "keyring not readable: $KEYRING (is package corbian-keyring installed?)"
+  local tmp rc=0
+  tmp="$(mktemp -d)" || die "cannot create temp directory"
+  if ! curl -fsSL --proto '=https' --max-time 30 -o "$tmp/InRelease" \
+      "$REPO_URL/dists/$SUITE/InRelease"; then
+    rc=1
+  elif ! gpgv --keyring "$KEYRING" "$tmp/InRelease" >/dev/null 2>"$tmp/gpgv.err"; then
+    cat "$tmp/gpgv.err" >&2
+    rc=1
+  fi
+  rm -rf "$tmp"
+  [ "$rc" -eq 0 ] || die "InRelease signature verification failed ($REPO_URL, Suite $SUITE)"
+  say "signature OK: InRelease (Suite $SUITE)"
+}
+
+cmd_update() {
+  need_root
+  require_cmd apt-get
+  say "updating package lists ..."
+  apt-get update
+  log "apt-get update ok"
+}
+
+# Check whether a package candidate comes from the CorBian repo.
+is_corbian_candidate() {
+  local pkg="$1" out
+  out="$(LC_ALL=C apt-cache policy "$pkg" 2>/dev/null)" || return 1
+  [ -n "$out" ] || return 1
+  printf '%s\n' "$out" | awk -v host="corbian.corcor.org" '
+    /^  Candidate:/ { cand=$2; seen_cand=1; next }
+    /^  Version table:/ { section=1; next }
+    section && $1 == cand { matched=1; next }
+    matched && NF == 2 && $1 != cand { matched=0 }
+    matched && index($0, host) > 0 { ok=1 }
+    END { if (!seen_cand || !section) exit 2; exit !ok }
+  '
+}
+
+collect_corbian_upgrades() {
+  CORBIAN_UPGRADES=()
+  local raw line p
+  local -a all=() parts=()
+  if ! raw="$(LC_ALL=C apt-get -s upgrade 2>/dev/null)"; then
+    die "apt-get -s upgrade failed"
+  fi
+  while IFS= read -r line; do
+    case "$line" in
+      Inst\ *)
+        read -r -a parts <<< "$line"
+        [ "${#parts[@]}" -ge 2 ] && all+=("${parts[1]}")
+        ;;
+    esac
+  done <<< "$raw"
+  for p in "${all[@]}"; do
+    if is_corbian_candidate "$p"; then
+      CORBIAN_UPGRADES+=("$p")
+    fi
+  done
+}
+
+cmd_check() {
+  need_root
+  verify_inrelease
+  cmd_update
+  collect_corbian_upgrades
+  if [ "${#CORBIAN_UPGRADES[@]}" -eq 0 ]; then
+    say "No CorBian updates available."
+  else
+    say "Available CorBian updates (${#CORBIAN_UPGRADES[@]}):"
+    printf '  %s\n' "${CORBIAN_UPGRADES[@]}"
+  fi
+}
+
+pre_update_backup() {
+  local ts dir d
+  ts="$(date -u +%Y%m%dT%H%M%SZ)"
+  dir="$BACKUP_ROOT/$ts"
+  install -d -m 0755 "$BACKUP_ROOT" "$dir"
+  say "Pre-Update-Backup: $dir"
+  for d in boot lib/modules; do
+    if [ -d "/$d" ]; then
+      tar -C / -czf "$dir/${d//\//-}.tar.gz" "$d" || die "backup of /$d failed"
+    fi
+  done
+  cp -a /var/lib/dpkg/status "$dir/dpkg-status" || die "backup of dpkg status failed"
+  if [ -f /var/lib/dpkg/extended_states ]; then
+    cp -a /var/lib/dpkg/extended_states "$dir/dpkg-extended_states"
+  fi
+  uname -r > "$dir/kernel-release.txt"
+  BACKUP_DIR="$dir"
+}
+
+cmd_upgrade() {
+  need_root
+  verify_inrelease
+  cmd_update
+  collect_corbian_upgrades
+  if [ "${#CORBIAN_UPGRADES[@]}" -eq 0 ]; then
+    say "No CorBian updates available."
+    return 0
+  fi
+  say "The following CorBian packages will be upgraded:"
+  printf '  %s\n' "${CORBIAN_UPGRADES[@]}"
+  if [ "$ASSUME_YES" -ne 1 ]; then
+    local answer=""
+    read -r -p "Run upgrade with pre-update backup? [y/N] " answer || true
+    case "$answer" in
+      j|J|y|Y|ja|Ja|yes|YES) ;;
+      *) say "Abgebrochen."; return 0 ;;
+    esac
+  fi
+  pre_update_backup
+  log "pre-update backup: $BACKUP_DIR; upgrading: ${CORBIAN_UPGRADES[*]}"
+  apt-get install --only-upgrade -y "${CORBIAN_UPGRADES[@]}"
+  sync
+  say "Upgrade complete. Backup: $BACKUP_DIR"
+  say "Note: health check and rollback follow in Phase 3 (board test after CorBian backup)."
+  if [ -f /var/run/reboot-required ]; then
+    say "Reboot required (kernel/module update) - only after health check/approval."
+  fi
+}
+
+cmd_version() {
+  printf '%s %s\n' "$PROG" "$VERSION"
+  if [ -r /etc/apt/sources.list.d/corbian.sources ]; then
+    printf 'Source: /etc/apt/sources.list.d/corbian.sources (active)\n'
+  else
+    printf 'Source: /etc/apt/sources.list.d/corbian.sources (missing)\n'
+  fi
+  printf 'Repo: %s (Suite %s)\n' "$REPO_URL" "$SUITE"
+}
+
+main() {
+  local cmd=""
+  while [ "$#" -gt 0 ]; do
+    case "$1" in
+      check|update|upgrade|version)
+        [ -z "$cmd" ] || die "multiple commands specified"
+        cmd="$1"; shift ;;
+      --yes|-y) ASSUME_YES=1; shift ;;
+      -h|--help) usage; exit 0 ;;
+      *) die "unknown option: $1 (see --help)" ;;
+    esac
+  done
+  case "${cmd:-check}" in
+    check) cmd_check ;;
+    update) cmd_update ;;
+    upgrade) cmd_upgrade ;;
+    version) cmd_version ;;
+  esac
+}
+
+if [ "${BASH_SOURCE[0]}" = "$0" ]; then
+  main "$@"
+fi

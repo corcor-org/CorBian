@@ -1,0 +1,12 @@
+artifacts/
+build/
+*.deb
+*.ddeb
+*.changes
+*.buildinfo
+*.zst
+__pycache__/
+*.pyc
+apt/pool/
+apt/repo/
+development/

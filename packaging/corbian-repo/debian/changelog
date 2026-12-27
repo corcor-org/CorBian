@@ -1,0 +1,6 @@
+corbian-repo (0.1.0) trixie; urgency=medium
+
+  * Initial release: APT source (deb822, signed-by), APT pin preferences for
+    CorBian and corbian-update helper.
+
+ -- CorBian Maintainers <apt@corbian.corcor.org>  Sun, 27 Dec 2026 13:30:00 +0000

@@ -1,0 +1,6 @@
+corbian-keyring (0.1.0) trixie; urgency=medium
+
+  * Initial release: public CorBian APT archive keyring
+    (fingerprint 5ACB75AB65C257A0CBF7B8716DF9DA8B6C860E7F).
+
+ -- CorBian Maintainers <apt@corbian.corcor.org>  Sun, 27 Dec 2026 13:30:00 +0000

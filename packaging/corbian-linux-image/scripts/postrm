@@ -1,0 +1,26 @@
+#!/bin/sh
+# SPDX-License-Identifier: LicenseRef-CPUL-1.0
+set -e
+. "${CORBIAN_TEST_ROOT:-}/usr/lib/corbian/boot-common.sh"
+
+KVER="@KVER@"
+case "$1" in
+remove|purge)
+    corbian_restore_file "Image"
+    prev_file="${R}/var/lib/corbian/modules-prev-$KVER"
+    if [ -f "$prev_file" ]; then
+        prev="$(cat "$prev_file")"
+        cur="${R}/lib/modules/$KVER"
+        if [ -d "$prev" ]; then
+            corbian_log "stelle previous module directory restored: $prev"
+            rm -rf "$cur.corbian-removed"
+            [ -d "$cur" ] && mv "$cur" "$cur.corbian-removed"
+            mv "$prev" "$cur"
+        fi
+        rm -f "$prev_file"
+    fi
+    rm -f "${R}/var/lib/corbian/active-image"
+    sync
+    ;;
+esac
+exit 0

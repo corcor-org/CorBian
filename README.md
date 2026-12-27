@@ -1,0 +1,69 @@
+# CorBian
+
+**A dedicated Debian environment for the Milk-V Duo S.**
+
+CorBian is a Debian 13 (Trixie) environment specifically designed for the
+Milk-V Duo S and its Sophgo SG2000 RISC-V architecture.
+
+CorBian combines the standard Debian ecosystem with dedicated hardware support,
+maintained system packages and an independent, signed APT repository.
+
+## Features
+- Native Debian 13 Trixie userland
+- RISC-V 64-bit architecture
+- Milk-V Duo S hardware support
+- C906H and C906L support
+- Inter-core mailbox communication
+- Integrated TPU support
+- WLAN and Bluetooth support
+- Dedicated kernel and device tree packages
+- Signed APT repository
+- Controlled system updates and rollback mechanisms
+- Reproducible package builds
+
+Feature status varies by component. See `docs/HARDWARE-MATRIX.md` for
+validated, experimental and planned functionality. Experimental features are
+not part of the stable feature set.
+
+## Philosophy
+CorBian follows a Debian-first approach.
+
+Standard software is provided by Debian, while CorBian maintains the
+hardware-specific components required for the Milk-V Duo S.
+
+CorBian is designed as a lightweight, independent system foundation without
+preinstalled end-user applications or application-specific services.
+
+## Supported hardware
+| Component | Specification |
+|---|---|
+| Platform | Milk-V Duo S |
+| SoC | Sophgo SG2000 |
+| CPU | T-Head C906H / C906L |
+| Architecture | RISC-V 64-bit |
+| Base distribution | Debian 13 Trixie |
+
+## Package repository
+`https://corbian.corcor.org/apt/`
+
+## Documentation
+- [Architecture](docs/ARCHITECTURE.md)
+- [Installation](docs/INSTALLATION.md)
+- [Hardware support](docs/HARDWARE-MATRIX.md)
+- [Update policy](docs/UPDATE-POLICY.md)
+- [Recovery](docs/RECOVERY.md)
+- [Security](docs/SECURITY.md)
+- [Roadmap](docs/ROADMAP.md)
+- [Licensing](docs/LICENSES.md)
+
+## Licensing
+Original CorBian components covered by the CorBian Personal Use License 1.0
+(CPUL-1.0) are available under a dual licensing model.
+
+- **Personal Edition:** Free for private, non-commercial use by individuals.
+- **Professional Edition:** Separate licensing required for commercial and
+  organizational use of CPUL-covered components.
+
+Debian, Linux and other third-party components retain their respective original
+licenses. For detailed licensing information, see [LICENSE](LICENSE) and
+[NOTICE](NOTICE).
