@@ -10,6 +10,11 @@ Professional Edition license; resale or re-publication without prior written
 permission is prohibited. This is a source-available license, not an OSI
 open-source license.
 
+The original CorBian mailbox kernel module (kernel/mailbox/,
+cvitek_rtos_cmdqu) is licensed under GPL-2.0-only for Linux kernel
+compatibility. Kernel patches and kernel configuration derived from Linux
+remain GPL-2.0-only.
+
 This repository contains or references components from:
 - Linux kernel (GPL-2.0-only with Linux syscall note)
 - Armbian build framework/patches (GPL-2.0)
@@ -18,11 +23,10 @@ This repository contains or references components from:
   (respective upstream/vendor terms)
 - Debian packages (respective DFSG licenses)
 
-Kernel patches and kernel configuration derived from Linux remain GPL-2.0-only.
-See docs/LICENSES.md and the licensing documentation for origin, commit and compliance status.
+See docs/LICENSES.md and the licensing documentation for origin, commit and
+compliance status.
 
 The CorBian name and logo are brand assets of the project owner; see assets/branding/README.md for permitted use.
-
 
 "Armbian", "Milk-V", "Sophgo" and other names are marks of their owners; use
 of these names is descriptive only and does not imply endorsement.

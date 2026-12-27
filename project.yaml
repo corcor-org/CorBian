@@ -7,7 +7,7 @@ git:
   provider: github
   remote: https://github.com/corcor-org/CorBian.git
   branch: main
-  private: true
+  private: false
 isolation:
   project_root: CorBian
   allow_cross_project_writes: false

@@ -53,6 +53,9 @@ preinstalled end-user applications or application-specific services.
 ## Package repository
 `https://corbian.corcor.org/apt/`
 
+## Project website
+`https://corbian.corcor.org/` - project overview, hardware status and news.
+
 ## Documentation
 - [Architecture](docs/ARCHITECTURE.md)
 - [Installation](docs/INSTALLATION.md)
@@ -71,6 +74,8 @@ Original CorBian components covered by the CorBian Personal Use License 1.0
 - **Professional Edition:** Separate licensing required for commercial and
   organizational use of CPUL-covered components.
 
-Debian, Linux and other third-party components retain their respective original
-licenses. For detailed licensing information, see [LICENSE](LICENSE) and
-[NOTICE](NOTICE).
+The original CorBian mailbox kernel module (`kernel/mailbox/`) and the kernel
+patches and configuration are licensed under GPL-2.0-only for Linux kernel
+compatibility. Debian, Linux and other third-party components retain their
+respective original licenses. For detailed licensing information, see
+[LICENSE](LICENSE), [NOTICE](NOTICE) and [docs/LICENSES.md](docs/LICENSES.md).

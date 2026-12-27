@@ -4,9 +4,9 @@ Dual licensing (unless a file states otherwise):
 
 1. Original CorBian works - CorBian Personal Use License 1.0 (CPUL-1.0)
    SPDX-License-Identifier: LicenseRef-CPUL-1.0
-   All original CorBian scripts, packaging, build and board tools,
-   documentation, configuration and the original CorBian mailbox driver
-   (cvitek_rtos_cmdqu) are licensed under CPUL-1.0.
+   Original CorBian scripts, packaging, build and board tools,
+   documentation, configuration and other original components are licensed
+   under CPUL-1.0, except where a file states another license.
    Personal Edition: free for individual natural persons for private and
    non-commercial purposes, including private hobby projects and private
    modifications. Any use by or on behalf of organizations (companies,
@@ -16,16 +16,16 @@ Dual licensing (unless a file states otherwise):
    re-publication without prior written permission is prohibited.
    Full license text: LICENSES/CPUL-1.0.txt
 
-2. Kernel patches and kernel configuration
+2. Kernel-related components
    Patches and configuration applied to the Linux kernel are derived from
    Linux (GPL-2.0-only, with the Linux syscall note where applicable) and
-   remain under GPL-2.0-only. See LICENSES/GPL-2.0 and
+   remain under GPL-2.0-only. The original CorBian mailbox kernel module
+   (kernel/mailbox/, cvitek_rtos_cmdqu) is licensed under GPL-2.0-only for
+   Linux kernel compatibility. See LICENSES/GPL-2.0 and
    LICENSES/Linux-syscall-note.
 
 3. Third-party components
    Imported or referenced components keep their original licenses; see
    docs/LICENSES.md, NOTICE and LICENSES/.
 
-This source-available license is not an OSI open-source license. The
-repository is private and has not been published. Before any publication the
-license terms should be reviewed by legal counsel.
+This source-available license is not an OSI open-source license.

@@ -1,5 +1,5 @@
-/* SPDX-License-Identifier: LicenseRef-CPUL-1.0 */
-/* Copyright (c) 2026 CorBian contributors. All rights reserved. Original CorBian implementation under CPUL-1.0; private Personal Edition only for natural persons. */
+/* SPDX-License-Identifier: GPL-2.0-only */
+/* Copyright (c) 2026 CorBian contributors. Original CorBian implementation; GPL-2.0-only. */
 #ifndef CORBIAN_CVI_SPINLOCK_H
 #define CORBIAN_CVI_SPINLOCK_H
 #include <linux/io.h>

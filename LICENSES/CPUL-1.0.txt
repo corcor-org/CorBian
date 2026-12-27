@@ -4,15 +4,15 @@ SPDX-License-Identifier: LicenseRef-CPUL-1.0
 Copyright (c) 2026 CorBian Project <apt@corbian.corcor.org>. All rights reserved.
 
 This license is a source-available license for original CorBian works. It is
-not an Open Source Initiative approved license. Before any public release the
-license terms and their compatibility with included components must be reviewed
-by legal counsel.
+not an Open Source Initiative approved license. Third-party and GPL components
+remain under their respective licenses; see Section 5.
 
 1. Definitions
 "Licensor" means the copyright holder(s) of the Software.
 "Software" means the original CorBian works made available under this license
-(including scripts, packaging, tools, documentation, configuration and the
-original CorBian mailbox driver).
+(including scripts, packaging, tools, documentation and configuration, but
+excluding components stated to be under another license such as the
+GPL-2.0-only mailbox kernel module).
 "Personal Use" means use by an individual natural person solely for that
 person's own private, non-commercial purposes, including personal hobby
 projects and private modifications of the source code, without any commercial

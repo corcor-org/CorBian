@@ -28,8 +28,7 @@
 ## Mailbox driver (`kernel/mailbox/`)
 Original CorBian implementation of the `cvitek_rtos_cmdqu` mailbox driver
 (`cvitek_rtos_cmdqu_main.c`, `cvi_spinlock.c/.h`, `rtos_cmdqu.h`,
-`Makefile`, `dkms.conf`), licensed under
-LicenseRef-CPUL-1.0 (`MODULE_LICENSE("Proprietary")`). It contains no
-vendor driver code. As a Linux kernel module, it is intended for private and
-non-commercial use; obtain legal review before any distribution to third
-parties. No GPL license is offered for this original implementation.
+`Makefile`, `dkms.conf`), licensed under GPL-2.0-only
+(`SPDX-License-Identifier: GPL-2.0-only`, `MODULE_LICENSE("GPL")`) for Linux
+kernel compatibility. It contains no vendor driver code. GPL-2.0 license
+text: `LICENSES/GPL-2.0`.

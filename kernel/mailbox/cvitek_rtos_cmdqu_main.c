@@ -1,11 +1,9 @@
-// SPDX-License-Identifier: LicenseRef-CPUL-1.0
+// SPDX-License-Identifier: GPL-2.0-only
 /*
- * Copyright (c) 2026 CorBian contributors. All rights reserved.
- * Original CorBian implementation under CPUL-1.0: free Personal Edition
- * only for natural persons for private non-commercial use; organizations
- * (incl. associations) and commercial use require a Professional Edition
- * license; redistribution requires written permission. See LICENSE and
- * LICENSES/CPUL-1.0.txt.
+ * Copyright (c) 2026 CorBian contributors.
+ * Original CorBian implementation of the SG2000 C906L command queue
+ * mailbox driver, licensed under GPL-2.0-only for Linux kernel
+ * compatibility. See LICENSES/GPL-2.0.
  */
 /* SG2000 C906L system messages. No CPU reset, firmware load or SEC_SYS access. */
 #include <linux/completion.h>
@@ -281,4 +279,4 @@ static struct platform_driver cmd_driver = {
 };
 module_platform_driver(cmd_driver);
 MODULE_DESCRIPTION("SG2000 C906L system command queue");
-MODULE_LICENSE("Proprietary");
+MODULE_LICENSE("GPL");

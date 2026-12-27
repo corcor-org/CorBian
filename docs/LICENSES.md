@@ -1,12 +1,12 @@
 # CorBian - Licensing Overview
 
-CorBian uses a mixed licensing model. The CorBian Personal Use License 1.0 (CPUL-1.0) is a
-source-available license, not an Open Source Initiative approved license.
+CorBian uses a mixed licensing model. The CorBian Personal Use License 1.0
+(CPUL-1.0) is a source-available license, not an Open Source Initiative
+approved license.
 
 ## CorBian original works
-CorBian-original scripts, packaging, tools, documentation, configuration and
-the original mailbox driver (`cvitek_rtos_cmdqu`) are licensed under the
-**CorBian Personal Use License 1.0 (CPUL-1.0)**,
+CorBian-original scripts, packaging, tools, documentation and configuration
+are licensed under the **CorBian Personal Use License 1.0 (CPUL-1.0)**,
 `SPDX-License-Identifier: LicenseRef-CPUL-1.0`.
 
 - **Personal Edition (free):** individual natural persons only, for private and
@@ -21,20 +21,22 @@ the original mailbox driver (`cvitek_rtos_cmdqu`) are licensed under the
 
 Full text: `LICENSES/CPUL-1.0.txt`.
 
-## GPL and third-party components
+## GPL and kernel-related components
 - Linux kernel patches and kernel configuration derived from Linux remain
   **GPL-2.0-only** (with the Linux syscall note where applicable).
+- The original CorBian mailbox kernel module (`kernel/mailbox/`,
+  `cvitek_rtos_cmdqu`) contains no vendor driver code and is licensed
+  **GPL-2.0-only** for Linux kernel compatibility
+  (`SPDX-License-Identifier: GPL-2.0-only`, `MODULE_LICENSE("GPL")`).
 - The TPU driver (`cv181x_tpu`) is derived from the Cvitek vendor driver and is
   licensed **GPL-2.0-or-later**.
+
+## Third-party components
 - U-Boot (GPL-2.0-or-later), OpenSBI (BSD-2-Clause), other vendor components
   and Debian packages retain their original licenses.
-
-The CPUL-1.0 applies only to CorBian-original works and does not restrict
-rights granted under GPL or other third-party licenses.
-
-## Notes
-- The original mailbox driver is a Linux kernel module distributed as part of
-  the original CorBian components; its licensing follows CPUL-1.0.
 - Vendor firmware components retain their respective vendor licenses.
+
+The CPUL-1.0 applies only to original CorBian works not otherwise licensed and
+does not restrict rights granted under GPL or other third-party licenses.
 
 See `LICENSE`, `NOTICE` and `LICENSES/`.

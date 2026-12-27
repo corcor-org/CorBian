@@ -1,11 +1,9 @@
-// SPDX-License-Identifier: LicenseRef-CPUL-1.0
+// SPDX-License-Identifier: GPL-2.0-only
 /*
- * Copyright (c) 2026 CorBian contributors. All rights reserved.
- * Original CorBian implementation under CPUL-1.0: free Personal Edition
- * only for natural persons for private non-commercial use; organizations
- * (incl. associations) and commercial use require a Professional Edition
- * license; redistribution requires written permission. See LICENSE and
- * LICENSES/CPUL-1.0.txt.
+ * Copyright (c) 2026 CorBian contributors.
+ * Original CorBian implementation of the SG2000 spinlock helper,
+ * licensed under GPL-2.0-only for Linux kernel compatibility.
+ * See LICENSES/GPL-2.0.
  */
 #include <linux/delay.h>
 #include "cvi_spinlock.h"

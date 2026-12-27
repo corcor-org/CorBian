@@ -25,15 +25,16 @@ if git ls-files | grep -E '(^|/)\.env$|\.key$|\.pem$|signing-passphrase|\.gnupg'
   err "private key/environment files tracked"
 fi
 
-# 4. SPDX notice in CorBian shell/Python/C files
+# 4. SPDX notice in CorBian shell/Python/C/header files
 while IFS= read -r f; do
   case "$f" in
-    packaging/*/files/*|*/test-*|tests/*) [ -f "$f" ] || continue ;;
+    kernel/mailbox/*) expected='SPDX-License-Identifier: GPL-2.0-only' ;;
+    *) expected='SPDX-License-Identifier: LicenseRef-CPUL-1.0' ;;
   esac
-  if ! grep -q 'SPDX-License-Identifier: LicenseRef-CPUL-1.0' "$f"; then
-    err "missing/wrong SPDX notice: $f"
+  if ! grep -q "$expected" "$f"; then
+    err "missing/wrong SPDX notice: $f (expected $expected)"
   fi
-done < <(git ls-files '*.sh' '*.py' '*.c' 'packaging/corbian-repo/files/*')
+done < <(git ls-files '*.sh' '*.py' '*.c' '*.h' 'packaging/corbian-repo/files/*')
 
 if [ "$fail" -ne 0 ]; then
   echo "license-check: FAILED" >&2
