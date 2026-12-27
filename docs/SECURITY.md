@@ -17,11 +17,24 @@
 ## Package and kernel security
 - Kernel and module packages are installed from signed packages with
   root-owned files.
-- Kernel module signature enforcement is currently not enabled; this is
-  documented as a limitation.
-- Kernel security options use conservative defaults in the stable channel.
+- Kernel module signature enforcement is currently not enabled
+  (`CONFIG_MODULE_SIG` is not set); this is documented as a limitation.
+- The conservative default channel is implemented fail-closed in
+  `corbian-kernel-select`. The stable kernel package for that channel is not
+  yet published.
 - Experimental kernel features are opt-in and documented as experimental, not
-  as part of the stable feature set.
+  as part of the stable feature set. `XTheadVector` is only enabled with an
+  explicit profile selection and opt-in.
+
+## Updates, fallback and recovery limits
+- There is no automatic boot fallback and no automatic panic rollback.
+- `corbian-update` does not perform an automatic health check or automatic
+  rollback; an automatic health check and rollback are planned (phase 3).
+- Recovery relies on the stock baseline and the `corbian-stock-rollback`
+  script, which restores the stock kernel and base DTB.
+- Rollback requires SSH/network access or physical access to the device.
+- Bootloader, FIP, boot configuration and initramfs are not managed by CorBian
+  (see `docs/ROADMAP.md`).
 
 ## Reporting security issues
 Security reports can be sent to `apt@corbian.corcor.org`. Please do not disclose

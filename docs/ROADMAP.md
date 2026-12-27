@@ -15,13 +15,20 @@
 - Experimental XTheadVector kernel channel (opt-in, clearly marked).
 
 ## Installation and updates
-- Reproducible package builds and release artifacts.
+- Reproducible package builds and release artifacts. Status: only the base
+  packages (keyring, repository configuration, hardware detection) are
+  currently verified with two identical builds; kernel and DTB packages are
+  not yet verified. Release artifacts, manifest and `SHA256SUMS` are in
+  preparation.
 - Controlled update flow with pre-update backup, health checks and rollback.
+  Status: `corbian-update` performs a pre-update backup only; an automatic
+  health check and automatic rollback are planned (phase 3).
 - CorBian environment images for installation and recovery.
 
 ## Operations
 - CI checks for licensing, language and packaging.
-- Release evidence and source archives for GPL-covered components.
+- Release evidence and source archives for GPL-covered components (in
+  preparation; no source tarball is published yet).
 
 Roadmap items are plans, not commitments; current validated, experimental and
 planned status is listed in `docs/HARDWARE-MATRIX.md`.

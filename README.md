@@ -18,8 +18,28 @@ maintained system packages and an independent, signed APT repository.
 - Milk-V Duo S platform integration
 - Dedicated kernel and device tree packages
 - Signed APT repository
-- Controlled system updates and rollback mechanisms
-- Reproducible package builds
+- Controlled system updates with pre-update backup (`corbian-update`) and
+  restoration of the replaced stock boot files and modules
+  (`corbian-stock-rollback`)
+- Reproducible builds for the base packages (keyring, repository
+  configuration, hardware detection)
+
+Update scope is limited: `corbian-update` verifies the repository signature,
+creates a pre-update backup and runs the package upgrade, but it does not yet
+perform an automatic health check or rollback on failure. Those steps are
+planned (Phase 3). `corbian-stock-rollback` restores the stock kernel image and
+base device tree from a backup; it does not restore a previously installed
+CorBian kernel. Bootloader/FIP, boot configuration and initramfs are not
+managed by CorBian packages yet; see `docs/ROADMAP.md`.
+
+The only kernel and device tree packages currently published are the
+experimental test-channel packages `1.0.0~exp2`
+(`corbian-linux-image-7.3.10-corevo-xtheadvector-exp`,
+`corbian-linux-dtb-7.3.10-corevo-xtheadvector-exp`). A stable kernel/device
+tree package (`7.3.10-corevo`) is not built or published yet; the conservative
+default of `corbian-kernel-select` selects it and therefore currently has no
+installable package in the repository. See
+[docs/RELEASE-NOTES-0.2.0.md](docs/RELEASE-NOTES-0.2.0.md).
 
 Hardware functionality is rolled out in stages and tracked in
 `docs/HARDWARE-MATRIX.md`:

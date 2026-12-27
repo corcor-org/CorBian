@@ -23,8 +23,10 @@ This repository contains or references components from:
   (respective upstream/vendor terms)
 - Debian packages (respective DFSG licenses)
 
-See docs/LICENSES.md and the licensing documentation for origin, commit and
-compliance status.
+See docs/LICENSES.md and the licensing documentation for origin, commit,
+corresponding-source offer and compliance status. The legal status (including
+open review items and the no-third-party-transfer rule) is recorded in the
+"Legal status" section of that file.
 
 The CorBian name and logo are brand assets of the project owner; see assets/branding/README.md for permitted use.
 

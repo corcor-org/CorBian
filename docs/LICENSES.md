@@ -40,6 +40,29 @@ open-source licenses.
 - The TPU driver (`cv181x_tpu`) is derived from the Cvitek vendor driver and is
   licensed **GPL-2.0-or-later**.
 
+### Corresponding sources (GPL-2.0 components)
+The corresponding source for the GPL-covered CorBian components is available
+as follows:
+
+- Repository tree and the `v0.2.0` release tag (once tagged): Linux kernel
+  patches, kernel configuration and the mailbox module sources
+  (`kernel/mailbox/`).
+- The Linux 7.3.10 base plus the applied patches and configuration are provided
+  on request or through the repository; no separate prebuilt source tarball is
+  claimed to exist yet.
+
+## Legal status
+- CPUL-1.0 is a source-available license, not an OSI-approved open-source
+  license.
+- The following points are **not yet finally reviewed** and are tracked as open
+  legal review items: the CPUL-1.0 terms themselves, GPL compatibility of the
+  mailbox kernel module, vendor firmware and driver licenses, and the GPL
+  obligations (corresponding-source fulfillment).
+- This documentation is **not legal advice** and does not assert legal
+  certainty.
+- No release, distribution or transfer of CorBian artifacts to third parties
+  is made until the open review items are clarified.
+
 ## Third-party components
 - U-Boot (GPL-2.0-or-later), OpenSBI (BSD-2-Clause), other vendor components
   and Debian packages retain their original licenses.

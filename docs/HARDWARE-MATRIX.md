@@ -17,6 +17,14 @@ test-channel packages `1.0.0~exp2`, Image SHA256
 Verification result: **PASS=24 FAIL=0 SKIP=0**; full evidence in
 `evidence/2026-12-27-board-validation/`.
 
+Channel state: only the experimental XTheadVector test packages
+(`1.0.0~exp2`) exist. A stable `corbian-linux-image`/`corbian-linux-dtb`
+package for the 7.3.10-corevo default has not been built or published yet.
+CorBian packages carry the kernel image, base DTB, modules and tools only;
+bootloader/FIP, boot configuration and initramfs are not managed by CorBian
+(roadmap). Reproducibility was verified only for two identical builds of the
+base packages (keyring, repo, hw-detect), not for kernel/DTB packages.
+
 ## Summary
 | Component | Status | Notes |
 |---|---|---|
@@ -27,15 +35,15 @@ Verification result: **PASS=24 FAIL=0 SKIP=0**; full evidence in
 | Mailbox to C906L (CMDQU) | Verified | `cvitek_rtos_cmdqu` loaded, `/dev/cvi-rtos-cmdqu`; 1000/1000 `SYS_CMD_INFO_RTOS` round trips, 0 errors, avg 106 us, min 34.8 us, max 1207.5 us; no separate rpmsg/remoteproc nodes |
 | TPU (`cv181x_tpu`, `/dev/cvi-tpu0`) | Verified | Driver loaded and registers `/dev/cvi-tpu0`; `model_runner` executed a BF16 GEMM cvimodel (1.232 ms inclusive runtime overhead); full model zoo not tested |
 | WLAN / Bluetooth (AIC8800) | Verified (WLAN) | `aic8800_bsp`/`aic8800_fdrv` loaded, `wlan0` active, SSH over WLAN; Bluetooth not separately tested |
-| Storage (eMMC) | Supported | Boot partition and root filesystem managed by CorBian; boot and package upgrade validated |
+| Storage (eMMC) | Supported | Boot from eMMC works; installation, boot and package upgrade `1.0.0~exp1` to `1.0.0~exp2` of the experimental packages validated; rollback validated only in an isolated fake root, not on the board |
 | SD card | Supported | Standard Debian/Milk-V handling |
 | USB host/device | Planned / partially supported | USB device overlay in stock images |
 | zram / swap | Supported | Debian standard |
 | Watchdog | Experimental / to be evaluated | Behavior must be documented before use for recovery |
 | Thermal / PMIC / GPIO / I2C / SPI / UART | Partially supported | Kernel and device tree basis |
 | Audio / Ethernet | Planned | Availability depends on board variant |
-| Boot chain / recovery | Planned / Supported | Platform boot chain provides the baseline; CorBian bootloader/FIP, boot configuration and recovery packages are part of the roadmap |
-| XTheadVector kernel support | Verified (experimental channel) | Opt-in test-channel packages `1.0.0~exp2`; see details below; not part of the stable default |
+| Boot chain / recovery | Planned / Supported | Platform boot chain (BootROM, FIP, boot script, initramfs) is not managed by CorBian; CorBian bootloader/FIP, boot configuration and initramfs packages are on the roadmap. `corbian-stock-rollback` restores the stock image and base DTB only |
+| XTheadVector kernel support | Verified (experimental channel) | Opt-in test-channel packages `1.0.0~exp2`; see details below; not part of the stable default. The stable kernel/DTB package has not been built or published yet |
 | Hardware profile detection | Supported | Read-only, strict whitelist (`milkv-duos-sg2000-c906`); all other/incomplete data is `unsupported` (fail-closed) |
 
 ## XTheadVector test-channel details
@@ -74,17 +82,28 @@ of CorBian) disabled on the test board, boot time dropped from 9 min 21 s to
 ## Hardware support notes
 ### Working features
 - Debian Trixie userland, standard Debian packages and boot from eMMC.
-- Signed APT repository, package build, upgrade, backup and rollback logic.
+- Signed APT repository (`main` and `experimental` components), package
+  build, `corbian-update` signature check and pre-update backup, and the
+  `corbian-stock-rollback` stock baseline restore. Automatic health check and
+  rollback after upgrade are not implemented yet; package upgrade `1.0.0~exp1`
+  to `1.0.0~exp2` succeeded on the board, rollback was validated only in an
+  isolated fake root.
 - Hardware profile detection (`corbian-hw-detect`, strict whitelist
   `milkv-duos-sg2000-c906`) and fail-closed kernel channel selection.
-- Experimental CorBian kernel/DTB package installation, reboot and rollback
-  baseline; XTheadVector arithmetic, context preservation and performance.
+- Experimental CorBian kernel/DTB package installation and reboot; the
+  stock rollback baseline exists but package rollback is not board-validated;
+  XTheadVector arithmetic (8/8 `xt_regress` cases), context preservation (4/4)
+  and benchmark (32/32) results.
 - C906L CMDQU mailbox round trips; TPU runtime model execution; AIC8800 WLAN.
 
 ### Experimental or unvalidated features
 Experimental and planned components are not advertised as fully supported:
 - XTheadVector remains an opt-in experimental test channel (not the stable
   default), although its current package is hardware-verified on this board.
+  The stable kernel/DTB package (`7.3.10-corevo`) is not published yet, so the
+  default channel has no board-installable package at present.
+- Rollback has no board evidence (tested only in an isolated fake root); the
+  package upgrade from `1.0.0~exp1` to `1.0.0~exp2` succeeded on the board.
 - TPU validation covers driver registration and a small BF16 GEMM model via
   the vendor runtime; broad model-zoo and accuracy validation are not claimed.
 - Bluetooth on AIC8800, separate rpmsg/remoteproc interfaces, watchdog-based

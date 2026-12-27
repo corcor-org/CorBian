@@ -3,8 +3,10 @@
 ## Overview
 CorBian is a Debian 13 (trixie) environment tailored to the Milk-V Duo S. All
 standard software, libraries and tools come from Debian Trixie. The CorBian
-repository carries only Duo S-specific components: kernel, device tree, kernel
-modules, firmware, boot support and repository/update helpers.
+repository carries only Duo S-specific components: kernel image and module
+packages, base device tree packages, and repository/update/recovery helpers.
+Bootloader, FIP, boot configuration and initramfs are not part of CorBian
+packages; see Boot chain.
 
 CorBian contains no end-user applications or application-specific services.
 
@@ -13,13 +15,13 @@ CorBian contains no end-user applications or application-specific services.
 |---|---|
 | Debian Trixie userland | Base system, libraries and standard packages (pinned to a Debian snapshot) |
 | CorBian kernel packages | Versioned kernel image, configuration, System.map and modules |
-| CorBian device tree packages | Base device tree and overlays for the Milk-V Duo S |
-| Boot support | Boot configuration and controlled installation of kernel/DTB files |
-| Update tooling | `corbian-update` wrapper with pre-update backup and verification |
+| CorBian device tree packages | Base device tree for the Milk-V Duo S |
+| Boot support (planned) | Bootloader/FIP, boot configuration and initramfs are not managed by CorBian; packaging is on the roadmap |
+| Update tooling | `corbian-update`: signature check, apt update, optional upgrade with pre-update backup in `/var/backups/corbian/<UTC-TS>/`; no automatic health check or rollback yet |
 | Hardware detection | `corbian-hw-detect` read-only profile detection with strict whitelist |
-| Kernel selection | `corbian-kernel-select` conservative default and opt-in experimental channel |
-| Recovery tooling | CorBian stock baseline and rollback of replaced boot files/modules |
-| APT repository | Signed repository at `https://corbian.corcor.org/apt/` |
+| Kernel selection | `corbian-kernel-select` conservative default and opt-in experimental channel; stable kernel/DTB package not yet built (only `1.0.0~exp2` experimental packages exist) |
+| Recovery tooling | `corbian-stock-rollback` restores the stock image and base DTB; it does not restore a previously installed CorBian kernel |
+| APT repository | Signed repository at `https://corbian.corcor.org/apt/` (from `corbian-repo` 0.1.2: `main` for stable packages, `experimental` for XTheadVector packages) |
 
 ## Debian-first packaging
 - Debian 13 Trixie (riscv64) is the standard package source, pinned to a
@@ -30,19 +32,26 @@ CorBian contains no end-user applications or application-specific services.
   APT pinning. No Armbian package repository is used.
 - Apt metadata is GPG-signed; the public key is distributed through
   `corbian-keyring`.
+- The `experimental` component is pinned to priority 1, so XTheadVector
+  packages are never installed automatically by `apt upgrade`; details in
+  `docs/UPDATE-POLICY.md`.
+- Reproducibility is verified only for two identical builds of the base
+  packages (`corbian-keyring`, `corbian-repo`, `corbian-hw-detect`). The
+  kernel and device tree packages are not verified reproducible yet.
 
 ## Boot chain
-CorBian manages the complete boot stack for the Milk-V Duo S:
-- BootROM
-- FIP (FSBL, OpenSBI, U-Boot bootloader)
-- boot script and boot environment
-- kernel image, base device tree, overlays and initramfs (`uInitrd`)
+CorBian does not manage the complete boot stack. The boot chain is:
+- BootROM (platform, not managed by CorBian)
+- FIP: FSBL, OpenSBI, U-Boot (platform/stock image, not managed by CorBian)
+- boot script and boot environment (platform/stock image, not managed by
+  CorBian)
+- kernel image and base device tree (installed by CorBian kernel/device tree
+  packages)
+- initramfs (`uInitrd`, platform/stock image, not managed by CorBian)
 - root filesystem
 
-The current kernel and device tree packages install the kernel image and base
-device tree. Bootloader/FIP, boot configuration and initramfs are part of the
-CorBian boot package roadmap and follow the same versioned packaging, backup
-and recovery model as the kernel packages.
+A CorBian boot package that manages bootloader/FIP, boot configuration and
+initramfs is on the roadmap; it is not part of the current packages.
 
 ## Hardware profile and kernel channel selection
 - `corbian-hw-detect` reads device tree `model`/`compatible`, every CPU node
@@ -62,6 +71,9 @@ and recovery model as the kernel packages.
     `milkv-duos-sg2000-c906` profile and explicit opt-in
     (`CORBIAN_EXPERIMENTAL_KERNEL=1` or `experimental_kernel=1` in
     `/etc/corbian/kernel-select.conf`).
+- Current package state: no stable `corbian-linux-image`/`corbian-linux-dtb`
+  package at version 7.3.10-corevo has been built or published yet; only the
+  experimental `...-xtheadvector-exp` package at `1.0.0~exp2` exists.
 - Selection is fail-closed: unknown, missing or unsupported hardware data
   selects the conservative channel and never the experimental device tree.
 - Trust boundary: device tree and CPU identification data are detection
@@ -69,12 +81,17 @@ and recovery model as the kernel packages.
   mechanisms.
 
 ## Updates and recovery
-- Kernel and boot components are versioned and installed only from CorBian
-  packages.
-- Updates follow a controlled flow: metadata verification, pre-update backup,
-  installation, health check and rollback on failure.
-- A CorBian-owned stock baseline and rollback command allow restoration of the
-  replaced boot files and module directories.
+- Kernel and device tree packages are versioned and installed only from
+  CorBian packages. Bootloader/FIP, boot configuration and initramfs are not
+  managed by CorBian.
+- `corbian-update` verifies package signatures, runs `apt update` and offers
+  an optional upgrade with a pre-update backup in
+  `/var/backups/corbian/<UTC-TS>/`. An automatic health check and rollback on
+  failure are planned (phase 3) and not implemented yet.
+- `corbian-stock-rollback` restores the stock image and base DTB. It does not
+  restore a previously installed CorBian kernel.
+- Package upgrade and rollback have not been validated on the board yet; only
+  installation and boot of the experimental `1.0.0~exp2` packages were tested.
 - Details: `docs/UPDATE-POLICY.md`, `docs/RECOVERY.md`.
 
 ## Security

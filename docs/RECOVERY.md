@@ -1,40 +1,68 @@
 # CorBian - Recovery
 
-## Principles
-- CorBian installs boot, kernel and device tree components through versioned
-  packages and keeps backups of replaced files.
-- CorBian manages the boot chain (FIP/bootloader, boot configuration, kernel,
-  device tree, initramfs) as part of its system packages.
-- Recovery is possible locally from the CorBian baseline if the system is
-  still reachable.
+## Scope
+- CorBian packages deliver the kernel image, base device tree, kernel modules and
+  tools. Bootloader/FIP, boot configuration and initramfs are **not** managed by
+  CorBian packages (see `docs/ROADMAP.md`).
+- Recovery relies on the stock baseline saved in the boot partition and on the
+  installed package tooling. It does not provide a downgrade to a previously
+  installed CorBian kernel.
 
 ## Stock backup locations
-- Backups of replaced stock boot files:
+- Stock image and base device tree:
   `/boot/corbian-stock-backup/stock-original/`
 - Manifest with SHA256 hashes:
   `/boot/corbian-stock-backup/stock-original/MANIFEST`
-- Previous module directories are kept next to the active module directory
-  with a versioned suffix.
+- Previous kernel module tree:
+  `/var/lib/corbian/modules-prev-<kver>/`
 
-## Rollback
+## Rollback to the stock baseline
 If a CorBian kernel or device tree update causes a problem and the system is
-reachable:
+still reachable:
 ```
 sudo corbian-stock-rollback
 sudo reboot
 ```
-
-`corbian-stock-rollback` restores the stock kernel image and base device tree
-from the CorBian stock backup according to the manifest and restores the
-previous module directory.
-
-## Recovery when the system is not reachable
-- If the network is unavailable, physical access to the board is required
-  (power cycle, console/UART if available).
-- CorBian recovery media, the serial console (if available) or the CorBian
-  stock backup can be used to restore boot files if the boot partition is
-  accessible.
+`corbian-stock-rollback` restores the stock image and base DTB from
+`/boot/corbian-stock-backup/stock-original` as listed in the `MANIFEST` and,
+if present, swaps back the previous module directory
+(`/var/lib/corbian/modules-prev-<kver>`). It does not install an older CorBian
+kernel.
 
 ## Pre-update backup
-`corbian-update upgrade` creates a backup before package installation. See
-`docs/UPDATE-POLICY.md`.
+`corbian-update upgrade` creates a backup before package installation under
+`/var/backups/corbian/<UTC-TS>/` containing:
+- `boot.tar.gz` (boot partition files)
+- `lib-modules.tar.gz` (module tree)
+- `dpkg-status`
+- `dpkg-extended_states`
+- `kernel-release.txt`
+
+The installed `corbian-update` version does not run an automatic post-update
+health check and does not roll back automatically on failure; it only reports
+"health check and rollback follow in Phase 3". See `docs/UPDATE-POLICY.md`.
+
+## Manual restore by an administrator
+The backup is plain tar/dpkg state; restore it manually if needed. The
+`dpkg-status` file is a reference copy only and is not fed back into dpkg.
+```
+sudo tar -xzf /var/backups/corbian/<UTC-TS>/boot.tar.gz -C /boot
+sudo tar -xzf /var/backups/corbian/<UTC-TS>/lib-modules.tar.gz -C /lib/modules
+```
+Review the archive paths before extracting and keep a copy of the current boot
+files until the system is verified.
+
+## Recovery when the system is not reachable
+- Physical access to the board is required (power cycle, serial console/UART if
+  available).
+- CorBian recovery media (a dedicated recovery image) is not available yet; it
+  is tracked in `docs/ROADMAP.md`.
+- If the boot partition can be written from another host or medium, the stock
+  backup in `/boot/corbian-stock-backup/stock-original/` can restore the stock
+  image and DTB.
+
+## Validation status
+- The package upgrade from `1.0.0~exp1` to `1.0.0~exp2` succeeded on the board;
+  rollback has been validated only in an isolated fake root, not on hardware.
+  Installation and boot are covered by the board validation run (see
+  `evidence/2026-12-27-board-validation/SUMMARY.md`).
