@@ -21,5 +21,8 @@ This repository contains or references components from:
 Kernel patches and kernel configuration derived from Linux remain GPL-2.0-only.
 See docs/LICENSES.md and the licensing documentation for origin, commit and compliance status.
 
+The CorBian name and logo are brand assets of the project owner; see assets/branding/README.md for permitted use.
+
+
 "Armbian", "Milk-V", "Sophgo" and other names are marks of their owners; use
 of these names is descriptive only and does not imply endorsement.

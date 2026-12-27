@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/branding/corbian-logo.png" alt="CorBian logo" width="560">
+</p>
+
 # CorBian
 
 **A dedicated Debian environment for the Milk-V Duo S.**
