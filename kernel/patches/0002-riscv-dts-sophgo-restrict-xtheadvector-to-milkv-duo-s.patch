@@ -4,6 +4,7 @@ Subject: [PATCH] riscv: dts: sophgo: restrict XTheadVector to Milk-V Duo S
 Scope the CorBian XTheadVector DT change to sg2000-milkv-duo-s.dts
 instead of cv180x-cpus.dtsi, so other SG2002/CV1800B/CV1812H boards are not changed.
 thead,vlenb=<16> (VLEN=128) is not independently measured.
+SPDX-License-Identifier: GPL-2.0-only
 diff --git a/arch/riscv/boot/dts/sophgo/cv180x-cpus.dtsi b/arch/riscv/boot/dts/sophgo/cv180x-cpus.dtsi
 --- a/arch/riscv/boot/dts/sophgo/cv180x-cpus.dtsi
 +++ b/arch/riscv/boot/dts/sophgo/cv180x-cpus.dtsi

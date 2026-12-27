@@ -27,6 +27,19 @@
 - For a release: source tarball with tree/patches/config/build scripts
   (GPL-2.0 obligation; source archive per release).
 
+## Licensing
+- The kernel configuration (`config-7.3.10-corevo-xtheadvector-exp`), the
+  patches in `patches/` and the mailbox driver (`kernel/mailbox/`) are Linux
+  kernel derivatives and are licensed under **GPL-2.0-only**
+  (`SPDX-License-Identifier: GPL-2.0-only`). License texts:
+  `LICENSES/GPL-2.0` and `LICENSES/Linux-syscall-note`.
+- Each patch carries `SPDX-License-Identifier: GPL-2.0-only` as a message line
+  before the first `diff --git`; all diff hunks are unchanged.
+- `config-7.3.10-corevo-xtheadvector-exp` deliberately has no in-file SPDX
+  comment: the file is intentionally byte-identical to the build and package
+  state and must not be edited (no clean rebuild; package input). SHA256:
+  `d0d885a84056dd6cadfd6759fe2ea072ba86447ff092d78659117c1bfcdba25f`.
+
 ## Mailbox driver (`kernel/mailbox/`)
 Original CorBian implementation of the `cvitek_rtos_cmdqu` mailbox driver
 (`cvitek_rtos_cmdqu_main.c`, `cvi_spinlock.c/.h`, `rtos_cmdqu.h`,

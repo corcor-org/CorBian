@@ -8,6 +8,7 @@ bit 23, leaving bit 24 set), so the kernel could run with vector state
 still marked non-OFF.  Clear SR_VS_THEAD explicitly in handle_exception
 and head.S, and make riscv_v_is_on() test the T-Head VS bits when
 xtheadvector is active.
+SPDX-License-Identifier: GPL-2.0-only
 diff --git a/arch/riscv/include/asm/vector.h b/arch/riscv/include/asm/vector.h
 --- a/arch/riscv/include/asm/vector.h
 +++ b/arch/riscv/include/asm/vector.h

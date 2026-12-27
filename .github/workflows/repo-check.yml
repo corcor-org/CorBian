@@ -7,9 +7,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Repository checks
-        run: bash scripts/repo-check.sh
+      - name: Repository and license checks
+        run: |
+          bash scripts/repo-check.sh
+          bash scripts/license-check.sh
       - name: Tests
         run: |
           bash tests/test-corbian-update.sh
+          bash tests/test-hw-detect.sh
+          bash tests/test-kernel-select.sh
           bash tests/test-kernel-packages.sh
+      - name: Reproducible base packages
+        run: bash scripts/check-reproducible.sh

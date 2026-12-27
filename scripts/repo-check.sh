@@ -15,13 +15,24 @@ if git ls-files | grep -q '^development/'; then
   err "internal development directory is tracked"
 fi
 
+# Shell syntax check for *.sh and extensionless executable scripts, choosing
+# the interpreter from the shebang (sh -n / bash -n).
 while IFS= read -r f; do
   case "$f" in
     *.sh)
       if head -n1 "$f" | grep -q 'bash'; then bash -n "$f" || err "shell syntax: $f"
       else sh -n "$f" || err "shell syntax: $f"; fi ;;
+    *)
+      shebang="$(head -n1 "$f")"
+      if printf '%s\n' "$shebang" | grep -qE '^#!.*(/|env[[:space:]]+)bash([[:space:]]|$)'; then
+        bash -n "$f" || err "shell syntax: $f"
+      elif printf '%s\n' "$shebang" | grep -qE '^#!.*(/|env[[:space:]]+)(sh|dash)([[:space:]]|$)'; then
+        sh -n "$f" || err "shell syntax: $f"
+      else
+        note "skipping non-shell script: $f ($shebang)"
+      fi ;;
   esac
-done < <(git ls-files '*.sh')
+done < <({ git ls-files '*.sh'; git ls-files -s | awk '$1=="100755"{print $4}'; } | sort -u)
 
 if ! python3 - "$ROOT" <<'PY'
 import os, re, subprocess, sys

@@ -3,4 +3,10 @@
 set -eu
 ROOT="$(git rev-parse --show-toplevel)"
 cd "$ROOT"
-exec bash scripts/repo-check.sh
+bash scripts/repo-check.sh
+bash scripts/license-check.sh
+bash tests/test-corbian-update.sh
+bash tests/test-hw-detect.sh
+bash tests/test-kernel-select.sh
+bash tests/test-kernel-packages.sh
+bash scripts/check-reproducible.sh
