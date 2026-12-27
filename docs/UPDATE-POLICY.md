@@ -21,3 +21,8 @@
    the CorBian stock backup and rollback tooling (`docs/RECOVERY.md`).
 9. **Experimental features:** Experimental components are opt-in and not part
    of the stable feature set.
+10. **Security updates:** Debian security updates are incorporated by refreshing
+    the pinned Debian Trixie snapshot in reviewed steps; CorBian security fixes
+    are released as signed package updates with versioning and test evidence.
+    Experimental components remain opt-in and are never part of the stable
+    channel.
