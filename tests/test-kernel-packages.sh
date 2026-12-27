@@ -43,12 +43,12 @@ if CORBIAN_TEST_ROOT="$T/root" sh "$T/ctrl-img/postinst" configure >/dev/null 2>
   echo "hardware check is not fail-closed" >&2; exit 1
 fi
 
-CORBIAN_TEST_ROOT="$T/root" sh "$T/ctrl-img/preinst" upgrade
-[ ! -e "$T/root/boot/corbian/$KVER/Image" ] || { echo "preinst upgrade did not clear vfat canonical Image" >&2; exit 1; }
-[ ! -e "$T/root/boot/corbian/$KVER/System.map" ] || { echo "preinst upgrade did not clear vfat canonical System.map" >&2; exit 1; }
-
 CORBIAN_TEST_ROOT="$T/root" sh "$T/root/usr/sbin/corbian-stock-rollback" >/dev/null
 [ "$(cat "$T/root/boot/Image")" = "stock-image" ] || { echo "Image rollback failed" >&2; exit 1; }
 [ "$(cat "$T/root/boot/dtb/sophgo/sg2000-milkv-duo-s.dtb")" = "stock-dtb" ] || { echo "DTB rollback failed" >&2; exit 1; }
 [ -f "$T/root/lib/modules/$KVER/old.ko" ] || { echo "module rollback failed" >&2; exit 1; }
+# Upgrade preinst must clear old vfat /boot package copies before unpack
+CORBIAN_TEST_ROOT="$T/root" sh "$T/ctrl-img/preinst" upgrade
+[ ! -e "$T/root/boot/corbian/$KVER/Image" ] || { echo "preinst upgrade did not clear vfat canonical Image" >&2; exit 1; }
+[ ! -e "$T/root/boot/corbian/$KVER/System.map" ] || { echo "preinst upgrade did not clear vfat canonical System.map" >&2; exit 1; }
 echo "test-kernel-packages: OK"
