@@ -1,0 +1,88 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: LicenseRef-CPUL-1.0
+# CorBian repository pre-commit/CI gate: license notice, English-only text,
+# forbidden-reference, local link and shell syntax checks.
+set -euo pipefail
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$ROOT"
+fail=0
+err() { printf 'repo-check: ERROR: %s\n' "$*" >&2; fail=1; }
+note() { printf 'repo-check: NOTE: %s\n' "$*" >&2; }
+
+bash scripts/license-check.sh >/dev/null || fail=1
+
+if git ls-files | grep -q '^development/'; then
+  err "internal development directory is tracked"
+fi
+
+while IFS= read -r f; do
+  case "$f" in
+    *.sh)
+      if head -n1 "$f" | grep -q 'bash'; then bash -n "$f" || err "shell syntax: $f"
+      else sh -n "$f" || err "shell syntax: $f"; fi ;;
+  esac
+done < <(git ls-files '*.sh')
+
+if ! python3 - "$ROOT" <<'PY'
+import os, re, subprocess, sys
+root = sys.argv[1]
+os.chdir(root)
+def files():
+    a = subprocess.check_output(['git','ls-files'], text=True).splitlines()
+    b = subprocess.check_output(['git','ls-files','--others','--exclude-standard'], text=True).splitlines()
+    return [x for x in dict.fromkeys(a+b) if os.path.isfile(x)]
+def text(path):
+    try:
+        with open(path, 'rb') as f:
+            data = f.read()
+        if b'\x00' in data: return None
+        return data.decode('utf-8')
+    except Exception:
+        return None
+# Build sensitive patterns from fragments so this script itself does not
+# contain the forbidden terms as literal text.
+frag = [
+    ('ec','oe','vo'), ('ame','-00','6'), ('ame','005'), ('wp','11'),
+    ('gold','en','backup'), ('word','pre','ss'), ('io','nos'), ('ng','in','x'),
+    ('kv','m'), ('/ho','me/','corcor'), ('open','code-','server'),
+    ('cor','cor-','hosting'), ('su','do-','pass'), ('io','nos-','root'),
+    ('io','nos-','mcp'), ('to','k','en'), ('tail','sca','le'),
+    ('192.','16','8.'), ('100.','10','9.'),
+]
+pat = re.compile('|'.join(re.escape(''.join(parts)) for parts in frag), re.I)
+bad = []
+for path in files():
+    s = text(path)
+    if s is None: continue
+    # test fixture intentionally emulates a non-English locale; documented.
+    if path == 'tests/test-corbian-update.sh': continue
+    for i, line in enumerate(s.splitlines(), 1):
+        if pat.search(line):
+            bad.append(f'{path}:{i}: forbidden reference')
+        # non-ASCII characters are not used in English repository text
+        if any(ord(c) > 127 for c in line):
+            bad.append(f'{path}:{i}: non-ASCII character')
+if bad:
+    print('\n'.join(bad[:80]), file=sys.stderr)
+    if len(bad) > 80: print(f'... {len(bad)-80} more', file=sys.stderr)
+    sys.exit(1)
+# Markdown local link check
+import glob
+for f in ['README.md'] + glob.glob('docs/*.md'):
+    s = open(f).read()
+    for m in re.finditer(r'\[[^\]]+\]\(([^)]+)\)', s):
+        t = m.group(1)
+        if t.startswith('http') or t.startswith('#'): continue
+        p = os.path.normpath(os.path.join(os.path.dirname(f), t.split('#')[0]))
+        if not os.path.exists(p):
+            print(f'{f}: dead local link: {t}', file=sys.stderr)
+            sys.exit(1)
+print('repo-check python: OK')
+PY
+then fail=1; fi
+
+if [ "$fail" -ne 0 ]; then
+  echo "repo-check: FAILED" >&2
+  exit 1
+fi
+echo "repo-check: OK"

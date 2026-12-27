@@ -32,15 +32,16 @@ Status values:
 ## Hardware support notes
 ### Working features
 - Debian Trixie userland and standard Debian packages on riscv64.
-- Kernel and device tree installation through CorBian packages.
-- Signed APT repository and update tooling.
-- Recovery baseline for replaced kernel and device tree files.
+- Signed APT repository and isolated repository verification tooling.
+- Package build, backup and rollback logic verified in isolated test roots.
 
 ### Experimental or unvalidated features
 Experimental and planned components are not advertised as fully supported:
+- CorBian kernel/DTB package installation on the board (test channel; board
+  validation pending).
 - XTheadVector vector extension support (experimental kernel channel).
-- C906L RTOS startup and inter-core mailbox communication.
-- CorBian-packaged TPU and WLAN/Bluetooth validation.
+- C906L RTOS startup and inter-core mailbox communication (planned).
+- CorBian-packaged TPU and WLAN/Bluetooth validation (experimental).
 - Watchdog-based recovery.
 
 Status changes must be backed by test evidence before a feature is moved to

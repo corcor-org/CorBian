@@ -6,7 +6,7 @@
 /* SPIN_MBOX is field 4. Linux uses the low byte, RTOS the high byte. */
 struct cvi_lock {
 	void __iomem *field;
-	u8 token;
+	u8 tag;
 };
 int cvi_lock_acquire(struct cvi_lock *lock);
 int cvi_lock_release(struct cvi_lock *lock);

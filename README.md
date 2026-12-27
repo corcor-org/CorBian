@@ -11,19 +11,22 @@ maintained system packages and an independent, signed APT repository.
 ## Features
 - Native Debian 13 Trixie userland
 - RISC-V 64-bit architecture
-- Milk-V Duo S hardware support
-- C906H and C906L support
-- Inter-core mailbox communication
-- Integrated TPU support
-- WLAN and Bluetooth support
+- Milk-V Duo S platform integration
 - Dedicated kernel and device tree packages
 - Signed APT repository
 - Controlled system updates and rollback mechanisms
 - Reproducible package builds
 
-Feature status varies by component. See `docs/HARDWARE-MATRIX.md` for
-validated, experimental and planned functionality. Experimental features are
-not part of the stable feature set.
+Hardware functionality is rolled out in stages and tracked in
+`docs/HARDWARE-MATRIX.md`:
+- C906 Linux support: supported baseline; the XTheadVector test channel is
+  experimental.
+- C906L RTOS startup and inter-core mailbox communication: planned.
+- TPU (`cv181x_tpu`) and WLAN/Bluetooth (AIC8800): experimental pending
+  CorBian package validation.
+
+Only components marked Verified or Supported in the matrix are part of the
+stable feature set.
 
 ## Philosophy
 CorBian follows a Debian-first approach.

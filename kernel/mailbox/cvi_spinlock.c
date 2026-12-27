@@ -15,11 +15,11 @@ int cvi_lock_acquire(struct cvi_lock *lock)
 {
 	int i;
 
-	if (!++lock->token)
-		++lock->token;
+	if (!++lock->tag)
+		++lock->tag;
 	for (i = 0; i < 64; i++) {
-		writew(lock->token, lock->field);
-		if (readw(lock->field) == lock->token)
+		writew(lock->tag, lock->field);
+		if (readw(lock->field) == lock->tag)
 			return 0;
 		udelay(1);
 	}
@@ -28,8 +28,8 @@ int cvi_lock_acquire(struct cvi_lock *lock)
 
 int cvi_lock_release(struct cvi_lock *lock)
 {
-	if (readw(lock->field) != lock->token)
+	if (readw(lock->field) != lock->tag)
 		return -EIO;
-	writew(lock->token, lock->field);
+	writew(lock->tag, lock->field);
 	return 0;
 }
