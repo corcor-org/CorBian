@@ -1,0 +1,12 @@
+ok 1 - R01_probe # SKIP scalar build (xtheadvector code not linked)
+ok 2 - R02_int_vector # SKIP scalar build (xtheadvector code not linked)
+ok 3 - R03_fp_vector # SKIP scalar build (xtheadvector code not linked)
+ok 4 - R04_load_store_regs # SKIP scalar build (xtheadvector code not linked)
+ok 5 - R05_fork_context # SKIP scalar build (xtheadvector code not linked)
+ok 6 - R06_thread_context # SKIP scalar build (xtheadvector code not linked)
+ok 7 - R07_signal_context # SKIP scalar build (xtheadvector code not linked)
+ok 8 - R08_csr_vxrm_vxsat # SKIP scalar build (xtheadvector code not linked)
+ok 9 - R09_stale_register_fork # SKIP scalar build (xtheadvector code not linked)
+ok 10 - R10_process_exec_loop # SKIP scalar build (xtheadvector code not linked)
+ok 11 - R11_long_loop # SKIP scalar build (xtheadvector code not linked)
+{"pass":0,"fail":0,"skip":11,"tests":[{"name":"R01_probe","status":"skip","detail":"scalar build (xtheadvector code not linked)"},{"name":"R02_int_vector","status":"skip","detail":"scalar build (xtheadvector code not linked)"},{"name":"R03_fp_vector","status":"skip","detail":"scalar build (xtheadvector code not linked)"},{"name":"R04_load_store_regs","status":"skip","detail":"scalar build (xtheadvector code not linked)"},{"name":"R05_fork_context","status":"skip","detail":"scalar build (xtheadvector code not linked)"},{"name":"R06_thread_context","status":"skip","detail":"scalar build (xtheadvector code not linked)"},{"name":"R07_signal_context","status":"skip","detail":"scalar build (xtheadvector code not linked)"},{"name":"R08_csr_vxrm_vxsat","status":"skip","detail":"scalar build (xtheadvector code not linked)"},{"name":"R09_stale_register_fork","status":"skip","detail":"scalar build (xtheadvector code not linked)"},{"name":"R10_process_exec_loop","status":"skip","detail":"scalar build (xtheadvector code not linked)"},{"name":"R11_long_loop","status":"skip","detail":"scalar build (xtheadvector code not linked)"}]}

@@ -1,6 +1,6 @@
 # corbian-repo
 
-Package `corbian-repo` (version 0.1.0) configures the CorBian APT repository on
+Package `corbian-repo` (version 0.1.1) configures the CorBian APT repository on
 the board (Milk-V Duo S, riscv64):
 
 - `/etc/apt/sources.list.d/corbian.sources` - deb822 source

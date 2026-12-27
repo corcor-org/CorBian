@@ -24,13 +24,16 @@ maintained system packages and an independent, signed APT repository.
 Hardware functionality is rolled out in stages and tracked in
 `docs/HARDWARE-MATRIX.md`:
 - C906 Linux support: supported baseline; the XTheadVector test channel is
-  experimental.
-- C906L RTOS: supported by the platform baseline. Mailbox to the ARM co-processor: planned.
-- TPU (`cv181x_tpu`) and WLAN/Bluetooth (AIC8800): experimental pending
-  CorBian package validation.
+  experimental, opt-in, and hardware-verified on the Milk-V Duo S
+  (packages `1.0.0~exp2`).
+- C906L RTOS and CMDQU mailbox: verified (1000/1000 round trips, 0 errors).
+- TPU (`cv181x_tpu`): verified with the vendor `model_runner` on a small
+  BF16 GEMM cvimodel.
+- WLAN (AIC8800): verified (interface active, SSH over WLAN); Bluetooth not
+  separately tested.
 
 Only components marked Verified or Supported in the matrix are part of the
-stable feature set.
+stable feature set; XTheadVector remains opt-in experimental.
 
 ## Philosophy
 CorBian follows a Debian-first approach.

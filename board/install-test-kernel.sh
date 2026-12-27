@@ -5,7 +5,7 @@
 # Usage on the board: sh install-test-kernel.sh --i-understand [--reboot]
 set -eu
 KVER=7.3.10-corevo-xtheadvector-exp
-PKGVER="${CORBIAN_PKGVER:-1.0.0~exp1}"
+PKGVER="${CORBIAN_PKGVER:-1.0.0~exp2}"
 if [ "${1:-}" != "--i-understand" ]; then
   echo "ABORT: requires --i-understand (user approval)." >&2
   exit 2

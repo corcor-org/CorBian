@@ -15,6 +15,11 @@ install|upgrade)
         mkdir -p "${R}/var/lib/corbian"
         printf '%s\n' "$prev" > "${R}/var/lib/corbian/modules-prev-$KVER"
     fi
+    if [ "$1" = "upgrade" ]; then
+        # /boot is vfat (no hard links); remove old package copies before unpack
+        # so dpkg does not fail creating its backup link.
+        rm -f "${R}/boot/corbian/$KVER/Image" "${R}/boot/corbian/$KVER/System.map" "${R}/boot/corbian/$KVER/config"
+    fi
     ;;
 esac
 exit 0

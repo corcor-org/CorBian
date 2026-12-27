@@ -1,3 +1,10 @@
+corbian-linux-dtb (1.0.0~exp2) unstable; urgency=medium
+
+  * Rebuild for 1.0.0~exp2 version alignment; DTB content unchanged
+    (SHA256 fc6e97b7e482563ed45219a5e9562a1e3a75374a25454dc7480f2e808595e507).
+
+ -- CorBian Maintainers <apt@corbian.corcor.org>  Sun, 27 Dec 2026 18:35:00 +0000
+
 corbian-linux-dtb (1.0.0~exp1) unstable; urgency=medium
 
   * First experimental XTheadVector test package (7.3.10-corevo-xtheadvector-exp).

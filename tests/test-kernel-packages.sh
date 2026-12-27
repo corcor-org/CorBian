@@ -17,12 +17,12 @@ mkdir -p "$T/root/lib/modules/$KVER"; echo old > "$T/root/lib/modules/$KVER/old.
 
 CORBIAN_POOL_DIR="$T/pool" CORBIAN_KERNEL_ARTIFACTS="$T/art" \
 CORBIAN_KERNEL_MODULES="$T/mods" bash "$ROOT/packaging/build-kernel-packages.sh" >/dev/null
-IMG_DEB="$T/pool/main/c/corbian-linux-image-$KVER/corbian-linux-image-${KVER}_1.0.0~exp1_riscv64.deb"
-DTB_DEB="$T/pool/main/c/corbian-linux-dtb-$KVER/corbian-linux-dtb-${KVER}_1.0.0~exp1_riscv64.deb"
+IMG_DEB="$T/pool/main/c/corbian-linux-image-$KVER/corbian-linux-image-${KVER}_1.0.0~exp2_riscv64.deb"
+DTB_DEB="$T/pool/main/c/corbian-linux-dtb-$KVER/corbian-linux-dtb-${KVER}_1.0.0~exp2_riscv64.deb"
 [ -f "$IMG_DEB" ] && [ -f "$DTB_DEB" ] || { echo "packages missing" >&2; exit 1; }
 dpkg-deb -I "$IMG_DEB" > "$T/ctrl-info.txt"
 dpkg-deb -c "$IMG_DEB" > "$T/contents.txt"
-grep -q "Version: 1.0.0~exp1" "$T/ctrl-info.txt"
+grep -q "Version: 1.0.0~exp2" "$T/ctrl-info.txt"
 grep -q "lib/modules/$KVER/updates/dkms/cvitek_rtos_cmdqu.ko.zst" "$T/contents.txt"
 ! grep -q "lib/modules/$KVER/build" "$T/contents.txt"
 dpkg-deb -e "$IMG_DEB" "$T/ctrl-img"; dpkg-deb -e "$DTB_DEB" "$T/ctrl-dtb"
@@ -42,6 +42,10 @@ ls -d "$T/root/lib/modules/$KVER".corbian-prev-* >/dev/null || { echo "previous 
 if CORBIAN_TEST_ROOT="$T/root" sh "$T/ctrl-img/postinst" configure >/dev/null 2>&1; then
   echo "hardware check is not fail-closed" >&2; exit 1
 fi
+
+CORBIAN_TEST_ROOT="$T/root" sh "$T/ctrl-img/preinst" upgrade
+[ ! -e "$T/root/boot/corbian/$KVER/Image" ] || { echo "preinst upgrade did not clear vfat canonical Image" >&2; exit 1; }
+[ ! -e "$T/root/boot/corbian/$KVER/System.map" ] || { echo "preinst upgrade did not clear vfat canonical System.map" >&2; exit 1; }
 
 CORBIAN_TEST_ROOT="$T/root" sh "$T/root/usr/sbin/corbian-stock-rollback" >/dev/null
 [ "$(cat "$T/root/boot/Image")" = "stock-image" ] || { echo "Image rollback failed" >&2; exit 1; }

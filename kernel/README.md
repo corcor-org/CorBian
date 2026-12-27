@@ -14,9 +14,11 @@
 2. `0002-riscv-dts-sophgo-restrict-xtheadvector-to-milkv-duo-s.patch` -
    XTheadVector and `thead,vlenb=<16>` only in `sg2000-milkv-duo-s.dts`, not in
    `cv180x-cpus.dtsi`. VLEN=128 is not independently measured.
-3. `0003-riscv-xtheadvector-clear-full-vs-state.patch` - `SR_FS_VS` includes
-   `SR_VS_THEAD` (bits 23+24), `riscv_v_is_on()` checks T-Head VS. Changes
-   `arch/riscv/include/asm/csr.h` and `arch/riscv/include/asm/vector.h`.
+3. `0003-riscv-xtheadvector-clear-full-vs-state.patch` - `entry.S` and
+   `head.S` clear `SR_VS_THEAD` (bits 23+24) explicitly on traps and boot
+   (`SR_ELP` only clears bit 23); `riscv_v_is_on()` checks T-Head VS. Changes
+   `arch/riscv/kernel/entry.S`, `arch/riscv/kernel/head.S` and
+   `arch/riscv/include/asm/vector.h`.
 
 ## Application and changes
 - Patches 0001-0003 are applied in the build tree (2026-12-27).

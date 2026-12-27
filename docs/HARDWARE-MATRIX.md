@@ -9,17 +9,25 @@ Status values:
   set and not advertised as fully supported.
 - **Planned**: intended for a future release; not yet validated.
 
+Validation run: 2026-12-27 on Milk-V Duo S eMMC, kernel
+`7.3.10-corevo-xtheadvector-exp #2` (`boot_id d4c24e43-88d4-4383-9c54-652c279ad583`),
+test-channel packages `1.0.0~exp2`, Image SHA256
+`4518a6b7b565e38f651304662e24a0a4b1f98a926f7fd7e50491f0cd8a136b1d`, DTB SHA256
+`fc6e97b7e482563ed45219a5e9562a1e3a75374a25454dc7480f2e808595e507`.
+Verification result: **PASS=24 FAIL=0 SKIP=0**; full evidence in
+`evidence/2026-12-27-board-validation/`.
+
 ## Summary
 | Component | Status | Notes |
 |---|---|---|
 | Platform / SoC | Verified | Milk-V Duo S, Sophgo SG2000, riscv64 |
 | Base distribution | Verified | Debian 13 Trixie userland |
-| Main CPU (C906 Linux) | Supported | Linux kernel; experimental XTheadVector support is separate |
-| Second core (C906L RTOS) | Supported | Platform RTOS firmware in the platform baseline (CorBian packaging follow-up) |
-| Mailbox to the ARM co-processor | Planned | Inter-core mailbox to the ARM/RTOS co-processor; driver implemented, end-to-end validation pending |
-| TPU (`cv181x_tpu`, `/dev/cvi-tpu0`) | Experimental | Platform driver exists; CorBian package validation pending |
-| WLAN / Bluetooth (AIC8800) | Experimental | Platform driver exists; CorBian packaging validation pending |
-| Storage (eMMC) | Supported | Boot partition and root filesystem managed by CorBian |
+| Main CPU (C906 Linux) | Supported | Linux kernel; experimental XTheadVector channel verified separately below |
+| Second core (C906L RTOS) | Verified | Platform RTOS firmware responding over CMDQU (1000/1000 round trips) |
+| Mailbox to C906L (CMDQU) | Verified | `cvitek_rtos_cmdqu` loaded, `/dev/cvi-rtos-cmdqu`; 1000/1000 `SYS_CMD_INFO_RTOS` round trips, 0 errors, avg 106 us, min 34.8 us, max 1207.5 us; no separate rpmsg/remoteproc nodes |
+| TPU (`cv181x_tpu`, `/dev/cvi-tpu0`) | Verified | Driver loaded and registers `/dev/cvi-tpu0`; `model_runner` executed a BF16 GEMM cvimodel (1.232 ms inclusive runtime overhead); full model zoo not tested |
+| WLAN / Bluetooth (AIC8800) | Verified (WLAN) | `aic8800_bsp`/`aic8800_fdrv` loaded, `wlan0` active, SSH over WLAN; Bluetooth not separately tested |
+| Storage (eMMC) | Supported | Boot partition and root filesystem managed by CorBian; boot and package upgrade validated |
 | SD card | Supported | Standard Debian/Milk-V handling |
 | USB host/device | Planned / partially supported | USB device overlay in stock images |
 | zram / swap | Supported | Debian standard |
@@ -27,26 +35,60 @@ Status values:
 | Thermal / PMIC / GPIO / I2C / SPI / UART | Partially supported | Kernel and device tree basis |
 | Audio / Ethernet | Planned | Availability depends on board variant |
 | Boot chain / recovery | Planned / Supported | Platform boot chain provides the baseline; CorBian bootloader/FIP, boot configuration and recovery packages are part of the roadmap |
-| XTheadVector kernel support | Experimental | Test channel only; selected only with confirmed `milkv-duos-sg2000-c906` profile and explicit opt-in; see `docs/ARCHITECTURE.md` and `docs/SECURITY.md` |
+| XTheadVector kernel support | Verified (experimental channel) | Opt-in test-channel packages `1.0.0~exp2`; see details below; not part of the stable default |
 | Hardware profile detection | Supported | Read-only, strict whitelist (`milkv-duos-sg2000-c906`); all other/incomplete data is `unsupported` (fail-closed) |
+
+## XTheadVector test-channel details
+- DT: `riscv,isa-extensions` contains `xtheadvector`, `thead,vlenb = <16>`
+  (16 bytes, big-endian) -> **VLEN 128**; `riscv_hwprobe` vendor key 11 bit 0
+  reports XTheadVector; `ghostwrite` reads "Not affected" with the experimental
+  C906 DT exception.
+- Kernel patches: 0001 GhostWrite C906 exemption, 0002 DT scope limited to
+  `sg2000-milkv-duo-s`, 0003 clears T-Head VS state (bits 24:23) on trap entry
+  and boot, and fixes `riscv_v_is_on()`.
+- Correctness: `xt_regress` passes 8/8 applicable cases (probe, integer
+  vector ops, FP32 vector ops, load/store v0..v31, 2-thread context, vxrm/vxsat,
+  100x fork/exec, 1000-iteration long loop); scalar regression binary passes.
+- Context preservation (CorBian `corbian-xt-context-test`): 4/4 PASS -
+  involuntary preemption between two threads with no syscalls in the loop,
+  and asynchronous timer-signal round trips both with and without a handler
+  that clobbers v1..v31 (741 and 697 signals, 0 bad canary checks).
+- Known `xt_regress` artifacts (not kernel failures): `R05_fork_context`,
+  `R07_signal_context`, `R09_stale_register_fork`. Linux/RISC-V intentionally
+  discards user vector registers on every syscall entry
+  (`riscv_v_vstate_discard()` in `do_trap_ecall_u`), and vector registers are
+  caller-saved in the psABI; R07 also places its canary in v1..v3 which its
+  arithmetic helper overwrites. See `board/README.md`.
+- Performance (`xt_bench_xt --quick --repeat=3`, scalar vs XTheadVector,
+  both 16/16 PASS): speedups include FP32 vector multiply 2.1x, FMA 2.6x,
+  dot FP32 2.6x, dot INT8 5.5x, SGEMM 4.7x, GEMV 1.2x, quantize i8 3.9x,
+  dequantize i8 6.0x, ReLU 2.2x, SiLU 1.5x, attention head 1.3x, softmax 1.2x,
+  RMSNorm 1.5x; 1 MiB memcpy is about 0.91x (vector path not faster here).
+  Timings vary with board load; relative ratios are from the same run.
+
+## Boot time
+With two unrelated board services (each taking about 6.5 minutes and not part
+of CorBian) disabled on the test board, boot time dropped from 9 min 21 s to
+**1 min 52 s** total: 11.9 s kernel + 1 min 40 s userspace.
 
 ## Hardware support notes
 ### Working features
-- Debian Trixie userland and standard Debian packages on riscv64.
-- Signed APT repository and isolated repository verification tooling.
-- Package build, backup and rollback logic verified in isolated test roots.
-- Hardware profile detection (`corbian-hw-detect`, strict whitelist `milkv-duos-sg2000-c906`) and fail-closed kernel channel selection (`corbian-kernel-select`).
+- Debian Trixie userland, standard Debian packages and boot from eMMC.
+- Signed APT repository, package build, upgrade, backup and rollback logic.
+- Hardware profile detection (`corbian-hw-detect`, strict whitelist
+  `milkv-duos-sg2000-c906`) and fail-closed kernel channel selection.
+- Experimental CorBian kernel/DTB package installation, reboot and rollback
+  baseline; XTheadVector arithmetic, context preservation and performance.
+- C906L CMDQU mailbox round trips; TPU runtime model execution; AIC8800 WLAN.
 
 ### Experimental or unvalidated features
 Experimental and planned components are not advertised as fully supported:
-- CorBian kernel/DTB package installation on the board (test channel; board
-  validation pending).
-- XTheadVector vector extension support (experimental kernel channel; opt-in
-  only, requires confirmed Duo S SG2000/C906 profile and explicit selection).
-- Mailbox to the ARM co-processor (planned; driver implemented, end-to-end
-  validation pending).
-- CorBian-packaged TPU and WLAN/Bluetooth validation (experimental).
-- Watchdog-based recovery.
+- XTheadVector remains an opt-in experimental test channel (not the stable
+  default), although its current package is hardware-verified on this board.
+- TPU validation covers driver registration and a small BF16 GEMM model via
+  the vendor runtime; broad model-zoo and accuracy validation are not claimed.
+- Bluetooth on AIC8800, separate rpmsg/remoteproc interfaces, watchdog-based
+  recovery and vendor bootloader/FIP integration remain unvalidated.
 
 Status changes must be backed by test evidence before a feature is moved to
 "Verified" or "Supported".

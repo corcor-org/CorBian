@@ -9,7 +9,7 @@ umask 022
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 POOL="${CORBIAN_POOL_DIR:-$ROOT/apt/pool}"
 KVER="7.3.10-corevo-xtheadvector-exp"
-PKGVER="1.0.0~exp1"
+PKGVER="${CORBIAN_KERNEL_PKGVER:-1.0.0~exp2}"
 ART="${CORBIAN_KERNEL_ARTIFACTS:-$ROOT/build/artifacts}"
 MODSRC="${CORBIAN_KERNEL_MODULES:-$ROOT/build/modules/lib/modules/$KVER}"
 

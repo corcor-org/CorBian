@@ -10,3 +10,6 @@ __pycache__/
 apt/pool/
 apt/repo/
 development/
+board/corbian-xt-probe
+board/corbian-xt-context-test
+board/corbian-mailbox-ping

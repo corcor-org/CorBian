@@ -1,0 +1,2 @@
+Startup finished in 11.932s (kernel) + 1min 40.352s (userspace) = 1min 52.284s 
+graphical.target reached after 1min 40.305s in userspace.

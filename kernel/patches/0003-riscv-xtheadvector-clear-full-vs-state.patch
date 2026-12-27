@@ -1,32 +1,13 @@
 From: CorBian <apt@corbian.corcor.org>
 Subject: [PATCH] riscv: xtheadvector: clear full T-Head VS state on traps
 
-SR_FS_VS only contained SR_VS, so csrrc in handle_exception cleared bit 23
-(which overlaps SR_VS_INITIAL_THEAD/SR_SPELP) but left bit 24 set, and
-head.S did not clear T-Head VS at all.  riscv_v_is_on() checked SR_VS
-instead of SR_VS_THEAD.  Include SR_VS_THEAD in SR_FS_VS when
-CONFIG_RISCV_ISA_XTHEADVECTOR is enabled and fix riscv_v_is_on().
-diff --git a/arch/riscv/include/asm/csr.h b/arch/riscv/include/asm/csr.h
---- a/arch/riscv/include/asm/csr.h
-+++ b/arch/riscv/include/asm/csr.h
-@@ -51,7 +51,17 @@
- #define SR_XS_CLEAN	_AC(0x00010000, UL)
- #define SR_XS_DIRTY	_AC(0x00018000, UL)
- 
-+#ifdef CONFIG_RISCV_ISA_XTHEADVECTOR
-+/*
-+ * On cores with xtheadvector, the vector status lives in the T-Head
-+ * VS bits (23:24, bits 23:24).  SR_ELP/SR_SPELP aliases bit 23, so clear
-+ * both T-Head VS bits explicitly to leave VS_THEAD in OFF state.
-+ * Experimental: for the CorBian XTheadVector test channel only.
-+ */
-+#define SR_FS_VS	(SR_FS | SR_VS | SR_VS_THEAD) /* Vector and Floating-Point Unit */
-+#else
- #define SR_FS_VS	(SR_FS | SR_VS) /* Vector and Floating-Point Unit */
-+#endif
- 
- #ifndef CONFIG_64BIT
- #define SR_SD		_AC(0x80000000, UL) /* FS/VS/XS dirty */
+SR_FS_VS only covers the standard VS bits (sstatus 10:9).  On the T-Head
+C906 the vector status lives in the xtheadvector VS bits 24:23; trap entry
+and secondary-boot setup left those bits untouched (SR_ELP only clears
+bit 23, leaving bit 24 set), so the kernel could run with vector state
+still marked non-OFF.  Clear SR_VS_THEAD explicitly in handle_exception
+and head.S, and make riscv_v_is_on() test the T-Head VS bits when
+xtheadvector is active.
 diff --git a/arch/riscv/include/asm/vector.h b/arch/riscv/include/asm/vector.h
 --- a/arch/riscv/include/asm/vector.h
 +++ b/arch/riscv/include/asm/vector.h
@@ -41,3 +22,42 @@ diff --git a/arch/riscv/include/asm/vector.h b/arch/riscv/include/asm/vector.h
  }
  
  static __always_inline void __vstate_csr_save(struct __riscv_v_ext_state *dest)
+diff --git a/arch/riscv/kernel/entry.S b/arch/riscv/kernel/entry.S
+--- a/arch/riscv/kernel/entry.S
++++ b/arch/riscv/kernel/entry.S
+@@ -179,6 +179,10 @@
+ 	 * or vector in kernel space.
+ 	 */
+ 	li t0, SR_SUM | SR_FS_VS
++#ifdef CONFIG_RISCV_ISA_XTHEADVECTOR
++	li t1, SR_VS_THEAD
++	or t0, t0, t1
++#endif
+ #ifdef CONFIG_64BIT
+ 	li t1, SR_ELP
+ 	or t0, t0, t1
+diff --git a/arch/riscv/kernel/head.S b/arch/riscv/kernel/head.S
+--- a/arch/riscv/kernel/head.S
++++ b/arch/riscv/kernel/head.S
+@@ -142,6 +142,10 @@
+ 	 * floating point or vector in kernel space
+ 	 */
+ 	li t0, SR_FS_VS
++#ifdef CONFIG_RISCV_ISA_XTHEADVECTOR
++	li t1, SR_VS_THEAD
++	or t0, t0, t1
++#endif
+ 	csrc CSR_STATUS, t0
+ 
+ 	/* Set trap vector to spin forever to help debug */
+@@ -253,6 +257,10 @@
+ 	 * floating point or vector in kernel space
+ 	 */
+ 	li t0, SR_FS_VS
++#ifdef CONFIG_RISCV_ISA_XTHEADVECTOR
++	li t1, SR_VS_THEAD
++	or t0, t0, t1
++#endif
+ 	csrc CSR_STATUS, t0
+ 
+ #ifdef CONFIG_RISCV_BOOT_SPINWAIT

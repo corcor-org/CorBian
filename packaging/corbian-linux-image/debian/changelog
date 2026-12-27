@@ -1,3 +1,12 @@
+corbian-linux-image (1.0.0~exp2) unstable; urgency=medium
+
+  * Rebuild with CorBian patches 0002/0003 (XTheadVector T-Head VS state
+    cleared on traps/boot, DTB scope) on Linux 7.3.10.
+  * Image SHA256 4518a6b7b565e38f651304662e24a0a4b1f98a926f7fd7e50491f0cd8a136b1d.
+  * Hardware-validated on Milk-V Duo S (XTheadVector context, mailbox, TPU).
+
+ -- CorBian Maintainers <apt@corbian.corcor.org>  Sun, 27 Dec 2026 18:35:00 +0000
+
 corbian-linux-image (1.0.0~exp1) unstable; urgency=medium
 
   * First experimental XTheadVector test package (7.3.10-corevo-xtheadvector-exp).

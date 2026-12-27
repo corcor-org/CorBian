@@ -1,0 +1,34 @@
+[PASS] int8_vector_add      n=16384      scalar   med=4.115688e-04 s  gops=0.0398  rel=0.000e+00
+[PASS] int8_vector_add      n=16384      xthead   med=1.368525e-05 s  gops=1.1972  rel=0.000e+00
+[PASS] fp32_vector_add      n=16384      scalar   med=4.212789e-04 s  gops=0.0389  rel=0.000e+00
+[PASS] fp32_vector_add      n=16384      xthead   med=1.993341e-04 s  gops=0.0822  rel=0.000e+00
+[PASS] fp32_vector_mul      n=16384      scalar   med=4.125939e-04 s  gops=0.0397  rel=0.000e+00
+[PASS] fp32_vector_mul      n=16384      xthead   med=1.984792e-04 s  gops=0.0825  rel=0.000e+00
+[PASS] fp32_vector_madd     n=16384      scalar   med=5.884625e-04 s  gops=0.0557  rel=0.000e+00
+[PASS] fp32_vector_madd     n=16384      xthead   med=2.296999e-04 s  gops=0.1427  rel=0.000e+00
+[PASS] dot_fp32             n=1024       scalar   med=7.355250e-06 s  gops=0.2784  rel=0.000e+00
+[PASS] dot_fp32             n=1024       xthead   med=2.825000e-06 s  gops=0.7250  rel=1.504e-06
+[PASS] dot_int8_to_i32      n=1024       scalar   med=1.116025e-05 s  gops=0.1835  rel=0.000e+00
+[PASS] dot_int8_to_i32      n=1024       xthead   med=2.035000e-06 s  gops=1.0064  rel=0.000e+00
+[PASS] gemv_fp32            M=256,K=256  scalar   med=1.390510e-03 s  gops=0.0943  rel=0.000e+00
+[PASS] gemv_fp32            M=256,K=256  xthead   med=1.135264e-03 s  gops=0.1155  rel=1.164e-05
+[PASS] gemm_fp32_sgemm      64x64x64     scalar   med=7.046230e-03 s  gops=0.0744  rel=0.000e+00
+[PASS] gemm_fp32_sgemm      64x64x64     xthead   med=1.508632e-03 s  gops=0.3475  rel=0.000e+00
+[PASS] memcpy_bandwidth     1024KiB      scalar   med=1.599794e-03 s  gops=1.3109  rel=0.000e+00
+[PASS] memcpy_bandwidth     1024KiB      xthead   med=1.749837e-03 s  gops=1.1985  rel=0.000e+00
+[PASS] quantize_i8          n=16384      scalar   med=3.834321e-03 s  gops=0.0085  rel=0.000e+00
+[PASS] quantize_i8          n=16384      xthead   med=9.739005e-04 s  gops=0.0336  rel=0.000e+00
+[PASS] dequantize_i8        n=16384      scalar   med=2.349850e-04 s  gops=0.0697  rel=0.000e+00
+[PASS] dequantize_i8        n=16384      xthead   med=3.946100e-05 s  gops=0.4152  rel=0.000e+00
+[PASS] softmax_row          n=256        scalar   med=2.892100e-05 s  gops=0.0354  rel=0.000e+00
+[PASS] softmax_row          n=256        xthead   med=2.418050e-05 s  gops=0.0423  rel=4.094e-07
+[PASS] rmsnorm_row          n=512        scalar   med=8.060000e-06 s  gops=0.2541  rel=0.000e+00
+[PASS] rmsnorm_row          n=512        xthead   med=5.520500e-06 s  gops=0.3710  rel=4.944e-07
+[PASS] activation_relu      n=16384      scalar   med=3.757780e-04 s  gops=0.0436  rel=0.000e+00
+[PASS] activation_relu      n=16384      xthead   med=1.703036e-04 s  gops=0.0962  rel=0.000e+00
+[PASS] activation_silu      n=16384      scalar   med=3.908348e-03 s  gops=0.0042  rel=0.000e+00
+[PASS] activation_silu      n=16384      xthead   med=2.559824e-03 s  gops=0.0064  rel=0.000e+00
+[PASS] attention_head_fp32  seq=64,d=64  scalar   med=9.706806e-03 s  gops=0.1080  rel=0.000e+00
+[PASS] attention_head_fp32  seq=64,d=64  xthead   med=7.699043e-03 s  gops=0.1362  rel=1.895e-05
+JSON written: /var/tmp/corbian-verify-final/xt_bench_xt.json (32 rows)
+Summary: pass=32 fail=0 skip=0

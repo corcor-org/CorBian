@@ -1,0 +1,1 @@
+Linux milkv-duos-riscv 7.3.10-corevo-xtheadvector-exp #2 PREEMPT Sun Dec 27 19:32:54 CET 2026 riscv64 GNU/Linux
