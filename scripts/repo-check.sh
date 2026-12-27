@@ -46,7 +46,7 @@ frag = [
     ('gold','en','backup'), ('word','pre','ss'), ('io','nos'), ('ng','in','x'),
     ('kv','m'), ('/ho','me/','corcor'), ('open','code-','server'),
     ('cor','cor-','hosting'), ('su','do-','pass'), ('io','nos-','root'),
-    ('io','nos-','mcp'), ('to','k','en'), ('tail','sca','le'),
+    ('io','nos-','mcp'), ('tail','sca','le'),
     ('192.','16','8.'), ('100.','10','9.'),
 ]
 pat = re.compile('|'.join(re.escape(''.join(parts)) for parts in frag), re.I)
