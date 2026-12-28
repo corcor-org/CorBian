@@ -1,0 +1,12 @@
+[Unit]
+Description=CorBian post-boot kernel/state confirmation
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/sbin/corbian-boot-confirm
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

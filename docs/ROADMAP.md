@@ -29,7 +29,10 @@
 - Controlled update flow with pre-update backup, health checks and rollback.
   Status: `corbian-update` 0.2.0 performs pre-update backup, configurable
   post-upgrade health checks and automatic file/dpkg rollback; board-test
-  evidence is recorded. Boot-level fallback remains planned.
+  evidence is recorded. Portable kernel/DTB identity checks before mutation,
+  full boot-set verification and post-reboot `corbian-boot-confirm` are
+  implemented and fixture-tested (board validation pending). Boot-level
+  fallback remains planned.
 - Boot-chain backup/verify/restore and safe deployment. Status:
   `corbian-boot-config` in `corbian-repo` 0.1.5 provides `/boot` inventory,
   SHA256 manifest backup/verify and guarded restore for boot configuration,

@@ -7,17 +7,23 @@ KVER="@KVER@"
 case "$1" in
 configure)
     corbian_hw_check
-    # Current step: manage the kernel image and base DTB paths only.
-    corbian_backup_file "Image"
-    corbian_install_boot_file "Image" "/boot/corbian/$KVER/Image" 644
     corbian_secure_modules "$KVER"
     if [ -z "$R" ]; then
-        depmod -a "$KVER"
+        depmod -a "$KVER" || corbian_die "depmod failed for $KVER"
     elif [ "${CORBIAN_RUN_DEPMOD:-0}" = "1" ]; then
-        depmod -b "${R:-/}" -a "$KVER"
+        depmod -b "${R:-/}" -a "$KVER" || corbian_die "depmod failed for $KVER"
     fi
+    corbian_verify_boot_set "$KVER"
+    corbian_backup_file "Image"
+    corbian_install_boot_file "Image" "/boot/corbian/$KVER/Image" 644
     mkdir -p "${R}/var/lib/corbian"
     printf 'image %s %s\n' "$KVER" "@VERSION@" > "${R}/var/lib/corbian/active-image"
+    corbian_save_profile
+    corbian_write_pending_state "$KVER" "@VERSION@"
+    if [ -z "$R" ] && command -v systemctl >/dev/null 2>&1 && [ -d /run/systemd/system ]; then
+        systemctl daemon-reload >/dev/null 2>&1 || true
+        systemctl enable corbian-boot-confirm.service >/dev/null 2>&1 || true
+    fi
     sync
     ;;
 esac

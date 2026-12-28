@@ -6,6 +6,7 @@ set -e
 KVER="@KVER@"
 case "$1" in
 install|upgrade)
+    corbian_hw_check
     d="${R}/lib/modules/$KVER"
     if [ -d "$d" ] && [ ! -f "${R}/var/lib/dpkg/info/@PKG@.list" ]; then
         ts="$(date -u +%Y%m%dT%H%M%SZ)"

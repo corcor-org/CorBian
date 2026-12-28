@@ -1,0 +1,59 @@
+#!/bin/sh
+# SPDX-License-Identifier: LicenseRef-CPUL-1.0
+# Confirm a pending CorBian boot only after a new boot ID and verified target
+# kernel, module tree, image/DTB/initramfs hashes, rootfs, systemd and network.
+set -eu
+
+R="${CORBIAN_TEST_ROOT:-}"
+S="${R%/}"
+PENDING="${R}/var/lib/corbian/boot-pending"
+CONFIRMED="${R}/var/lib/corbian/boot-confirmed"
+die() { printf 'corbian-boot-confirm: ERROR: %s\n' "$*" >&2; exit 1; }
+[ -f "$PENDING" ] || exit 0
+
+val() { awk -F= -v k="$1" '$1 == k { sub(/^[^=]*=/, ""); print; exit }' "$PENDING"; }
+target_kver="$(val target_kver)"
+target_version="$(val target_version)"
+image_sha="$(val image_sha256)"
+dtb_sha="$(val dtb_sha256)"
+initrd_sha="$(val uinitrd_sha256)"
+boot_id_before="$(val boot_id_before)"
+[ -n "$target_kver" ] && [ -n "$image_sha" ] && [ -n "$dtb_sha" ] && [ -n "$initrd_sha" ] || die "pending state incomplete"
+
+current_kver="$(cat "${S}/proc/sys/kernel/osrelease" 2>/dev/null || uname -r)"
+boot_id="$(cat "${S}/proc/sys/kernel/random/boot_id" 2>/dev/null || true)"
+[ "$current_kver" = "$target_kver" ] || die "running kernel '$current_kver' does not match pending '$target_kver'"
+[ -n "$boot_id" ] || die "current boot_id unavailable"
+[ -n "$boot_id_before" ] || die "previous boot_id missing"
+[ "$boot_id" != "$boot_id_before" ] || die "boot_id did not change; reboot not confirmed"
+
+[ -s "${S}/boot/Image" ] || die "active /boot/Image missing"
+[ "$(sha256sum "${S}/boot/Image" | awk '{print $1}')" = "$image_sha" ] || die "active Image hash mismatch"
+[ -s "${S}/boot/dtb/sophgo/sg2000-milkv-duo-s.dtb" ] || die "active DTB missing"
+[ "$(sha256sum "${S}/boot/dtb/sophgo/sg2000-milkv-duo-s.dtb" | awk '{print $1}')" = "$dtb_sha" ] || die "active DTB hash mismatch"
+[ -s "${S}/boot/uInitrd" ] || die "active uInitrd missing"
+[ "$(sha256sum "${S}/boot/uInitrd" | awk '{print $1}')" = "$initrd_sha" ] || die "active uInitrd hash mismatch"
+[ -d "${S}/lib/modules/$target_kver" ] || die "module directory for $target_kver missing"
+
+findmnt -no OPTIONS / 2>/dev/null | grep -q '^rw' || die "root filesystem is not read-write"
+[ -d "${S}/run/systemd/system" ] || die "systemd not running"
+systemctl is-system-running 2>/dev/null | grep -Eq 'running|degraded' || die "systemd state is not running/degraded"
+ip -4 -o addr show 2>/dev/null | grep -vq ' lo ' || die "no non-loopback IPv4 network interface"
+
+mkdir -p "${R}/var/lib/corbian"
+tmp="${CONFIRMED}.tmp.$$"
+{
+    printf 'status=confirmed\n'
+    printf 'target_kver=%s\n' "$target_kver"
+    printf 'target_version=%s\n' "$target_version"
+    printf 'image_sha256=%s\n' "$image_sha"
+    printf 'dtb_sha256=%s\n' "$dtb_sha"
+    printf 'uinitrd_sha256=%s\n' "$initrd_sha"
+    printf 'boot_id_before=%s\n' "$boot_id_before"
+    printf 'boot_id_confirmed=%s\n' "$boot_id"
+    printf 'confirmed_utc=%s\n' "$(date -u +%FT%TZ)"
+} > "$tmp"
+mv -f "$tmp" "$CONFIRMED"
+rm -f "$PENDING"
+sync
+printf 'corbian-boot-confirm: confirmed %s %s\n' "$target_kver" "$target_version"

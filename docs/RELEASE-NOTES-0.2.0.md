@@ -100,6 +100,11 @@ Board: Milk-V Duo S, kernel `7.3.10-corevo-xtheadvector-exp` #2, packages
   checks and automatically restores `/boot`, `/lib/modules` and dpkg status on
   failure (exit codes 0/3/4/5; board health and mocked-upgrade rollback test
   recorded in `evidence/2026-12-28-update-health-rollback/`).
+- Kernel/DTB package hardening: portable pre-install identity/mount/UUID/space
+  validation (no fixed UUID, eMMC name or `mmcblk1`), `/etc/corbian/install-profile`,
+  complete boot-set verification on postinst and post-reboot confirmation via
+  `corbian-boot-confirm` (new boot ID, target kernel, hashes, writable root,
+  systemd, IPv4). Host fixture tests pass; board validation pending.
 - Boot chain: `corbian-boot-config` in `corbian-repo` 0.1.5 provides read-only
   `/boot` inventory, SHA256 manifest backup/verify and guarded restore for
   boot configuration, initramfs, kernel/DTB and FIP files (board-tested

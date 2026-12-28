@@ -106,6 +106,16 @@ and bootloader packaging remain on the roadmap.
   configuration/initramfs generation are not managed; `corbian-boot-config`
   (in `corbian-repo` 0.1.5) covers `/boot` inventory, backup, verify and safe
   restore only.
+- Kernel and DTB `preinst` scripts run a portable hardware/mount check before
+  any mutation: the board model, `/` and `/boot` mounts, separate block
+  devices and common parent, UUIDs, `/proc/cmdline`, optional
+  `/etc/corbian/install-profile`, and free `/boot` space must match. No fixed
+  UUID, eMMC product name or `mmcblk1` is assumed.
+- Kernel/DTB `postinst` scripts verify the complete boot set before
+  activation and write pending state; the `corbian-boot-confirm` systemd
+  service writes confirmed state only after the next boot has a new boot ID,
+  the target kernel and matching Image/DTB/uInitrd hashes, writable root,
+  running systemd and a non-loopback IPv4 address.
 - `corbian-update` 0.2.0 verifies package signatures, runs `apt update` and
   offers an optional upgrade with a pre-update backup in
   `/var/backups/corbian/<UTC-TS>/`. After the upgrade it runs configurable

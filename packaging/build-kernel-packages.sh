@@ -93,7 +93,8 @@ finish_pkg() {
 pkg="corbian-linux-image-$KVER"
 stage="$(mktemp -d)"; trap 'rm -rf "$stage"' EXIT
 mkdir -p "$stage/DEBIAN" "$stage/boot/corbian/$KVER" "$stage/usr/lib/corbian" \
-  "$stage/usr/sbin" "$stage/lib/modules/$KVER"
+  "$stage/usr/sbin" "$stage/lib/modules/$KVER" \
+  "$stage/usr/lib/systemd/system"
 chmod 0755 "$stage"
 install -m 0644 "$ART/Image" "$stage/boot/corbian/$KVER/Image"
 install -m 0644 "$ART/System.map" "$stage/boot/corbian/$KVER/System.map"
@@ -104,6 +105,10 @@ sed -e "s/@KVER@/$KVER/g" \
 chmod 0755 "$stage/usr/lib/corbian/boot-common.sh"
 install -m 0755 "$ROOT/packaging/corbian-linux-image/files/usr/sbin/corbian-stock-rollback" \
   "$stage/usr/sbin/corbian-stock-rollback"
+install -m 0755 "$ROOT/packaging/corbian-linux-image/files/usr/sbin/corbian-boot-confirm" \
+  "$stage/usr/sbin/corbian-boot-confirm"
+install -m 0644 "$ROOT/packaging/corbian-linux-image/files/usr/lib/systemd/system/corbian-boot-confirm.service" \
+  "$stage/usr/lib/systemd/system/corbian-boot-confirm.service"
 # Copy modules without build/source references to the build host
 cp -a "$MODSRC/." "$stage/lib/modules/$KVER/"
 rm -f "$stage/lib/modules/$KVER/build" "$stage/lib/modules/$KVER/source"

@@ -4,9 +4,12 @@ set -e
 KVER="@KVER@"
 R="${CORBIAN_TEST_ROOT:-}"
 case "$1" in
-upgrade)
-    # /boot is vfat (no hard links); remove old package copy before unpack.
-    rm -f "${R}/boot/corbian/$KVER/dtb/sg2000-milkv-duo-s.dtb"
+install|upgrade)
+    corbian_hw_check
+    if [ "$1" = "upgrade" ]; then
+        # /boot is vfat (no hard links); remove old package copy before unpack.
+        rm -f "${R}/boot/corbian/$KVER/dtb/sg2000-milkv-duo-s.dtb"
+    fi
     ;;
 esac
 exit 0

@@ -41,6 +41,18 @@ lists 0.1.2). It does not flash FIP/raw devices or automatically generate
 boot configuration/initramfs; full boot-chain management remains on the
 roadmap (`docs/ROADMAP.md`).
 
+Kernel and DTB package updates run a portable pre-installation check instead of
+assuming a fixed UUID, eMMC product string or `mmcblk1`: the device model,
+`/` and `/boot` mount sources/types, block-device parent, UUIDs, kernel command
+line, optional `/etc/corbian/install-profile` and free `/boot` space must
+match before package maintainer scripts mutate files. The postinst verifies the
+complete boot set (target kernel, modules/depmod, exact base DTB, active
+overlays, firmware, `uInitrd`, hashes) and records pending state; the
+`corbian-boot-confirm` service confirms it only after a subsequent boot with a
+new boot ID, the target kernel, matching active file hashes, writable root,
+running systemd and a non-loopback IPv4 address. Source tests pass; board
+validation of these updated packages is pending.
+
 Two kernel channels are published in the `experimental` component for
 explicit opt-in: the stable-channel kernel/device tree `7.3.10-corevo`
 package set (`1.0.0`, host- and board-validated) and the XTheadVector

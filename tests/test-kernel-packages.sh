@@ -14,7 +14,13 @@ run_channel() {
   T="$(mktemp -d "${TMPDIR:-/tmp}/corbian-kpkgtest.XXXXXX")"
   CLEANUP+=("$T")
   mkdir -p "$T/art" "$T/mods/updates/dkms" "$T/pool" "$T/root/boot/dtb/sophgo" \
-    "$T/root/lib/modules" "$T/root/proc/device-tree"
+    "$T/root/boot/overlay-user" "$T/root/lib/modules" "$T/root/proc/device-tree" \
+    "$T/root/proc/sys/kernel/random" "$T/root/lib/firmware" "$T/root/usr/lib/systemd/system"
+  printf 'base\n' > "$T/root/boot/armbianEnv.txt"
+  printf 'initrd\n' > "$T/root/boot/uInitrd"
+  printf 'firmware\n' > "$T/root/lib/firmware/aic8800.bin"
+  printf 'test-kernel\n' > "$T/root/proc/sys/kernel/osrelease"
+  printf 'boot-before\n' > "$T/root/proc/sys/kernel/random/boot_id"
   for f in Image System.map config; do echo "dummy-$f" > "$T/art/$f"; done
   echo dummy-dtb > "$T/art/sg2000-milkv-duo-s.dtb"
   echo dummy-cmdqu > "$T/mods/updates/dkms/cvitek_rtos_cmdqu.ko.zst"
@@ -83,7 +89,7 @@ run_channel() {
   [ "$(cat "$T/root/boot/dtb/sophgo/sg2000-milkv-duo-s.dtb")" = "stock-dtb" ] || { echo "$CHANNEL: DTB rollback failed" >&2; exit 1; }
   [ -f "$T/root/lib/modules/$KVER/old.ko" ] || { echo "$CHANNEL: module rollback failed" >&2; exit 1; }
   # Upgrade preinst must clear old vfat /boot package copies before unpack
-  CORBIAN_TEST_ROOT="$T/root" sh "$T/ctrl-img/preinst" upgrade
+  CORBIAN_TEST_ROOT="$T/root" CORBIAN_SKIP_HW_CHECK=1 sh "$T/ctrl-img/preinst" upgrade
   [ ! -e "$T/root/boot/corbian/$KVER/Image" ] || { echo "$CHANNEL: preinst upgrade did not clear vfat canonical Image" >&2; exit 1; }
   [ ! -e "$T/root/boot/corbian/$KVER/System.map" ] || { echo "$CHANNEL: preinst upgrade did not clear vfat canonical System.map" >&2; exit 1; }
 }

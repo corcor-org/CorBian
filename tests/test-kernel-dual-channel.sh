@@ -59,8 +59,8 @@ grep -q "^./lib/modules/$STABLE_KVER/updates/dkms/" "$T/st-img.files"
 # shared helper paths are identical and allowed only via the explicit conflict
 common_img="$(comm -12 "$T/st-img.files" "$T/exp-img.files" | grep -v '/$' | tr '\n' ' ')"
 case "$common_img" in
-  "./usr/lib/corbian/boot-common.sh ./usr/sbin/corbian-stock-rollback "*|\
-  "./usr/lib/corbian/boot-common.sh ./usr/sbin/corbian-stock-rollback")
+  "./usr/lib/corbian/boot-common.sh ./usr/lib/systemd/system/corbian-boot-confirm.service ./usr/sbin/corbian-boot-confirm ./usr/sbin/corbian-stock-rollback "*|\
+  "./usr/lib/corbian/boot-common.sh ./usr/lib/systemd/system/corbian-boot-confirm.service ./usr/sbin/corbian-boot-confirm ./usr/sbin/corbian-stock-rollback")
     : ;;
   *) echo "unexpected shared image files: $common_img" >&2; exit 1 ;;
 esac

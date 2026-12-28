@@ -12,6 +12,15 @@
 - Recovery relies on the stock baseline saved in the boot partition and on the
   installed package tooling. It does not provide a downgrade to a previously
   installed CorBian kernel.
+- Kernel/DTB package updates validate the board identity, mounts, block-device
+  relation, UUIDs and free space before mutating files, and record an
+  `/etc/corbian/install-profile` for later checks. Postinst verifies the full
+  boot set and writes `/var/lib/corbian/boot-pending`; after a successful next
+  boot the `corbian-boot-confirm` service writes
+  `/var/lib/corbian/boot-confirmed` only when the boot ID changed, the target
+  kernel and file hashes match, root is writable, systemd is running and a
+  non-loopback IPv4 address exists. This confirms a boot set; it is not an
+  automatic rollback.
 
 ## Stock backup locations
 - Stock image and base device tree:
