@@ -4,7 +4,9 @@
 - Debian 13 Trixie userland tailored to the Milk-V Duo S (currently standard
   Debian archives; pinned Debian snapshot is planned, not implemented).
 - Signed APT repository with keyring and repository configuration packages.
-- CorBian-owned kernel, device tree, module and firmware packaging.
+- CorBian kernel, device tree and module packaging. Firmware packaging is not
+  provided in the current repository/APT package set and would only be added
+  if required for boot-chain work.
 
 ## Kernel and hardware enablement
 - Device tree and kernel fixes for the Milk-V Duo S.
