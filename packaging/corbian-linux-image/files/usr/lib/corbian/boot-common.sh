@@ -3,7 +3,7 @@
 # Fail-closed: only the exact Milk-V Duo S with the expected eMMC/UUID and mounts
 # is modified. All replaced stock files are saved before the first change.
 
-CORBIAN_KVER="${CORBIAN_KVER:-7.3.10-corevo-xtheadvector-exp}"
+CORBIAN_KVER="${CORBIAN_KVER:-@KVER@}"
 CORBIAN_BOOT_BACKUP="${CORBIAN_BOOT_BACKUP:-/boot/corbian-stock-backup/stock-original}"
 CORBIAN_EXPECTED_ROOT_UUID="${CORBIAN_EXPECTED_ROOT_UUID:-01d8f8c2-f828-4a60-b98f-d5248c4880ef}"
 CORBIAN_EXPECTED_EMMC="${CORBIAN_EXPECTED_EMMC:-8GTF4R}"

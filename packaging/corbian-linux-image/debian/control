@@ -1,13 +1,13 @@
-Package: corbian-linux-image-7.3.10-corevo-xtheadvector-exp
+Package: corbian-linux-image-@KVER@
 Architecture: riscv64
 Maintainer: CorBian Maintainers <apt@corbian.corcor.org>
 Section: kernel
 Priority: optional
-Provides: linux-image-7.3.10-corevo-xtheadvector-exp
+Provides: linux-image-@KVER@
 Depends: kmod, corbian-repo (>= 0.1.1)
 Description: CorBian experimental XTheadVector kernel for Milk-V Duo S
- Linux 7.3.10-corevo-xtheadvector-exp (experimental channel) with
+ Linux @KVER@ (experimental channel) with
  Sophgo/Armbian drivers, AIC8800 WLAN/BT, cv181x_tpu, cvitek_rtos_cmdqu
  and XTheadVector test support. Installs the kernel image to
  /boot/Image (stock file backup to /boot/corbian-stock-backup)
- and modules to /lib/modules/7.3.10-corevo-xtheadvector-exp.
+ and modules to /lib/modules/@KVER@.

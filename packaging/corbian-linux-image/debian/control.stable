@@ -1,0 +1,14 @@
+Package: corbian-linux-image-@KVER@
+Architecture: riscv64
+Maintainer: CorBian Maintainers <apt@corbian.corcor.org>
+Section: kernel
+Priority: optional
+Provides: linux-image-@KVER@
+Conflicts: corbian-linux-image-7.3.10-corevo-xtheadvector-exp, corbian-linux-dtb-7.3.10-corevo-xtheadvector-exp
+Depends: kmod, corbian-repo (>= 0.1.1)
+Description: CorBian stable kernel for Milk-V Duo S
+ Linux @KVER@ (stable channel, conservative defaults) with
+ Sophgo/Armbian drivers, AIC8800 WLAN/BT, cv181x_tpu and
+ cvitek_rtos_cmdqu. XTheadVector is disabled. Installs the kernel
+ image to /boot/Image (stock file backup to
+ /boot/corbian-stock-backup) and modules to /lib/modules/@KVER@.

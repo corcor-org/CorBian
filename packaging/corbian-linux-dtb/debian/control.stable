@@ -1,0 +1,12 @@
+Package: corbian-linux-dtb-@KVER@
+Architecture: riscv64
+Maintainer: CorBian Maintainers <apt@corbian.corcor.org>
+Section: kernel
+Priority: optional
+Conflicts: corbian-linux-image-7.3.10-corevo-xtheadvector-exp, corbian-linux-dtb-7.3.10-corevo-xtheadvector-exp
+Depends: corbian-linux-image-@KVER@ (= ${CORBIAN_KVER_PKG_VERSION})
+Description: CorBian device tree for Milk-V Duo S (stable channel)
+ Base DTB (sg2000-milkv-duo-s.dtb) for Linux @KVER@ (stable channel,
+ conservative defaults). Installs to
+ /boot/dtb/sophgo/sg2000-milkv-duo-s.dtb (backup of the stock file to
+ /boot/corbian-stock-backup); overlays are managed separately.

@@ -8,8 +8,16 @@ set -euo pipefail
 umask 022
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 POOL="${CORBIAN_POOL_DIR:-$ROOT/apt/pool}"
-KVER="7.3.10-corevo-xtheadvector-exp"
+KVER="${CORBIAN_KERNEL_KVER:-7.3.10-corevo-xtheadvector-exp}"
 PKGVER="${CORBIAN_KERNEL_PKGVER:-1.0.0~exp2}"
+case "$KVER" in
+  *-xtheadvector-exp)
+    CHANNEL="experimental"
+    ;;
+  *)
+    CHANNEL="stable"
+    ;;
+esac
 ART="${CORBIAN_KERNEL_ARTIFACTS:-$ROOT/build/artifacts}"
 MODSRC="${CORBIAN_KERNEL_MODULES:-$ROOT/build/modules/lib/modules/$KVER}"
 
@@ -40,7 +48,7 @@ render_script() {
   local src="$1" helper="$2" out="$3"
   {
     head -n 1 "$src"
-    cat "$helper"
+    sed -e "s/@KVER@/$KVER/g" "$helper"
     tail -n +2 "$src" | grep -v '^[.] .*boot-common\.sh"$' || true
   } > "$out"
   chmod 0755 "$out"
@@ -50,15 +58,24 @@ finish_pkg() {
   local pkg="$1" srcdir="$2" stage="$3" outdir outfile installed_size
   install -d -m 0755 "$stage/usr/share/doc/$pkg"
   install -m 0644 "$ROOT/packaging/$srcdir/debian/copyright" "$stage/usr/share/doc/$pkg/copyright"
-  gzip -9n -c "$ROOT/packaging/$srcdir/debian/changelog" > "$stage/usr/share/doc/$pkg/changelog.Debian.gz"
+  changelog="$ROOT/packaging/$srcdir/debian/changelog"
+  if [ "$CHANNEL" = "stable" ] && [ -f "$changelog.stable" ]; then
+    changelog="$changelog.stable"
+  fi
+  gzip -9n -c "$changelog" > "$stage/usr/share/doc/$pkg/changelog.Debian.gz"
   chmod 0644 "$stage/usr/share/doc/$pkg/changelog.Debian.gz"
   ( cd "$stage" && find . -path ./DEBIAN -prune -o -type f -print | sed 's|^\./||' | sort \
       | xargs -r md5sum > DEBIAN/md5sums )
   chmod 0644 "$stage/DEBIAN/md5sums"
   installed_size="$(du -sk --exclude=DEBIAN "$stage" | awk '{print $1}')"
   {
+    control="$ROOT/packaging/$srcdir/debian/control"
+    if [ "$CHANNEL" = "stable" ] && [ -f "$control.stable" ]; then
+      control="$control.stable"
+    fi
     awk -v v="$PKGVER" 'NR==1 { print; print "Version: " v; next } { print }' \
-      "$ROOT/packaging/$srcdir/debian/control" | sed "s/\${CORBIAN_KVER_PKG_VERSION}/$PKGVER/g"
+      "$control" | sed -e "s/\${CORBIAN_KVER_PKG_VERSION}/$PKGVER/g" \
+                        -e "s/@KVER@/$KVER/g"
     printf 'Installed-Size: %s\n' "$installed_size"
   } > "$stage/DEBIAN/control"
   chmod 0644 "$stage/DEBIAN/control"
@@ -81,8 +98,10 @@ chmod 0755 "$stage"
 install -m 0644 "$ART/Image" "$stage/boot/corbian/$KVER/Image"
 install -m 0644 "$ART/System.map" "$stage/boot/corbian/$KVER/System.map"
 install -m 0644 "$ART/config" "$stage/boot/corbian/$KVER/config"
-install -m 0755 "$ROOT/packaging/corbian-linux-image/files/usr/lib/corbian/boot-common.sh" \
-  "$stage/usr/lib/corbian/boot-common.sh"
+sed -e "s/@KVER@/$KVER/g" \
+  "$ROOT/packaging/corbian-linux-image/files/usr/lib/corbian/boot-common.sh" \
+  > "$stage/usr/lib/corbian/boot-common.sh"
+chmod 0755 "$stage/usr/lib/corbian/boot-common.sh"
 install -m 0755 "$ROOT/packaging/corbian-linux-image/files/usr/sbin/corbian-stock-rollback" \
   "$stage/usr/sbin/corbian-stock-rollback"
 # Copy modules without build/source references to the build host
@@ -107,8 +126,10 @@ stage="$(mktemp -d)"; trap 'rm -rf "$stage"' EXIT
 mkdir -p "$stage/DEBIAN" "$stage/boot/corbian/$KVER/dtb" "$stage/usr/lib/corbian"
 chmod 0755 "$stage"
 install -m 0644 "$DTB" "$stage/boot/corbian/$KVER/dtb/sg2000-milkv-duo-s.dtb"
-install -m 0755 "$ROOT/packaging/corbian-linux-image/files/usr/lib/corbian/boot-common.sh" \
-  "$stage/usr/lib/corbian/dtb-boot-common.sh"
+sed -e "s/@KVER@/$KVER/g" \
+  "$ROOT/packaging/corbian-linux-image/files/usr/lib/corbian/boot-common.sh" \
+  > "$stage/usr/lib/corbian/dtb-boot-common.sh"
+chmod 0755 "$stage/usr/lib/corbian/dtb-boot-common.sh"
 for s in preinst postinst postrm; do
   sed -e "s/@KVER@/$KVER/g" -e "s/@VERSION@/$PKGVER/g" -e "s/@PKG@/$pkg/g" \
     "$ROOT/packaging/corbian-linux-dtb/scripts/$s" > "$stage/DEBIAN/$s"

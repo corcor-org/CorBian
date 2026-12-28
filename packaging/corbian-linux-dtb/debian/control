@@ -1,11 +1,11 @@
-Package: corbian-linux-dtb-7.3.10-corevo-xtheadvector-exp
+Package: corbian-linux-dtb-@KVER@
 Architecture: riscv64
 Maintainer: CorBian Maintainers <apt@corbian.corcor.org>
 Section: kernel
 Priority: optional
-Depends: corbian-linux-image-7.3.10-corevo-xtheadvector-exp (= ${CORBIAN_KVER_PKG_VERSION})
+Depends: corbian-linux-image-@KVER@ (= ${CORBIAN_KVER_PKG_VERSION})
 Description: CorBian device tree for Milk-V Duo S (XTheadVector test channel)
  Patched base DTB (sg2000-milkv-duo-s.dtb) for Linux
- 7.3.10-corevo-xtheadvector-exp with XTheadVector for Milk-V Duo S only.
+ @KVER@ with XTheadVector for Milk-V Duo S only.
  Installs to /boot/dtb/sophgo/sg2000-milkv-duo-s.dtb (backup of the
  stock file to /boot/corbian-stock-backup); overlays are managed separately.
