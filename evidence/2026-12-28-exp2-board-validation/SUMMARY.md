@@ -20,8 +20,9 @@ kernel to the XTheadVector test channel.
 - TPU: Cvitek-derived runtime 1.4.0 (local build
   `6f8962c3-dirty@20261210`, not CorBian-packaged) `model_runner` BF16 GEMM
   cvimodel, single run 0.482 ms (fps 2074.7). Measurements fluctuate; a
-  subsequent 100-run control averaged 0.375-0.407 ms. Functional check only,
-  not a performance/speedup claim; no model zoo.
+  subsequent 100-run control averaged 0.375-0.407 ms (control runs in
+  `tpu_control_runs.txt`). Functional check only, not a performance/speedup
+  claim; no model zoo.
 - WLAN: AIC8800 modules loaded, wlan0 active, SSH over WLAN.
 - Boot time: raw systemd-analyze 11.923 s kernel + 2 min 33.885 s userspace
   (regular board services active).
