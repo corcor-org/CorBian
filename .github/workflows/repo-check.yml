@@ -11,12 +11,15 @@ jobs:
         run: |
           bash scripts/repo-check.sh
           bash scripts/license-check.sh
-      - name: Tests
+      - name: Mandatory test suites
         run: |
-          bash tests/test-corbian-update.sh
-          bash tests/test-hw-detect.sh
-          bash tests/test-kernel-select.sh
-          bash tests/test-kernel-packages.sh
-          bash tests/test-kernel-dual-channel.sh
+          for t in tests/test-corbian-update.sh tests/test-hw-detect.sh \
+            tests/test-kernel-select.sh tests/test-kernel-packages.sh \
+            tests/test-kernel-dual-channel.sh tests/test-boot-config.sh \
+            tests/test-snapshot-pin.sh tests/test-hardware-profile.sh \
+            tests/test-boot-set.sh tests/test-package-rollback.sh; do
+            [ -f "$t" ] || { echo "MANDATORY TEST MISSING: $t" >&2; exit 1; }
+          done
+          bash tests/run-all.sh
       - name: Reproducible base packages
         run: bash scripts/check-reproducible.sh

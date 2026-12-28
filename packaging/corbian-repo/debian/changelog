@@ -1,3 +1,13 @@
+corbian-repo (0.1.6) trixie; urgency=medium
+
+  * corbian-update 0.2.1: package-aware rollback. Pre-update backups now
+    include a manifest, installed package versions and downloaded old .debs;
+    rollback verifies the manifest, installs backed-up packages via dpkg,
+    restores apt/dpkg metadata and enforces dpkg --audit and apt-get check.
+    Missing/corrupt backups or package versions fail explicitly.
+
+ -- CorBian Maintainers <apt@corbian.corcor.org>  Mon, 28 Dec 2026 11:00:00 +0000
+
 corbian-repo (0.1.5) trixie; urgency=medium
 
   * Add corbian-boot-config for safe boot-chain inventory, backup,

@@ -8,7 +8,7 @@
 set -euo pipefail
 
 PROG="${0##*/}"
-VERSION="0.2.0"
+VERSION="0.2.1"
 REPO_URL="https://corbian.corcor.org/apt"
 SUITE="trixie"
 KEYRING="/usr/share/keyrings/corbian-archive-keyring.gpg"
@@ -36,6 +36,34 @@ root_path() {
   fi
 }
 kernel_release() { printf '%s\n' "${CORBIAN_KERNEL_RELEASE:-$(uname -r)}"; }
+target_root() { root_path "/"; }
+dpkg_cmd() {
+  local root; root="$(target_root)"
+  if [ -n "${CORBIAN_ROOT:-}" ] && [ "${CORBIAN_ROOT}" != "/" ]; then
+    if [ "${CORBIAN_DPKG_FORCE_NOT_ROOT:-0}" = 1 ]; then
+      dpkg --root="$root" --force-not-root --force-script-chrootless "$@"
+    else
+      dpkg --root="$root" "$@"
+    fi
+  else
+    dpkg "$@"
+  fi
+}
+apt_root_opts() {
+  local root; root="$(target_root)"
+  if [ -n "${CORBIAN_ROOT:-}" ] && [ "${CORBIAN_ROOT}" != "/" ]; then
+    printf '%s\n' -o "RootDir=$root"
+  fi
+}
+apt_check() {
+  local root opts=()
+  root="$(target_root)"
+  if [ -n "${CORBIAN_ROOT:-}" ] && [ "${CORBIAN_ROOT}" != "/" ]; then
+    opts=(-o "Dir::State=$root/var/lib/apt" -o "Dir::Cache=$root/var/cache/apt" \
+      -o "Dir::Etc=$root/etc/apt" -o "Dir::State::status=$root/var/lib/dpkg/status")
+  fi
+  apt-get "${opts[@]}" check
+}
 
 usage() {
   cat <<'EOF'
@@ -139,11 +167,11 @@ cmd_check() {
 }
 
 pre_update_backup() {
-  local ts dir d root
+  local ts dir d root pkg ver deb manifest
   ts="$(date -u +%Y%m%dT%H%M%SZ)"
   dir="$BACKUP_ROOT/$ts"
-  root="$(root_path "/")"
-  install -d -m 0755 "$BACKUP_ROOT" "$dir"
+  root="$(target_root)"
+  install -d -m 0755 "$BACKUP_ROOT" "$dir" "$dir/packages"
   say "Pre-Update-Backup: $dir"
   for d in boot lib/modules; do
     if [ -d "$(root_path "/$d")" ]; then
@@ -152,9 +180,31 @@ pre_update_backup() {
   done
   cp -a "$(root_path /var/lib/dpkg/status)" "$dir/dpkg-status" || die "backup of dpkg status failed"
   if [ -f "$(root_path /var/lib/dpkg/extended_states)" ]; then
-    cp -a "$(root_path /var/lib/dpkg/extended_states)" "$dir/dpkg-extended_states"
+    cp -a "$(root_path /var/lib/dpkg/extended_states)" "$dir/dpkg-extended_states" || die "backup of dpkg extended_states failed"
   fi
+  if [ -f "$(root_path /var/lib/apt/extended_states)" ]; then
+    cp -a "$(root_path /var/lib/apt/extended_states)" "$dir/apt-extended_states" || die "backup of apt extended_states failed"
+  else
+    : > "$dir/apt-extended_states"
+  fi
+  : > "$dir/package-plan.txt"
+  for pkg in "${CORBIAN_UPGRADES[@]:-}"; do
+    [ -n "$pkg" ] || continue
+    ver="$(LC_ALL=C dpkg-query --admindir="$root/var/lib/dpkg" -W -f='${Version}\n' "$pkg" 2>/dev/null || true)"
+    [ -n "$ver" ] || die "cannot determine installed version for rollback package: $pkg"
+    printf '%s\t%s\n' "$pkg" "$ver" >> "$dir/package-plan.txt"
+    if ! (cd "$dir/packages" && LC_ALL=C apt-get download "$pkg=$ver"); then
+      die "cannot download rollback package: $pkg=$ver"
+    fi
+  done
   kernel_release > "$dir/kernel-release.txt"
+  : > "$dir/manifest.sha256"
+  find "$dir" -maxdepth 1 -type f ! -name manifest.sha256 -printf '%f\n' | LC_ALL=C sort | while IFS= read -r d; do
+    sha256sum "$dir/$d" | awk -v f="$d" '{print $1 "  " f}' >> "$dir/manifest.sha256"
+  done
+  find "$dir/packages" -maxdepth 1 -type f -printf '%f\n' | LC_ALL=C sort | while IFS= read -r d; do
+    sha256sum "$dir/packages/$d" | awk -v f="packages/$d" '{print $1 "  " f}' >> "$dir/manifest.sha256"
+  done
   BACKUP_DIR="$dir"
 }
 
@@ -235,15 +285,40 @@ run_health_checks() {
   return 0
 }
 
+verify_backup_manifest() {
+  local dir="$1" hash file actual
+  [ -f "$dir/manifest.sha256" ] || { say "Rollback failed: manifest.sha256 missing"; return 1; }
+  [ -s "$dir/manifest.sha256" ] || { say "Rollback failed: manifest.sha256 empty"; return 1; }
+  while IFS= read -r line; do
+    [ -n "$line" ] || continue
+    hash="${line%%  *}"; file="${line#*  }"
+    case "$file" in
+      /*|*..*|'') say "Rollback failed: invalid manifest path: $file"; return 1 ;;
+    esac
+    [ -f "$dir/$file" ] || { say "Rollback failed: manifest file missing: $file"; return 1; }
+    actual="$(sha256sum "$dir/$file" | awk '{print $1}')"
+    if [ "$actual" != "$hash" ]; then
+      say "Rollback failed: manifest hash mismatch: $file"; return 1
+    fi
+  done < "$dir/manifest.sha256"
+  [ -f "$dir/package-plan.txt" ] || { say "Rollback failed: package-plan.txt missing"; return 1; }
+  return 0
+}
+
 rollback_from_backup() {
-  local root archive fail=0
+  local root archive fail=0 pkg ver deb
+  local -a debs=()
   if [ -z "${BACKUP_DIR:-}" ] || [ ! -d "$BACKUP_DIR" ]; then
     say "Rollback failed: backup directory missing"
     log "rollback failed: backup directory missing"
     return 1
   fi
-  root="$(root_path "/")"
+  root="$(target_root)"
   say "Rollback from $BACKUP_DIR"
+  if ! verify_backup_manifest "$BACKUP_DIR"; then
+    log "rollback failed: backup verification failed"
+    return 1
+  fi
   for archive in boot.tar.gz lib-modules.tar.gz; do
     if [ -f "$BACKUP_DIR/$archive" ]; then
       if tar -C "$root" -xzf "$BACKUP_DIR/$archive" --no-same-owner --no-same-permissions --touch; then
@@ -253,18 +328,63 @@ rollback_from_backup() {
       fi
     fi
   done
-  if [ -f "$BACKUP_DIR/dpkg-status" ]; then
-    install -d -m 0755 "$(dirname "$(root_path /var/lib/dpkg/status)")"
-    if cp -a "$BACKUP_DIR/dpkg-status" "$(root_path /var/lib/dpkg/status)"; then
-      say "Restored dpkg status"
+  if [ "$fail" -ne 0 ]; then
+    log "rollback failed while restoring archives"
+    return 1
+  fi
+
+  if [ -s "$BACKUP_DIR/package-plan.txt" ]; then
+    while IFS=$'\t' read -r pkg ver; do
+      [ -n "$pkg" ] && [ -n "$ver" ] || { say "Rollback failed: invalid package plan entry"; return 1; }
+      deb="$(find "$BACKUP_DIR/packages" -maxdepth 1 -type f -name "${pkg}_${ver}_*.deb" -print -quit 2>/dev/null || true)"
+      if [ -z "$deb" ]; then
+        say "Rollback failed: backup package missing: $pkg=$ver"
+        log "rollback failed: missing package $pkg=$ver"
+        return 1
+      fi
+      debs+=("$deb")
+    done < "$BACKUP_DIR/package-plan.txt"
+    [ "${#debs[@]}" -gt 0 ] || { say "Rollback failed: no packages in plan"; return 1; }
+    if ! dpkg_cmd --force-confold --install "${debs[@]}"; then
+      say "Rollback failed: dpkg package restore failed"
+      log "rollback failed: dpkg package restore failed"
+      return 1
+    fi
+    if [ -f "$BACKUP_DIR/dpkg-extended_states" ]; then
+      install -d -m 0755 "$(dirname "$(root_path /var/lib/dpkg/extended_states)")"
+      cp -a "$BACKUP_DIR/dpkg-extended_states" "$(root_path /var/lib/dpkg/extended_states)" || fail=1
+    fi
+    if [ -n "$(dpkg_cmd --audit 2>&1)" ]; then
+      say "Rollback failed: dpkg --audit reports inconsistencies"
+      log "rollback failed: dpkg --audit not clean"
+      return 1
+    fi
+    if [ -f "$BACKUP_DIR/apt-extended_states" ]; then
+      install -d -m 0755 "$(dirname "$(root_path /var/lib/apt/extended_states)")"
+      cp -a "$BACKUP_DIR/apt-extended_states" "$(root_path /var/lib/apt/extended_states)" || fail=1
+    fi
+    if [ "$fail" -eq 0 ]; then
+      if ! apt_check >/dev/null 2>&1; then
+        say "Rollback failed: apt-get check reports inconsistent package state"
+        log "rollback failed: apt-get check failed"
+        return 1
+      fi
+    fi
+  else
+    # No packages were changed (empty plan): restore legacy dpkg metadata files.
+    if [ -f "$BACKUP_DIR/dpkg-status" ]; then
+      install -d -m 0755 "$(dirname "$(root_path /var/lib/dpkg/status)")"
+      cp -a "$BACKUP_DIR/dpkg-status" "$(root_path /var/lib/dpkg/status)" || fail=1
     else
-      say "Failed to restore dpkg status"; fail=1
+      say "Backup has no dpkg status"; fail=1
     fi
     if [ -f "$BACKUP_DIR/dpkg-extended_states" ]; then
       cp -a "$BACKUP_DIR/dpkg-extended_states" "$(root_path /var/lib/dpkg/extended_states)" || fail=1
     fi
-  else
-    say "Backup has no dpkg status"; fail=1
+    if [ -f "$BACKUP_DIR/apt-extended_states" ]; then
+      install -d -m 0755 "$(dirname "$(root_path /var/lib/apt/extended_states)")"
+      cp -a "$BACKUP_DIR/apt-extended_states" "$(root_path /var/lib/apt/extended_states)" || fail=1
+    fi
   fi
   sync
   if [ "$fail" -eq 0 ]; then

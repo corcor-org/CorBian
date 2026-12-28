@@ -25,12 +25,16 @@ maintained system packages and an independent, signed APT repository.
 - Reproducible builds for the base packages (keyring, repository
   configuration, hardware detection)
 
-Update scope: `corbian-update` verifies the repository signature, creates a
-pre-update backup, runs the package upgrade and then a configurable post-upgrade
-health check (system state, boot files, modules, systemd failed units, CMDQU,
-TPU, WLAN and an optional custom command). On health-check failure it restores
-`/boot`, `/lib/modules` and dpkg status from the pre-update backup (exit code
-3; rollback failure 4; upgrade failure 5). This is a file/package rollback, not
+Update scope: `corbian-update` 0.2.1 verifies the repository signature, creates
+a pre-update backup with SHA256 manifest, installed package plan and downloaded
+old `.deb` packages, runs the package upgrade and then a configurable
+post-upgrade health check (system state, boot files, modules, systemd failed
+units, CMDQU, TPU, WLAN and an optional custom command). On failure it verifies
+the manifest, restores `/boot` and `/lib/modules`, reinstalls the old packages
+with `dpkg`, restores dpkg/apt metadata and checks `dpkg --audit` and
+`apt-get check` (exit code 3; rollback failure 4; upgrade failure 5). Missing
+or corrupt backup data and version mismatches fail explicitly instead of
+reporting success. This is a file/package rollback, not
 a boot-level fallback. `corbian-stock-rollback` restores the stock kernel image
 and base device tree from a backup; it does not restore a previously installed
 CorBian kernel. Boot configuration, initramfs and FIP files present in

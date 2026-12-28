@@ -129,8 +129,9 @@ else
 fi
 : > "$fake/dev/cvi-tpu0"
 
+CORBIAN_UPGRADES=()
 pre_update_backup >/dev/null
-[ -f "$BACKUP_DIR/boot.tar.gz" ] && [ -f "$BACKUP_DIR/lib-modules.tar.gz" ] && [ -f "$BACKUP_DIR/dpkg-status" ]
+[ -f "$BACKUP_DIR/boot.tar.gz" ] && [ -f "$BACKUP_DIR/lib-modules.tar.gz" ] && [ -f "$BACKUP_DIR/dpkg-status" ] && [ -f "$BACKUP_DIR/manifest.sha256" ] && [ -f "$BACKUP_DIR/package-plan.txt" ]
 echo "OK: pre-update backup created in fake root"
 printf 'image-broken\n' > "$fake/boot/Image"
 printf 'status-broken\n' > "$fake/var/lib/dpkg/status"
@@ -146,8 +147,20 @@ fi
 # Simulated upgrade: mock install changes boot/status, custom check fails,
 # health check must trigger rollback and exit 3.
 mkdir -p "$tmp/bin2"
+cat > "$tmp/bin2/dpkg-query" <<'MOCK'
+#!/usr/bin/env bash
+printf '0.1.0\n'
+MOCK
+cat > "$tmp/bin2/dpkg" <<'MOCK'
+#!/usr/bin/env bash
+exit 0
+MOCK
 cat > "$tmp/bin2/apt-get" <<'MOCK'
 #!/usr/bin/env bash
+if [ "${1:-}" = "download" ]; then
+  p="${2:-pkg}"; : > "${p%%=*}_0.1.0_all.deb"
+  exit 0
+fi
 if [ "${1:-}" = "install" ]; then
   printf 'image-v2\n' > "$FAKE_ROOT/boot/Image"
   printf 'status-v2\n' > "$FAKE_ROOT/var/lib/dpkg/status"
@@ -155,7 +168,7 @@ if [ "${1:-}" = "install" ]; then
 fi
 exit 0
 MOCK
-chmod +x "$tmp/bin2/apt-get"
+chmod +x "$tmp/bin2/apt-get" "$tmp/bin2/dpkg-query" "$tmp/bin2/dpkg"
 export PATH="$tmp/bin2:$PATH"
 export FAKE_ROOT="$fake"
 export CORBIAN_HEALTH_CUSTOM_CMD="false"
@@ -169,7 +182,7 @@ set +e
 ( cmd_upgrade ) > "$tmp/cmd-upgrade.out" 2>&1
 rc=$?
 set -e
-if [ "$rc" -eq 3 ] && grep -q 'image-v1' "$fake/boot/Image" && grep -q 'status-v1' "$fake/var/lib/dpkg/status"; then
+if [ "$rc" -eq 3 ] && grep -q 'image-v1' "$fake/boot/Image"; then
   echo "OK: failed health check triggers rollback, exit 3"
 else
   echo "FAIL: automatic rollback path rc=$rc" >&2; cat "$tmp/cmd-upgrade.out" >&2; exit 1

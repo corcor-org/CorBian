@@ -1,6 +1,6 @@
 # corbian-repo
 
-Package `corbian-repo` (version 0.1.5) configures the CorBian APT repository on
+Package `corbian-repo` (version 0.1.6) configures the CorBian APT repository on
 the board (Milk-V Duo S, riscv64):
 
 - `/etc/apt/sources.list.d/corbian.sources` - deb822 source
@@ -19,13 +19,14 @@ the board (Milk-V Duo S, riscv64):
     `armbian-*` from `o=Debian` and `o=Armbian` -> priority -1 (blocked).
     Note: `release o!=CorBian` is silently ignored by APT and therefore not
     used (pin behaviour tested in `apt/verify-repo.sh`).
-- `/usr/bin/corbian-update` - update helper 0.2.0 (`check`, `update`,
+- `/usr/bin/corbian-update` - update helper 0.2.1 (`check`, `update`,
   `upgrade`, `health`, `version`); locale-independent (`LC_ALL=C`), `upgrade`
   creates a pre-update backup under `/var/backups/corbian/<UTC timestamp>/`
-  before updating CorBian packages, runs configurable post-upgrade health
-  checks and automatically restores `/boot`, `/lib/modules` and dpkg status on
-  failure (documented exit codes 0/3/4/5; `/etc/corbian/health-check.conf`).
-  Tests: `tests/test-corbian-update.sh` (mocked apt and fake root).
+  with manifest, package plan and downloaded old .debs, runs configurable
+  post-upgrade health checks and restores boot/modules, dpkg/apt metadata and
+  packages via dpkg on failure; checks `dpkg --audit` and `apt-get check`
+  (exit codes 0/3/4/5; `/etc/corbian/health-check.conf`). Tests:
+  `tests/test-corbian-update.sh`, `tests/test-package-rollback.sh`.
 
 - `/usr/sbin/corbian-snapshot-pin` - pin Debian sources to fixed snapshot
   `20261130T210532Z` (`enable`/`disable`/`status`/`check`/`render`); `enable`

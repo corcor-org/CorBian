@@ -95,11 +95,14 @@ Board: Milk-V Duo S, kernel `7.3.10-corevo-xtheadvector-exp` #2, packages
   SKIP=1); promotion from `experimental` to `main` was not performed and
   remains a separate release decision. XTheadVector remains the primary
   verified opt-in channel.
-- `corbian-update` 0.2.0 verifies signatures, runs `apt update`, installs
-  the upgrade with a pre-update backup, runs configurable post-upgrade health
-  checks and automatically restores `/boot`, `/lib/modules` and dpkg status on
-  failure (exit codes 0/3/4/5; board health and mocked-upgrade rollback test
-  recorded in `evidence/2026-12-28-update-health-rollback/`).
+- `corbian-update` 0.2.1 verifies signatures, runs `apt update`, installs
+  the upgrade with a pre-update backup containing a mandatory manifest,
+  package plan and old `.deb` packages, runs configurable post-upgrade health
+  checks and on failure verifies the manifest, restores boot/modules,
+  reinstalls old packages with `dpkg`, restores dpkg/apt metadata and checks
+  `dpkg --audit` and `apt-get check` (exit codes 0/3/4/5). Tests:
+  `tests/test-corbian-update.sh`, real-dpkg `tests/test-package-rollback.sh`;
+  older board health test in `evidence/2026-12-28-update-health-rollback/`.
 - Kernel/DTB package hardening: portable pre-install identity/mount/UUID/space
   validation (no fixed UUID, eMMC name or `mmcblk1`), `/etc/corbian/install-profile`,
   complete boot-set verification on postinst and post-reboot confirmation via

@@ -22,18 +22,21 @@
 5. **Kernel and boot packages:** Kernel, device tree and module packages come
    only from CorBian. Foreign kernel and boot packages are excluded via APT
    pinning.
-6. **Update procedure:** `corbian-update` 0.2.0 verifies repository metadata
+6. **Update procedure:** `corbian-update` 0.2.1 verifies repository metadata
    and signatures, refreshes package lists, shows available stable CorBian
    updates and performs an upgrade (`apt-get install --only-upgrade`) after
-   creating a pre-update backup under `/var/backups/corbian/<UTC-TS>/`. After
+   creating a pre-update backup under `/var/backups/corbian/<UTC-TS>/` with a
+   mandatory manifest, package plan and downloaded old `.deb` packages. After
    the upgrade it runs configurable health checks from
    `/etc/corbian/health-check.conf` (system state, boot files, modules,
    systemd failed units, CMDQU, TPU, WLAN and optional custom command). If a
-   check fails, it automatically restores `/boot`, `/lib/modules` and dpkg
-   status from the pre-update backup and exits with code 3 (rollback could not
-   complete: 4; upgrade command failed after attempted rollback: 5). A
-   successful upgrade with passing checks exits 0. The backup and recovery
-   steps are described in `docs/RECOVERY.md`.
+   check fails, it verifies the manifest, restores `/boot` and `/lib/modules`,
+   reinstalls old packages with `dpkg`, restores dpkg/apt metadata and checks
+   `dpkg --audit` and `apt-get check`; exit code 3 means rollback completed
+   (rollback could not complete: 4; upgrade command failed after attempted
+   rollback: 5). A successful upgrade with passing checks exits 0. Missing or
+   corrupt backups, package archives or versions fail explicitly. The backup
+   and recovery steps are described in `docs/RECOVERY.md`.
 7. **Versioning:** Releases carry a version, SHA256 hashes, build information
    and test evidence.
 8. **Rollback:** `corbian-stock-rollback` restores the replaced stock kernel

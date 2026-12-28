@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: LicenseRef-CPUL-1.0
 [Unit]
 Description=CorBian post-boot kernel/state confirmation
 After=network-online.target

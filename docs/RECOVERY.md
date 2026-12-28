@@ -44,21 +44,25 @@ if present, swaps back the previous module directory
 kernel.
 
 ## Pre-update backup
-`corbian-update upgrade` creates a backup before package installation under
-`/var/backups/corbian/<UTC-TS>/` containing:
+`corbian-update upgrade` 0.2.1 creates a backup before package installation
+under `/var/backups/corbian/<UTC-TS>/` containing:
+- `manifest.sha256` (mandatory SHA256 manifest of all backup files)
 - `boot.tar.gz` (boot partition files)
 - `lib-modules.tar.gz` (module tree)
-- `dpkg-status`
-- `dpkg-extended_states`
+- `dpkg-status`, `dpkg-extended_states`, `apt-extended_states`
+- `package-plan.txt` (package name and installed version) and `packages/*.deb`
 - `kernel-release.txt`
 
-`corbian-update` 0.2.0 runs the configurable post-upgrade health check
-(`/etc/corbian/health-check.conf`). On failure it automatically restores
-`/boot`, `/lib/modules` and dpkg status from the pre-update backup and exits
-with code 3; exit code 4 means rollback failed and 5 means the upgrade command
-failed after an attempted rollback. The automatic rollback is a package/file
-restore, not a boot-level fallback. See `docs/UPDATE-POLICY.md` and the board
-test evidence in `evidence/2026-12-28-update-health-rollback/`.
+`corbian-update` 0.2.1 runs the configurable post-upgrade health check
+(`/etc/corbian/health-check.conf`). On failure it verifies the manifest,
+restores `/boot` and `/lib/modules`, installs the backed-up packages with
+`dpkg`, restores dpkg/apt metadata and checks `dpkg --audit` and
+`apt-get check`; exit code 3 means rollback completed, 4 means rollback failed
+and 5 means the upgrade command failed after an attempted rollback. Missing or
+corrupt manifests, missing package archives or version mismatches fail
+explicitly. The automatic rollback is a package/file restore, not a boot-level
+fallback. See `docs/UPDATE-POLICY.md`, `tests/test-package-rollback.sh` and
+the board test evidence in `evidence/2026-12-28-update-health-rollback/`.
 
 ## Manual restore by an administrator
 The backup is plain tar/dpkg state; restore it manually if needed. The
