@@ -1,0 +1,38 @@
+Watchdog and RPMSG/remoteproc probe + watchdog reset observation (2026-12-28)
+
+Watchdog device:
+- /dev/watchdog (10,130), /dev/watchdog0 (248,0)
+- driver: /sys/bus/platform/drivers/dw_wdt; uevent: MAJOR=248 MINOR=0 DEVNAME=watchdog0
+- wdctl /dev/watchdog0 output:
+  Device: /dev/watchdog0
+  Identity: Synopsys DesignWare Watchdog [version 0]
+  Timeout: 42 seconds
+  Timeleft: 2 seconds
+  Pre-timeout: 0 seconds
+  KEEPALIVEPING 1, MAGICCLOSE 0, PRETIMEOUT 0, SETTIMEOUT 0
+  (wdctl exit code 0)
+
+Reset observation:
+- Before the test the board ran kernel 7.3.10-corevo-xtheadvector-exp with
+  boot_id df170fc7-68e3-460b-9b64-0351fab4fb0e.
+- Opening/using the legacy /dev/watchdog node in the watchdog read test
+  without a feeding process was followed by a board reset/reboot: SSH timed
+  out during the second wdctl invocation and the board returned with new
+  boot_id c9269f32-0c79-40d5-b67f-eee1ddd279f6, kernel
+  7.3.10-corevo-xtheadvector-exp, uptime start 2026-12-28 06:02:47 UTC.
+- After reboot: SSH active, wlan0 up, /dev/cvi-rtos-cmdqu and /dev/cvi-tpu0
+  present, no failed systemd units, local LLM loopback HTTP 200.
+- Note: the bootloader reset reason was not logged/read back; the reset is
+  documented as observed during watchdog access, not as an independently
+  instrumented watchdog-cause register read.
+
+RPMSG/remoteproc:
+- /sys/class/remoteproc: empty directory (0 entries)
+- /dev/rpmsg*: none; /sys/bus/rpmsg: absent
+- device tree node c906l-rproc: compatible=sophgo,cv1800b-c906l, status=disabled
+- rpmsg/remoteproc modules exist in the module tree (7 files) but are not loaded;
+  no rpmsg_bus device/platform node is present
+- C906L communication uses the verified CMDQU mailbox (/dev/cvi-rtos-cmdqu).
+Conclusion: no RPMSG/remoteproc transport is active; CMDQU remains the
+verified and documented C906L transport. RPMSG/remoteproc is not required by
+the current firmware interface.

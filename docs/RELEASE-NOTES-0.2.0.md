@@ -94,7 +94,10 @@ Board: Milk-V Duo S, kernel `7.3.10-corevo-xtheadvector-exp` #2, packages
   validated on hardware: stock kernel `7.3.10-edge-sophgo-sg200x-riscv64`
   booted after `corbian-stock-rollback`, then the board was returned to
   XTheadVector exp2 (see `evidence/2026-12-28-stock-rollback-hardware/`).
-- Bluetooth was not tested.
+- Bluetooth is not available in the current AIC8800 stack (no hci device,
+  Bluetooth service/tools or AIC8800 BT firmware; probe 2026-12-28,
+  NOT_TESTED/blocked). Watchdog reset behavior was observed on the board
+  (2026-12-28) and RPMSG/remoteproc is inactive (CMDQU is the C906L transport).
 - Legal review is still open (CPUL-1.0 terms, GPL compatibility of the mailbox
   module, vendor firmware and driver licenses).
 - Recovery media / recovery image is planned, not delivered.

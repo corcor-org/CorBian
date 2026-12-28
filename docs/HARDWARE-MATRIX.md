@@ -61,7 +61,7 @@ base packages (keyring, repo, hw-detect), not for kernel/DTB packages.
 | SD card | Supported | Standard Debian/Milk-V handling |
 | USB host/device | Planned / partially supported | USB device overlay in stock images |
 | zram / swap | Supported | Debian standard |
-| Watchdog | Experimental / to be evaluated | Behavior must be documented before use for recovery |
+| Watchdog | Verified (reset observed) | Synopsys DesignWare Watchdog (`dw_wdt`), `/dev/watchdog0` major 248, timeout 42 s, `MAGICCLOSE` off, `KEEPALIVEPING` on; opening legacy `/dev/watchdog` without feeding led to board reset/reboot (boot_id changed, SSH/WLAN/CMDQU/TPU/LLM returned); bootloader reset-cause readback unavailable; not integrated into automatic recovery; see `evidence/2026-12-28-watchdog-rpmsg/` |
 | Thermal / PMIC / GPIO / I2C / SPI / UART | Partially supported | Kernel and device tree basis |
 | Audio / Ethernet | Planned | Availability depends on board variant |
 | Boot chain / recovery | Planned / Supported | Platform boot chain (BootROM, FIP, boot script, initramfs) is not managed by CorBian; CorBian bootloader/FIP, boot configuration and initramfs packages are on the roadmap. `corbian-stock-rollback` restores the stock image and base DTB only |
@@ -146,10 +146,11 @@ Experimental and planned components are not advertised as fully supported:
 - Bluetooth on AIC8800 is not available in the current stack (2026-12-28
   probe: no hci device, service/tools or BT firmware; NOT_TESTED/blocked;
   see `evidence/2026-12-28-bluetooth/`), separate rpmsg/remoteproc interfaces
-  (absent; the C906L path uses the CMDQU mailbox instead), additional TPU
-  models (only the
-  bundled BF16 GEMM cvimodel is present), watchdog-based recovery and vendor
-  bootloader/FIP integration remain unvalidated.
+  (absent; the DT node `c906l-rproc` is `status = disabled`; the C906L path
+  uses the CMDQU mailbox instead), additional TPU models (only the bundled
+  BF16 GEMM cvimodel is present), watchdog-based automatic recovery (watchdog
+  reset behavior is documented 2026-12-28; no automatic recovery integration
+  yet) and vendor bootloader/FIP integration remain unvalidated.
 
 Status changes must be backed by test evidence before a feature is moved to
 "Verified" or "Supported".
