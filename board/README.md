@@ -8,6 +8,10 @@ These tools verify the Milk-V Duo S target and produce the evidence stored in
 ## Tools
 - `verify-test-kernel.sh` - full root verification run on the board (boot,
   XTheadVector evidence/correctness/performance, TPU, mailbox, WLAN, boot time).
+- `verify-stable-kernel.sh` - read-only board verification for the stable
+  `7.3.10-corevo` channel (artifact hashes, XTheadVector disabled, CPU/hwprobe
+  and GhostWrite state, modules/vermagic, TPU, C906L mailbox, WLAN, eMMC,
+  boot time, kernel selection).
 - `corbian-xt-probe.c` / `build-xt-probe.sh` - `riscv_hwprobe` vendor key 11
   (XTheadVector bit 0) probe.
 - `corbian-xt-context-test.c` + `corbian-xt-context-vec.c` /
