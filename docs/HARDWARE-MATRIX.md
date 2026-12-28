@@ -57,7 +57,7 @@ base packages (keyring, repo, hw-detect), not for kernel/DTB packages.
 | Mailbox to C906L (CMDQU) | Verified | `cvitek_rtos_cmdqu` loaded, `/dev/cvi-rtos-cmdqu`; 1000/1000 `SYS_CMD_INFO_RTOS` round trips, 0 errors, avg 51.5 us, min 33.0 us, max 125.3 us (final 2026-12-28 run; earlier 2026-12-27 run: avg 106 us); no separate rpmsg/remoteproc nodes |
 | TPU (`cv181x_tpu`, `/dev/cvi-tpu0`) | Verified | Inherited mainline port of the Cvitek vendor driver (author Wellken Chen, GPL-2.0-or-later), base patch 0064 in the Sophgo/Armbian patch set; integrated/configured by CorBian for Linux 7.3.10 with dma-buf/CMA instead of ION, `dma_sync_sgtable_*()` cache sync and `CVITPU_GET_DMABUF_PADDR`/`CVITPU_RELEASE_DMABUF` ioctls. Driver loaded, `/dev/cvi-tpu0` present; Cvitek-derived runtime 1.4.0 (local build `6f8962c3-dirty@20261210`, not CorBian-packaged) uses `/dev/dma_heap/default_cma_region`; `ion_shim.so`, `llama-server-hybrid` and `tile-int8.so` are test-board components (not in repo/packages). Functional BF16 GEMM check: 0.482 ms single run 2026-12-28 (1.232 ms 2026-12-27; 100-run control 0.375-0.407 ms), high variance; no performance/speedup claim, no model zoo; C906 Linux and C906L RTOS run simultaneously |
 | WLAN / Bluetooth (AIC8800) | Verified (WLAN) | `aic8800_bsp`/`aic8800_fdrv` loaded, `wlan0` active, SSH over WLAN; Bluetooth not separately tested |
-| Storage (eMMC) | Supported | Boot from eMMC works; installation, boot and package upgrade `1.0.0~exp1` to `1.0.0~exp2` of the experimental packages validated; rollback validated only in an isolated fake root, not on the board |
+| Storage (eMMC) | Supported | Boot from eMMC works; installation, boot and package upgrade `1.0.0~exp1` to `1.0.0~exp2` of the experimental packages validated; `corbian-stock-rollback` validated on hardware 2026-12-28 (stock boot followed by return to exp2) |
 | SD card | Supported | Standard Debian/Milk-V handling |
 | USB host/device | Planned / partially supported | USB device overlay in stock images |
 | zram / swap | Supported | Debian standard |
@@ -119,7 +119,8 @@ reduced by **80 %** (raw `systemd-analyze` evidence is in
 - Hardware profile detection (`corbian-hw-detect`, strict whitelist
   `milkv-duos-sg2000-c906`) and fail-closed kernel channel selection.
 - Experimental CorBian kernel/DTB package installation and reboot; the
-  stock rollback baseline exists but package rollback is not board-validated;
+  stock rollback baseline was board-validated 2026-12-28 (stock boot and
+  restore to exp2); package downgrade is not board-validated;
   XTheadVector arithmetic (8/8 `xt_regress` cases), context preservation (4/4)
   and benchmark (32/32) results.
 - Stable `7.3.10-corevo` 1.0.0 packages: host-validated build, package,
@@ -135,8 +136,9 @@ Experimental and planned components are not advertised as fully supported:
   The stable kernel/DTB packages (`7.3.10-corevo` 1.0.0) are built,
   host-validated and board-validated in the `experimental` component as
   opt-in packages; no promotion to `main` was performed.
-- Rollback has no board evidence (tested only in an isolated fake root); the
-  package upgrade from `1.0.0~exp1` to `1.0.0~exp2` succeeded on the board.
+- Stock rollback has board evidence (2026-12-28, stock boot and restore to
+  exp2); the package upgrade from `1.0.0~exp1` to `1.0.0~exp2` succeeded on
+  the board. Package downgrade and automatic boot fallback remain unvalidated.
 - TPU validation covers driver registration and a single small BF16 GEMM
   cvimodel via the Cvitek-derived runtime 1.4.0 (local build
   `6f8962c3-dirty@20261210`, not CorBian-packaged); broad model-zoo,

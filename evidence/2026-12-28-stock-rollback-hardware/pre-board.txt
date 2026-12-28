@@ -1,0 +1,6 @@
+kernel=7.3.10-corevo-xtheadvector-exp
+boot_id=d0abdff6-9937-4ef9-9b81-5f625285294f
+4518a6b7b565e38f651304662e24a0a4b1f98a926f7fd7e50491f0cd8a136b1d  /boot/Image
+fc6e97b7e482563ed45219a5e9562a1e3a75374a25454dc7480f2e808595e507  /boot/dtb/sophgo/sg2000-milkv-duo-s.dtb
+corbian-linux-dtb-7.3.10-corevo-xtheadvector-exp	1.0.0~exp2
+corbian-linux-image-7.3.10-corevo-xtheadvector-exp	1.0.0~exp2

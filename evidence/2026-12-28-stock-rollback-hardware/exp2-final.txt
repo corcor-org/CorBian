@@ -1,0 +1,14 @@
+kernel: 7.3.10-corevo-xtheadvector-exp
+boot_id: df170fc7-68e3-460b-9b64-0351fab4fb0e
+boot_image_sha256: 4518a6b7b565e38f651304662e24a0a4b1f98a926f7fd7e50491f0cd8a136b1d
+boot_dtb_sha256: fc6e97b7e482563ed45219a5e9562a1e3a75374a25454dc7480f2e808595e507
+xTheadVector_in_cpuinfo: 2
+ssh_service: active
+wlan0: up
+cmdqu_device: present
+tpu_device: present
+failed_systemd_units: 0
+health_check: OK (9 checks)
+snapshot_pin: 20261130T210532Z
+packages: corbian-repo 0.1.4, corbian-linux-image-7.3.10-corevo-xtheadvector-exp 1.0.0~exp2, corbian-linux-dtb-7.3.10-corevo-xtheadvector-exp 1.0.0~exp2
+local_llm_loopback: active, port 8080 HTTP 200

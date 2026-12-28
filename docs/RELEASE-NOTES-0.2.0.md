@@ -90,8 +90,10 @@ Board: Milk-V Duo S, kernel `7.3.10-corevo-xtheadvector-exp` #2, packages
 - Boot chain (bootloader/FIP, boot configuration, initramfs) is not managed by
   CorBian packages (roadmap).
 - The package upgrade of the experimental kernel/DTB packages from
-  `1.0.0~exp1` to `1.0.0~exp2` succeeded on the board. Rollback was tested
-  only in an isolated fake root, not on the board.
+  `1.0.0~exp1` to `1.0.0~exp2` succeeded on the board. Stock rollback was
+  validated on hardware: stock kernel `7.3.10-edge-sophgo-sg200x-riscv64`
+  booted after `corbian-stock-rollback`, then the board was returned to
+  XTheadVector exp2 (see `evidence/2026-12-28-stock-rollback-hardware/`).
 - Bluetooth was not tested.
 - Legal review is still open (CPUL-1.0 terms, GPL compatibility of the mailbox
   module, vendor firmware and driver licenses).

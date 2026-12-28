@@ -1,0 +1,17 @@
+kernel=7.3.10-edge-sophgo-sg200x-riscv64
+boot_id=a6a36bc9-ccf1-4c38-bf8f-bb962fd789df
+uptime=144.27
+557bcbf91dde6a7d54fa1f01205b672cacfe50bfe25435511062243f1bf1652f  /boot/Image
+17a501de4b49728a2c52cb79818c4601448a533e1764bd051f93cef20bf6aa1d  /boot/dtb/sophgo/sg2000-milkv-duo-s.dtb
+== modules
+/lib/modules/7.3.10-corevo-xtheadvector-exp
+/lib/modules/7.3.10-edge-sophgo-sg200x-riscv64
+== net
+== services
+active
+inactive
+up
+== devices
+== failed
+cmdqu_device: present (/dev/cvi-rtos-cmdqu)
+tpu_device: present (/dev/cvi-tpu0)

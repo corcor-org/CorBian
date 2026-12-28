@@ -66,8 +66,14 @@ files until the system is verified.
   image and DTB.
 
 ## Validation status
-- The package upgrade from `1.0.0~exp1` to `1.0.0~exp2` succeeded on the board;
-  rollback has been validated only in an isolated fake root, not on hardware.
+- The package upgrade from `1.0.0~exp1` to `1.0.0~exp2` succeeded on the board.
+- Stock rollback was validated on hardware on 2026-12-28: `corbian-stock-rollback`
+  restored the stock Image/base DTB, the board booted stock kernel
+  `7.3.10-edge-sophgo-sg200x-riscv64` (boot_id
+  `a6a36bc9-ccf1-4c38-bf8f-bb962fd789df`) with SSH and WLAN available, and was
+  then returned to the XTheadVector exp2 channel (boot_id
+  `df170fc7-68e3-460b-9b64-0351fab4fb0e`); see
+  `evidence/2026-12-28-stock-rollback-hardware/SUMMARY.md`.
   Installation and boot are covered by the board validation run (see
   `evidence/2026-12-27-board-validation/SUMMARY.md`).
 - Final XTheadVector test-channel validation 2026-12-28: PASS=24 FAIL=0

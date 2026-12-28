@@ -1,0 +1,3 @@
+corbian: restored: /boot/dtb/sophgo/sg2000-milkv-duo-s.dtb from /boot/corbian-stock-backup/stock-original/dtb/sophgo/sg2000-milkv-duo-s.dtb
+corbian: restored: /boot/Image from /boot/corbian-stock-backup/stock-original/Image
+Stock files restored. Please verify and reboot manually.

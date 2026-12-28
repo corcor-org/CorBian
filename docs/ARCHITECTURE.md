@@ -109,7 +109,12 @@ initramfs is on the roadmap; it is not part of the current packages.
   restore a previously installed CorBian kernel.
 - Board evidence (2026-12-27): installation, boot and package upgrade
   `1.0.0~exp1` -> `1.0.0~exp2` of the experimental packages were tested on
-  the board; stock rollback was tested only in an isolated fake root.
+  the board.
+- Board evidence (2026-12-28): `corbian-stock-rollback` was tested on hardware:
+  stock kernel `7.3.10-edge-sophgo-sg200x-riscv64` booted (boot_id
+  `a6a36bc9-ccf1-4c38-bf8f-bb962fd789df`) and the board was restored to the
+  XTheadVector exp2 package set afterwards; see
+  `evidence/2026-12-28-stock-rollback-hardware/SUMMARY.md`.
 - Board evidence (2026-12-28): stable `7.3.10-corevo` 1.0.0 installation,
   cold boot and hardware checks passed (PASS=38 FAIL=0 SKIP=1; SKIP
   `corbian-kernel-select` not installed); see
