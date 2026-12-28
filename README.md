@@ -14,7 +14,7 @@ maintained system packages and an independent, signed APT repository.
 
 ## Features
 - Native Debian 13 Trixie userland
-- Dual-core operation on Linux 7.3.10: C906 Linux and C906L RTOS run simultaneously, with CMDQU mailbox and TPU acceleration
+- Dual-core operation on Linux 7.3.10: C906 Linux and C906L RTOS run simultaneously, with CMDQU mailbox and TPU runtime support
 - RISC-V 64-bit architecture
 - Milk-V Duo S platform integration
 - Dedicated kernel and device tree packages
@@ -47,15 +47,23 @@ Hardware functionality is rolled out in stages and tracked in
   packages are built, host-validated and board-validated (2026-12-28,
   PASS=38 FAIL=0 SKIP=1; `evidence/2026-12-28-stable-board-validation/`), and
   the XTheadVector test channel is experimental, opt-in, and hardware-verified
-  on the Milk-V Duo S (packages `1.0.0~exp2`).
+  on the Milk-V Duo S (packages `1.0.0~exp2`). XTheadVector benchmark ratios
+  are load-dependent and reported for both the 2026-12-27 and 2026-12-28 runs
+  in `docs/HARDWARE-MATRIX.md`.
 - C906L RTOS and CMDQU mailbox: verified (1000/1000 round trips, 0 errors,
   avg 51.5 us on the final 2026-12-28 test-channel run).
-- TPU (`cv181x_tpu`): custom-adapted mainline port with dma-buf/CMA buffers
-  instead of ION, `dma_sync_sgtable_*()` cache sync and extended
-  `CVITPU_GET_DMABUF_PADDR`/`CVITPU_RELEASE_DMABUF` ioctls; userspace
-  `ion_shim.so` and hybrid on-board LLM components (`llama-server-hybrid`,
-  `tile-int8.so`). Verified with the vendor `model_runner` on a small BF16
-  GEMM cvimodel (0.482 ms/run on the final test-channel run).
+- TPU (`cv181x_tpu`): inherited mainline port of the Cvitek vendor driver
+  (author Wellken Chen, GPL-2.0-or-later), supplied as base patch 0064 in the
+  Sophgo/Armbian patch set and integrated/configured by CorBian for Linux
+  7.3.10 (dma-buf/CMA instead of ION, `dma_sync_sgtable_*()` cache sync,
+  `CVITPU_GET_DMABUF_PADDR`/`CVITPU_RELEASE_DMABUF` ioctls). Userspace on the
+  test board uses Cvitek-derived runtime 1.4.0 (local build
+  `6f8962c3-dirty@20261210`, not packaged in CorBian APT) with `ion_shim.so`,
+  `llama-server-hybrid` and `tile-int8.so` as non-packaged test-board
+  components. A small BF16 GEMM cvimodel ran in the Cvitek-derived
+  `model_runner`; measurements fluctuate (0.482 ms single run on 2026-12-28,
+  1.232 ms on 2026-12-27, 100-run average 0.375-0.407 ms). This is a
+  functional check only, not a performance or speedup claim; no model zoo.
 - WLAN (AIC8800): verified (interface active, SSH over WLAN); Bluetooth not
   separately tested.
 

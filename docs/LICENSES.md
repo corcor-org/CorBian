@@ -37,18 +37,23 @@ open-source licenses.
   `cvitek_rtos_cmdqu`) contains no vendor driver code and is licensed
   **GPL-2.0-only** for Linux kernel compatibility
   (`SPDX-License-Identifier: GPL-2.0-only`, `MODULE_LICENSE("GPL")`).
-- The TPU driver (`cv181x_tpu`, `drivers/soc/sophgo/tpu/`) is derived from the
-  Cvitek vendor driver (`duo-buildroot-sdk-v2`, author Wellken Chen,
-  Copyright Cvitek Co., Ltd.) and is licensed **GPL-2.0-or-later**
-  (`cvi_tpu_ioctl.h`: GPL-2.0-or-later WITH Linux-syscall-note). The
-  custom-adapted mainline port (dma-buf/CMA instead of ION,
-  `dma_sync_sgtable_*()` cache sync, `CVITPU_GET_DMABUF_PADDR`/
-  `CVITPU_RELEASE_DMABUF` ioctls) is archived as inherited base patch
+- The TPU driver (`cv181x_tpu`, `drivers/soc/sophgo/tpu/`) is an inherited
+  mainline port of the Cvitek vendor driver (`duo-buildroot-sdk-v2`, author
+  Wellken Chen, Copyright Cvitek Co., Ltd.) and is licensed
+  **GPL-2.0-or-later** (`cvi_tpu_ioctl.h`: GPL-2.0-or-later WITH
+  Linux-syscall-note). It is supplied as base patch 0064 in the
+  Sophgo/Armbian patch set and archived as
   `kernel/patches/base/0064-drivers-soc-sophgo-add-CV181x-SG200x-TPU-driver.patch`
-  with original notices retained; it is not a CorBian original and is not
-  covered by CPUL-1.0. Userspace companions (`ion_shim.so`,
-  `llama-server-hybrid`, `tile-int8.so`) are not part of the kernel packages
-  and remain under their respective upstream licenses.
+  with original notices retained. CorBian only integrates and configures it
+  for Linux 7.3.10 (dma-buf/CMA, `dma_sync_sgtable_*()`,
+  `CVITPU_GET_DMABUF_PADDR`/`CVITPU_RELEASE_DMABUF` ioctls) and did not write
+  the driver port; it is not a CorBian original and is not covered by
+  CPUL-1.0.
+- Userspace on the test board is the Cvitek-derived runtime 1.4.0 (local build
+  `6f8962c3-dirty@20261210`, not packaged in CorBian APT), plus test-board
+  components `ion_shim.so`, `llama-server-hybrid` and `tile-int8.so` that are
+  not in this repository or CorBian packages; their licensing/provenance is
+  tracked separately and they remain under their respective terms.
 
 ### Corresponding sources (GPL-2.0 components)
 The corresponding source for the GPL-covered CorBian components is available

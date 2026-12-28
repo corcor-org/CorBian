@@ -36,15 +36,16 @@ Stable channel (`0004`):
    `thead,vlenb` from `cv180x-cpus.dtsi` for the conservative device tree
    (no XTheadVector advertisement). Hardware drivers are unchanged.
 
-### Base reference patch: custom-adapted TPU driver
+### Base reference patch: inherited mainline TPU driver
 `patches/base/0064-drivers-soc-sophgo-add-CV181x-SG200x-TPU-driver.patch`
-is the inherited Sophgo/Armbian base patch for the custom-adapted TPU stack
-(`CONFIG_SOPHGO_CV181X_TPU=m`). It is **not** a CorBian patch and is not
-applied a second time; it is archived here for provenance. The patched files
-in the build tree (`drivers/soc/sophgo/tpu/{cvi_tpu_interface.c,
-cvi_tpu_interface.h,cvi_tpu_ioctl.h,tpu_platform.c,tpu_platform.h,
-tpu_pmu.c,tpu_pmu.h,reg_tdma.h,reg_tiu.h,Kconfig,Makefile}`) match the patch
-byte-for-byte.
+is the inherited Sophgo/Armbian base patch that provides the `cv181x_tpu`
+driver. CorBian did not write this port; it only integrates and configures it
+for Linux 7.3.10 (`CONFIG_SOPHGO_CV181X_TPU=m`). The patch is **not** a
+CorBian patch and is not applied a second time; it is archived here for
+provenance. The patched files in the build tree
+(`drivers/soc/sophgo/tpu/{cvi_tpu_interface.c,cvi_tpu_interface.h,
+cvi_tpu_ioctl.h,tpu_platform.c,tpu_platform.h,tpu_pmu.c,tpu_pmu.h,reg_tdma.h,
+reg_tiu.h,Kconfig,Makefile}`) match the patch byte-for-byte.
 
 Origin and license:
 - Derived from the Cvitek `duo-buildroot-sdk-v2` vendor driver
@@ -62,12 +63,22 @@ Origin and license:
   for raw bus addresses; TEE paths dropped; command-buffer/descriptor bounds
   checks and PIO range validation added; completion and profiling-timer
   lifetime hardened.
-- Userspace companion on the test board (not part of the kernel packages):
-  `ion_shim.so` maps `/dev/ion` to `/dev/dma_heap/default_cma_region`;
-  hybrid on-board LLM inference uses `llama-server-hybrid` and
-  `tile-int8.so` (INT8/attention tiling). These userspace components remain
-  under their respective upstream licenses and are outside the GPL kernel
-  source archive.
+- Test-board userspace (not in this repository and not packaged in CorBian
+  APT): Cvitek-derived runtime 1.4.0 (local build
+  `6f8962c3-dirty@20261210`, using `/dev/dma_heap/default_cma_region`,
+  `/dev/cvi-tpu0`, `CVITPU_GET_DMABUF_PADDR`); `ion_shim.so` (LD_PRELOAD
+  shim mapping `/dev/ion` to `/dev/dma_heap/default_cma_region`);
+  `llama-server-hybrid` and `tile-int8.so` (hybrid INT8/attention tiling,
+  ECO_ACCEL). These components are outside the GPL kernel source archive and
+  remain under their respective terms; provenance/licensing review is open.
+- TPU measurement: tiny BF16 GEMM cvimodel
+  (`/opt/corbian/tests/model_tpu_bf16.cvimodel`, SHA256
+  `701c4a470a4d23d5f10aa6ec7b4829283ee88a9a42a19e6550109cfe7cfa9957`,
+  input `<1,24,1,1>` fp32, output `<1,2,1,1>` fp32) in the Cvitek-derived
+  runtime reported a single run of 0.482 ms on 2026-12-28 and 1.232 ms on
+  2026-12-27; a 100-run control averaged 0.375-0.407 ms and individual values
+  ranged down to 0.398 ms and up to 1.266 ms with `ion_shim`. This is a
+  functional check only, not a performance or speedup claim; no model zoo.
 
 ## Application and changes
 - Patches 0001-0003 are applied in the experimental build tree (2026-12-27).

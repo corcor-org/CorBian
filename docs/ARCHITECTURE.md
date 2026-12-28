@@ -13,7 +13,7 @@ CorBian contains no end-user applications or application-specific services.
 ## System components
 | Component | Purpose |
 |---|---|
-| Debian Trixie userland | Base system, libraries and standard packages (pinned to a Debian snapshot) |
+| Debian Trixie userland | Base system, libraries and standard packages (standard Debian archives) |
 | CorBian kernel packages | Versioned kernel image, configuration, System.map and modules |
 | CorBian device tree packages | Base device tree for the Milk-V Duo S |
 | Boot support (planned) | Bootloader/FIP, boot configuration and initramfs are not managed by CorBian; packaging is on the roadmap |
@@ -24,8 +24,11 @@ CorBian contains no end-user applications or application-specific services.
 | APT repository | Signed repository at `https://corbian.corcor.org/apt/` (from `corbian-repo` 0.1.2: `main` for stable base packages, `experimental` for opt-in kernel packages: both kernel channels) |
 
 ## Debian-first packaging
-- Debian 13 Trixie (riscv64) is the standard package source, pinned to a
-  `snapshot.debian.org` timestamp.
+- Debian 13 Trixie (riscv64) is the standard package source from the regular
+  Debian archives (`deb.debian.org` for `trixie`, `trixie-updates` and
+  `trixie-backports`; `security.debian.org` for `trixie-security`). A pinned
+  Debian snapshot (`snapshot.debian.org`) is planned but not implemented; the
+  board currently uses the standard Debian sources without snapshot pinning.
 - The CorBian repository provides only Duo S-specific additions and does not
   duplicate Debian packages. CorBian packages depend on Debian packages.
 - Foreign kernel and boot packages from other repositories are excluded via
@@ -101,6 +104,9 @@ initramfs is on the roadmap; it is not part of the current packages.
   `corbian-kernel-select` not installed); see
   `evidence/2026-12-28-stable-board-validation/`. The board was returned to
   the XTheadVector experimental channel afterwards per project priority.
+- Board evidence (2026-12-28 final XTheadVector test channel): PASS=24 FAIL=0
+  SKIP=0, boot_id `d0abdff6-9937-4ef9-9b81-5f625285294f`; see
+  `evidence/2026-12-28-exp2-board-validation/`.
 - Details: `docs/UPDATE-POLICY.md`, `docs/RECOVERY.md`.
 
 ## Security

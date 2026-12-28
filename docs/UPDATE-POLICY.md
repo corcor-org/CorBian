@@ -1,7 +1,10 @@
 # CorBian - Update Policy
 
-1. **Sources:** Debian 13 Trixie (pinned to a Debian snapshot) and the CorBian
-   APT repository only. No third-party or Armbian repositories.
+1. **Sources:** Debian 13 Trixie from the standard Debian archives
+   (`deb.debian.org` for `trixie`, `trixie-updates`, `trixie-backports`;
+   `security.debian.org` for `trixie-security`) and the CorBian APT repository
+   only. No third-party or Armbian repositories. No Debian snapshot pinning is
+   active; such a pin is planned but not implemented.
 2. **Signing:** Repository metadata is GPG-signed (`InRelease`); package hashes
    are listed in `Packages`; the public key is in `corbian-keyring`.
 3. **Channels:** The CorBian repository has two components: `main` (stable
@@ -38,8 +41,10 @@
    set. Stable `7.3.10-corevo` kernel/device tree packages are built,
    host-validated and board-validated (2026-12-28) and published in
    `experimental` as opt-in packages; no promotion to `main` was performed.
-10. **Security updates:** Debian security updates are incorporated by refreshing
-    the pinned Debian Trixie snapshot in reviewed steps; CorBian security fixes
-    are released as signed package updates with versioning and test evidence.
+10. **Security updates:** Debian security updates currently come from the
+    standard Debian `trixie-security` archive (`security.debian.org`). Moving
+    to a reviewed, pinned Debian snapshot is planned but not implemented.
+    CorBian security fixes are released as signed package updates with
+    versioning and test evidence.
     Experimental components remain opt-in and are never part of the stable
     channel.

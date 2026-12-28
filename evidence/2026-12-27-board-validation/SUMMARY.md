@@ -12,9 +12,12 @@
   corbian-xt-context-test 4/4 (preemption + 741/697 signals, 0 bad canaries);
   xt_bench 32/32 cases pass.
 - Mailbox: CMDQU `SYS_CMD_INFO_RTOS` 1000/1000 replies, 0 errors, avg 106 us.
-- TPU: `model_runner` BF16 GEMM cvimodel (SHA256
+- TPU: Cvitek-derived runtime 1.4.0 (local build
+  `6f8962c3-dirty@20261210`, not CorBian-packaged) `model_runner` BF16 GEMM
+  cvimodel (SHA256
   `701c4a470a4d23d5f10aa6ec7b4829283ee88a9a42a19e6550109cfe7cfa9957`),
-  1.232 ms/run inclusive runtime overhead, fps 811.7.
+  single run 1.232 ms (fps 811.7); functional check only, no performance
+  claim.
 - WLAN: AIC8800 modules loaded, wlan0 active, SSH over WLAN.
 - Boot time: 80 % faster on the test board after disabling unrelated board
   services; raw `systemd-analyze` data is in `boot-time.txt`.

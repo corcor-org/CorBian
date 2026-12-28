@@ -1,7 +1,8 @@
 # CorBian - Roadmap
 
 ## Foundation
-- Debian 13 Trixie userland tailored to the Milk-V Duo S.
+- Debian 13 Trixie userland tailored to the Milk-V Duo S (currently standard
+  Debian archives; pinned Debian snapshot is planned, not implemented).
 - Signed APT repository with keyring and repository configuration packages.
 - CorBian-owned kernel, device tree, module and firmware packaging.
 
@@ -10,7 +11,8 @@
 - Main CPU (C906) Linux support.
 - Second core (C906L) bring-up and RTOS firmware integration.
 - Inter-core mailbox communication.
-- TPU integration (`cv181x_tpu`, `/dev/cvi-tpu0`).
+- TPU integration (`cv181x_tpu`, `/dev/cvi-tpu0`) using the inherited Cvitek
+  mainline port (base patch 0064).
 - WLAN and Bluetooth support (AIC8800).
 - Experimental XTheadVector kernel channel (opt-in, clearly marked).
 

@@ -17,8 +17,11 @@ kernel to the XTheadVector test channel.
   canaries); `xt_bench` 32/32 cases pass.
 - Mailbox: CMDQU `SYS_CMD_INFO_RTOS` 1000/1000 replies, 0 errors,
   avg 51.5 us, min 33.0 us, max 125.3 us.
-- TPU: `model_runner` BF16 GEMM cvimodel, 0.482 ms/run, fps 2074.7
-  (single-run measurement reported by the vendor runtime).
+- TPU: Cvitek-derived runtime 1.4.0 (local build
+  `6f8962c3-dirty@20261210`, not CorBian-packaged) `model_runner` BF16 GEMM
+  cvimodel, single run 0.482 ms (fps 2074.7). Measurements fluctuate; a
+  subsequent 100-run control averaged 0.375-0.407 ms. Functional check only,
+  not a performance/speedup claim; no model zoo.
 - WLAN: AIC8800 modules loaded, wlan0 active, SSH over WLAN.
 - Boot time: raw systemd-analyze 11.923 s kernel + 2 min 33.885 s userspace
   (regular board services active).

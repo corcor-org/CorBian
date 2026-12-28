@@ -55,7 +55,7 @@ base packages (keyring, repo, hw-detect), not for kernel/DTB packages.
 | Main CPU (C906 Linux) | Supported | Linux kernel; experimental XTheadVector channel verified separately below |
 | Second core (C906L RTOS) | Verified | Platform RTOS firmware responding over CMDQU (1000/1000 round trips) |
 | Mailbox to C906L (CMDQU) | Verified | `cvitek_rtos_cmdqu` loaded, `/dev/cvi-rtos-cmdqu`; 1000/1000 `SYS_CMD_INFO_RTOS` round trips, 0 errors, avg 51.5 us, min 33.0 us, max 125.3 us (final 2026-12-28 run; earlier 2026-12-27 run: avg 106 us); no separate rpmsg/remoteproc nodes |
-| TPU (`cv181x_tpu`, `/dev/cvi-tpu0`) | Verified | Custom-adapted mainline port: dma-buf/CMA buffers instead of ION, `dma_sync_sgtable_*()` cache sync, `CVITPU_GET_DMABUF_PADDR`/`CVITPU_RELEASE_DMABUF` ioctls; userspace `ion_shim.so`, `llama-server-hybrid`, `tile-int8.so` (INT8/attention tiling). Driver loaded and registers `/dev/cvi-tpu0`; `model_runner` executed a BF16 GEMM cvimodel: 0.482 ms/run on the final 2026-12-28 run (vendor runtime prints fps 2074.7, single run; earlier run 1.232 ms); C906 Linux and C906L RTOS run simultaneously; full model zoo not tested |
+| TPU (`cv181x_tpu`, `/dev/cvi-tpu0`) | Verified | Inherited mainline port of the Cvitek vendor driver (author Wellken Chen, GPL-2.0-or-later), base patch 0064 in the Sophgo/Armbian patch set; integrated/configured by CorBian for Linux 7.3.10 with dma-buf/CMA instead of ION, `dma_sync_sgtable_*()` cache sync and `CVITPU_GET_DMABUF_PADDR`/`CVITPU_RELEASE_DMABUF` ioctls. Driver loaded, `/dev/cvi-tpu0` present; Cvitek-derived runtime 1.4.0 (local build `6f8962c3-dirty@20261210`, not CorBian-packaged) uses `/dev/dma_heap/default_cma_region`; `ion_shim.so`, `llama-server-hybrid` and `tile-int8.so` are test-board components (not in repo/packages). Functional BF16 GEMM check: 0.482 ms single run 2026-12-28 (1.232 ms 2026-12-27; 100-run control 0.375-0.407 ms), high variance; no performance/speedup claim, no model zoo; C906 Linux and C906L RTOS run simultaneously |
 | WLAN / Bluetooth (AIC8800) | Verified (WLAN) | `aic8800_bsp`/`aic8800_fdrv` loaded, `wlan0` active, SSH over WLAN; Bluetooth not separately tested |
 | Storage (eMMC) | Supported | Boot from eMMC works; installation, boot and package upgrade `1.0.0~exp1` to `1.0.0~exp2` of the experimental packages validated; rollback validated only in an isolated fake root, not on the board |
 | SD card | Supported | Standard Debian/Milk-V handling |
@@ -90,11 +90,15 @@ base packages (keyring, repo, hw-detect), not for kernel/DTB packages.
   caller-saved in the psABI; R07 also places its canary in v1..v3 which its
   arithmetic helper overwrites. See `board/README.md`.
 - Performance (`xt_bench_xt --quick --repeat=3`, scalar vs XTheadVector,
-  both 16/16 PASS): speedups include FP32 vector multiply 2.1x, FMA 2.6x,
-  dot FP32 2.6x, dot INT8 5.5x, SGEMM 4.7x, GEMV 1.2x, quantize i8 3.9x,
-  dequantize i8 6.0x, ReLU 2.2x, SiLU 1.5x, attention head 1.3x, softmax 1.2x,
-  RMSNorm 1.5x; 1 MiB memcpy is about 0.91x (vector path not faster here).
-  Timings vary with board load; relative ratios are from the same run.
+  both 16/16 PASS): results are strongly load-dependent and each ratio is
+  from the same run; they do not support a general performance claim.
+  2026-12-27 run: dot INT8 5.5x, SGEMM 4.7x, dequantize i8 6.0x,
+  int8_vector_add 30.07x, 1 MiB memcpy 0.91x (vector path not faster).
+  2026-12-28 re-run: dot INT8 5.37x, SGEMM 4.51x, dequantize i8 5.14x,
+  int8_vector_add 14.18x, 1 MiB memcpy 0.94x. The 2026-12-27 run also
+  measured FP32 vector multiply 2.1x, FMA 2.6x, dot FP32 2.6x, GEMV 1.2x,
+  quantize i8 3.9x, ReLU 2.2x, SiLU 1.5x, attention head 1.3x, softmax 1.2x,
+  RMSNorm 1.5x. `xt_bench` passes 32/32 cases in both runs.
 
 ## Boot time
 With unrelated board services disabled on the test board, boot time was
@@ -119,8 +123,8 @@ reduced by **80 %** (raw `systemd-analyze` evidence is in
 - Stable `7.3.10-corevo` 1.0.0 packages: host-validated build, package,
   APT-channel and dual-channel tests; board-validated 2026-12-28
   (PASS=38 FAIL=0 SKIP=1, cold boot, hardware checks).
-- C906L CMDQU mailbox round trips; TPU runtime model execution (custom
-  mainline TPU stack); AIC8800 WLAN.
+- C906L CMDQU mailbox round trips; TPU runtime model execution (inherited
+  mainline TPU port, base patch 0064); AIC8800 WLAN.
 
 ### Experimental or unvalidated features
 Experimental and planned components are not advertised as fully supported:
@@ -131,8 +135,10 @@ Experimental and planned components are not advertised as fully supported:
   opt-in packages; no promotion to `main` was performed.
 - Rollback has no board evidence (tested only in an isolated fake root); the
   package upgrade from `1.0.0~exp1` to `1.0.0~exp2` succeeded on the board.
-- TPU validation covers driver registration and a small BF16 GEMM model via
-  the vendor runtime; broad model-zoo and accuracy validation are not claimed.
+- TPU validation covers driver registration and a single small BF16 GEMM
+  cvimodel via the Cvitek-derived runtime 1.4.0 (local build
+  `6f8962c3-dirty@20261210`, not CorBian-packaged); broad model-zoo,
+  accuracy, performance and speedup claims are not supported.
 - Bluetooth on AIC8800 (no Bluetooth interface/service detected in the
   2026-12-28 probe), separate rpmsg/remoteproc interfaces (absent; the C906L
   path uses the CMDQU mailbox instead), additional TPU models (only the

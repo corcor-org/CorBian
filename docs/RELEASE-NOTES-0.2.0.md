@@ -29,18 +29,28 @@ board-validated (2026-12-28, PASS=38 FAIL=0 SKIP=1) and remains opt-in in
 Board: Milk-V Duo S, kernel `7.3.10-corevo-xtheadvector-exp` #2, packages
 `1.0.0~exp2`; evidence in `evidence/2026-12-28-exp2-board-validation/`.
 - Verification suite: PASS=24 FAIL=0 SKIP=0.
-- XTheadVector (VLEN 128): vector regression 8/8 cases, context switching 4/4,
-  vector benchmarks 32/32.
+- XTheadVector (VLEN 128): vector regression 8/8 applicable cases (3 known
+  test artifacts), context switching 4/4, vector benchmarks 32/32. Benchmark
+  ratios are load-dependent and each set is from the same run: 2026-12-27
+  dequantize i8 6.0x, dot INT8 5.5x, SGEMM 4.7x, int8_vector_add 30.07x,
+  1 MiB memcpy 0.91x; 2026-12-28 re-run 5.14x, 5.37x, 4.51x, 14.18x, 0.94x.
+  No general performance claim is derived from these ratios.
 - Dual-core operation: C906 Linux and C906L RTOS run simultaneously on
   Linux 7.3.10.
 - C906L coprocessor via CMDQU mailbox: 1000/1000 replies, average 51.5 us
   (min 33.0 us, max 125.3 us); no separate rpmsg/remoteproc nodes.
-- TPU: custom-adapted mainline stack (`cv181x_tpu` ported to 7.3.10 with
+- TPU: `cv181x_tpu` is an inherited mainline port of the Cvitek vendor driver
+  (author Wellken Chen, GPL-2.0-or-later, base patch 0064 in the
+  Sophgo/Armbian patch set), integrated/configured by CorBian for 7.3.10 with
   dma-buf/CMA instead of ION, `dma_sync_sgtable_*()` cache sync and
-  `CVITPU_GET_DMABUF_PADDR`/`CVITPU_RELEASE_DMABUF` ioctls; userspace
-  `ion_shim.so`; hybrid LLM components `llama-server-hybrid` and
-  `tile-int8.so`). BF16 GEMM `model_runner` 0.482 ms per run (vendor runtime
-  prints fps 2074.7, single-run measurement); full model zoo not bundled.
+  `CVITPU_GET_DMABUF_PADDR`/`CVITPU_RELEASE_DMABUF` ioctls. Userspace on the
+  test board uses Cvitek-derived runtime 1.4.0 (local build
+  `6f8962c3-dirty@20261210`, not packaged in CorBian APT); `ion_shim.so`,
+  `llama-server-hybrid` and `tile-int8.so` are non-packaged test-board
+  components. A small BF16 GEMM cvimodel ran in `model_runner`: 0.482 ms
+  single run on 2026-12-28, 1.232 ms on 2026-12-27, 100-run control
+  0.375-0.407 ms; single values fluctuate widely. This is a functional check
+  only, not a performance or speedup claim; no model zoo is bundled.
 - WLAN AIC8800 active (`wlan0`, SSH over WLAN).
 - Earlier 2026-12-27 run (same kernel/package generation): mailbox average
   106 us, TPU 1.232 ms; archived in `evidence/2026-12-27-board-validation/`.
@@ -72,7 +82,7 @@ Board: Milk-V Duo S, kernel `7.3.10-corevo-xtheadvector-exp` #2, packages
   SKIP=1); promotion from `experimental` to `main` was not performed and
   remains a separate release decision. XTheadVector remains the primary
   verified opt-in channel.
-- `corbian-update` 0.1.1/0.1.2 verifies signatures, runs `apt update` and
+- `corbian-update` 0.1.2 verifies signatures, runs `apt update` and
   installs the upgrade with a pre-update backup, but has no automatic
   health check and no rollback on failure (Phase 3, planned).
 - Boot chain (bootloader/FIP, boot configuration, initramfs) is not managed by
@@ -88,6 +98,8 @@ Board: Milk-V Duo S, kernel `7.3.10-corevo-xtheadvector-exp` #2, packages
 ## Verification and evidence
 - Board validation 2026-12-27 (experimental XTheadVector channel):
   `evidence/2026-12-27-board-validation/SUMMARY.md`
+- Board validation 2026-12-28 (final experimental XTheadVector channel):
+  `evidence/2026-12-28-exp2-board-validation/SUMMARY.md`
 - Stable kernel build and host validation 2026-12-28:
   `evidence/2026-12-28-stable-kernel-build/BUILD-MANIFEST.md`
 - Stable kernel board validation 2026-12-28:

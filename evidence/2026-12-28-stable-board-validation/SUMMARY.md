@@ -35,8 +35,10 @@ returned to the XTheadVector experimental channel afterwards.
 - Modules: `cv181x_tpu`, `cvitek_rtos_cmdqu`, `aic8800_fdrv`, `aic8800_bsp`
   loaded with matching vermagic; module directory root-owned 755;
   `cvitek_rtos_cmdqu.ko.zst` installed and indexed by depmod; 2375 modules.
-- TPU: `/dev/cvi-tpu0` present; `model_runner` executes the BF16 GEMM cvimodel
-  (2.77 ms/run, 361.0 fps).
+- TPU: `/dev/cvi-tpu0` present; Cvitek-derived runtime 1.4.0 (local build
+  `6f8962c3-dirty@20261210`) `model_runner` executes the BF16 GEMM cvimodel
+  (single run 2.77 ms, 361.0 fps; functional check only, no performance
+  claim).
 - C906L mailbox: CMDQU 1000/1000 replies, 0 errors (avg 256.5 us).
 - Network/storage: WLAN active with IPv4 and default route; root on eMMC
   `/dev/mmcblk1p2`, `/boot` on `/dev/mmcblk1p1`, both read-write.

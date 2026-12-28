@@ -3,7 +3,8 @@
 SPDX-License-Identifier: LicenseRef-CPUL-1.0
 
 These tools verify the Milk-V Duo S target and produce the evidence stored in
-`evidence/2026-12-27-board-validation/`.
+`evidence/2026-12-27-board-validation/`, `evidence/2026-12-28-exp2-board-validation/`
+and `evidence/2026-12-28-stable-board-validation/`.
 
 ## Tools
 - `verify-test-kernel.sh` - full root verification run on the board (boot,
