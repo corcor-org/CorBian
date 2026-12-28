@@ -37,6 +37,10 @@ mapfile -t code_files < <({
 for f in "${code_files[@]}"; do
   case "$f" in
     kernel/mailbox/*) expected='SPDX-License-Identifier: GPL-2.0-only' ;;
+    packaging/corbian-firmware-aic8800/files/lib/firmware/*)
+      # Upstream vendor firmware blobs: provenance/license documented in
+      # packaging/corbian-firmware-aic8800/debian/copyright.
+      continue ;;
     *) expected='SPDX-License-Identifier: LicenseRef-CPUL-1.0' ;;
   esac
   if ! grep -qF "$expected" "$f"; then

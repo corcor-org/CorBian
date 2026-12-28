@@ -29,9 +29,13 @@ imgdeb="$(basename "$CORBIAN_KERNEL_IMAGE_DEB")"
 dtbdeb="$(basename "$CORBIAN_KERNEL_DTB_DEB")"
 chroot "$root" /usr/bin/env -i PATH=/usr/sbin:/usr/bin:/sbin:/bin \
   DEBIAN_FRONTEND=noninteractive CORBIAN_SKIP_HW_CHECK=1 CORBIAN_IMAGE_BUILD=1 \
-  CORBIAN_RUN_DEPMOD=1 /bin/sh -c \
+  CORBIAN_RUN_DEPMOD=1 SOURCE_DATE_EPOCH="$SDE" /bin/sh -c \
   "cd /boot/corbian-debs && dpkg -i './$imgdeb' './$dtbdeb'" >/dev/null
 rm -rf "$root/boot/corbian-debs"
+# Normalize time-dependent package artifacts to SOURCE_DATE_EPOCH.
+if [ -e "$root/etc/fake-hwclock.data" ]; then
+  date -u -d "@$SDE" '+%Y-%m-%d %H:%M:%S' > "$root/etc/fake-hwclock.data"
+fi
 
 # Optional internal test credentials/keys (never part of public artifacts).
 if [ -n "${CORBIAN_WIFI_CONF:-}" ] && [ -s "$CORBIAN_WIFI_CONF" ]; then

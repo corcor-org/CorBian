@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: LicenseRef-CPUL-1.0
 # CorBian default wired network configuration (DHCP on ethernet ports).
 [Match]
 Name=en* eth*

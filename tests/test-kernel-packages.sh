@@ -71,8 +71,9 @@ run_channel() {
   rm -rf "$T/root/boot/dtb"
   CORBIAN_TEST_ROOT="$T/root" CORBIAN_SKIP_HW_CHECK=1 sh "$T/ctrl-dtb/postinst" configure
   [ "$(cat "$T/root/boot/dtb/sophgo/sg2000-milkv-duo-s.dtb")" = "dummy-dtb" ] || { echo "$CHANNEL: fresh-root DTB install failed" >&2; exit 1; }
-  CORBIAN_TEST_ROOT="$T/root" CORBIAN_SKIP_HW_CHECK=1 CORBIAN_IMAGE_BUILD=1 sh "$T/ctrl-dtb/postinst" configure
+  CORBIAN_TEST_ROOT="$T/root" CORBIAN_SKIP_HW_CHECK=1 CORBIAN_IMAGE_BUILD=1 SOURCE_DATE_EPOCH=1798374600 sh "$T/ctrl-dtb/postinst" configure
   grep -q '^boot_id_before=image-build$' "$T/root/var/lib/corbian/boot-pending" || { echo "$CHANNEL: image-build pending marker missing" >&2; exit 1; }
+  grep -q '^activated_utc=2026-12-27T12:30:00Z$' "$T/root/var/lib/corbian/boot-pending" || { echo "$CHANNEL: deterministic activated_utc missing" >&2; exit 1; }
   [ -f "$T/root/boot/corbian-stock-backup/stock-original/Image" ] || { echo "$CHANNEL: backup missing" >&2; exit 1; }
   grep -q '/boot/Image' "$T/root/boot/corbian-stock-backup/stock-original/MANIFEST"
   ls -d "$T/root/lib/modules/$KVER".corbian-prev-* >/dev/null || { echo "$CHANNEL: previous module backup missing" >&2; exit 1; }

@@ -280,7 +280,12 @@ corbian_write_pending_state() {
         printf 'dtb_sha256=%s\n' "$dtb_sha"
         printf 'uinitrd_sha256=%s\n' "$initrd_sha"
         printf 'boot_id_before=%s\n' "$boot_id"
-        printf 'activated_utc=%s\n' "$(date -u +%FT%TZ)"
+        if [ "${CORBIAN_IMAGE_BUILD:-0}" = "1" ] && [ -n "${SOURCE_DATE_EPOCH:-}" ]; then
+        activated="$(date -u -d "@${SOURCE_DATE_EPOCH}" +%FT%TZ 2>/dev/null || date -u +%FT%TZ)"
+    else
+        activated="$(date -u +%FT%TZ)"
+    fi
+    printf 'activated_utc=%s\n' "$activated"
     } > "$tmp"
     mv -f "$tmp" "${R}/var/lib/corbian/boot-pending"
     corbian_log "pending boot state recorded for $kver $version (confirmed only after reboot)"

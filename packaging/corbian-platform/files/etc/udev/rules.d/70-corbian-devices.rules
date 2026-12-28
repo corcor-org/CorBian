@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: LicenseRef-CPUL-1.0
 # CorBian device permissions (restricted groups, no world access).
 SUBSYSTEM=="misc", KERNEL=="cvi-rtos-cmdqu", OWNER="root", GROUP="corbian-c906l", MODE="0660"
 SUBSYSTEM=="cvi-tpu", KERNEL=="cvi-tpu0", OWNER="root", GROUP="corbian-tpu", MODE="0660"
