@@ -1,0 +1,2 @@
+processor	: 0
+isa		: rv64imafdc_zicntr_zicsr_zifencei_zihpm_zaamo_zalrsc_zca_zcd

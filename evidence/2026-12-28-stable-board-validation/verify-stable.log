@@ -1,0 +1,112 @@
+Evidence directory: /var/tmp/corbian-verify-stable-20261228T031620Z
+
+== 1 Kernel and boot ==
+Linux milkv-duos-riscv 7.3.10-corevo #3 PREEMPT Mon Dec 28 00:35:53 CET 2026 riscv64 GNU/Linux
+PASS  uname -r = 7.3.10-corevo
+boot_id: 78ff322e-40be-4cc0-8352-e26d29fe5aa9
+PASS  device tree model is Milk-V Duo S
+PASS  CorBian stock baseline present
+PASS  AIC8800 modules loaded
+PASS  dmesg without call trace/BUG/Oops/panic
+PASS  no failed systemd units
+
+== 2 Boot artifact hashes and config ==
+PASS  active /boot/Image matches stable artifact
+PASS  active DTB matches stable artifact
+PASS  active Image equals canonical stable copy
+PASS  active DTB equals canonical stable copy
+PASS  stable config: XTheadVector disabled, LOCALVERSION=-corevo, vendor T-Head errata base preserved
+
+== 3 XTheadVector disabled / CPU capabilities / GhostWrite ==
+PASS  DT riscv,isa-extensions has no xtheadvector
+PASS  DT has no thead,vlenb
+PASS  /proc/cpuinfo has no xtheadvector
+  RISCV_HWPROBE_KEY_VENDOR_EXT_THEAD_0=0 (0x0)
+  XTheadVector vendor bit 0: MISSING/UNSUPPORTED
+PASS  riscv_hwprobe vendor key 11 bit 0 on XTheadVector absent
+ghostwrite: Not affected
+PASS  ghostwrite: Not affected (XTheadVector support compiled out)
+
+== 4 Modules and depmod ==
+PASS  module loaded: cv181x_tpu
+PASS  vermagic matches 7.3.10-corevo for cv181x_tpu
+PASS  module loaded: cvitek_rtos_cmdqu
+PASS  vermagic matches 7.3.10-corevo for cvitek_rtos_cmdqu
+PASS  module loaded: aic8800_fdrv
+PASS  vermagic matches 7.3.10-corevo for aic8800_fdrv
+PASS  module loaded: aic8800_bsp
+PASS  vermagic matches 7.3.10-corevo for aic8800_bsp
+Module                  Size  Used by
+cv181x_tpu             28672  0
+cvitek_rtos_cmdqu      16384  0
+aic8800_fdrv          634880  0
+cfg80211              950272  1 aic8800_fdrv
+aic8800_bsp           118784  1 aic8800_fdrv
+PASS  module directory root:root 755
+PASS  cvitek_rtos_cmdqu.ko.zst installed
+PASS  depmod includes cvitek_rtos_cmdqu
+module_count=2375
+PASS  module tree count complete (2375)
+
+== 5 TPU and C906L mailbox ==
+PASS  /dev/cvi-tpu0 present (660 root:tpu)
+PASS  /dev/cvi-rtos-cmdqu present
+  [   49.917399] cvi-tpu c100000.tpu: cvitek tpu registered (/dev/cvi-tpu0)
+mailbox ping: n=1000 ok=1000 bad=0 err=0 avg=181.0us min=28.0us max=1827.8us
+PASS  mailbox CMDQU round trip 1000/1000, 0 errors
+PASS  TPU runtime model_runner executes BF16 GEMM model
+  Cvitek Runtime (1.4.0)6f8962c3-dirty@20261210
+  cvimodel's version:1.4
+  Inputs:
+    [0] input <1,24,1,1>,fp32, qscale:1.000000, zero_point: 0
+  Outputs:
+    [0] output_Gemm_f32 <1,2,1,1>,fp32
+  Performance result: 1 runs take 2.424 ms, each run takes 2.424000 ms, fps 412.541254
+  [   46.391481] cvitek_rtos_cmdqu: loading out-of-tree module taints kernel.
+
+== 6 Network, eMMC and filesystems ==
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+eth0             UP             <eth0-link-local>/64 
+wlan0            UP             <board-ipv4>/24 metric 600 <board-ula-ipv6>/64 <board-global-ipv6>/64 <wlan0-link-local>/64 
+usb0             UP             <usb-gateway-ipv4>/24 <usb0-link-local>/64 
+PASS  wlan0 has an IPv4 address
+PASS  default route via wlan0
+PASS  root filesystem on eMMC /dev/mmcblk1p2
+PASS  /boot on eMMC /dev/mmcblk1p1
+PASS  root filesystem mounted read-write
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/mmcblk1p2  6.8G  4.4G  2.3G  66% /
+/dev/mmcblk1p1  256M  151M  106M  59% /boot
+Filesystem     Inodes IUsed  IFree IUse% Mounted on
+/dev/mmcblk1p2 436480 69185 367295   16% /
+/dev/mmcblk1p1      0     0      0     - /boot
+PASS  /boot mounted read-write
+  [    2.182044] mmc1: SDHCI controller on 4300000.mmc [4300000.mmc] using ADMA 64-bit
+  [    3.964308] mmc1: new HS200 MMC card at address 0001
+  [    3.968946] mmcblk1: mmc1:0001 8GTF4R 7.28 GiB
+  [    3.989443] mmcblk1boot0: mmc1:0001 8GTF4R 4.00 MiB
+  [    4.009377] mmcblk1boot1: mmc1:0001 8GTF4R 4.00 MiB
+  [    4.028201] mmcblk1rpmb: mmc1:0001 8GTF4R 512 KiB, chardev (244:0)
+  [   10.953441] EXT4-fs (mmcblk1p2): mounted filesystem 01d8f8c2-f828-4a60-b98f-d5248c4880ef r/w with writeback data mode. Quota mode: disabled.
+  [   24.426966] EXT4-fs (mmcblk1p2): re-mounted 01d8f8c2-f828-4a60-b98f-d5248c4880ef.
+  [   51.122609] EXT4-fs (mmcblk0p1): mounted filesystem f289291f-8d6c-4093-bceb-780d23977cf7 r/w with ordered data mode. Quota mode: disabled.
+  [   56.274999] EXT4-fs (zram1): mounted filesystem 19f498b8-0c24-4522-9ac8-09eb28c782ee r/w without journal. Quota mode: disabled.
+
+== 7 Boot time ==
+Startup finished in 11.854s (kernel) + 3min 2.170s (userspace) = 3min 14.024s 
+graphical.target reached after 3min 2.157s in userspace.
+  1min 6.627s <redacted-internal-service-1>
+      31.374s <redacted-internal-service-2>
+      28.917s dev-mmcblk1p2.device
+      24.673s user@0.service
+      24.560s <redacted-internal-service-3>
+      15.574s user@1000.service
+      12.853s sg200x-usb-gadget.service
+      12.730s systemd-networkd-wait-online.service
+
+== 8 Kernel selection (if installed) ==
+SKIP  corbian-kernel-select not installed - not a PASS
+
+== Result ==
+PASS=38 FAIL=0 SKIP=1 EVIDENCE=/var/tmp/corbian-verify-stable-20261228T031620Z
+SKIPs are not PASS.

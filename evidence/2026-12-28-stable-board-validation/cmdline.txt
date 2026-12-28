@@ -1,0 +1,1 @@
+root=UUID=<root-uuid> rootwait rootfstype=ext4 earlycon=sbi console=ttyS0,115200  rw no_console_suspend consoleblank=0 loglevel=1 fsck.fix=yes fsck.repair=yes net.ifnames=0 cma=192M 

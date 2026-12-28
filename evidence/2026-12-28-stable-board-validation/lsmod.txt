@@ -1,0 +1,6 @@
+Module                  Size  Used by
+cv181x_tpu             28672  0
+cvitek_rtos_cmdqu      16384  0
+aic8800_fdrv          634880  0
+cfg80211              950272  1 aic8800_fdrv
+aic8800_bsp           118784  1 aic8800_fdrv

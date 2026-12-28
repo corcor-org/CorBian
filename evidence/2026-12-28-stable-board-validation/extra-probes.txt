@@ -1,0 +1,63 @@
+== date
+Mon Dec 28 03:21:33 AM UTC 2026
+== uname
+Linux milkv-duos-riscv 7.3.10-corevo #3 PREEMPT Mon Dec 28 00:35:53 CET 2026 riscv64 GNU/Linux
+78ff322e-40be-4cc0-8352-e26d29fe5aa9
+== bluetooth
+ls: cannot access '/sys/class/bluetooth': No such file or directory
+/var/tmp/corbian-validation/board-extra-probe.sh: 7: rfkill: not found
+hciconfig not installed
+bluetoothctl missing
+inactive
+not-found
+[   23.243355] rwnx_load_firmware :firmware path = /lib/firmware/aic8800/SDIO/aic8800D80/fw_patch_table_8800d80_u02.bin  
+[   23.260163] rwnx_load_firmware :firmware path = /lib/firmware/aic8800/SDIO/aic8800D80/fw_adid_8800d80_u02.bin  
+[   23.267390] rwnx_load_firmware :firmware path = /lib/firmware/aic8800/SDIO/aic8800D80/fw_patch_8800d80_u02.bin  
+[   23.317187] rwnx_load_firmware :firmware path = /lib/firmware/aic8800/SDIO/aic8800D80/fw_patch_8800d80_u02_ext0.bin  
+[   23.805777] rwnx_load_firmware :firmware path = /lib/firmware/aic8800/SDIO/aic8800D80/fmacfw_8800d80_u02.bin  
+aic8800_fdrv          634880  0
+cfg80211              950272  1 aic8800_fdrv
+aic8800_bsp           118784  1 aic8800_fdrv
+== rpmsg/remoteproc
+ls: cannot access '/dev/rpmsg*': No such file or directory
+total 0
+drwxr-xr-x  2 root root 0 Dec 28 03:13 .
+drwxr-xr-x 50 root root 0 Dec 28 03:13 ..
+ls: cannot access '/sys/bus/rpmsg/devices': No such file or directory
+ls: cannot access '/sys/class/rpmsg': No such file or directory
+[   46.391481] cvitek_rtos_cmdqu: loading out-of-tree module taints kernel.
+== tpu
+crw-rw---- 1 root tpu 243, 0 Dec 28 03:14 /dev/cvi-tpu0
+/opt/corbian:
+total 12
+drwxr-xr-x 3 root root 4096 Dec 27 17:26 .
+drwxr-xr-x 4 root root 4096 Dec 27 17:26 ..
+drwxr-xr-x 2 root root 4096 Dec 27 18:38 tests
+
+/opt/corbian/tests:
+total 4132
+drwxr-xr-x 2 root root   4096 Dec 27 18:38 .
+drwxr-xr-x 3 root root   4096 Dec 27 17:26 ..
+-rwxr-xr-x 1 root root 571144 Dec 27 18:38 corbian-mailbox-ping
+-rwxr-xr-x 1 root root 627528 Dec 27 18:38 corbian-xt-context-test
+-rwxr-xr-x 1 root root 543760 Dec 27 18:38 corbian-xt-probe
+-rw-r--r-- 1 root root   6760 Dec 27 18:38 model_tpu_bf16.cvimodel
+-rwxr-xr-x 1 root root 558152 Dec 27 18:38 xt_bench_scalar
+-rwxr-xr-x 1 root root 568232 Dec 27 18:38 xt_bench_xt
+-rwxr-xr-x 1 root root 664808 Dec 27 17:26 xt_regress
+-rwxr-xr-x 1 root root 664696 Dec 27 17:26 xt_regress_scalar
+/opt/corbian/tests/model_tpu_bf16.cvimodel
+[   49.917399] cvi-tpu c100000.tpu: cvitek tpu registered (/dev/cvi-tpu0)
+== watchdog
+-- /sys/class/watchdog/watchdog0
+identity=cat: /sys/class/watchdog/watchdog0/identity: No such file or directory
+timeout=cat: /sys/class/watchdog/watchdog0/timeout: No such file or directory
+state=cat: /sys/class/watchdog/watchdog0/state: No such file or directory
+nowayout=cat: /sys/class/watchdog/watchdog0/nowayout: No such file or directory
+pretimeout=cat: /sys/class/watchdog/watchdog0/pretimeout: No such file or directory
+[    1.234756] stmmaceth 4070000.ethernet: Enable RX Mitigation via HW Watchdog Timer
+== services failed
+  UNIT LOAD ACTIVE SUB DESCRIPTION
+
+0 loaded units listed.
+== END

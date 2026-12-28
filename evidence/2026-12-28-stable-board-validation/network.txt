@@ -1,0 +1,4 @@
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+eth0             UP             <eth0-link-local>/64 
+wlan0            UP             <board-ipv4>/24 metric 600 <board-ula-ipv6>/64 <board-global-ipv6>/64 <wlan0-link-local>/64 
+usb0             UP             <usb-gateway-ipv4>/24 <usb0-link-local>/64 
