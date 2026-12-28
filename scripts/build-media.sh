@@ -136,6 +136,8 @@ MED
     cp -a "$r/boot/dtb/sophgo/overlay/." "$mwork/fat/dtb/sophgo/overlay/"
   fi
   cp "$r/boot/overlay-user/corbian-c906l.dtbo" "$mwork/fat/overlay-user/"
+  [ -f "$r/boot/overlay-user/usb-device.dtbo" ] && \
+    cp "$r/boot/overlay-user/usb-device.dtbo" "$mwork/fat/overlay-user/"
   cp "$fip" "$mwork/fat/fip.bin"
   printf '%s\n' "$medium" > "$mwork/fat/sophgo-storage.txt"
   find "$mwork/fat" -exec touch -h -d "@$SDE" {} +

@@ -20,7 +20,9 @@ dtc -@ -q -I dts -O dtb "$REPO/boot/overlays/corbian-c906l.dts" \
   -o "$root/boot/overlay-user/corbian-c906l.dtbo"
 mkdir -p "$root/boot/dtb/sophgo/overlay"
 dtc -@ -q -I dts -O dtb "$REPO/boot/overlays/usb-device.dts" \
-  -o "$root/boot/dtb/sophgo/overlay/sg2000-usb-device.dtbo"
+  -o "$root/boot/overlay-user/usb-device.dtbo"
+cp "$root/boot/overlay-user/usb-device.dtbo" \
+  "$root/boot/dtb/sophgo/overlay/sg2000-usb-device.dtbo"
 "$REPO/scripts/build-initramfs.sh" --busybox "$root/bin/busybox" \
   --init "$REPO/boot/initramfs-init" --out-uinitrd "$root/boot/uInitrd"
 
@@ -153,7 +155,8 @@ for f in usr/sbin/wpa_supplicant usr/sbin/sshd usr/lib/systemd/systemd-networkd 
          etc/systemd/network/70-corbian-usb0.network \
          usr/lib/corbian/usb-gadget \
          usr/lib/systemd/system/corbian-usb-gadget.service \
-         boot/dtb/sophgo/overlay/sg2000-usb-device.dtbo; do
+         boot/dtb/sophgo/overlay/sg2000-usb-device.dtbo \
+         boot/overlay-user/usb-device.dtbo; do
   [ -e "$root/$f" ] || { echo "rootfs-customize: missing network/ssh/usb file: $f" >&2; exit 1; }
 done
 grep -q '^Address=192\\.168\\.42\\.1/24$' "$root/etc/systemd/network/70-corbian-usb0.network" || {
