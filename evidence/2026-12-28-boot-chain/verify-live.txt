@@ -1,0 +1,12 @@
+OK boot/armbianEnv.txt
+OK boot/boot.cmd
+OK boot/boot.scr
+OK boot/config-7.3.10-edge-sophgo-sg200x-riscv64
+OK boot/dtb/sophgo/sg2000-milkv-duo-s.dtb
+OK boot/fip.bin
+OK boot/fip-emmc.bin
+OK boot/fip-hybrid-heartbeat.bin
+OK boot/Image
+OK boot/initrd.img-7.3.10-edge-sophgo-sg200x-riscv64
+OK boot/sophgo-storage.txt
+OK boot/uInitrd

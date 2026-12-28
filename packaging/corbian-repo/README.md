@@ -1,6 +1,6 @@
 # corbian-repo
 
-Package `corbian-repo` (version 0.1.4) configures the CorBian APT repository on
+Package `corbian-repo` (version 0.1.5) configures the CorBian APT repository on
 the board (Milk-V Duo S, riscv64):
 
 - `/etc/apt/sources.list.d/corbian.sources` - deb822 source
@@ -37,5 +37,13 @@ the board (Milk-V Duo S, riscv64):
 - `/etc/corbian/health-check.conf` - default post-upgrade health check
   configuration (system state, boot files, modules, systemd, CMDQU, TPU,
   WLAN, optional custom command); 1 enables, 0 disables each check.
+
+- `/usr/sbin/corbian-boot-config` - boot-chain inventory, backup, verification
+  and safe restore helper (`status`, `backup DEST`, `verify BACKUP`,
+  `restore BACKUP`; `--root DIR` for fixture roots, `--apply` required for a
+  restore into `/`, `--force`, `--dry-run`). It manages boot configuration,
+  initramfs, kernel/DTB and FIP files present in `/boot` with SHA256
+  manifests, and never writes raw block devices or flashes bootloader
+  partitions. Tests: `tests/test-boot-config.sh` (fake root).
 
 Build: `packaging/build-packages.sh` (output in `apt/pool/main/c/corbian-repo/`).

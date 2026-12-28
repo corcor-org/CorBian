@@ -30,6 +30,13 @@
   Status: `corbian-update` 0.2.0 performs pre-update backup, configurable
   post-upgrade health checks and automatic file/dpkg rollback; board-test
   evidence is recorded. Boot-level fallback remains planned.
+- Boot-chain backup/verify/restore and safe deployment. Status:
+  `corbian-boot-config` in `corbian-repo` 0.1.5 provides `/boot` inventory,
+  SHA256 manifest backup/verify and guarded restore for boot configuration,
+  initramfs, kernel/DTB and FIP files (local build and board test 2026-12-28,
+  `evidence/2026-12-28-boot-chain/`; public APT index currently 0.1.2).
+  FIP flashing, bootloader packaging and automatic boot configuration/
+  initramfs generation remain planned.
 - CorBian environment images for installation and recovery.
 
 ## Operations

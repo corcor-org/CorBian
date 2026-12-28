@@ -2,8 +2,13 @@
 
 ## Scope
 - CorBian packages deliver the kernel image, base device tree, kernel modules and
-  tools. Bootloader/FIP, boot configuration and initramfs are **not** managed by
-  CorBian packages (see `docs/ROADMAP.md`).
+  tools. Bootloader/FIP flashing and automatic boot configuration/initramfs
+  generation are **not** managed by CorBian packages (see `docs/ROADMAP.md`).
+  `corbian-boot-config` in `corbian-repo` 0.1.5 provides `/boot` inventory,
+  SHA256 backup/verify and safe restore for boot configuration, initramfs,
+  kernel/DTB and FIP files (board-tested 2026-12-28,
+  `evidence/2026-12-28-boot-chain/`; local build not yet in public APT, which
+  currently lists 0.1.2).
 - Recovery relies on the stock baseline saved in the boot partition and on the
   installed package tooling. It does not provide a downgrade to a previously
   installed CorBian kernel.

@@ -8,4 +8,5 @@ Description: CorBian APT repository configuration and update helper
  Configures the CorBian APT repository with signed-by on
  /etc/apt/sources.list.d/corbian.sources, sets APT pin preferences so
  kernel and boot packages come only from CorBian, and installs the
- corbian-update helper for the Milk-V Duo S (riscv64).
+ corbian-update, corbian-snapshot-pin and corbian-boot-config helpers
+ for the Milk-V Duo S (riscv64).

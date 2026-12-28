@@ -1,0 +1,16 @@
+root=/
+boot_dir=/boot
+34500e0a5c26cdfc2f29bae8d276ba5d845e8bbcdeb24012490819748900b452  boot/armbianEnv.txt
+7045e0e3937ca2c138e89f3eea7f675e006413ebfa294578cb058e462c5d19f8  boot/boot.cmd
+423ee341e721cf25d39b2b7f75d67657a2af3ae6b60cacc89dddff4485ee6c70  boot/boot.scr
+3aa81f9783e67b156d1094010bbfde977d2607b951e69c341163349fa498fd5d  boot/uInitrd
+4518a6b7b565e38f651304662e24a0a4b1f98a926f7fd7e50491f0cd8a136b1d  boot/Image
+a61c84ba3158907321f2747c46e3a7ecbd4e413d767c6ae3734647ee5515cdda  boot/sophgo-storage.txt
+34a715b11f04d6ba195726b9ec712e29272bc27728fa69c43491a38fb7b8b56a  boot/initrd.img-7.3.10-edge-sophgo-sg200x-riscv64
+7f8d0b7a98b4a7b76c65adaf26cf6686069030fc03521d15c7c94b76cfed67e2  boot/fip.bin
+7f8d0b7a98b4a7b76c65adaf26cf6686069030fc03521d15c7c94b76cfed67e2  boot/fip-emmc.bin
+740ee66ce188cd6ba9bb10e9d3633f9e4fdad067aa8d94dfd5ed279de92e8a78  boot/fip-hybrid-heartbeat.bin
+30ed4a0fa1c3f0dead80788e244838021295192e68709205b5cd96034aedb90e  boot/config-7.3.10-edge-sophgo-sg200x-riscv64
+fc6e97b7e482563ed45219a5e9562a1e3a75374a25454dc7480f2e808595e507  boot/dtb/sophgo/sg2000-milkv-duo-s.dtb
+managed_files=12
+boot_partition_devices=mmcblk1boot0,mmcblk1boot1 (read-only inventory, not written)

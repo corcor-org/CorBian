@@ -33,8 +33,13 @@ TPU, WLAN and an optional custom command). On health-check failure it restores
 3; rollback failure 4; upgrade failure 5). This is a file/package rollback, not
 a boot-level fallback. `corbian-stock-rollback` restores the stock kernel image
 and base device tree from a backup; it does not restore a previously installed
-CorBian kernel. Bootloader/FIP, boot configuration and initramfs are not
-managed by CorBian packages yet; see `docs/ROADMAP.md`.
+CorBian kernel. Boot configuration, initramfs and FIP files present in
+`/boot` can be inventoried, SHA256-backed up, verified and safely restored
+with `corbian-boot-config` in `corbian-repo` 0.1.5 (local build and board
+test 2026-12-28, `evidence/2026-12-28-boot-chain/`; public APT index still
+lists 0.1.2). It does not flash FIP/raw devices or automatically generate
+boot configuration/initramfs; full boot-chain management remains on the
+roadmap (`docs/ROADMAP.md`).
 
 Two kernel channels are published in the `experimental` component for
 explicit opt-in: the stable-channel kernel/device tree `7.3.10-corevo`

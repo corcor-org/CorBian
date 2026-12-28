@@ -17,7 +17,7 @@ board-validated (2026-12-28, PASS=38 FAIL=0 SKIP=1) and remains opt-in in
 | Package | Version |
 | --- | --- |
 | `corbian-keyring` | 0.1.1 |
-| `corbian-repo` (Components `main` + `experimental`, `experimental` Pin-Priority -10; snapshot-pin helper and health config) | 0.1.4 |
+| `corbian-repo` (Components `main` + `experimental`, `experimental` Pin-Priority -10; snapshot-pin, boot-config helper and health config; local build, public APT index currently 0.1.2) | 0.1.5 |
 | `corbian-update` | 0.2.0 |
 | `corbian-hw-detect` | 0.1.0 |
 | `corbian-linux-image-7.3.10-corevo` | 1.0.0 |
@@ -100,8 +100,14 @@ Board: Milk-V Duo S, kernel `7.3.10-corevo-xtheadvector-exp` #2, packages
   checks and automatically restores `/boot`, `/lib/modules` and dpkg status on
   failure (exit codes 0/3/4/5; board health and mocked-upgrade rollback test
   recorded in `evidence/2026-12-28-update-health-rollback/`).
-- Boot chain (bootloader/FIP, boot configuration, initramfs) is not managed by
-  CorBian packages (roadmap).
+- Boot chain: `corbian-boot-config` in `corbian-repo` 0.1.5 provides read-only
+  `/boot` inventory, SHA256 manifest backup/verify and guarded restore for
+  boot configuration, initramfs, kernel/DTB and FIP files (board-tested
+  2026-12-28 with live backup and temp-root restore;
+  `evidence/2026-12-28-boot-chain/`). It does not flash FIP/raw devices and
+  does not automatically generate boot configuration/initramfs; those remain
+  roadmap. `corbian-repo` 0.1.5 is a local build and not yet in public APT
+  (index currently 0.1.2).
 - The package upgrade of the experimental kernel/DTB packages from
   `1.0.0~exp1` to `1.0.0~exp2` succeeded on the board. Stock rollback was
   validated on hardware: stock kernel `7.3.10-edge-sophgo-sg200x-riscv64`

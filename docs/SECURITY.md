@@ -36,8 +36,11 @@
 - Recovery relies on the stock baseline and the `corbian-stock-rollback`
   script, which restores the stock kernel and base DTB.
 - Rollback requires SSH/network access or physical access to the device.
-- Bootloader, FIP, boot configuration and initramfs are not managed by CorBian
-  (see `docs/ROADMAP.md`).
+- Bootloader/FIP flashing and automatic boot configuration/initramfs
+  generation are not managed by CorBian. `corbian-boot-config` in
+  `corbian-repo` 0.1.5 provides `/boot` inventory, SHA256 backup/verify and
+  guarded restore only (local build, not yet in public APT, which currently
+  lists 0.1.2); see `docs/RECOVERY.md` and `docs/ROADMAP.md`.
 
 ## Reporting security issues
 Security reports can be sent to `apt@corbian.corcor.org`. Please do not disclose

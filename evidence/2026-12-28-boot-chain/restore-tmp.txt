@@ -1,0 +1,12 @@
+restored boot/armbianEnv.txt
+restored boot/boot.cmd
+restored boot/boot.scr
+restored boot/config-7.3.10-edge-sophgo-sg200x-riscv64
+restored boot/dtb/sophgo/sg2000-milkv-duo-s.dtb
+restored boot/fip.bin
+restored boot/fip-emmc.bin
+restored boot/fip-hybrid-heartbeat.bin
+restored boot/Image
+restored boot/initrd.img-7.3.10-edge-sophgo-sg200x-riscv64
+restored boot/sophgo-storage.txt
+restored boot/uInitrd

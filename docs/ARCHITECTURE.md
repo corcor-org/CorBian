@@ -5,8 +5,11 @@ CorBian is a Debian 13 (trixie) environment tailored to the Milk-V Duo S. All
 standard software, libraries and tools come from Debian Trixie. The CorBian
 repository carries only Duo S-specific components: kernel image and module
 packages, base device tree packages, and repository/update/recovery helpers.
-Bootloader, FIP, boot configuration and initramfs are not part of CorBian
-packages; see Boot chain.
+Bootloader/FIP flashing and automatic boot configuration/initramfs
+generation are not part of CorBian packages. `corbian-boot-config` in
+`corbian-repo` 0.1.5 provides `/boot` inventory, SHA256 backup, verify and
+safe restore for boot configuration, initramfs, kernel/DTB and FIP files;
+see Boot chain.
 
 CorBian contains no end-user applications or application-specific services.
 
@@ -16,12 +19,12 @@ CorBian contains no end-user applications or application-specific services.
 | Debian Trixie userland | Base system, libraries and standard packages (standard Debian archives) |
 | CorBian kernel packages | Versioned kernel image, configuration, System.map and modules |
 | CorBian device tree packages | Base device tree for the Milk-V Duo S |
-| Boot support (planned) | Bootloader/FIP, boot configuration and initramfs are not managed by CorBian; packaging is on the roadmap |
+| Boot support (partial) | `corbian-boot-config` in `corbian-repo` 0.1.5 provides read-only inventory, SHA256 backup/verify and safe restore for `/boot` boot configuration, initramfs, kernel/DTB and FIP files (board-tested 2026-12-28 in `evidence/2026-12-28-boot-chain/`; local build not yet in public APT, which currently lists 0.1.2). FIP flashing and automatic boot configuration/initramfs generation remain on the roadmap |
 | Update tooling | `corbian-update` 0.2.0: signature check, apt update, optional upgrade with pre-update backup in `/var/backups/corbian/<UTC-TS>/`, configurable post-upgrade health check and automatic restore of `/boot`, `/lib/modules` and dpkg status on failure |
 | Hardware detection | `corbian-hw-detect` read-only profile detection with strict whitelist |
 | Kernel selection | `corbian-kernel-select` conservative default and opt-in experimental channel; stable `7.3.10-corevo` kernel/DTB packages 1.0.0 built, host-validated and board-validated 2026-12-28 (published in `experimental`, opt-in); XTheadVector `1.0.0~exp2` packages board-validated |
 | Recovery tooling | `corbian-stock-rollback` restores the stock image and base DTB; it does not restore a previously installed CorBian kernel |
-| APT repository | Signed repository at `https://corbian.corcor.org/apt/` (from `corbian-repo` 0.1.4 source: `main` for stable base packages, `experimental` for opt-in kernel packages: both kernel channels) |
+| APT repository | Signed repository at `https://corbian.corcor.org/apt/` (source `corbian-repo` 0.1.5; public APT index currently 0.1.2; `main` for stable base packages, `experimental` for opt-in kernel packages: both kernel channels) |
 
 ## Debian-first packaging
 - Debian 13 Trixie (riscv64) is the standard package source from the regular
@@ -48,18 +51,24 @@ CorBian contains no end-user applications or application-specific services.
   kernel and device tree packages are not verified reproducible yet.
 
 ## Boot chain
-CorBian does not manage the complete boot stack. The boot chain is:
+CorBian does not replace or flash the platform boot stack. The boot chain is:
 - BootROM (platform, not managed by CorBian)
-- FIP: FSBL, OpenSBI, U-Boot (platform/stock image, not managed by CorBian)
-- boot script and boot environment (platform/stock image, not managed by
-  CorBian)
+- FIP: FSBL, OpenSBI, U-Boot (platform/stock image; FIP files in `/boot` are
+  inventoried/backed up/verified/restored by `corbian-boot-config`, never
+  flashed by it)
+- boot script and boot environment (`boot.cmd`, `boot.scr`, `armbianEnv.txt`;
+  inventoried/backed up/verified/restored, not generated automatically)
 - kernel image and base device tree (installed by CorBian kernel/device tree
-  packages)
-- initramfs (`uInitrd`, platform/stock image, not managed by CorBian)
+  packages; also captured in the `/boot` backup set)
+- initramfs (`uInitrd`, platform/stock image; inventoried/backed up/verified/
+  restored, not regenerated automatically)
 - root filesystem
 
-A CorBian boot package that manages bootloader/FIP, boot configuration and
-initramfs is on the roadmap; it is not part of the current packages.
+`corbian-boot-config` in `corbian-repo` 0.1.5 implements `/boot` inventory,
+SHA256 manifest backup, verification and guarded restore (local build and
+board test 2026-12-28, `evidence/2026-12-28-boot-chain/`; public APT still
+lists 0.1.2). Automatic boot configuration/initramfs generation, FIP flashing
+and bootloader packaging remain on the roadmap.
 
 ## Hardware profile and kernel channel selection
 - `corbian-hw-detect` reads device tree `model`/`compatible`, every CPU node
@@ -93,8 +102,10 @@ initramfs is on the roadmap; it is not part of the current packages.
 
 ## Updates and recovery
 - Kernel and device tree packages are versioned and installed only from
-  CorBian packages. Bootloader/FIP, boot configuration and initramfs are not
-  managed by CorBian.
+  CorBian packages. Bootloader/FIP flashing and automatic boot
+  configuration/initramfs generation are not managed; `corbian-boot-config`
+  (in `corbian-repo` 0.1.5) covers `/boot` inventory, backup, verify and safe
+  restore only.
 - `corbian-update` 0.2.0 verifies package signatures, runs `apt update` and
   offers an optional upgrade with a pre-update backup in
   `/var/backups/corbian/<UTC-TS>/`. After the upgrade it runs configurable

@@ -46,9 +46,14 @@ restores the backup files if a check fails (exit code 3). See
 ## Kernel and device tree packages
 Only CorBian kernel and device tree packages are used. The packages currently
 provide the kernel image (with kernel modules, System.map and config) and the
-base device tree, and keep backups of replaced stock files. Bootloader/FIP,
-boot configuration and initramfs are not yet managed by CorBian (see
-`docs/ROADMAP.md`).
+base device tree, and keep backups of replaced stock files. Bootloader/FIP
+flashing and automatic boot configuration/initramfs generation are not
+managed by CorBian. `corbian-boot-config` in `corbian-repo` 0.1.5 (local
+build, not yet in public APT, which currently lists 0.1.2) provides `/boot`
+inventory, SHA256 backup/verify and safe restore for boot configuration,
+initramfs, kernel/DTB and FIP files (board-tested 2026-12-28,
+`evidence/2026-12-28-boot-chain/`); see `docs/RECOVERY.md` and
+`docs/ROADMAP.md`.
 
 The stable-channel kernel/device tree packages
 (`corbian-linux-image/dtb-7.3.10-corevo`, version `1.0.0`) are built,

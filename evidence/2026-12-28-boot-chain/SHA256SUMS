@@ -1,0 +1,6 @@
+dd55610d6ffef76cf0bd0493e1b199e7b92b444ccab1e9481fb6b761b0f548f1  evidence/2026-12-28-boot-chain/manifest.sha256
+05b7a746937101041f798f654fbe02b02bee821b6f506e7ca47a5d3128377a1f  evidence/2026-12-28-boot-chain/restore-tmp.txt
+40f64c698ba7bab421a2d8ac8f0ca33bfdc00302e8c00836933e077a236d3f90  evidence/2026-12-28-boot-chain/status.txt
+decaaea7df4f45756994cec14547cf36e805c296f19599eac2dd69339b210695  evidence/2026-12-28-boot-chain/SUMMARY.md
+cff1eac9b86ae4802529f5648b312ebf0bf7a87a35497d801da1d3b3a0ee1fc0  evidence/2026-12-28-boot-chain/verify-live.txt
+cff1eac9b86ae4802529f5648b312ebf0bf7a87a35497d801da1d3b3a0ee1fc0  evidence/2026-12-28-boot-chain/verify-tmp.txt

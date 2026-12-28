@@ -1,0 +1,201 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: LicenseRef-CPUL-1.0
+# CorBian boot-chain inventory, backup, verification and safe restore helper.
+# It manages files under /boot only: boot configuration, initramfs, kernel
+# image/base DTB and bootloader/FIP files present there. It never writes to
+# raw block devices or flashes bootloader partitions.
+set -euo pipefail
+
+usage() {
+	cat <<'EOF'
+Usage: corbian-boot-config [--root DIR] [--apply] [--force] [--dry-run] COMMAND [ARG]
+
+Commands:
+  status                 Read-only inventory and SHA256 of managed boot files
+  backup DEST            Copy managed boot files to DEST with manifest.sha256
+  verify BACKUP          Verify the current root against BACKUP/manifest.sha256
+  restore BACKUP         Verify BACKUP files and restore them into the root
+  help                   Show this help
+
+Options:
+  --root DIR             Filesystem root to inspect (default: /)
+  --apply                Required for restore when --root is / (live boot)
+  --force                Replace an existing backup directory
+  --dry-run              Print restore actions without writing
+
+Managed files (if present): boot/armbianEnv.txt, boot/boot.cmd, boot/boot.scr,
+boot/uInitrd, boot/initrd.img-*, boot/fip*.bin, boot/Image,
+boot/dtb/sophgo/sg2000-milkv-duo-s.dtb, boot/sophgo-storage.txt,
+boot/config-*.
+EOF
+}
+
+ROOT="/"
+APPLY=0
+FORCE=0
+DRY_RUN=0
+while [ $# -gt 0 ]; do
+	case "$1" in
+	--root)
+		[ $# -ge 2 ] || { usage >&2; exit 2; }
+		ROOT="$2"
+		shift 2
+		;;
+	--apply) APPLY=1; shift ;;
+	--force) FORCE=1; shift ;;
+	--dry-run) DRY_RUN=1; shift ;;
+	-h|--help|help) usage; exit 0 ;;
+	--*) echo "unknown option: $1" >&2; usage >&2; exit 2 ;;
+	*) break ;;
+	esac
+done
+CMD="${1:-}"
+[ $# -gt 0 ] && shift
+[ -n "$CMD" ] || { usage >&2; exit 2; }
+
+case "$ROOT" in
+/) ROOT_PREFIX="" ;;
+*/) ROOT_PREFIX="${ROOT%/}" ;;
+*) ROOT_PREFIX="$ROOT" ;;
+esac
+BOOT="${ROOT_PREFIX}/boot"
+
+die() { printf 'corbian-boot-config: %s\n' "$*" >&2; exit 1; }
+
+list_files() {
+	[ -d "$BOOT" ] || return 0
+	local f
+	for f in armbianEnv.txt boot.cmd boot.scr uInitrd Image sophgo-storage.txt; do
+		if [ -f "$BOOT/$f" ]; then
+			printf 'boot/%s\n' "$f"
+		fi
+	done
+	shopt -s nullglob
+	for f in "$BOOT"/initrd.img-* "$BOOT"/fip*.bin "$BOOT"/config-*; do
+		if [ -f "$f" ]; then
+			printf 'boot/%s\n' "${f##*/}"
+		fi
+	done
+	shopt -u nullglob
+	if [ -f "$BOOT/dtb/sophgo/sg2000-milkv-duo-s.dtb" ]; then
+		printf 'boot/dtb/sophgo/sg2000-milkv-duo-s.dtb\n'
+	fi
+	return 0
+}
+
+file_hash() {
+	sha256sum "$1" | awk '{print $1}'
+}
+
+cmd_status() {
+	[ -d "$BOOT" ] || die "boot directory not found: $BOOT"
+	echo "root=${ROOT_PREFIX:-/}"
+	echo "boot_dir=$BOOT"
+	local rel count=0
+	while IFS= read -r rel; do
+		[ -n "$rel" ] || continue
+		printf '%s  %s\n' "$(file_hash "$ROOT_PREFIX/$rel")" "$rel"
+		count=$((count + 1))
+	done < <(list_files)
+	echo "managed_files=$count"
+	if [ -e "${ROOT_PREFIX}/dev/mmcblk1boot0" ]; then
+		echo "boot_partition_devices=mmcblk1boot0,mmcblk1boot1 (read-only inventory, not written)"
+	else
+		echo "boot_partition_devices=not-visible-in-root"
+	fi
+}
+
+cmd_backup() {
+	[ $# -eq 1 ] || { usage >&2; exit 2; }
+	local dest="$1" rel tmp
+	[ -d "$BOOT" ] || die "boot directory not found: $BOOT"
+	if [ -e "$dest/manifest.sha256" ] && [ "$FORCE" -ne 1 ]; then
+		die "backup already exists (use --force): $dest"
+	fi
+	mkdir -p "$dest"
+	if [ -d "$dest/files" ]; then
+		rm -rf -- "$dest/files"
+	fi
+	mkdir -p "$dest/files"
+	tmp="$(mktemp)"
+	while IFS= read -r rel; do
+		[ -n "$rel" ] || continue
+		[ -f "$ROOT_PREFIX/$rel" ] || continue
+		mkdir -p "$dest/files/$(dirname "$rel")"
+		cp -p "$ROOT_PREFIX/$rel" "$dest/files/$rel"
+		printf '%s  %s\n' "$(file_hash "$dest/files/$rel")" "$rel" >> "$tmp"
+	done < <(list_files)
+	sort -k2 "$tmp" > "$dest/manifest.sha256"
+	rm -f -- "$tmp"
+	{
+		echo "created_utc=$(date -u +%FT%TZ)"
+		echo "files=$(wc -l < "$dest/manifest.sha256" | tr -d ' ')"
+	} > "$dest/meta.txt"
+	echo "backup: $dest ($(wc -l < "$dest/manifest.sha256" | tr -d ' ') files)"
+}
+
+validate_manifest() {
+	local dir="$1" hash rel
+	[ -f "$dir/manifest.sha256" ] || die "manifest missing: $dir/manifest.sha256"
+	while read -r hash rel; do
+		[ -n "$hash" ] && [ -n "$rel" ] || die "invalid manifest line"
+		case "$rel" in
+		boot/*) ;;
+		*) die "invalid path in manifest: $rel" ;;
+		esac
+		case "/$rel/" in
+		*/../*) die "invalid path in manifest: $rel" ;;
+		esac
+		[ -f "$dir/files/$rel" ] || die "backup file missing: $rel"
+		[ "$(file_hash "$dir/files/$rel")" = "$hash" ] || die "backup file hash mismatch: $rel"
+	done < "$dir/manifest.sha256"
+}
+
+cmd_verify() {
+	[ $# -eq 1 ] || { usage >&2; exit 2; }
+	local dir="$1" hash rel target rc=0
+	validate_manifest "$dir"
+	while read -r hash rel; do
+		[ -n "$hash" ] && [ -n "$rel" ] || continue
+		target="$ROOT_PREFIX/$rel"
+		if [ ! -f "$target" ]; then
+			echo "MISSING $rel"
+			rc=1
+		elif [ "$(file_hash "$target")" != "$hash" ]; then
+			echo "MISMATCH $rel"
+			rc=1
+		else
+			echo "OK $rel"
+		fi
+	done < "$dir/manifest.sha256"
+	return "$rc"
+}
+
+cmd_restore() {
+	[ $# -eq 1 ] || { usage >&2; exit 2; }
+	local dir="$1" hash rel target
+	validate_manifest "$dir"
+	if [ -z "$ROOT_PREFIX" ] && [ "$APPLY" -ne 1 ]; then
+		die "refusing to restore into / without --apply"
+	fi
+	while read -r hash rel; do
+		[ -n "$hash" ] && [ -n "$rel" ] || continue
+		target="$ROOT_PREFIX/$rel"
+		if [ "$DRY_RUN" -eq 1 ]; then
+			echo "would restore $rel"
+		else
+			mkdir -p "$(dirname "$target")"
+			cp -p "$dir/files/$rel" "$target"
+			echo "restored $rel"
+		fi
+	done < "$dir/manifest.sha256"
+}
+
+case "$CMD" in
+status) cmd_status ;;
+backup) cmd_backup "$@" ;;
+verify) cmd_verify "$@" ;;
+restore) cmd_restore "$@" ;;
+help) usage ;;
+*) echo "unknown command: $CMD" >&2; usage >&2; exit 2 ;;
+esac

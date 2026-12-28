@@ -3,4 +3,5 @@ files/corbian.sources etc/apt/sources.list.d/corbian.sources 644
 files/corbian.preferences etc/apt/preferences.d/corbian 644
 files/corbian-update usr/bin/corbian-update 755
 files/corbian-snapshot-pin usr/sbin/corbian-snapshot-pin 755
+files/corbian-boot-config usr/sbin/corbian-boot-config 755
 files/health-check.conf etc/corbian/health-check.conf 644
