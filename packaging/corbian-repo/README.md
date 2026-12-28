@@ -1,6 +1,6 @@
 # corbian-repo
 
-Package `corbian-repo` (version 0.1.6) configures the CorBian APT repository on
+Package `corbian-repo` (version 0.1.7) configures the CorBian APT repository on
 the board (Milk-V Duo S, riscv64):
 
 - `/etc/apt/sources.list.d/corbian.sources` - deb822 source
@@ -46,5 +46,11 @@ the board (Milk-V Duo S, riscv64):
   initramfs, kernel/DTB and FIP files present in `/boot` with SHA256
   manifests, and never writes raw block devices or flashes bootloader
   partitions. Tests: `tests/test-boot-config.sh` (fake root).
+
+- `/usr/bin/corbian-doctor` - read-only OS diagnostics (`--json`, `--root
+  DIR`; boot/kernel/module/DTB/overlay/firmware/uInitrd, APT/pin/source,
+  CMDQU/TPU/WLAN, memory/CMA/space/temperature, boot confirmation state,
+  versions); never opens watchdog devices. Tests:
+  `tests/test-corbian-doctor.sh`.
 
 Build: `packaging/build-packages.sh` (output in `apt/pool/main/c/corbian-repo/`).

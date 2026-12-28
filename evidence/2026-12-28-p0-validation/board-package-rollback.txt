@@ -1,0 +1,8 @@
+dpkg: could not open log '/var/log/dpkg.log': Permission denied
+dpkg: could not open log '/var/log/dpkg.log': Permission denied
+OK: real dpkg rollback restores package files, version, boot files and passes dpkg --audit/apt-get check
+OK: missing manifest rejected
+OK: empty manifest rejected
+OK: missing package archive rejected
+OK: missing planned package version rejected
+test-package-rollback: OK

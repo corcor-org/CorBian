@@ -50,7 +50,7 @@ channel and primary CorBian feature.
 CorBian packages carry the kernel image, base DTB, modules and tools only;
 bootloader/FIP flashing and automatic boot configuration/initramfs generation
 are not managed by CorBian (roadmap). `corbian-boot-config` in `corbian-repo`
-0.1.5 provides `/boot` inventory, SHA256 backup/verify and safe restore for
+0.1.7 provides `/boot` inventory, SHA256 backup/verify and safe restore for
 boot configuration, initramfs, kernel/DTB and FIP files (board-tested
 2026-12-28, `evidence/2026-12-28-boot-chain/`; local build not yet in public
 APT, which currently lists 0.1.2). Reproducibility was verified only for two
@@ -74,7 +74,7 @@ kernel/DTB packages.
 | Watchdog | Verified (reset observed) | Synopsys DesignWare Watchdog (`dw_wdt`), `/dev/watchdog0` major 248, timeout 42 s, `MAGICCLOSE` off, `KEEPALIVEPING` on; opening legacy `/dev/watchdog` without feeding led to board reset/reboot (boot_id changed, SSH/WLAN/CMDQU/TPU/LLM returned); bootloader reset-cause readback unavailable; not integrated into automatic recovery; see `evidence/2026-12-28-watchdog-rpmsg/` |
 | Thermal / PMIC / GPIO / I2C / SPI / UART | Partially supported | Kernel and device tree basis |
 | Audio / Ethernet | Planned | Availability depends on board variant |
-| Boot chain / recovery | Partially supported | Platform boot chain (BootROM, FIP, boot script, initramfs) is not replaced or flashed by CorBian. `corbian-boot-config` in `corbian-repo` 0.1.5 (local build, board-tested 2026-12-28; public APT index currently 0.1.2) provides read-only `/boot` inventory, SHA256 backup/verify and safe restore for boot configuration, initramfs, kernel/DTB and FIP files; no FIP flashing and no automatic boot configuration/initramfs generation. Full bootloader/FIP packaging is on the roadmap. `corbian-stock-rollback` restores the stock image and base DTB only. Kernel/DTB updates check board/mount/UUID/space before mutation, verify the full boot set on postinst and confirm via `corbian-boot-confirm` only after a new boot ID, target kernel, matching hashes, writable root, systemd and IPv4; host fixture tests pass, board validation of updated packages pending |
+| Boot chain / recovery | Partially supported | Platform boot chain (BootROM, FIP, boot script, initramfs) is not replaced or flashed by CorBian. `corbian-boot-config` in `corbian-repo` 0.1.7 (local build, board-tested 2026-12-28; public APT index currently 0.1.2) provides read-only `/boot` inventory, SHA256 backup/verify and safe restore for boot configuration, initramfs, kernel/DTB and FIP files; no FIP flashing and no automatic boot configuration/initramfs generation. Full bootloader/FIP packaging is on the roadmap. `corbian-stock-rollback` restores the stock image and base DTB only. Kernel/DTB updates check board/mount/UUID/space before mutation, verify the full boot set on postinst and confirm via `corbian-boot-confirm` only after a new boot ID, target kernel, matching hashes, writable root, systemd and IPv4; host fixture and board install/reboot confirmation pass 2026-12-28 (`evidence/2026-12-28-p0-validation/`) |
 | XTheadVector kernel support | Verified (experimental channel) | Opt-in test-channel packages `1.0.0~exp2`; see details below; not part of the stable default. Stable `7.3.10-corevo` 1.0.0 packages are host- and board-validated in `experimental` (opt-in) |
 | Hardware profile detection | Supported | Read-only, strict whitelist (`milkv-duos-sg2000-c906`); all other/incomplete data is `unsupported` (fail-closed) |
 
@@ -191,7 +191,7 @@ Experimental and planned components are not advertised as fully supported:
   reset behavior is documented 2026-12-28; no automatic recovery integration
   yet), vendor bootloader/FIP integration and automatic boot configuration/
   initramfs generation remain unvalidated; only `/boot` inventory, backup,
-  verify and safe restore are validated via `corbian-boot-config` 0.1.5
+  verify and safe restore are validated via `corbian-boot-config` 0.1.7
   (`evidence/2026-12-28-boot-chain/`).
 
 Status changes must be backed by test evidence before a feature is moved to

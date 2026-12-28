@@ -38,6 +38,10 @@ corbian-update check
 corbian-update upgrade
 ```
 
+For read-only system diagnostics use `corbian-doctor` (human output or
+`corbian-doctor --json`); it checks boot set, APT/pin/snapshot, CMDQU, TPU,
+WLAN, memory/CMA, space and temperature without opening watchdog devices.
+
 `corbian-update upgrade` creates a pre-update backup before installing CorBian
 package updates, runs configurable post-upgrade health checks and automatically
 restores the backup files if a check fails (exit code 3). See
@@ -48,7 +52,7 @@ Only CorBian kernel and device tree packages are used. The packages currently
 provide the kernel image (with kernel modules, System.map and config) and the
 base device tree, and keep backups of replaced stock files. Bootloader/FIP
 flashing and automatic boot configuration/initramfs generation are not
-managed by CorBian. `corbian-boot-config` in `corbian-repo` 0.1.5 (local
+managed by CorBian. `corbian-boot-config` in `corbian-repo` 0.1.7 (local
 build, not yet in public APT, which currently lists 0.1.2) provides `/boot`
 inventory, SHA256 backup/verify and safe restore for boot configuration,
 initramfs, kernel/DTB and FIP files (board-tested 2026-12-28,

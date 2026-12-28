@@ -17,7 +17,8 @@ jobs:
             tests/test-kernel-select.sh tests/test-kernel-packages.sh \
             tests/test-kernel-dual-channel.sh tests/test-boot-config.sh \
             tests/test-snapshot-pin.sh tests/test-hardware-profile.sh \
-            tests/test-boot-set.sh tests/test-package-rollback.sh; do
+            tests/test-boot-set.sh tests/test-package-rollback.sh \
+            tests/test-corbian-doctor.sh; do
             [ -f "$t" ] || { echo "MANDATORY TEST MISSING: $t" >&2; exit 1; }
           done
           bash tests/run-all.sh

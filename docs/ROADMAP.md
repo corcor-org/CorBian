@@ -31,10 +31,14 @@
   post-upgrade health checks and automatic file/dpkg rollback; board-test
   evidence is recorded. Portable kernel/DTB identity checks before mutation,
   full boot-set verification and post-reboot `corbian-boot-confirm` are
-  implemented and fixture-tested (board validation pending). Boot-level
-  fallback remains planned.
+  implemented and board-validated 2026-12-28. Boot-level fallback remains
+  planned. Package-aware rollback with manifest/package plan and real
+  `dpkg --audit`/`apt-get check` is tested on the board in an isolated root.
+- Reproducible install/recovery source bundle and reproducible kernel/DTB
+  package builds from fixed artifacts are verified; read-only `corbian-doctor`
+  diagnostics are available.
 - Boot-chain backup/verify/restore and safe deployment. Status:
-  `corbian-boot-config` in `corbian-repo` 0.1.5 provides `/boot` inventory,
+  `corbian-boot-config` in `corbian-repo` 0.1.7 provides `/boot` inventory,
   SHA256 manifest backup/verify and guarded restore for boot configuration,
   initramfs, kernel/DTB and FIP files (local build and board test 2026-12-28,
   `evidence/2026-12-28-boot-chain/`; public APT index currently 0.1.2).

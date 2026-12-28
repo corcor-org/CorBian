@@ -1,0 +1,7 @@
+== built: /tmp/tmp.R3iixa25nW/a/main/c/corbian-linux-image-7.3.10-corevo-xtheadvector-exp/corbian-linux-image-7.3.10-corevo-xtheadvector-exp_1.0.0~exp2_riscv64.deb
+== built: /tmp/tmp.R3iixa25nW/a/main/c/corbian-linux-dtb-7.3.10-corevo-xtheadvector-exp/corbian-linux-dtb-7.3.10-corevo-xtheadvector-exp_1.0.0~exp2_riscv64.deb
+== built: /tmp/tmp.R3iixa25nW/b/main/c/corbian-linux-image-7.3.10-corevo-xtheadvector-exp/corbian-linux-image-7.3.10-corevo-xtheadvector-exp_1.0.0~exp2_riscv64.deb
+== built: /tmp/tmp.R3iixa25nW/b/main/c/corbian-linux-dtb-7.3.10-corevo-xtheadvector-exp/corbian-linux-dtb-7.3.10-corevo-xtheadvector-exp_1.0.0~exp2_riscv64.deb
+REPRODUCIBLE kernel/DTB packages:
+0cbf11ef410183064ea9e542a487abee4263d29b6dbdebc1aa0ec13256c3f658  main/c/corbian-linux-dtb-7.3.10-corevo-xtheadvector-exp/corbian-linux-dtb-7.3.10-corevo-xtheadvector-exp_1.0.0~exp2_riscv64.deb
+8226efce14d69d2a767ae211572aa2c6cc3a0c80dbba7a2338cc40a6e7b7e7c3  main/c/corbian-linux-image-7.3.10-corevo-xtheadvector-exp/corbian-linux-image-7.3.10-corevo-xtheadvector-exp_1.0.0~exp2_riscv64.deb

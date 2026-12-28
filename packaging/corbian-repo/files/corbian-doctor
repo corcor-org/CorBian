@@ -1,0 +1,112 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: LicenseRef-CPUL-1.0
+# Read-only CorBian OS diagnostic. Never opens /dev/watchdog* or writes files.
+set -euo pipefail
+VERSION="0.1.0"
+ROOT="/"
+JSON=0
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --root) [ $# -ge 2 ] || exit 2; ROOT="$2"; shift 2 ;;
+    --json) JSON=1; shift ;;
+    -h|--help)
+      echo "Usage: corbian-doctor [--root DIR] [--json]"
+      echo "Read-only OS diagnostics. Exit: 0 ok, 1 failed check, 2 usage."
+      exit 0 ;;
+    *) echo "unknown option: $1" >&2; exit 2 ;;
+  esac
+done
+case "$ROOT" in /) RP="" ;; */) RP="${ROOT%/}" ;; *) RP="$ROOT" ;; esac
+CHECKS=(); FAILS=0; WARNS=0
+add() {
+  local status="$1" name="$2" detail="$3"
+  case "$status" in
+    fail) FAILS=$((FAILS+1)) ;;
+    warn) WARNS=$((WARNS+1)) ;;
+  esac
+  # Strip double quotes/newlines from detail for safe JSON.
+  detail="${detail//\"/\'}"; detail="${detail//$'\n'/ }"
+  CHECKS+=("{\"name\":\"$name\",\"status\":\"$status\",\"detail\":\"$detail\"}")
+  if [ "$JSON" -eq 0 ]; then printf '%-4s %-24s %s\n' "${status^^}" "$name" "$detail"; fi
+}
+exists_file() { [ -s "$RP$1" ]; }
+
+kver="$(cat "$RP/proc/sys/kernel/osrelease" 2>/dev/null || uname -r)"
+boot_id="$(cat "$RP/proc/sys/kernel/random/boot_id" 2>/dev/null || echo unknown)"
+[ -s "$RP/boot/Image" ] && add pass boot_image "/boot/Image present" || add fail boot_image "/boot/Image missing"
+dtb="/boot/dtb/sophgo/sg2000-milkv-duo-s.dtb"
+[ -s "$RP$dtb" ] && add pass base_dtb "$dtb present" || add fail base_dtb "$dtb missing"
+[ -s "$RP/boot/uInitrd" ] && add pass uinitrd "/boot/uInitrd present" || add fail uinitrd "/boot/uInitrd missing"
+if [ -d "$RP/lib/modules/$kver" ] && [ -s "$RP/lib/modules/$kver/modules.dep" ]; then
+  add pass modules "/lib/modules/$kver/modules.dep present"
+else
+  add fail modules "/lib/modules/$kver/modules.dep missing"
+fi
+if [ -s "$RP/boot/armbianEnv.txt" ]; then
+  overlays="$(sed -n 's/^user_overlays=//p' "$RP/boot/armbianEnv.txt" | tail -n1)"
+  if [ -n "$overlays" ]; then
+    ov_ok=1
+    for ov in $overlays; do
+      [ -s "$RP/boot/overlay-user/$ov.dtbo" ] || { ov_ok=0; add fail overlay "$ov.dtbo missing"; }
+    done
+    [ "$ov_ok" -eq 1 ] && add pass overlays "active user overlays present: $overlays"
+  else
+    add warn overlays "no user_overlays configured"
+  fi
+else
+  add fail boot_env "/boot/armbianEnv.txt missing"
+fi
+if [ -d "$RP/lib/firmware" ] && find "$RP/lib/firmware" -type f -size +0c -print -quit | grep -q .; then
+  add pass firmware "/lib/firmware present"
+else
+  add fail firmware "/lib/firmware missing or empty"
+fi
+if [ -s "$RP/etc/apt/sources.list.d/corbian.sources" ] && grep -q 'corbian.corcor.org' "$RP/etc/apt/sources.list.d/corbian.sources"; then
+  add pass apt_source "CorBian APT source configured"
+else
+  add fail apt_source "CorBian APT source missing"
+fi
+[ -s "$RP/etc/apt/preferences.d/corbian" ] && add pass apt_pin "APT pin file present" || add fail apt_pin "APT pin file missing"
+if [ -s "$RP/etc/apt/sources.list.d/debian.sources" ] && grep -q 'snapshot.debian.org' "$RP/etc/apt/sources.list.d/debian.sources"; then
+  snap="$(grep -o 'snapshot/[^ ]*' "$RP/etc/apt/sources.list.d/debian.sources" | head -n1 || true)"
+  add pass debian_sources "snapshot pin active ${snap:-configured}; security state is the snapshot date"
+elif grep -Rqs '^deb ' "$RP/etc/apt/sources.list" "$RP/etc/apt/sources.list.d" 2>/dev/null; then
+  add pass debian_sources "official Debian archives configured (snapshot pin not active)"
+else
+  add warn debian_sources "no APT sources found under root"
+fi
+[ -e "$RP/dev/cvi-rtos-cmdqu" ] && add pass cmdqu "/dev/cvi-rtos-cmdqu present" || add fail cmdqu "/dev/cvi-rtos-cmdqu missing"
+[ -e "$RP/dev/cvi-tpu0" ] && add pass tpu "/dev/cvi-tpu0 present" || add fail tpu "/dev/cvi-tpu0 missing"
+[ -d "$RP/sys/class/net/wlan0" ] && add pass wlan0 "wlan0 interface present" || add warn wlan0 "wlan0 interface missing"
+for fw in "$RP/lib/firmware/aic8800"/*bt*; do
+  if [ -e "$fw" ]; then add pass bt_firmware "Bluetooth firmware present"; break; fi
+done
+mem_avail="$(awk '/^MemAvailable:/ {print $2}' "$RP/proc/meminfo" 2>/dev/null || true)"
+cma_total="$(awk '/^CmaTotal:/ {print $2}' "$RP/proc/meminfo" 2>/dev/null || true)"
+cma_free="$(awk '/^CmaFree:/ {print $2}' "$RP/proc/meminfo" 2>/dev/null || true)"
+[ -n "$mem_avail" ] && add pass memory "MemAvailable=${mem_avail}kB CmaFree=${cma_free:-?}/${cma_total:-?}kB" || add warn memory "memory info unavailable"
+root_free="$(df -Pk "$RP/" 2>/dev/null | awk 'NR==2 {print $4}' || true)"
+boot_free="$(df -Pk "$RP/boot" 2>/dev/null | awk 'NR==2 {print $4}' || true)"
+if [ -n "$root_free" ] && [ "$root_free" -gt 102400 ]; then add pass root_space "free=${root_free}kB"; else add warn root_space "free=${root_free:-unknown}kB <= 102400kB"; fi
+if [ -n "$boot_free" ] && [ "$boot_free" -gt 16384 ]; then add pass boot_space "free=${boot_free}kB"; else add warn boot_space "free=${boot_free:-unknown}kB <= 16384kB"; fi
+temp=""
+for tz in "$RP"/sys/class/thermal/thermal_zone*/temp; do
+  [ -r "$tz" ] || continue
+  t="$(cat "$tz" 2>/dev/null || true)"
+  [ -n "$t" ] && { temp="$t"; break; }
+done
+if [ -n "$temp" ]; then add pass temperature "thermal_zone=${temp}"; else add warn temperature "no readable thermal zone"; fi
+if [ -s "$RP/var/lib/corbian/boot-pending" ]; then
+  add warn boot_state "pending boot confirmation: $(grep -c . "$RP/var/lib/corbian/boot-pending" || true) keys"
+elif [ -s "$RP/var/lib/corbian/boot-confirmed" ]; then
+  add pass boot_state "boot confirmation present"
+else
+  add warn boot_state "no boot pending/confirmed state file"
+fi
+if [ "$JSON" -eq 1 ]; then
+  printf '{"version":"%s","kernel":"%s","boot_id":"%s","failed":%d,"warnings":%d,"checks":[' "$VERSION" "$kver" "$boot_id" "$FAILS" "$WARNS"
+  sep=""
+  for c in "${CHECKS[@]}"; do printf '%s%s' "$sep" "$c"; sep=","; done
+  printf ']}\n'
+fi
+[ "$FAILS" -eq 0 ]

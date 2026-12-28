@@ -23,7 +23,12 @@ maintained system packages and an independent, signed APT repository.
   restoration of the replaced stock boot files and modules
   (`corbian-stock-rollback`)
 - Reproducible builds for the base packages (keyring, repository
-  configuration, hardware detection)
+  configuration, hardware detection) and deterministic install/recovery
+  source bundles (`scripts/check-install-bundle-reproducible.sh`); readable
+  OS diagnostics via `corbian-doctor --json` (read-only, no watchdog access)
+- Reproducible kernel/DTB package builds from fixed artifacts verified with
+  `scripts/check-kernel-reproducible.sh` (2026-12-28: two identical builds,
+  image `8226efce...`, DTB `0cbf11ef...`)
 
 Update scope: `corbian-update` 0.2.1 verifies the repository signature, creates
 a pre-update backup with SHA256 manifest, installed package plan and downloaded
@@ -39,7 +44,7 @@ a boot-level fallback. `corbian-stock-rollback` restores the stock kernel image
 and base device tree from a backup; it does not restore a previously installed
 CorBian kernel. Boot configuration, initramfs and FIP files present in
 `/boot` can be inventoried, SHA256-backed up, verified and safely restored
-with `corbian-boot-config` in `corbian-repo` 0.1.5 (local build and board
+with `corbian-boot-config` in `corbian-repo` 0.1.7 (local build and board
 test 2026-12-28, `evidence/2026-12-28-boot-chain/`; public APT index still
 lists 0.1.2). It does not flash FIP/raw devices or automatically generate
 boot configuration/initramfs; full boot-chain management remains on the
@@ -54,8 +59,11 @@ complete boot set (target kernel, modules/depmod, exact base DTB, active
 overlays, firmware, `uInitrd`, hashes) and records pending state; the
 `corbian-boot-confirm` service confirms it only after a subsequent boot with a
 new boot ID, the target kernel, matching active file hashes, writable root,
-running systemd and a non-loopback IPv4 address. Source tests pass; board
-validation of these updated packages is pending.
+running systemd and a non-loopback IPv4 address. Host fixture tests and board
+install/reboot confirmation pass (2026-12-28, `evidence/2026-12-28-p0-validation/`).
+Read-only diagnostics are available via `corbian-doctor` (human/JSON), and a
+deterministic source/install bundle can be built with
+`scripts/build-install-bundle.sh` (two identical builds verified).
 
 Two kernel channels are published in the `experimental` component for
 explicit opt-in: the stable-channel kernel/device tree `7.3.10-corevo`

@@ -1,0 +1,17 @@
+kernel=7.3.10-corevo-xtheadvector-exp
+boot_id=208f7aae-f721-4597-b8d6-79da394f91f0
+confirm_service=active
+status=confirmed
+target_kver=7.3.10-corevo-xtheadvector-exp
+target_version=1.0.0~exp2
+image_sha256=4518a6b7b565e38f651304662e24a0a4b1f98a926f7fd7e50491f0cd8a136b1d
+dtb_sha256=fc6e97b7e482563ed45219a5e9562a1e3a75374a25454dc7480f2e808595e507
+uinitrd_sha256=3aa81f9783e67b156d1094010bbfde977d2607b951e69c341163349fa498fd5d
+boot_id_before=0346fc15-272f-4cf1-9f5b-4462a7990169
+boot_id_confirmed=208f7aae-f721-4597-b8d6-79da394f91f0
+confirmed_utc=2026-12-28T11:05:16Z
+pending_present=no
+ssh=active
+wlan0=up
+crw-rw---- 10, 257 Dec 28 11:04
+crw-rw---- 243, 0 Dec 28 11:04

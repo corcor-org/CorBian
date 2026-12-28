@@ -37,7 +37,7 @@ boot_id="$(cat "${S}/proc/sys/kernel/random/boot_id" 2>/dev/null || true)"
 
 findmnt -no OPTIONS / 2>/dev/null | grep -q '^rw' || die "root filesystem is not read-write"
 [ -d "${S}/run/systemd/system" ] || die "systemd not running"
-systemctl is-system-running 2>/dev/null | grep -Eq 'running|degraded' || die "systemd state is not running/degraded"
+systemctl is-system-running 2>/dev/null | grep -Eq 'starting|running|degraded' || die "systemd state is not starting/running/degraded"
 ip -4 -o addr show 2>/dev/null | grep -vq ' lo ' || die "no non-loopback IPv4 network interface"
 
 mkdir -p "${R}/var/lib/corbian"
