@@ -6,8 +6,7 @@
    are listed in `Packages`; the public key is in `corbian-keyring`.
 3. **Channels:** The CorBian repository has two components: `main` (stable
    base packages) and `experimental` (opt-in kernel and device tree packages:
-   both kernel channels until the stable kernel is promoted to `main` after
-   board validation). `corbian-repo` pins `experimental` with
+   both kernel channels as opt-in packages). `corbian-repo` pins `experimental` with
    Pin-Priority -10, so its packages are not installed, upgraded or pulled in
    as dependencies by `apt upgrade`.
 4. **Debian first:** Standard software and libraries come from Debian Trixie.
@@ -37,8 +36,8 @@
    selects the experimental channel only with confirmed hardware profile and
    explicit opt-in. Experimental components are not part of the stable feature
    set. Stable `7.3.10-corevo` kernel/device tree packages are built,
-   host-validated and published in `experimental` pending board validation;
-   they are promoted to `main` afterwards.
+   host-validated and board-validated (2026-12-28) and published in
+   `experimental` as opt-in packages; no promotion to `main` was performed.
 10. **Security updates:** Debian security updates are incorporated by refreshing
     the pinned Debian Trixie snapshot in reviewed steps; CorBian security fixes
     are released as signed package updates with versioning and test evidence.

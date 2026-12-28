@@ -14,9 +14,8 @@ Milk-V Duo S running Debian Trixie (riscv64).
 Repository URL: `https://corbian.corcor.org/apt/`
 
 The repository has two components: `main` (stable base packages) and
-`experimental` (opt-in kernel and device tree packages, both kernel
-channels until the stable kernel is promoted to `main` after board
-validation).
+`experimental` (opt-in kernel and device tree packages: both kernel
+channels as opt-in packages).
 The `corbian-repo` package pins `experimental` with Pin-Priority -10, so
 `apt-get upgrade` installs and upgrades stable packages only; experimental
 packages are never selected automatically, not even as dependencies.
@@ -50,13 +49,14 @@ boot configuration and initramfs are not yet managed by CorBian (see
 `docs/ROADMAP.md`).
 
 The stable-channel kernel/device tree packages
-(`corbian-linux-image/dtb-7.3.10-corevo`, version `1.0.0`) are built and
-host-validated. They are published in the `experimental` component until
-board validation is complete and are promoted to `main` afterwards. The
-experimental XTheadVector test-channel packages
+(`corbian-linux-image/dtb-7.3.10-corevo`, version `1.0.0`) are built,
+host-validated and board-validated (2026-12-28; `PASS=38 FAIL=0 SKIP=1`,
+`evidence/2026-12-28-stable-board-validation/`). They remain available as
+opt-in packages in the `experimental` component; no promotion to `main` was
+performed. The experimental XTheadVector test-channel packages
 (`corbian-linux-image/dtb-7.3.10-corevo-xtheadvector-exp`, version
-`1.0.0~exp2`) are available in `experimental` and are verified on the
-target board (`docs/HARDWARE-MATRIX.md`).
+`1.0.0~exp2`) are available in `experimental`, are verified on the target
+board and remain the primary CorBian feature (`docs/HARDWARE-MATRIX.md`).
 
 ## Hardware detection and kernel channel selection
 `corbian-hw-detect` performs read-only hardware profile detection. It inspects
@@ -84,8 +84,8 @@ corbian-kernel-select --json
 ```
 
 - **Default (conservative):** kernel `7.3.10-corevo` with matching device tree,
-  without the experimental erratum exemption. The packages are built and
-  host-validated; after board validation they are promoted to `main`.
+  without the experimental erratum exemption. The packages are built,
+  host-validated and board-validated and remain opt-in in `experimental`.
 - **Experimental:** `corbian-linux-image-7.3.10-corevo-xtheadvector-exp` and
   `corbian-linux-dtb-7.3.10-corevo-xtheadvector-exp` are selected only if the
   profile `milkv-duos-sg2000-c906` is confirmed **and** the experimental
@@ -95,9 +95,9 @@ corbian-kernel-select --json
   conservative channel; the experimental device tree is never selected
   otherwise.
 - Note: the conservative default selects the stable `7.3.10-corevo`
-  packages. While they are in the `experimental` component (before board
-  validation/promotion), install them by explicit version. The experimental
-  XTheadVector packages are available and hardware-verified on the Milk-V Duo S.
+  packages. While they are in the `experimental` component (opt-in), install
+  them by explicit version. The experimental XTheadVector packages are
+  available and hardware-verified on the Milk-V Duo S.
 
 ## Experimental components
 Components marked experimental in `docs/HARDWARE-MATRIX.md` (such as the

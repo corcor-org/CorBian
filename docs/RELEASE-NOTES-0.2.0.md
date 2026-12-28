@@ -9,8 +9,9 @@ hardware detection) with two kernel channels for the Milk-V Duo S: a
 conservative stable kernel (`7.3.10-corevo`, 1.0.0) and an opt-in
 experimental RISC-V kernel with XTheadVector support
 (`7.3.10-corevo-xtheadvector-exp`, 1.0.0~exp2). The experimental vector
-kernel is board-validated; the stable kernel is built and host-validated and
-is being board-validated before promotion to `main`.
+kernel is board-validated; the stable kernel is built, host-validated and
+board-validated (2026-12-28, PASS=38 FAIL=0 SKIP=1) and remains opt-in in
+`experimental`.
 
 ## Packages and versions
 | Package | Version |
@@ -41,8 +42,12 @@ Board: Milk-V Duo S, kernel `7.3.10-corevo-xtheadvector-exp` #2.
   advertise `xtheadvector`/`thead,vlenb`.
 - Host validation: build, module ABI/vermagic, package metadata, channel
   conflicts, dual-channel tests, signed repository and APT pinning passed.
-- Published in the `experimental` component until board validation is
-  complete; promotion to `main` follows a passed board run.
+- Board validation (2026-12-28): cold boot, artifact hashes, XTheadVector
+  absent, hwprobe/GhostWrite state, modules, TPU, C906L mailbox, WLAN, eMMC
+  and logs: PASS=38 FAIL=0 SKIP=1 (SKIP `corbian-kernel-select` not
+  installed); see `evidence/2026-12-28-stable-board-validation/`.
+- Published as opt-in packages in the `experimental` component; no promotion
+  to `main` was performed.
 
 ## XTheadVector (opt-in, experimental)
 - Provided by the `-xtheadvector-exp` kernel and DTB packages in the
@@ -52,8 +57,10 @@ Board: Milk-V Duo S, kernel `7.3.10-corevo-xtheadvector-exp` #2.
   channel requires the confirmed hardware profile and an explicit opt-in.
 
 ## Known limitations and open items
-- Stable kernel board validation and promotion from `experimental` to
-  `main` were still pending at the time of this update.
+- Stable kernel board validation completed 2026-12-28 (PASS=38 FAIL=0
+  SKIP=1); promotion from `experimental` to `main` was not performed and
+  remains a separate release decision. XTheadVector remains the primary
+  verified opt-in channel.
 - `corbian-update` 0.1.1/0.1.2 verifies signatures, runs `apt update` and
   installs the upgrade with a pre-update backup, but has no automatic
   health check and no rollback on failure (Phase 3, planned).
@@ -72,6 +79,8 @@ Board: Milk-V Duo S, kernel `7.3.10-corevo-xtheadvector-exp` #2.
   `evidence/2026-12-27-board-validation/SUMMARY.md`
 - Stable kernel build and host validation 2026-12-28:
   `evidence/2026-12-28-stable-kernel-build/BUILD-MANIFEST.md`
+- Stable kernel board validation 2026-12-28:
+  `evidence/2026-12-28-stable-board-validation/SUMMARY.md`
 - Recovery and rollback scope: `docs/RECOVERY.md`
 - Update policy: `docs/UPDATE-POLICY.md`
 - Licensing: `docs/LICENSES.md`

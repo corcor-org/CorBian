@@ -39,5 +39,8 @@ removal of the other channel packages.
 
 - Reproducibility is verified only for the base packages; kernel and DTB
   packages are not verified reproducible.
-- Board validation of `7.3.10-corevo`, rollback/recovery on the board and
-  promotion to `main` are pending.
+- Board validation of `7.3.10-corevo` is recorded separately in
+  `evidence/2026-12-28-stable-board-validation/` (2026-12-28, PASS=38
+  FAIL=0 SKIP=1; cold boot via U-Boot). Rollback/recovery on the board was not
+  exercised in that run; promotion to `main` was not performed (the packages
+  remain opt-in in `experimental`).

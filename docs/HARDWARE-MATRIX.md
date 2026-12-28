@@ -17,11 +17,25 @@ test-channel packages `1.0.0~exp2`, Image SHA256
 Verification result: **PASS=24 FAIL=0 SKIP=0**; full evidence in
 `evidence/2026-12-27-board-validation/`.
 
+Stable validation run: 2026-12-28 on Milk-V Duo S eMMC, kernel
+`7.3.10-corevo #3` (`boot_id 78ff322e-40be-4cc0-8352-e26d29fe5aa9`), stable
+packages `1.0.0`, Image SHA256
+`9b461805863759c32af6c67eed1765795a5fa9fc1f5c842dffcd052c195a609b`, DTB SHA256
+`17a501de4b49728a2c52cb79818c4601448a533e1764bd051f93cef20bf6aa1d`.
+Verification result: **PASS=38 FAIL=0 SKIP=1** (SKIP: `corbian-kernel-select`
+not installed; not counted as PASS); full evidence in
+`evidence/2026-12-28-stable-board-validation/`. Cold boot via U-Boot; XTheadVector
+properties absent, hwprobe vendor key 11 bit 0 = 0, ghostwrite reads "Not
+affected"; additional probes found no Bluetooth interface, no separate
+rpmsg/remoteproc nodes, only the bundled BF16 TPU cvimodel, and no watchdog
+reset test.
+
 Channel state: the stable-channel `corbian-linux-image/dtb-7.3.10-corevo`
-packages `1.0.0` are built, host-validated and published in the
-`experimental` component; promotion to `main` is pending board validation.
-The XTheadVector test packages `1.0.0~exp2` are board-validated and remain
-in `experimental`.
+packages `1.0.0` are built, host-validated and board-validated (2026-12-28)
+and published in the `experimental` component as opt-in packages; no
+promotion to `main` was performed. The XTheadVector test packages `1.0.0~exp2`
+are board-validated, remain in `experimental` and are the verified opt-in
+channel and primary CorBian feature.
 CorBian packages carry the kernel image, base DTB, modules and tools only;
 bootloader/FIP, boot configuration and initramfs are not managed by CorBian
 (roadmap). Reproducibility was verified only for two identical builds of the
@@ -45,7 +59,7 @@ base packages (keyring, repo, hw-detect), not for kernel/DTB packages.
 | Thermal / PMIC / GPIO / I2C / SPI / UART | Partially supported | Kernel and device tree basis |
 | Audio / Ethernet | Planned | Availability depends on board variant |
 | Boot chain / recovery | Planned / Supported | Platform boot chain (BootROM, FIP, boot script, initramfs) is not managed by CorBian; CorBian bootloader/FIP, boot configuration and initramfs packages are on the roadmap. `corbian-stock-rollback` restores the stock image and base DTB only |
-| XTheadVector kernel support | Verified (experimental channel) | Opt-in test-channel packages `1.0.0~exp2`; see details below; not part of the stable default. Stable `7.3.10-corevo` 1.0.0 packages are host-validated and in `experimental` (board validation pending) |
+| XTheadVector kernel support | Verified (experimental channel) | Opt-in test-channel packages `1.0.0~exp2`; see details below; not part of the stable default. Stable `7.3.10-corevo` 1.0.0 packages are host- and board-validated in `experimental` (opt-in) |
 | Hardware profile detection | Supported | Read-only, strict whitelist (`milkv-duos-sg2000-c906`); all other/incomplete data is `unsupported` (fail-closed) |
 
 ## XTheadVector test-channel details
@@ -97,22 +111,26 @@ reduced by **80 %** (raw `systemd-analyze` evidence is in
   XTheadVector arithmetic (8/8 `xt_regress` cases), context preservation (4/4)
   and benchmark (32/32) results.
 - Stable `7.3.10-corevo` 1.0.0 packages: host-validated build, package,
-  APT-channel and dual-channel tests; board validation pending.
+  APT-channel and dual-channel tests; board-validated 2026-12-28
+  (PASS=38 FAIL=0 SKIP=1, cold boot, hardware checks).
 - C906L CMDQU mailbox round trips; TPU runtime model execution; AIC8800 WLAN.
 
 ### Experimental or unvalidated features
 Experimental and planned components are not advertised as fully supported:
 - XTheadVector remains an opt-in experimental test channel (not the stable
   default), although its current package is hardware-verified on this board.
-  The stable kernel/DTB packages (`7.3.10-corevo` 1.0.0) are built and
-  host-validated in the `experimental` component; they are not yet
-  board-validated and not yet promoted to `main`.
+  The stable kernel/DTB packages (`7.3.10-corevo` 1.0.0) are built,
+  host-validated and board-validated in the `experimental` component as
+  opt-in packages; no promotion to `main` was performed.
 - Rollback has no board evidence (tested only in an isolated fake root); the
   package upgrade from `1.0.0~exp1` to `1.0.0~exp2` succeeded on the board.
 - TPU validation covers driver registration and a small BF16 GEMM model via
   the vendor runtime; broad model-zoo and accuracy validation are not claimed.
-- Bluetooth on AIC8800, separate rpmsg/remoteproc interfaces, watchdog-based
-  recovery and vendor bootloader/FIP integration remain unvalidated.
+- Bluetooth on AIC8800 (no Bluetooth interface/service detected in the
+  2026-12-28 probe), separate rpmsg/remoteproc interfaces (absent; the C906L
+  path uses the CMDQU mailbox instead), additional TPU models (only the
+  bundled BF16 GEMM cvimodel is present), watchdog-based recovery and vendor
+  bootloader/FIP integration remain unvalidated.
 
 Status changes must be backed by test evidence before a feature is moved to
 "Verified" or "Supported".

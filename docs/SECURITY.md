@@ -21,8 +21,8 @@
   (`CONFIG_MODULE_SIG` is not set); this is documented as a limitation.
 - The conservative default channel is implemented fail-closed in
   `corbian-kernel-select`. The stable `7.3.10-corevo` kernel/DTB packages
-  are built, host-validated and published in `experimental` pending board
-  validation; promotion to `main` follows after board validation.
+  are built, host-validated and board-validated (2026-12-28) and published in
+  `experimental` as opt-in packages; no promotion to `main` was performed.
 - Experimental kernel features are opt-in and documented as experimental, not
   as part of the stable feature set. `XTheadVector` is only enabled with an
   explicit profile selection and opt-in.

@@ -1,8 +1,9 @@
 # CorBian stable kernel `7.3.10-corevo` build manifest (2026-12-28)
 
-Status: **host-validated**, board validation pending.
+Status: **host-validated and board-validated** (board run 2026-12-28:
+PASS=38 FAIL=0 SKIP=1; see `evidence/2026-12-28-stable-board-validation/`).
 The stable kernel packages are published in the `experimental` APT component
-only (opt-in); promotion to `main` requires board validation.
+only (opt-in) and remain there; no promotion to `main` was performed.
 
 ## Source and configuration
 - Base: Linux 7.3.10 + Sophgo/Armbian patch set + AIC8800 integration.
@@ -78,9 +79,16 @@ only (opt-in); promotion to `main` requires board validation.
   install/backup/rollback for both kernel channels, modified InRelease
   rejected.
 
-## Not yet validated
-- No board installation, boot or hardware test of `7.3.10-corevo` packages
-  has been performed yet.
-- Rollback/recovery via the board is pending.
-- Promotion of the stable kernel packages from `experimental` to `main` is
-  pending successful board validation.
+## Board validation and open items
+- Board validation 2026-12-28: installation from `experimental`, cold boot via
+  U-Boot (kernel `7.3.10-corevo #3`, boot_id
+  `78ff322e-40be-4cc0-8352-e26d29fe5aa9`), artifact hashes, XTheadVector
+  disabled/hwprobe, GhostWrite state, modules, TPU, C906L mailbox, WLAN,
+  eMMC and boot time passed with PASS=38 FAIL=0 SKIP=1 (SKIP:
+  `corbian-kernel-select` not installed; not counted as PASS). Evidence:
+  `evidence/2026-12-28-stable-board-validation/SUMMARY.md`.
+- Additional board probes (Bluetooth, rpmsg/remoteproc, extra TPU models,
+  watchdog) were not available/tested and remain open.
+- Board rollback/recovery chain was not exercised in this run.
+- The stable kernel packages remain in `experimental` as opt-in packages; no
+  promotion to `main` was performed.

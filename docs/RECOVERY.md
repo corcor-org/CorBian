@@ -66,3 +66,7 @@ files until the system is verified.
   rollback has been validated only in an isolated fake root, not on hardware.
   Installation and boot are covered by the board validation run (see
   `evidence/2026-12-27-board-validation/SUMMARY.md`).
+- Stable `7.3.10-corevo` 1.0.0 board validation 2026-12-28: cold boot via
+  U-Boot and hardware checks passed (PASS=38 FAIL=0 SKIP=1; see
+  `evidence/2026-12-28-stable-board-validation/SUMMARY.md`). Kexec was not
+  used and is not a supported recovery path.
