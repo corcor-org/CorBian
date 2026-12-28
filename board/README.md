@@ -26,6 +26,12 @@ and `evidence/2026-12-28-stable-board-validation/`.
   `run-dualcore-bench.sh` - C906 Linux scalar bench and C906L CMDQU
   round-trip percentiles, including parallel load phases; evidence in
   `evidence/2026-12-28-dualcore-bench/`.
+- `run-tpu-bench.sh` - repeated `model_runner` 1-run and 100-run timing for
+  the bundled BF16 GEMM cvimodel, optionally with the test-board shim;
+  evidence in `evidence/2026-12-28-tpu-measurements/`.
+- `run-llm-bench.sh` - fixed-prompt timing for the local OpenAI-compatible
+  `llama-server-hybrid` endpoint with sanitized output; evidence in
+  `evidence/2026-12-28-tpu-measurements/`.
 - `install-test-kernel.sh`, `bootstrap-corbian-apt.sh`, `preflight.sh`,
   `rollback-stock.sh` - guarded installation/recovery helpers.
 

@@ -70,9 +70,15 @@ Hardware functionality is rolled out in stages and tracked in
   `6f8962c3-dirty@20261210`, not packaged in CorBian APT) with `ion_shim.so`,
   `llama-server-hybrid` and `tile-int8.so` as non-packaged test-board
   components. A small BF16 GEMM cvimodel ran in the Cvitek-derived
-  `model_runner`; measurements fluctuate (0.482 ms single run on 2026-12-28,
-  1.232 ms on 2026-12-27, 100-run average 0.375-0.407 ms). This is a
-  functional check only, not a performance or speedup claim; no model zoo.
+  `model_runner`; measurements fluctuate (2026-12-28 measurement suite:
+  single runs 0.759-1.521 ms without shim, 100-run averages 0.382-0.631 ms
+  median 0.384 ms without shim and 0.388-0.405 ms with shim; earlier single
+  runs 0.482 ms on 2026-12-28 and 1.232 ms on 2026-12-27). This is a
+  functional micro-measurement only, not a performance or speedup claim;
+  only one CorBian test cvimodel is present (no model zoo). The deployed
+  test-board `llama-server-hybrid` endpoint measured 10.12-10.59 generated
+  tokens/s (fixed prompt, 16 tokens, five runs); see
+  `evidence/2026-12-28-tpu-measurements/`.
 - WLAN (AIC8800): verified (interface active, SSH over WLAN); Bluetooth is
   not available in the current stack (no hci device, service/tools or AIC8800
   BT firmware; probe 2026-12-28, `evidence/2026-12-28-bluetooth/`).

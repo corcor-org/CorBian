@@ -54,10 +54,16 @@ Board: Milk-V Duo S, kernel `7.3.10-corevo-xtheadvector-exp` #2, packages
   test board uses Cvitek-derived runtime 1.4.0 (local build
   `6f8962c3-dirty@20261210`, not packaged in CorBian APT); `ion_shim.so`,
   `llama-server-hybrid` and `tile-int8.so` are non-packaged test-board
-  components. A small BF16 GEMM cvimodel ran in `model_runner`: 0.482 ms
-  single run on 2026-12-28, 1.232 ms on 2026-12-27, 100-run control
-  0.375-0.407 ms; single values fluctuate widely. This is a functional check
-  only, not a performance or speedup claim; no model zoo is bundled.
+  components. A small BF16 GEMM cvimodel ran in `model_runner`: the
+  2026-12-28 measurement suite (`evidence/2026-12-28-tpu-measurements/`)
+  recorded single runs 0.759-1.521 ms without shim, 100-run averages
+  0.382-0.631 ms (median 0.384 ms) without shim and 0.388-0.405 ms with shim;
+  earlier runs were 0.482 ms single on 2026-12-28 and 1.232 ms on 2026-12-27.
+  Single values fluctuate widely; this is a functional micro-measurement
+  only, not a performance or speedup claim, and only one CorBian test
+  cvimodel is present (no model zoo). The deployed test-board
+  `llama-server-hybrid` local endpoint measured 10.12-10.59 generated
+  tokens/s (fixed prompt, 16 tokens, 5 runs).
 - WLAN AIC8800 active (`wlan0`, SSH over WLAN).
 - Earlier 2026-12-27 run (same kernel/package generation): mailbox average
   106 us, TPU 1.232 ms; archived in `evidence/2026-12-27-board-validation/`.

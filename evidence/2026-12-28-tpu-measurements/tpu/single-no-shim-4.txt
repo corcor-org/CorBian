@@ -1,0 +1,7 @@
+Cvitek Runtime (1.4.0)6f8962c3-dirty@20261210
+cvimodel's version:1.4
+Inputs:
+  [0] input <1,24,1,1>,fp32, qscale:1.000000, zero_point: 0
+Outputs:
+  [0] output_Gemm_f32 <1,2,1,1>,fp32
+Performance result: 1 runs take 0.845 ms, each run takes 0.845000 ms, fps 1183.431953

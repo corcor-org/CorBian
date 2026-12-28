@@ -1,0 +1,7 @@
+date_utc=2026-12-28T06:34:39Z
+kernel=7.3.10-corevo-xtheadvector-exp
+boot_id=c9269f32-0c79-40d5-b67f-eee1ddd279f6
+runner=Cvitek Runtime (1.4.0)6f8962c3-dirty@20261210
+model=/opt/corbian/tests/model_tpu_bf16.cvimodel
+model_sha256=701c4a470a4d23d5f10aa6ec7b4829283ee88a9a42a19e6550109cfe7cfa9957
+ion_shim_sha256=499b5586775ed71874de69a1d91ca00e0a6e8338c92edf9023822b44c4fe3c73

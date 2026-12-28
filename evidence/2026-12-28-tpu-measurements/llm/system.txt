@@ -1,0 +1,7 @@
+date_utc=2026-12-28T06:34:58Z
+kernel=7.3.10-corevo-xtheadvector-exp
+boot_id=c9269f32-0c79-40d5-b67f-eee1ddd279f6
+prompt=The capital of France is
+max_tokens=16
+temperature=0
+runs=5

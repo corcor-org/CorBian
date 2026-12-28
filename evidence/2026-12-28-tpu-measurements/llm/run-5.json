@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "length",
+      "text": " 1,200,000.\n\nThe population of"
+    }
+  ],
+  "timings": {
+    "cache_n": 4,
+    "predicted_ms": 1416.752,
+    "predicted_n": 16,
+    "predicted_per_second": 10.5875975470654,
+    "predicted_per_token_ms": 94.45013333333333,
+    "prompt_ms": 102.652,
+    "prompt_n": 1,
+    "prompt_per_second": 9.741651404746133,
+    "prompt_per_token_ms": 102.652
+  },
+  "usage": {
+    "completion_tokens": 16,
+    "prompt_tokens": 5,
+    "prompt_tokens_details": {
+      "cached_tokens": 4
+    },
+    "total_tokens": 21
+  },
+  "wall_ms": 1885.317
+}
