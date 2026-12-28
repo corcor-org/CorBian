@@ -25,11 +25,14 @@ maintained system packages and an independent, signed APT repository.
 - Reproducible builds for the base packages (keyring, repository
   configuration, hardware detection)
 
-Update scope is limited: `corbian-update` verifies the repository signature,
-creates a pre-update backup and runs the package upgrade, but it does not yet
-perform an automatic health check or rollback on failure. Those steps are
-planned (Phase 3). `corbian-stock-rollback` restores the stock kernel image and
-base device tree from a backup; it does not restore a previously installed
+Update scope: `corbian-update` verifies the repository signature, creates a
+pre-update backup, runs the package upgrade and then a configurable post-upgrade
+health check (system state, boot files, modules, systemd failed units, CMDQU,
+TPU, WLAN and an optional custom command). On health-check failure it restores
+`/boot`, `/lib/modules` and dpkg status from the pre-update backup (exit code
+3; rollback failure 4; upgrade failure 5). This is a file/package rollback, not
+a boot-level fallback. `corbian-stock-rollback` restores the stock kernel image
+and base device tree from a backup; it does not restore a previously installed
 CorBian kernel. Bootloader/FIP, boot configuration and initramfs are not
 managed by CorBian packages yet; see `docs/ROADMAP.md`.
 

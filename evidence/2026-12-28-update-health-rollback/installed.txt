@@ -1,0 +1,5 @@
+corbian-repo	0.1.4
+5a661934f57bcaca713a69705591639f1dde716e60d90672e639f0d32c2456fb  /usr/bin/corbian-update
+e10c3edb9ca226d60bc6a75ae7b0cb1b5353fb5e4cdbbee1201c26bd054a5f03  /usr/sbin/corbian-snapshot-pin
+616f4b5e498fc0483922aba4cf5124f2c1749e04ee75ea01758f42807550ce35  /etc/corbian/health-check.conf
+8da1a67fbed4f650255abd990fd2457665fc1460b29bf77530c3fe31ba479a19  /tmp/corbian-repo_0.1.4_all.deb

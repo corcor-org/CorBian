@@ -17,11 +17,11 @@ CorBian contains no end-user applications or application-specific services.
 | CorBian kernel packages | Versioned kernel image, configuration, System.map and modules |
 | CorBian device tree packages | Base device tree for the Milk-V Duo S |
 | Boot support (planned) | Bootloader/FIP, boot configuration and initramfs are not managed by CorBian; packaging is on the roadmap |
-| Update tooling | `corbian-update`: signature check, apt update, optional upgrade with pre-update backup in `/var/backups/corbian/<UTC-TS>/`; no automatic health check or rollback yet |
+| Update tooling | `corbian-update` 0.2.0: signature check, apt update, optional upgrade with pre-update backup in `/var/backups/corbian/<UTC-TS>/`, configurable post-upgrade health check and automatic restore of `/boot`, `/lib/modules` and dpkg status on failure |
 | Hardware detection | `corbian-hw-detect` read-only profile detection with strict whitelist |
 | Kernel selection | `corbian-kernel-select` conservative default and opt-in experimental channel; stable `7.3.10-corevo` kernel/DTB packages 1.0.0 built, host-validated and board-validated 2026-12-28 (published in `experimental`, opt-in); XTheadVector `1.0.0~exp2` packages board-validated |
 | Recovery tooling | `corbian-stock-rollback` restores the stock image and base DTB; it does not restore a previously installed CorBian kernel |
-| APT repository | Signed repository at `https://corbian.corcor.org/apt/` (from `corbian-repo` 0.1.2: `main` for stable base packages, `experimental` for opt-in kernel packages: both kernel channels) |
+| APT repository | Signed repository at `https://corbian.corcor.org/apt/` (from `corbian-repo` 0.1.4 source: `main` for stable base packages, `experimental` for opt-in kernel packages: both kernel channels) |
 
 ## Debian-first packaging
 - Debian 13 Trixie (riscv64) is the standard package source from the regular
@@ -95,10 +95,16 @@ initramfs is on the roadmap; it is not part of the current packages.
 - Kernel and device tree packages are versioned and installed only from
   CorBian packages. Bootloader/FIP, boot configuration and initramfs are not
   managed by CorBian.
-- `corbian-update` verifies package signatures, runs `apt update` and offers
-  an optional upgrade with a pre-update backup in
-  `/var/backups/corbian/<UTC-TS>/`. An automatic health check and rollback on
-  failure are planned (phase 3) and not implemented yet.
+- `corbian-update` 0.2.0 verifies package signatures, runs `apt update` and
+  offers an optional upgrade with a pre-update backup in
+  `/var/backups/corbian/<UTC-TS>/`. After the upgrade it runs configurable
+  health checks (`/etc/corbian/health-check.conf`: system state, boot files,
+  modules, systemd failed units, CMDQU, TPU, WLAN, optional custom command)
+  and automatically restores `/boot`, `/lib/modules` and dpkg status from the
+  backup on failure. Exit codes: 0 success, 3 health failure with rollback,
+  4 rollback failure, 5 upgrade command failure after attempted rollback.
+  This is not a boot-level fallback or a reboot test; the board rollback test
+  used a mocked upgrade and verified unchanged boot files/modules/boot_id.
 - `corbian-stock-rollback` restores the stock image and base DTB. It does not
   restore a previously installed CorBian kernel.
 - Board evidence (2026-12-27): installation, boot and package upgrade

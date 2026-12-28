@@ -1,6 +1,6 @@
 # corbian-repo
 
-Package `corbian-repo` (version 0.1.3) configures the CorBian APT repository on
+Package `corbian-repo` (version 0.1.4) configures the CorBian APT repository on
 the board (Milk-V Duo S, riscv64):
 
 - `/etc/apt/sources.list.d/corbian.sources` - deb822 source
@@ -19,11 +19,13 @@ the board (Milk-V Duo S, riscv64):
     `armbian-*` from `o=Debian` and `o=Armbian` -> priority -1 (blocked).
     Note: `release o!=CorBian` is silently ignored by APT and therefore not
     used (pin behaviour tested in `apt/verify-repo.sh`).
-- `/usr/bin/corbian-update` - update helper (`check`, `update`, `upgrade`,
-  `version`); locale-independent (`LC_ALL=C`), `upgrade` creates a pre-update
-  backup under `/var/backups/corbian/<UTC timestamp>/` before updating CorBian
-  packages. Health check/rollback follow in Phase 3.
-  Tests: `tests/test-corbian-update.sh` (mocked apt).
+- `/usr/bin/corbian-update` - update helper 0.2.0 (`check`, `update`,
+  `upgrade`, `health`, `version`); locale-independent (`LC_ALL=C`), `upgrade`
+  creates a pre-update backup under `/var/backups/corbian/<UTC timestamp>/`
+  before updating CorBian packages, runs configurable post-upgrade health
+  checks and automatically restores `/boot`, `/lib/modules` and dpkg status on
+  failure (documented exit codes 0/3/4/5; `/etc/corbian/health-check.conf`).
+  Tests: `tests/test-corbian-update.sh` (mocked apt and fake root).
 
 - `/usr/sbin/corbian-snapshot-pin` - pin Debian sources to fixed snapshot
   `20261130T210532Z` (`enable`/`disable`/`status`/`check`/`render`); `enable`
@@ -32,11 +34,8 @@ the board (Milk-V Duo S, riscv64):
   on snapshot.debian.org and sets `Check-Valid-Until: no` for expired
   snapshot metadata. Tests: `tests/test-snapshot-pin.sh`.
 
-- `/usr/sbin/corbian-snapshot-pin` - pin Debian sources to fixed snapshot
-  `20261130T210532Z` (`enable`/`disable`/`status`/`check`/`render`); `enable`
-  backs up the previous `/etc/apt/sources.list.d/debian.sources` under
-  `/var/backups/corbian/snapshot-pin/`, verifies all required Release files
-  on snapshot.debian.org and sets `Check-Valid-Until: no` for expired
-  snapshot metadata. Tests: `tests/test-snapshot-pin.sh`.
+- `/etc/corbian/health-check.conf` - default post-upgrade health check
+  configuration (system state, boot files, modules, systemd, CMDQU, TPU,
+  WLAN, optional custom command); 1 enables, 0 disables each check.
 
 Build: `packaging/build-packages.sh` (output in `apt/pool/main/c/corbian-repo/`).

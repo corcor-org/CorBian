@@ -17,8 +17,8 @@ board-validated (2026-12-28, PASS=38 FAIL=0 SKIP=1) and remains opt-in in
 | Package | Version |
 | --- | --- |
 | `corbian-keyring` | 0.1.1 |
-| `corbian-repo` (Components `main` + `experimental`, `experimental` Pin-Priority -10) | 0.1.2 |
-| `corbian-update` | 0.1.2 |
+| `corbian-repo` (Components `main` + `experimental`, `experimental` Pin-Priority -10; snapshot-pin helper and health config) | 0.1.4 |
+| `corbian-update` | 0.2.0 |
 | `corbian-hw-detect` | 0.1.0 |
 | `corbian-linux-image-7.3.10-corevo` | 1.0.0 |
 | `corbian-linux-dtb-7.3.10-corevo` | 1.0.0 |
@@ -82,9 +82,11 @@ Board: Milk-V Duo S, kernel `7.3.10-corevo-xtheadvector-exp` #2, packages
   SKIP=1); promotion from `experimental` to `main` was not performed and
   remains a separate release decision. XTheadVector remains the primary
   verified opt-in channel.
-- `corbian-update` 0.1.2 verifies signatures, runs `apt update` and
-  installs the upgrade with a pre-update backup, but has no automatic
-  health check and no rollback on failure (Phase 3, planned).
+- `corbian-update` 0.2.0 verifies signatures, runs `apt update`, installs
+  the upgrade with a pre-update backup, runs configurable post-upgrade health
+  checks and automatically restores `/boot`, `/lib/modules` and dpkg status on
+  failure (exit codes 0/3/4/5; board health and mocked-upgrade rollback test
+  recorded in `evidence/2026-12-28-update-health-rollback/`).
 - Boot chain (bootloader/FIP, boot configuration, initramfs) is not managed by
   CorBian packages (roadmap).
 - The package upgrade of the experimental kernel/DTB packages from

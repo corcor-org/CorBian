@@ -39,7 +39,9 @@ corbian-update upgrade
 ```
 
 `corbian-update upgrade` creates a pre-update backup before installing CorBian
-package updates. See `docs/UPDATE-POLICY.md` and `docs/RECOVERY.md`.
+package updates, runs configurable post-upgrade health checks and automatically
+restores the backup files if a check fails (exit code 3). See
+`docs/UPDATE-POLICY.md`, `docs/RECOVERY.md` and `/etc/corbian/health-check.conf`.
 
 ## Kernel and device tree packages
 Only CorBian kernel and device tree packages are used. The packages currently

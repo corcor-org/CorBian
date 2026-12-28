@@ -1,0 +1,12 @@
+corbian-update-0.2.0: signature OK: InRelease (Suite trixie)
+corbian-update-0.2.0: updating package lists ...
+corbian-update-0.2.0: The following CorBian packages will be upgraded:
+  corbian-test-dummy
+corbian-update-0.2.0: Pre-Update-Backup: /tmp/corbian-p3-backups/20261228T043750Z
+corbian-update-0.2.0: Health check FAILED: custom health command failed
+corbian-update-0.2.0: Health check failed; attempting rollback from /tmp/corbian-p3-backups/20261228T043750Z
+corbian-update-0.2.0: Rollback from /tmp/corbian-p3-backups/20261228T043750Z
+corbian-update-0.2.0: Restored boot.tar.gz
+corbian-update-0.2.0: Restored lib-modules.tar.gz
+corbian-update-0.2.0: Restored dpkg status
+corbian-update-0.2.0: Rollback completed after failed health check

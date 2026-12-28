@@ -2,18 +2,19 @@
 # SPDX-License-Identifier: LicenseRef-CPUL-1.0
 # corbian-update - update helper for CorBian (Milk-V Duo S, riscv64)
 #
-# Phase 1: signature check (InRelease), update package lists,
-# show available CorBian updates, upgrade with pre-update backup.
-# Health check/rollback are part of Phase 3 (board test).
+# Phase 1: signature check (InRelease), update package lists, show available
+# CorBian updates, upgrade with pre-update backup.
+# Phase 3: post-upgrade health checks and automatic rollback from the backup.
 set -euo pipefail
 
 PROG="${0##*/}"
-VERSION="0.1.2"
+VERSION="0.2.0"
 REPO_URL="https://corbian.corcor.org/apt"
 SUITE="trixie"
 KEYRING="/usr/share/keyrings/corbian-archive-keyring.gpg"
-BACKUP_ROOT="/var/backups/corbian"
-LOG_FILE="/var/log/corbian-update.log"
+BACKUP_ROOT="${CORBIAN_BACKUP_DIR:-/var/backups/corbian}"
+LOG_FILE="${CORBIAN_LOG_FILE:-/var/log/corbian-update.log}"
+HEALTH_CONFIG="${CORBIAN_HEALTH_CONFIG:-/etc/corbian/health-check.conf}"
 ASSUME_YES=0
 BACKUP_DIR=""
 CORBIAN_UPGRADES=()
@@ -26,6 +27,15 @@ log() {
 }
 need_root() { [ "$(id -u)" -eq 0 ] || die "please run as root"; }
 require_cmd() { command -v "$1" >/dev/null 2>&1 || die "required tool missing: $1"; }
+root_path() {
+  local p="$1"
+  if [ -n "${CORBIAN_ROOT:-}" ] && [ "${CORBIAN_ROOT}" != "/" ]; then
+    printf '%s%s' "${CORBIAN_ROOT%/}" "$p"
+  else
+    printf '%s' "$p"
+  fi
+}
+kernel_release() { printf '%s\n' "${CORBIAN_KERNEL_RELEASE:-$(uname -r)}"; }
 
 usage() {
   cat <<'EOF'
@@ -35,13 +45,20 @@ Befehle:
   check      verify repo metadata signature, update package lists
              and show available CorBian updates (default)
   update     update package lists only (apt-get update)
-  upgrade    Pre-Update-Backup (/boot, /lib/modules, dpkg-Status), danach
-             upgrade installed packages from the CorBian repo
+  upgrade    Pre-Update-Backup (/boot, /lib/modules, dpkg-Status), upgrade
+             installed packages, run health checks and roll back on failure
+  health     run post-upgrade health checks without upgrading
   version    show version and configuration
 
 Optionen:
   --yes      skip confirmation prompt on upgrade
   -h, --help show this help
+
+Exit codes (upgrade):
+  0  upgrade and health check succeeded
+  3  health check failed, rollback completed
+  4  rollback failed (manual recovery required)
+  5  upgrade command failed, rollback attempted
 EOF
 }
 
@@ -122,22 +139,140 @@ cmd_check() {
 }
 
 pre_update_backup() {
-  local ts dir d
+  local ts dir d root
   ts="$(date -u +%Y%m%dT%H%M%SZ)"
   dir="$BACKUP_ROOT/$ts"
+  root="$(root_path "/")"
   install -d -m 0755 "$BACKUP_ROOT" "$dir"
   say "Pre-Update-Backup: $dir"
   for d in boot lib/modules; do
-    if [ -d "/$d" ]; then
-      tar -C / -czf "$dir/${d//\//-}.tar.gz" "$d" || die "backup of /$d failed"
+    if [ -d "$(root_path "/$d")" ]; then
+      tar -C "$root" -czf "$dir/${d//\//-}.tar.gz" "$d" || die "backup of /$d failed"
     fi
   done
-  cp -a /var/lib/dpkg/status "$dir/dpkg-status" || die "backup of dpkg status failed"
-  if [ -f /var/lib/dpkg/extended_states ]; then
-    cp -a /var/lib/dpkg/extended_states "$dir/dpkg-extended_states"
+  cp -a "$(root_path /var/lib/dpkg/status)" "$dir/dpkg-status" || die "backup of dpkg status failed"
+  if [ -f "$(root_path /var/lib/dpkg/extended_states)" ]; then
+    cp -a "$(root_path /var/lib/dpkg/extended_states)" "$dir/dpkg-extended_states"
   fi
-  uname -r > "$dir/kernel-release.txt"
+  kernel_release > "$dir/kernel-release.txt"
   BACKUP_DIR="$dir"
+}
+
+load_health_config() {
+  HEALTH_ENABLE=1
+  HEALTH_SYSTEM_STATE=1
+  HEALTH_BOOT_FILES=1
+  HEALTH_MODULES=1
+  HEALTH_SYSTEMD=1
+  HEALTH_CMDQ=1
+  HEALTH_TPU=1
+  HEALTH_WLAN=1
+  HEALTH_CUSTOM_CMD=""
+  if [ -r "$HEALTH_CONFIG" ]; then
+    # shellcheck disable=SC1090
+    . "$HEALTH_CONFIG"
+  fi
+  if [ -n "${CORBIAN_HEALTH_ENABLE:-}" ]; then HEALTH_ENABLE="$CORBIAN_HEALTH_ENABLE"; fi
+  if [ -n "${CORBIAN_HEALTH_SYSTEM_STATE:-}" ]; then HEALTH_SYSTEM_STATE="$CORBIAN_HEALTH_SYSTEM_STATE"; fi
+  if [ -n "${CORBIAN_HEALTH_BOOT_FILES:-}" ]; then HEALTH_BOOT_FILES="$CORBIAN_HEALTH_BOOT_FILES"; fi
+  if [ -n "${CORBIAN_HEALTH_MODULES:-}" ]; then HEALTH_MODULES="$CORBIAN_HEALTH_MODULES"; fi
+  if [ -n "${CORBIAN_HEALTH_SYSTEMD:-}" ]; then HEALTH_SYSTEMD="$CORBIAN_HEALTH_SYSTEMD"; fi
+  if [ -n "${CORBIAN_HEALTH_CMDQ:-}" ]; then HEALTH_CMDQ="$CORBIAN_HEALTH_CMDQ"; fi
+  if [ -n "${CORBIAN_HEALTH_TPU:-}" ]; then HEALTH_TPU="$CORBIAN_HEALTH_TPU"; fi
+  if [ -n "${CORBIAN_HEALTH_WLAN:-}" ]; then HEALTH_WLAN="$CORBIAN_HEALTH_WLAN"; fi
+  if [ -n "${CORBIAN_HEALTH_CUSTOM_CMD:-}" ]; then HEALTH_CUSTOM_CMD="$CORBIAN_HEALTH_CUSTOM_CMD"; fi
+}
+
+run_health_checks() {
+  local failures=0 checks=0 failed_units moddir
+  load_health_config
+  if [ "$HEALTH_ENABLE" -ne 1 ]; then
+    say "Health check disabled by configuration"
+    log "health check disabled"
+    return 0
+  fi
+  health_fail() { failures=$((failures + 1)); say "Health check FAILED: $*"; log "health check failed: $*"; }
+  health_pass() { checks=$((checks + 1)); }
+
+  if [ "$HEALTH_SYSTEM_STATE" -eq 1 ]; then
+    if [ -r "$(root_path /var/lib/dpkg/status)" ]; then health_pass; else health_fail "dpkg status not readable"; fi
+    if [ -d "$(root_path /var/lib/dpkg)" ]; then health_pass; else health_fail "dpkg admin directory missing"; fi
+  fi
+  if [ "$HEALTH_BOOT_FILES" -eq 1 ]; then
+    if [ -s "$(root_path /boot/Image)" ]; then health_pass; else health_fail "/boot/Image missing or empty"; fi
+    if [ -d "$(root_path /boot/dtb)" ] && find "$(root_path /boot/dtb)" -type f -name '*.dtb' -size +0c -print -quit | grep -q .; then
+      health_pass
+    else
+      health_fail "no non-empty .dtb under /boot/dtb"
+    fi
+  fi
+  if [ "$HEALTH_MODULES" -eq 1 ]; then
+    moddir="$(root_path "/lib/modules/$(kernel_release)")"
+    if [ -d "$moddir" ] && [ -n "$(ls -A "$moddir" 2>/dev/null)" ]; then health_pass; else health_fail "module directory missing or empty: /lib/modules/$(kernel_release)"; fi
+  fi
+  if [ "$HEALTH_SYSTEMD" -eq 1 ] && command -v systemctl >/dev/null 2>&1 && [ -d /run/systemd/system ]; then
+    failed_units="$(systemctl --failed --no-legend --plain 2>/dev/null | awk 'NF {print $1}' | head -5 || true)"
+    if [ -z "$failed_units" ]; then health_pass; else health_fail "failed systemd units: $failed_units"; fi
+  fi
+  if [ "$HEALTH_CMDQ" -eq 1 ]; then
+    if [ -e "$(root_path /dev/cvi-rtos-cmdqu)" ]; then health_pass; else health_fail "/dev/cvi-rtos-cmdqu missing"; fi
+  fi
+  if [ "$HEALTH_TPU" -eq 1 ]; then
+    if [ -e "$(root_path /dev/cvi-tpu0)" ]; then health_pass; else health_fail "/dev/cvi-tpu0 missing"; fi
+  fi
+  if [ "$HEALTH_WLAN" -eq 1 ]; then
+    if [ -d "$(root_path /sys/class/net/wlan0)" ] || [ -e "$(root_path /sys/class/net/wlan0)" ]; then health_pass; else health_fail "wlan0 network interface missing"; fi
+  fi
+  if [ -n "$HEALTH_CUSTOM_CMD" ]; then
+    if sh -c "$HEALTH_CUSTOM_CMD"; then health_pass; else health_fail "custom health command failed"; fi
+  fi
+  if [ "$failures" -ne 0 ]; then
+    log "health check failed ($failures failures, $checks passed)"
+    return 1
+  fi
+  say "Health check OK ($checks checks)"
+  log "health check ok ($checks checks)"
+  return 0
+}
+
+rollback_from_backup() {
+  local root archive fail=0
+  if [ -z "${BACKUP_DIR:-}" ] || [ ! -d "$BACKUP_DIR" ]; then
+    say "Rollback failed: backup directory missing"
+    log "rollback failed: backup directory missing"
+    return 1
+  fi
+  root="$(root_path "/")"
+  say "Rollback from $BACKUP_DIR"
+  for archive in boot.tar.gz lib-modules.tar.gz; do
+    if [ -f "$BACKUP_DIR/$archive" ]; then
+      if tar -C "$root" -xzf "$BACKUP_DIR/$archive" --no-same-owner --no-same-permissions --touch; then
+        say "Restored $archive"
+      else
+        say "Failed to restore $archive"; fail=1
+      fi
+    fi
+  done
+  if [ -f "$BACKUP_DIR/dpkg-status" ]; then
+    install -d -m 0755 "$(dirname "$(root_path /var/lib/dpkg/status)")"
+    if cp -a "$BACKUP_DIR/dpkg-status" "$(root_path /var/lib/dpkg/status)"; then
+      say "Restored dpkg status"
+    else
+      say "Failed to restore dpkg status"; fail=1
+    fi
+    if [ -f "$BACKUP_DIR/dpkg-extended_states" ]; then
+      cp -a "$BACKUP_DIR/dpkg-extended_states" "$(root_path /var/lib/dpkg/extended_states)" || fail=1
+    fi
+  else
+    say "Backup has no dpkg status"; fail=1
+  fi
+  sync
+  if [ "$fail" -eq 0 ]; then
+    log "rollback completed from $BACKUP_DIR"
+    return 0
+  fi
+  log "rollback failed from $BACKUP_DIR"
+  return 1
 }
 
 cmd_upgrade() {
@@ -161,13 +296,34 @@ cmd_upgrade() {
   fi
   pre_update_backup
   log "pre-update backup: $BACKUP_DIR; upgrading: ${CORBIAN_UPGRADES[*]}"
-  apt-get install --only-upgrade -y "${CORBIAN_UPGRADES[@]}"
-  sync
-  say "Upgrade complete. Backup: $BACKUP_DIR"
-  say "Note: health check and rollback follow in Phase 3 (board test after CorBian backup)."
-  if [ -f /var/run/reboot-required ]; then
-    say "Reboot required (kernel/module update) - only after health check/approval."
+  if ! apt-get install --only-upgrade -y "${CORBIAN_UPGRADES[@]}"; then
+    log "upgrade command failed; attempting rollback"
+    say "Upgrade command failed; attempting rollback from $BACKUP_DIR"
+    if rollback_from_backup; then
+      say "Rollback completed"; exit 5
+    else
+      say "Rollback failed; manual recovery required"; exit 4
+    fi
   fi
+  sync
+  if ! run_health_checks; then
+    log "health check failed after upgrade; attempting rollback"
+    say "Health check failed; attempting rollback from $BACKUP_DIR"
+    if rollback_from_backup; then
+      say "Rollback completed after failed health check"; exit 3
+    else
+      say "Rollback failed; manual recovery required"; exit 4
+    fi
+  fi
+  log "upgrade complete; health check passed; backup: $BACKUP_DIR"
+  say "Upgrade complete; health check passed. Backup: $BACKUP_DIR"
+  if [ -f "$(root_path /var/run/reboot-required)" ]; then
+    say "Reboot required (kernel/module update) - only after review/approval."
+  fi
+}
+
+cmd_health() {
+  run_health_checks
 }
 
 cmd_version() {
@@ -184,7 +340,7 @@ main() {
   local cmd=""
   while [ "$#" -gt 0 ]; do
     case "$1" in
-      check|update|upgrade|version)
+      check|update|upgrade|health|version)
         [ -z "$cmd" ] || die "multiple commands specified"
         cmd="$1"; shift ;;
       --yes|-y) ASSUME_YES=1; shift ;;
@@ -196,6 +352,7 @@ main() {
     check) cmd_check ;;
     update) cmd_update ;;
     upgrade) cmd_upgrade ;;
+    health) cmd_health ;;
     version) cmd_version ;;
   esac
 }

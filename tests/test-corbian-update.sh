@@ -98,3 +98,90 @@ else
   echo "OK: apt-get error causes abort"
 fi
 echo "TESTS OK (corbian-update)"
+
+# --- Phase 3 health check / rollback tests with a fake root ---
+echo "== Phase 3 fake-root tests"
+fake="$tmp/fakeroot"
+mkdir -p "$fake/boot/dtb/sophgo" "$fake/lib/modules/$(uname -r)" "$fake/dev" \
+  "$fake/sys/class/net/wlan0" "$fake/var/lib/dpkg" "$fake/var/log"
+printf 'image-v1\n' > "$fake/boot/Image"
+printf 'dtb-v1\n' > "$fake/boot/dtb/sophgo/test.dtb"
+printf 'modules-v1\n' > "$fake/lib/modules/$(uname -r)/modules.dep"
+printf 'status-v1\n' > "$fake/var/lib/dpkg/status"
+: > "$fake/dev/cvi-rtos-cmdqu"
+: > "$fake/dev/cvi-tpu0"
+export CORBIAN_ROOT="$fake"
+export CORBIAN_KERNEL_RELEASE="$(uname -r)"
+export CORBIAN_HEALTH_SYSTEMD=0
+export CORBIAN_HEALTH_CUSTOM_CMD=""
+HEALTH_CONFIG="$tmp/no-health.conf"
+BACKUP_ROOT="$tmp/backups"
+LOG_FILE="$tmp/corbian-update.log"
+
+if run_health_checks >/dev/null; then echo "OK: health checks pass in healthy fake root"; else
+  echo "FAIL: health checks failed in healthy fake root" >&2; exit 1
+fi
+rm -f "$fake/dev/cvi-tpu0"
+if run_health_checks >/dev/null 2>&1; then
+  echo "FAIL: health checks passed without TPU device" >&2; exit 1
+else
+  echo "OK: missing TPU device fails health check"
+fi
+: > "$fake/dev/cvi-tpu0"
+
+pre_update_backup >/dev/null
+[ -f "$BACKUP_DIR/boot.tar.gz" ] && [ -f "$BACKUP_DIR/lib-modules.tar.gz" ] && [ -f "$BACKUP_DIR/dpkg-status" ]
+echo "OK: pre-update backup created in fake root"
+printf 'image-broken\n' > "$fake/boot/Image"
+printf 'status-broken\n' > "$fake/var/lib/dpkg/status"
+rm -f "$fake/lib/modules/$(uname -r)/modules.dep"
+if rollback_from_backup >/dev/null; then
+  grep -q 'image-v1' "$fake/boot/Image" && grep -q 'status-v1' "$fake/var/lib/dpkg/status" \
+    && [ -f "$fake/lib/modules/$(uname -r)/modules.dep" ]
+  echo "OK: rollback restores boot, modules and dpkg status"
+else
+  echo "FAIL: rollback command failed" >&2; exit 1
+fi
+
+# Simulated upgrade: mock install changes boot/status, custom check fails,
+# health check must trigger rollback and exit 3.
+mkdir -p "$tmp/bin2"
+cat > "$tmp/bin2/apt-get" <<'MOCK'
+#!/usr/bin/env bash
+if [ "${1:-}" = "install" ]; then
+  printf 'image-v2\n' > "$FAKE_ROOT/boot/Image"
+  printf 'status-v2\n' > "$FAKE_ROOT/var/lib/dpkg/status"
+  exit 0
+fi
+exit 0
+MOCK
+chmod +x "$tmp/bin2/apt-get"
+export PATH="$tmp/bin2:$PATH"
+export FAKE_ROOT="$fake"
+export CORBIAN_HEALTH_CUSTOM_CMD="false"
+need_root() { return 0; }
+verify_inrelease() { return 0; }
+cmd_update() { return 0; }
+collect_corbian_upgrades() { CORBIAN_UPGRADES=(fake-pkg); }
+BACKUP_ROOT="$tmp/backups-cmd"
+ASSUME_YES=1
+set +e
+( cmd_upgrade ) > "$tmp/cmd-upgrade.out" 2>&1
+rc=$?
+set -e
+if [ "$rc" -eq 3 ] && grep -q 'image-v1' "$fake/boot/Image" && grep -q 'status-v1' "$fake/var/lib/dpkg/status"; then
+  echo "OK: failed health check triggers rollback, exit 3"
+else
+  echo "FAIL: automatic rollback path rc=$rc" >&2; cat "$tmp/cmd-upgrade.out" >&2; exit 1
+fi
+export CORBIAN_HEALTH_CUSTOM_CMD=""
+set +e
+( cmd_upgrade ) > "$tmp/cmd-upgrade-ok.out" 2>&1
+rc=$?
+set -e
+if [ "$rc" -eq 0 ] && grep -q 'image-v2' "$fake/boot/Image"; then
+  echo "OK: healthy upgrade completes, exit 0"
+else
+  echo "FAIL: healthy upgrade path rc=$rc" >&2; cat "$tmp/cmd-upgrade-ok.out" >&2; exit 1
+fi
+echo "TESTS PHASE3 OK (corbian-update)"

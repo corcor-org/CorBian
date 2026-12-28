@@ -1,0 +1,8 @@
+kernel=7.3.10-corevo-xtheadvector-exp
+boot_id=d0abdff6-9937-4ef9-9b81-5f625285294f
+4518a6b7b565e38f651304662e24a0a4b1f98a926f7fd7e50491f0cd8a136b1d  /boot/Image
+78d9cdb377eb262121ce96dd2dd0c7ffea74504d1c18b7ba6dcf828fcded14f7  -
+modules=2389
+Filesystem      Size  Used Avail Use% Mounted on
+tmpfs           232M   56K  232M   1% /tmp
+/dev/mmcblk1p1  256M  151M  106M  59% /boot

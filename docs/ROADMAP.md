@@ -27,8 +27,9 @@
   manifest and `SHA256SUMS` for the stable kernel are recorded in `evidence/`;
   release evidence is being finalized.
 - Controlled update flow with pre-update backup, health checks and rollback.
-  Status: `corbian-update` performs a pre-update backup only; an automatic
-  health check and automatic rollback are planned (phase 3).
+  Status: `corbian-update` 0.2.0 performs pre-update backup, configurable
+  post-upgrade health checks and automatic file/dpkg rollback; board-test
+  evidence is recorded. Boot-level fallback remains planned.
 - CorBian environment images for installation and recovery.
 
 ## Operations

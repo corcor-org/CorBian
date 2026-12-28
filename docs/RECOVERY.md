@@ -38,9 +38,13 @@ kernel.
 - `dpkg-extended_states`
 - `kernel-release.txt`
 
-The installed `corbian-update` version does not run an automatic post-update
-health check and does not roll back automatically on failure; it only reports
-"health check and rollback follow in Phase 3". See `docs/UPDATE-POLICY.md`.
+`corbian-update` 0.2.0 runs the configurable post-upgrade health check
+(`/etc/corbian/health-check.conf`). On failure it automatically restores
+`/boot`, `/lib/modules` and dpkg status from the pre-update backup and exits
+with code 3; exit code 4 means rollback failed and 5 means the upgrade command
+failed after an attempted rollback. The automatic rollback is a package/file
+restore, not a boot-level fallback. See `docs/UPDATE-POLICY.md` and the board
+test evidence in `evidence/2026-12-28-update-health-rollback/`.
 
 ## Manual restore by an administrator
 The backup is plain tar/dpkg state; restore it manually if needed. The

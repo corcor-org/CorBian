@@ -1,0 +1,10 @@
+61f2f852b8717d8aaf4b183986e390620f1efdb83052ec380566d9e35e58c9f4  evidence/2026-12-28-update-health-rollback/after.txt
+2d90294dd18d4187656fd0bbbd3e2445b225ac40af6182ccf5a59d466a490f1a  evidence/2026-12-28-update-health-rollback/before.txt
+8e59fdbdd5bad88bf0df035964199fdb5dae8b69fee5a48e8d607d8ecafcd362  evidence/2026-12-28-update-health-rollback/board-health.log
+fc0094b71f51b25be234348a48c421970582859e5f3402dba9eddc03ba44c239  evidence/2026-12-28-update-health-rollback/board-state.txt
+c3698e55b453b854519b5b8eb67187d8cbe11655d79648cd4820b2faaca9c499  evidence/2026-12-28-update-health-rollback/board-version.log
+5476f88f3dc17e68e2e147caa56d639026bf513a108d177c1500aa012914da04  evidence/2026-12-28-update-health-rollback/dpkg-install2.log
+29fa37b5d5b221713bfea4dc00b63eb94c67baeba9fab21fe378ca17087f154d  evidence/2026-12-28-update-health-rollback/installed.txt
+96b166c734a0882661886ecc3d2111a21a69a57a37ef326018e9e4c1497081df  evidence/2026-12-28-update-health-rollback/SUMMARY.md
+a1a4ee41533c591c894a07da1bf819e94290a718f8817cdba59985e70c14f623  evidence/2026-12-28-update-health-rollback/upgrade-rollback.log
+9d1692dbc74e6c3dac4daf0fbd6dc8837e927628089ad97a20f2045f82871c1c  evidence/2026-12-28-update-health-rollback/upgrade-rollback.rc

@@ -1,0 +1,18 @@
+kernel=7.3.10-corevo-xtheadvector-exp
+boot_id=d0abdff6-9937-4ef9-9b81-5f625285294f
+4518a6b7b565e38f651304662e24a0a4b1f98a926f7fd7e50491f0cd8a136b1d  /boot/Image
+78d9cdb377eb262121ce96dd2dd0c7ffea74504d1c18b7ba6dcf828fcded14f7  -
+modules=2389
+160M	/tmp/corbian-p3-backups
+total 163188
+-rw-r--r-- 1 root root 77882955 Dec 28 04:39 boot.tar.gz
+-rw-r--r-- 1 root root   325669 Dec 28 03:23 dpkg-status
+-rw-r--r-- 1 root root       31 Dec 28 04:41 kernel-release.txt
+-rw-r--r-- 1 root root 88883279 Dec 28 04:41 lib-modules.tar.gz
+2026-12-28T04:37:50Z apt-get update ok
+2026-12-28T04:41:30Z pre-update backup: /tmp/corbian-p3-backups/20261228T043750Z; upgrading: corbian-test-dummy
+2026-12-28T04:41:32Z health check failed: custom health command failed
+2026-12-28T04:41:32Z health check failed (1 failures, 9 passed)
+2026-12-28T04:41:32Z health check failed after upgrade; attempting rollback
+2026-12-28T04:42:54Z rollback completed from /tmp/corbian-p3-backups/20261228T043750Z
+tmpfs           232M  160M   73M  69% /tmp

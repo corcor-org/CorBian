@@ -109,11 +109,13 @@ reduced by **80 %** (raw `systemd-analyze` evidence is in
 ### Working features
 - Debian Trixie userland, standard Debian packages and boot from eMMC.
 - Signed APT repository (`main` and `experimental` components), package
-  build, `corbian-update` signature check and pre-update backup, and the
-  `corbian-stock-rollback` stock baseline restore. Automatic health check and
-  rollback after upgrade are not implemented yet; package upgrade `1.0.0~exp1`
-  to `1.0.0~exp2` succeeded on the board, rollback was validated only in an
-  isolated fake root.
+  build, `corbian-update` 0.2.0 signature check, pre-update backup,
+  configurable post-upgrade health check and automatic rollback of
+  `/boot`, `/lib/modules` and dpkg status on failure (board health check
+  9/9 checks passed; rollback path validated on board 2026-12-28 with a
+  mocked upgrade and unchanged boot files/boot_id; stock baseline restore via
+  `corbian-stock-rollback`). Package upgrade `1.0.0~exp1` to `1.0.0~exp2`
+  succeeded on the board.
 - Hardware profile detection (`corbian-hw-detect`, strict whitelist
   `milkv-duos-sg2000-c906`) and fail-closed kernel channel selection.
 - Experimental CorBian kernel/DTB package installation and reboot; the

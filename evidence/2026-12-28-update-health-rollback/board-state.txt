@@ -1,0 +1,8 @@
+kernel=7.3.10-corevo-xtheadvector-exp
+boot_id=d0abdff6-9937-4ef9-9b81-5f625285294f
+image=4518a6b7b565e38f651304662e24a0a4b1f98a926f7fd7e50491f0cd8a136b1d
+modules=2389
+corbian-repo	0.1.4
+-rw-r--r-- 1 root root 309 Dec 27 12:30 /etc/corbian/health-check.conf
+corbian-snapshot-pin: pinned to snapshot 20261130T210532Z (/etc/apt/sources.list.d/debian.sources)
+corbian-snapshot-pin: backup available: /var/backups/corbian/snapshot-pin/debian.sources

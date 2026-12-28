@@ -29,8 +29,10 @@
 
 ## Updates, fallback and recovery limits
 - There is no automatic boot fallback and no automatic panic rollback.
-- `corbian-update` does not perform an automatic health check or automatic
-  rollback; an automatic health check and rollback are planned (phase 3).
+- `corbian-update` 0.2.0 performs a configurable post-upgrade health check
+  and automatically restores `/boot`, `/lib/modules` and dpkg status from the
+  pre-update backup on failure. This is not a boot-level fallback and cannot
+  recover a board that no longer boots.
 - Recovery relies on the stock baseline and the `corbian-stock-rollback`
   script, which restores the stock kernel and base DTB.
 - Rollback requires SSH/network access or physical access to the device.
