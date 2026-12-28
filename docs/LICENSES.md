@@ -37,8 +37,18 @@ open-source licenses.
   `cvitek_rtos_cmdqu`) contains no vendor driver code and is licensed
   **GPL-2.0-only** for Linux kernel compatibility
   (`SPDX-License-Identifier: GPL-2.0-only`, `MODULE_LICENSE("GPL")`).
-- The TPU driver (`cv181x_tpu`) is derived from the Cvitek vendor driver and is
-  licensed **GPL-2.0-or-later**.
+- The TPU driver (`cv181x_tpu`, `drivers/soc/sophgo/tpu/`) is derived from the
+  Cvitek vendor driver (`duo-buildroot-sdk-v2`, author Wellken Chen,
+  Copyright Cvitek Co., Ltd.) and is licensed **GPL-2.0-or-later**
+  (`cvi_tpu_ioctl.h`: GPL-2.0-or-later WITH Linux-syscall-note). The
+  custom-adapted mainline port (dma-buf/CMA instead of ION,
+  `dma_sync_sgtable_*()` cache sync, `CVITPU_GET_DMABUF_PADDR`/
+  `CVITPU_RELEASE_DMABUF` ioctls) is archived as inherited base patch
+  `kernel/patches/base/0064-drivers-soc-sophgo-add-CV181x-SG200x-TPU-driver.patch`
+  with original notices retained; it is not a CorBian original and is not
+  covered by CPUL-1.0. Userspace companions (`ion_shim.so`,
+  `llama-server-hybrid`, `tile-int8.so`) are not part of the kernel packages
+  and remain under their respective upstream licenses.
 
 ### Corresponding sources (GPL-2.0 components)
 The corresponding source for the GPL-covered CorBian components is available

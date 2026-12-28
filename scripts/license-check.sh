@@ -91,6 +91,16 @@ while IFS= read -r f; do
           err "unexpected SPDX identifier in kernel path: $f ($id)"
       done < <(grep -o 'SPDX-License-Identifier: [A-Za-z0-9.-]*' "$f" || true)
       ;;
+    kernel/patches/base/*)
+      # Inherited third-party TPU base patch (Cvitek GPL-2.0-or-later and
+      # GPL-2.0-only Kconfig/Makefile notices); original notices unchanged.
+      while IFS= read -r id; do
+        case "$id" in
+          'SPDX-License-Identifier: GPL-2.0-only'|'SPDX-License-Identifier: GPL-2.0-or-later') ;;
+          *) err "unexpected SPDX identifier in base patch: $f ($id)" ;;
+        esac
+      done < <(grep -o 'SPDX-License-Identifier: [A-Za-z0-9.-]*' "$f" || true)
+      ;;
     *)
       while IFS= read -r id; do
         [ "$id" = 'SPDX-License-Identifier: LicenseRef-CPUL-1.0' ] ||

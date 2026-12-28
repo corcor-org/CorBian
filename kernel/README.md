@@ -36,6 +36,39 @@ Stable channel (`0004`):
    `thead,vlenb` from `cv180x-cpus.dtsi` for the conservative device tree
    (no XTheadVector advertisement). Hardware drivers are unchanged.
 
+### Base reference patch: custom-adapted TPU driver
+`patches/base/0064-drivers-soc-sophgo-add-CV181x-SG200x-TPU-driver.patch`
+is the inherited Sophgo/Armbian base patch for the custom-adapted TPU stack
+(`CONFIG_SOPHGO_CV181X_TPU=m`). It is **not** a CorBian patch and is not
+applied a second time; it is archived here for provenance. The patched files
+in the build tree (`drivers/soc/sophgo/tpu/{cvi_tpu_interface.c,
+cvi_tpu_interface.h,cvi_tpu_ioctl.h,tpu_platform.c,tpu_platform.h,
+tpu_pmu.c,tpu_pmu.h,reg_tdma.h,reg_tiu.h,Kconfig,Makefile}`) match the patch
+byte-for-byte.
+
+Origin and license:
+- Derived from the Cvitek `duo-buildroot-sdk-v2` vendor driver
+  (`osdrv/interdrv/tpu`, author Wellken Chen), Copyright Cvitek Co., Ltd.
+- Driver sources are **GPL-2.0-or-later**; `cvi_tpu_ioctl.h` is
+  **GPL-2.0-or-later WITH Linux-syscall-note**; the small Kconfig/Makefile
+  additions keep their GPL-2.0-only notices from the base patch. Cvitek
+  copyright and license notices are retained.
+- Ported to mainline Linux 7.3.10 with these changes: Android ION replaced by
+  standard dma-buf importing from the CMA dma-buf heap
+  (`/dev/dma_heap/default_cma_region`, no IOMMU, physically contiguous
+  buffers); cache maintenance through `dma_sync_sgtable_*()` instead of
+  vendor-exported arch flush symbols; new
+  `CVITPU_GET_DMABUF_PADDR` (0x0E) and `CVITPU_RELEASE_DMABUF` (0x0F) ioctls
+  for raw bus addresses; TEE paths dropped; command-buffer/descriptor bounds
+  checks and PIO range validation added; completion and profiling-timer
+  lifetime hardened.
+- Userspace companion on the test board (not part of the kernel packages):
+  `ion_shim.so` maps `/dev/ion` to `/dev/dma_heap/default_cma_region`;
+  hybrid on-board LLM inference uses `llama-server-hybrid` and
+  `tile-int8.so` (INT8/attention tiling). These userspace components remain
+  under their respective upstream licenses and are outside the GPL kernel
+  source archive.
+
 ## Application and changes
 - Patches 0001-0003 are applied in the experimental build tree (2026-12-27).
 - The stable build tree (2026-12-28) is the same base without patches
@@ -48,12 +81,17 @@ Stable channel (`0004`):
 
 ## Licensing
 - The kernel configurations (`config-7.3.10-corevo`,
-  `config-7.3.10-corevo-xtheadvector-exp`), the patches in `patches/` and the
-  mailbox driver (`kernel/mailbox/`) are Linux kernel derivatives and are
-  licensed under **GPL-2.0-only** (`SPDX-License-Identifier: GPL-2.0-only`).
-  License texts: `LICENSES/GPL-2.0` and `LICENSES/Linux-syscall-note`.
-- Each patch carries `SPDX-License-Identifier: GPL-2.0-only` as a message line
-  before the first `diff --git`; all diff hunks are unchanged.
+  `config-7.3.10-corevo-xtheadvector-exp`), CorBian patches 0001-0004 in
+  `patches/` and the mailbox driver (`kernel/mailbox/`) are Linux kernel
+  derivatives licensed under **GPL-2.0-only**
+  (`SPDX-License-Identifier: GPL-2.0-only`). License texts:
+  `LICENSES/GPL-2.0` and `LICENSES/Linux-syscall-note`.
+- CorBian patches 0001-0004 carry `SPDX-License-Identifier: GPL-2.0-only` as a
+  message line before the first `diff --git`; all diff hunks are unchanged.
+- The inherited TPU base reference patch in `patches/base/` and the TPU driver
+  it adds are third-party GPL-2.0-or-later code (Cvitek copyright); they are
+  not CorBian originals and are not covered by CPUL-1.0. The reference patch
+  keeps its original in-file notices.
 - The kernel configurations deliberately have no in-file SPDX comment: they
   are intentionally byte-identical to the build and package state and must
   not be edited (no clean rebuild; package input).

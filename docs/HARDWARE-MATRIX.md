@@ -55,7 +55,7 @@ base packages (keyring, repo, hw-detect), not for kernel/DTB packages.
 | Main CPU (C906 Linux) | Supported | Linux kernel; experimental XTheadVector channel verified separately below |
 | Second core (C906L RTOS) | Verified | Platform RTOS firmware responding over CMDQU (1000/1000 round trips) |
 | Mailbox to C906L (CMDQU) | Verified | `cvitek_rtos_cmdqu` loaded, `/dev/cvi-rtos-cmdqu`; 1000/1000 `SYS_CMD_INFO_RTOS` round trips, 0 errors, avg 51.5 us, min 33.0 us, max 125.3 us (final 2026-12-28 run; earlier 2026-12-27 run: avg 106 us); no separate rpmsg/remoteproc nodes |
-| TPU (`cv181x_tpu`, `/dev/cvi-tpu0`) | Verified | Driver loaded and registers `/dev/cvi-tpu0`; `model_runner` executed a BF16 GEMM cvimodel: 0.482 ms/run on the final 2026-12-28 run (vendor runtime prints fps 2074.7, single run; earlier run 1.232 ms); C906 Linux and C906L RTOS run simultaneously; full model zoo not tested |
+| TPU (`cv181x_tpu`, `/dev/cvi-tpu0`) | Verified | Custom-adapted mainline port: dma-buf/CMA buffers instead of ION, `dma_sync_sgtable_*()` cache sync, `CVITPU_GET_DMABUF_PADDR`/`CVITPU_RELEASE_DMABUF` ioctls; userspace `ion_shim.so`, `llama-server-hybrid`, `tile-int8.so` (INT8/attention tiling). Driver loaded and registers `/dev/cvi-tpu0`; `model_runner` executed a BF16 GEMM cvimodel: 0.482 ms/run on the final 2026-12-28 run (vendor runtime prints fps 2074.7, single run; earlier run 1.232 ms); C906 Linux and C906L RTOS run simultaneously; full model zoo not tested |
 | WLAN / Bluetooth (AIC8800) | Verified (WLAN) | `aic8800_bsp`/`aic8800_fdrv` loaded, `wlan0` active, SSH over WLAN; Bluetooth not separately tested |
 | Storage (eMMC) | Supported | Boot from eMMC works; installation, boot and package upgrade `1.0.0~exp1` to `1.0.0~exp2` of the experimental packages validated; rollback validated only in an isolated fake root, not on the board |
 | SD card | Supported | Standard Debian/Milk-V handling |
@@ -119,7 +119,8 @@ reduced by **80 %** (raw `systemd-analyze` evidence is in
 - Stable `7.3.10-corevo` 1.0.0 packages: host-validated build, package,
   APT-channel and dual-channel tests; board-validated 2026-12-28
   (PASS=38 FAIL=0 SKIP=1, cold boot, hardware checks).
-- C906L CMDQU mailbox round trips; TPU runtime model execution; AIC8800 WLAN.
+- C906L CMDQU mailbox round trips; TPU runtime model execution (custom
+  mainline TPU stack); AIC8800 WLAN.
 
 ### Experimental or unvalidated features
 Experimental and planned components are not advertised as fully supported:

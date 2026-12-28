@@ -35,8 +35,12 @@ Board: Milk-V Duo S, kernel `7.3.10-corevo-xtheadvector-exp` #2, packages
   Linux 7.3.10.
 - C906L coprocessor via CMDQU mailbox: 1000/1000 replies, average 51.5 us
   (min 33.0 us, max 125.3 us); no separate rpmsg/remoteproc nodes.
-- TPU: BF16 GEMM `model_runner` 0.482 ms per run (vendor runtime prints
-  fps 2074.7, single-run measurement); no model zoo bundled.
+- TPU: custom-adapted mainline stack (`cv181x_tpu` ported to 7.3.10 with
+  dma-buf/CMA instead of ION, `dma_sync_sgtable_*()` cache sync and
+  `CVITPU_GET_DMABUF_PADDR`/`CVITPU_RELEASE_DMABUF` ioctls; userspace
+  `ion_shim.so`; hybrid LLM components `llama-server-hybrid` and
+  `tile-int8.so`). BF16 GEMM `model_runner` 0.482 ms per run (vendor runtime
+  prints fps 2074.7, single-run measurement); full model zoo not bundled.
 - WLAN AIC8800 active (`wlan0`, SSH over WLAN).
 - Earlier 2026-12-27 run (same kernel/package generation): mailbox average
   106 us, TPU 1.232 ms; archived in `evidence/2026-12-27-board-validation/`.

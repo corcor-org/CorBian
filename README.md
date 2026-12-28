@@ -50,8 +50,12 @@ Hardware functionality is rolled out in stages and tracked in
   on the Milk-V Duo S (packages `1.0.0~exp2`).
 - C906L RTOS and CMDQU mailbox: verified (1000/1000 round trips, 0 errors,
   avg 51.5 us on the final 2026-12-28 test-channel run).
-- TPU (`cv181x_tpu`): verified with the vendor `model_runner` on a small
-  BF16 GEMM cvimodel (0.482 ms/run on the final test-channel run).
+- TPU (`cv181x_tpu`): custom-adapted mainline port with dma-buf/CMA buffers
+  instead of ION, `dma_sync_sgtable_*()` cache sync and extended
+  `CVITPU_GET_DMABUF_PADDR`/`CVITPU_RELEASE_DMABUF` ioctls; userspace
+  `ion_shim.so` and hybrid on-board LLM components (`llama-server-hybrid`,
+  `tile-int8.so`). Verified with the vendor `model_runner` on a small BF16
+  GEMM cvimodel (0.482 ms/run on the final test-channel run).
 - WLAN (AIC8800): verified (interface active, SSH over WLAN); Bluetooth not
   separately tested.
 
