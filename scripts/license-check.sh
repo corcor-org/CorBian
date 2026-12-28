@@ -46,7 +46,7 @@ done
 
 # 5. Kernel patches must carry the GPL-2.0-only notice in the patch message
 #    header (before the first diff); hunks stay untouched.
-for f in $(git ls-files 'kernel/patches/*.patch'); do
+for f in $(git ls-files 'kernel/patches/*.patch' | grep -v '^kernel/patches/base/'); do
   first_diff="$(grep -n -m1 '^diff --git ' "$f" | cut -d: -f1 || true)"
   [ -n "$first_diff" ] || { err "malformed patch (no diff header): $f"; continue; }
   if ! head -n "$((first_diff - 1))" "$f" | grep -qF 'SPDX-License-Identifier: GPL-2.0-only'; then
@@ -85,12 +85,6 @@ while IFS= read -r f; do
     # This checker contains rule literals, not license notices; its own header
     # is verified by section 4.
     scripts/license-check.sh|*.md|LICENSE|NOTICE|LICENSES/*) continue ;;
-    kernel/mailbox/*|kernel/patches/*.patch)
-      while IFS= read -r id; do
-        [ "$id" = 'SPDX-License-Identifier: GPL-2.0-only' ] ||
-          err "unexpected SPDX identifier in kernel path: $f ($id)"
-      done < <(grep -o 'SPDX-License-Identifier: [A-Za-z0-9.-]*' "$f" || true)
-      ;;
     kernel/patches/base/*)
       # Inherited third-party TPU base patch (Cvitek GPL-2.0-or-later and
       # GPL-2.0-only Kconfig/Makefile notices); original notices unchanged.
@@ -99,6 +93,12 @@ while IFS= read -r f; do
           'SPDX-License-Identifier: GPL-2.0-only'|'SPDX-License-Identifier: GPL-2.0-or-later') ;;
           *) err "unexpected SPDX identifier in base patch: $f ($id)" ;;
         esac
+      done < <(grep -o 'SPDX-License-Identifier: [A-Za-z0-9.-]*' "$f" || true)
+      ;;
+    kernel/mailbox/*|kernel/patches/*.patch)
+      while IFS= read -r id; do
+        [ "$id" = 'SPDX-License-Identifier: GPL-2.0-only' ] ||
+          err "unexpected SPDX identifier in kernel path: $f ($id)"
       done < <(grep -o 'SPDX-License-Identifier: [A-Za-z0-9.-]*' "$f" || true)
       ;;
     *)
