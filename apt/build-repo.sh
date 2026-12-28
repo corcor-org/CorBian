@@ -12,8 +12,10 @@
 #   corbian-archive-keyring.gpg / .asc (public key)
 #
 # The build pool (apt/pool/main/...) is not changed. Experimental packages
-# (package name matching *-xtheadvector-exp*) are published under the
-# experimental component only; everything else goes to main.
+# (package name matching *-xtheadvector-exp*, plus the stable kernel channel
+# packages corbian-linux-{image,dtb}-7.3.10-corevo until
+# CORBIAN_PROMOTE_STABLE_KERNEL=1) are published under the experimental
+# component only; everything else goes to main.
 #
 # Signing: GPG key from a local protected key directory (never in the repo).
 # Reproducible: Release Date follows SOURCE_DATE_EPOCH (packaging/SOURCE_DATE_EPOCH).
@@ -94,6 +96,15 @@ while IFS= read -r rel; do
   case "$pkgname" in
     *-xtheadvector-exp*)
       comp="$EXPERIMENTAL_COMPONENT"; exp_count=$((exp_count + 1)) ;;
+    corbian-linux-image-7.3.10-corevo|corbian-linux-dtb-7.3.10-corevo)
+      # The conservative kernel channel is published to experimental first and
+      # promoted to main only after board validation.
+      if [ "${CORBIAN_PROMOTE_STABLE_KERNEL:-0}" = "1" ]; then
+        comp="$STABLE_COMPONENT"; stable_count=$((stable_count + 1))
+      else
+        comp="$EXPERIMENTAL_COMPONENT"; exp_count=$((exp_count + 1))
+      fi
+      ;;
     *)
       comp="$STABLE_COMPONENT"; stable_count=$((stable_count + 1)) ;;
   esac

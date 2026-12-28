@@ -9,4 +9,5 @@ bash tests/test-corbian-update.sh
 bash tests/test-hw-detect.sh
 bash tests/test-kernel-select.sh
 bash tests/test-kernel-packages.sh
+bash tests/test-kernel-dual-channel.sh
 bash scripts/check-reproducible.sh

@@ -17,5 +17,6 @@ jobs:
           bash tests/test-hw-detect.sh
           bash tests/test-kernel-select.sh
           bash tests/test-kernel-packages.sh
+          bash tests/test-kernel-dual-channel.sh
       - name: Reproducible base packages
         run: bash scripts/check-reproducible.sh

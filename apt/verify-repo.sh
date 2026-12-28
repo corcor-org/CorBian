@@ -129,7 +129,10 @@ fi
 if grep -qE '^corbian-(keyring|repo|hw-detect)$' "$tmp/http/experimental.list"; then
   fail "stable package found in experimental component"
 fi
-echo "OK: channel separation (main stable, experimental only *-xtheadvector-exp*)"
+if [ -n "$(comm -12 <(sort -u "$tmp/http/main.list") <(sort -u "$tmp/http/experimental.list"))" ]; then
+  fail "package published in both main and experimental"
+fi
+echo "OK: channel separation (main stable, experimental opt-in channel)"
 
 log "5) isolated apt test (apt-get update, policy, download)"
 iso="$tmp/apt"
@@ -182,7 +185,7 @@ stable_pkgs="$(tr '\n' ' ' < "$tmp/http/main.list")"
 kernel_pkgs="$(awk 'BEGIN{RS="";FS="\n"} {p="";for(i=1;i<=NF;i++) if($i ~ /^Package: corbian-linux-/) {p=substr($i,10)} if(p!="") print p}' "$tmp/http/experimental.Packages")"
 exp_img_pkg=""
 for kp in $kernel_pkgs; do
-  case "$kp" in corbian-linux-image-*) exp_img_pkg="$kp" ;; esac
+  case "$kp" in corbian-linux-image-*xtheadvector-exp) exp_img_pkg="$kp" ;; esac
 done
 [ -n "$exp_img_pkg" ] || fail "no experimental kernel image package found in experimental component"
 echo "-- apt-cache policy (stable + experimental)"
@@ -229,12 +232,16 @@ exp_img_ver="$(dpkg-deb -f "$(find "$tmp/debs" -maxdepth 1 -name "${exp_img_pkg}
 [ -n "$exp_img_ver" ] || fail "cannot determine version of $exp_img_pkg"
 
 # (a) pin priority: experimental version shows priority -10 and no candidate
-pol_exp="$(apt-cache -c "$iso/apt.conf" policy "$exp_img_pkg" 2>&1)"
-printf '%s\n' "$pol_exp"
-printf '%s\n' "$pol_exp" | grep -q 'trixie/experimental' || fail "experimental source not listed in policy"
-printf '%s\n' "$pol_exp" | grep -Eq "^ +$exp_img_ver +-10\$" || fail "experimental pin priority is not -10"
-printf '%s\n' "$pol_exp" | grep -q '^  Candidate: (none)$' || fail "experimental package has a candidate without opt-in"
-echo "OK: experimental pin priority -10, candidate (none)"
+for kp in $kernel_pkgs; do
+  kp_pol="$(apt-cache -c "$iso/apt.conf" policy "$kp" 2>&1)"
+  printf '%s\n' "$kp_pol"
+  kp_ver0="$(dpkg-deb -f "$(find "$tmp/debs" -maxdepth 1 -name "${kp}_*_riscv64.deb" -print -quit)" Version)"
+  [ -n "$kp_ver0" ] || fail "cannot determine version of $kp"
+  printf '%s\n' "$kp_pol" | grep -q 'trixie/experimental' || fail "experimental source not listed in policy for $kp"
+  printf '%s\n' "$kp_pol" | grep -Eq "^ +$kp_ver0 +-10\$" || fail "experimental pin priority is not -10 for $kp"
+  printf '%s\n' "$kp_pol" | grep -q '^  Candidate: (none)$' || fail "experimental package has a candidate without opt-in: $kp"
+done
+echo "OK: experimental pin priority -10, candidate (none) for: $(tr '\n' ' ' < "$tmp/http/experimental.list")"
 
 # (b) stable package install is resolvable
 mk_stub_status "$sim/status-fresh" </dev/null
@@ -279,9 +286,12 @@ EOF
 simapt "$sim/status-upgrade" -s upgrade > "$sim/upgrade.txt" 2>&1 \
   || fail "simulated apt-get upgrade failed"
 grep -q '^Inst corbian-repo ' "$sim/upgrade.txt" || fail "stable update corbian-repo missing in apt upgrade"
-if grep -qE '^Inst .*xtheadvector-exp' "$sim/upgrade.txt"; then
-  fail "apt-get upgrade selects an experimental package"
-fi
+while IFS= read -r ep; do
+  [ -n "$ep" ] || continue
+  if grep -qE "^Inst $ep " "$sim/upgrade.txt"; then
+    fail "apt-get upgrade selects experimental package: $ep"
+  fi
+done < <(sort -u "$tmp/http/experimental.list")
 echo "OK: apt-get upgrade upgrades stable only, no experimental package"
 
 # (d) apt-get upgrade with an older experimental package installed:
@@ -330,28 +340,50 @@ Description: stub
 EOF
 simapt "$sim/status-exp-installed" -s upgrade > "$sim/upgrade-exp-installed.txt" 2>&1 \
   || fail "simulated apt-get upgrade with installed experimental package failed"
-if grep -qE '^Inst .*xtheadvector-exp' "$sim/upgrade-exp-installed.txt"; then
-  fail "apt-get upgrade upgrades an installed experimental package"
-fi
+while IFS= read -r ep; do
+  [ -n "$ep" ] || continue
+  if grep -qE "^Inst $ep " "$sim/upgrade-exp-installed.txt"; then
+    fail "apt-get upgrade upgrades installed experimental package: $ep"
+  fi
+done < <(sort -u "$tmp/http/experimental.list")
 echo "OK: installed experimental packages are not upgraded by apt-get upgrade"
 
-# (e) experimental install without opt-in must be rejected
-if simapt "$sim/status-fresh" -s install "$exp_img_pkg" > "$sim/exp-no-optin.txt" 2>&1; then
-  fail "experimental package installable without explicit opt-in"
-fi
-if grep -qE "^Inst $exp_img_pkg " "$sim/exp-no-optin.txt"; then
-  fail "experimental package selected without explicit opt-in"
-fi
-echo "OK: experimental install without opt-in rejected ($(tr '\n' ' ' < "$sim/exp-no-optin.txt" | cut -c1-120))"
+# (e) experimental install without opt-in must be rejected (all experimental
+#     kernel packages, including a stable kernel published to experimental
+#     ahead of promotion)
+for kp in $kernel_pkgs; do
+  if simapt "$sim/status-fresh" -s install "$kp" > "$sim/exp-no-optin-$kp.txt" 2>&1; then
+    fail "experimental package installable without explicit opt-in: $kp"
+  fi
+  if grep -qE "^Inst $kp " "$sim/exp-no-optin-$kp.txt"; then
+    fail "experimental package selected without explicit opt-in: $kp"
+  fi
+done
+echo "OK: experimental install without opt-in rejected for: $(tr '\n' ' ' < "$tmp/http/experimental.list")"
 
 # (f) explicit opt-in: exact version (apt-cache madison lists versions)
-madison="$(apt-cache -c "$iso/apt.conf" madison "$exp_img_pkg" 2>&1)"
-printf '%s\n' "$madison"
-printf '%s\n' "$madison" | grep -q "$exp_img_ver" || fail "apt-cache madison does not list experimental version"
-simapt "$sim/status-fresh" -s install "$exp_img_pkg=$exp_img_ver" > "$sim/exp-optin.txt" 2>&1 \
-  || { cat "$sim/exp-optin.txt" >&2; fail "experimental install with explicit version failed"; }
-grep -q "^Inst $exp_img_pkg " "$sim/exp-optin.txt" || fail "explicit version did not select experimental package"
-echo "OK: opt-in via 'apt-get install $exp_img_pkg=$exp_img_ver'"
+for kp in $kernel_pkgs; do
+  kp_ver="$(dpkg-deb -f "$(find "$tmp/debs" -maxdepth 1 -name "${kp}_*_riscv64.deb" -print -quit)" Version)"
+  [ -n "$kp_ver" ] || fail "cannot determine version of $kp"
+  madison="$(apt-cache -c "$iso/apt.conf" madison "$kp" 2>&1)"
+  printf '%s\n' "$madison"
+  printf '%s\n' "$madison" | grep -q "$kp_ver" || fail "apt-cache madison does not list experimental version of $kp"
+  specs="$kp=$kp_ver"
+  case "$kp" in
+    corbian-linux-dtb-*)
+      # The DTB depends on exactly matching image from the same experimental
+      # channel; dependencies are not pulled from experimental automatically.
+      imgp="corbian-linux-image-${kp#corbian-linux-dtb-}"
+      imgv="$(dpkg-deb -f "$(find "$tmp/debs" -maxdepth 1 -name "${imgp}_*_riscv64.deb" -print -quit)" Version)"
+      [ -n "$imgv" ] || fail "cannot determine version of $imgp"
+      specs="$specs $imgp=$imgv"
+      ;;
+  esac
+  simapt "$sim/status-fresh" -s install $specs > "$sim/exp-optin-$kp.txt" 2>&1 \
+    || { cat "$sim/exp-optin-$kp.txt" >&2; fail "experimental install with explicit version failed: $kp"; }
+  grep -q "^Inst $kp " "$sim/exp-optin-$kp.txt" || fail "explicit version did not select experimental package: $kp"
+  echo "OK: opt-in via 'apt-get install $specs'"
+done
 
 log "6) dpkg installation in isolated temp root + file checks"
 root="$iso/dpkgroot"
@@ -382,10 +414,8 @@ echo "OK: modes 644/755 and md5sums of both packages verified"
 
 if [ -n "$kernel_pkgs" ]; then
   log "6b) kernel/DTB package check (contents, modes, maintainer scripts in fake root)"
-  kroot="$tmp/kernel-fakeroot"
-  mkdir -p "$kroot/boot/dtb/sophgo" "$kroot/lib/modules" "$kroot/var/lib/dpkg/info"
-  echo stock-image > "$kroot/boot/Image"
-  echo stock-dtb > "$kroot/boot/dtb/sophgo/sg2000-milkv-duo-s.dtb"
+  kcheck="$tmp/kernel-check"
+  mkdir -p "$kcheck"
   for deb in "$iso/work"/corbian-linux-*.deb; do
     [ -f "$deb" ] || fail "kernel deb missing: $deb"
     content="$(dpkg-deb -c "$deb")"
@@ -401,31 +431,36 @@ if [ -n "$kernel_pkgs" ]; then
       [ -e "$sc" ] || continue
       sh -n "$sc" || fail "syntax error in $sc"
     done
-    dpkg-deb -x "$deb" "$kroot"
+    dpkg-deb -x "$deb" "$kcheck"
   done
-  imgdeb="$(ls "$iso/work"/corbian-linux-image-*.deb)"
-  dtbdeb="$(ls "$iso/work"/corbian-linux-dtb-*.deb)"
-  kver="$(dpkg-deb -f "$imgdeb" Package | sed 's/^corbian-linux-image-//')"
-  content_img="$(dpkg-deb -c "$imgdeb")"
-  grep -q "boot/corbian/$kver/Image" <<<"$content_img" || fail "canonical Image missing from package"
-  grep -q "lib/modules/$kver/updates/dkms/cvitek_rtos_cmdqu.ko" <<<"$content_img" || fail "cvitek_rtos_cmdqu missing from package"
-  grep -q "cv181x_tpu.ko" <<<"$content_img" || fail "cv181x_tpu missing from package"
-  modcount="$(printf '%s\n' "$content_img" | grep -c "lib/modules/$kver/.*\.ko")"
-  [ "$modcount" -ge 100 ] || fail "too few modules in image package: $modcount"
-  [ -f "$kroot/boot/corbian/$kver/dtb/sg2000-milkv-duo-s.dtb" ] || fail "canonical DTB missing"
-  echo "OK: kernel packages structurally verified (modules: $modcount)"
-  # Run maintainer scripts in the fake root (hardware check skipped, test only)
-  for sc in preinst postinst; do
-    CORBIAN_TEST_ROOT="$kroot" CORBIAN_SKIP_HW_CHECK=1 sh "$tmp/ctrl-$(basename "$imgdeb" .deb)/$sc" install 2>/dev/null || true
+  for imgdeb in "$iso/work"/corbian-linux-image-*.deb; do
+    [ -f "$imgdeb" ] || fail "no kernel image package downloaded"
+    kver="$(dpkg-deb -f "$imgdeb" Package | sed 's/^corbian-linux-image-//')"
+    dtbdeb="$(find "$iso/work" -maxdepth 1 -name "corbian-linux-dtb-${kver}_*.deb" -print -quit)"
+    [ -f "$dtbdeb" ] || fail "matching DTB package missing for $kver"
+    content_img="$(dpkg-deb -c "$imgdeb")"
+    grep -q "boot/corbian/$kver/Image" <<<"$content_img" || fail "canonical Image missing from package $kver"
+    grep -q "lib/modules/$kver/updates/dkms/cvitek_rtos_cmdqu.ko" <<<"$content_img" || fail "cvitek_rtos_cmdqu missing from package $kver"
+    grep -q "cv181x_tpu.ko" <<<"$content_img" || fail "cv181x_tpu missing from package $kver"
+    modcount="$(printf '%s\n' "$content_img" | grep -c "lib/modules/$kver/.*\.ko")"
+    [ "$modcount" -ge 100 ] || fail "too few modules in image package $kver: $modcount"
+    echo "OK: kernel package $kver structurally verified (modules: $modcount)"
+    kroot="$tmp/kernel-fakeroot-$kver"
+    mkdir -p "$kroot/boot/dtb/sophgo" "$kroot/lib/modules" "$kroot/var/lib/dpkg/info"
+    echo stock-image > "$kroot/boot/Image"
+    echo stock-dtb > "$kroot/boot/dtb/sophgo/sg2000-milkv-duo-s.dtb"
+    dpkg-deb -x "$imgdeb" "$kroot"
+    dpkg-deb -x "$dtbdeb" "$kroot"
+    CORBIAN_TEST_ROOT="$kroot" CORBIAN_SKIP_HW_CHECK=1 sh "$tmp/ctrl-$(basename "$imgdeb" .deb)/preinst" install
+    CORBIAN_TEST_ROOT="$kroot" CORBIAN_SKIP_HW_CHECK=1 sh "$tmp/ctrl-$(basename "$imgdeb" .deb)/postinst" configure 2>&1 | sed 's/^/  /'
+    [ "$(cat "$kroot/boot/Image")" = "$(cat "$kroot/boot/corbian/$kver/Image")" ] || fail "fake-root installation of Image failed ($kver)"
+    [ -f "$kroot/boot/corbian-stock-backup/stock-original/Image" ] || fail "stock Image backup missing ($kver)"
+    CORBIAN_TEST_ROOT="$kroot" CORBIAN_SKIP_HW_CHECK=1 sh "$tmp/ctrl-$(basename "$dtbdeb" .deb)/postinst" configure 2>&1 | sed 's/^/  /'
+    [ "$(cat "$kroot/boot/dtb/sophgo/sg2000-milkv-duo-s.dtb")" = "$(cat "$kroot/boot/corbian/$kver/dtb/sg2000-milkv-duo-s.dtb")" ] || fail "fake-root installation of DTB failed ($kver)"
+    CORBIAN_TEST_ROOT="$kroot" sh "$kroot/usr/sbin/corbian-stock-rollback" >/dev/null
+    [ "$(cat "$kroot/boot/Image")" = "stock-image" ] || fail "fake-root rollback of Image failed ($kver)"
+    [ "$(cat "$kroot/boot/dtb/sophgo/sg2000-milkv-duo-s.dtb")" = "stock-dtb" ] || fail "fake-root rollback of DTB failed ($kver)"
   done
-  CORBIAN_TEST_ROOT="$kroot" CORBIAN_SKIP_HW_CHECK=1 sh "$tmp/ctrl-$(basename "$imgdeb" .deb)/postinst" configure 2>&1 | sed 's/^/  /'
-  [ "$(cat "$kroot/boot/Image")" = "$(cat "$kroot/boot/corbian/$kver/Image")" ] || fail "fake-root installation of Image failed"
-  [ -f "$kroot/boot/corbian-stock-backup/stock-original/Image" ] || fail "stock Image backup missing"
-  CORBIAN_TEST_ROOT="$kroot" CORBIAN_SKIP_HW_CHECK=1 sh "$tmp/ctrl-$(basename "$dtbdeb" .deb)/postinst" configure 2>&1 | sed 's/^/  /'
-  [ "$(cat "$kroot/boot/dtb/sophgo/sg2000-milkv-duo-s.dtb")" = "$(cat "$kroot/boot/corbian/$kver/dtb/sg2000-milkv-duo-s.dtb")" ] || fail "fake-root installation of DTB failed"
-  CORBIAN_TEST_ROOT="$kroot" sh "$kroot/usr/sbin/corbian-stock-rollback" >/dev/null
-  [ "$(cat "$kroot/boot/Image")" = "stock-image" ] || fail "fake-root rollback of Image failed"
-  [ "$(cat "$kroot/boot/dtb/sophgo/sg2000-milkv-duo-s.dtb")" = "stock-dtb" ] || fail "fake-root rollback of DTB failed"
   echo "OK: maintainer scripts (install/backup/rollback) verified in fake root"
 fi
 dpkg --root="$root" --admindir="$root/var/lib/dpkg" -l 2>&1 | grep -E 'corbian-(keyring|repo)'
