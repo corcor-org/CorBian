@@ -1,0 +1,12 @@
+pass R01_probe: hwprobe_key11_bit0=1 vlen_bits=128 (expected 128)
+pass R02_int_vector: sew32 vadd/vsub/vmin/vmax/vadd.vx bad=0/0/0/0/0; sew8 vadd.vv/vsub.vv/vsaddu.vv/vsaddu.vx bad=0/0/0/0; vxsat clean=0 overflow=1
+pass R03_fp_vector: fp32 vfadd/vfsub/vfmul/vfdiv/vfmacc n=197 tol=1e-5 rel
+pass R04_load_store_regs: copy e8/e16/e32 x m1/m2/m4/m8 bad=0; strided bad=0; v0..v31 bad=0; unaligned=ok
+fail R05_fork_context: rounds=8 errors=16
+pass R06_thread_context: 2 threads x 20000 iters x 32 elems vadd.vv+store+verify ok
+fail R07_signal_context: SIGUSR1=1 SIGALRM=3 loops=2022 canary_bad=2023 add_bad=0 other_err=0
+pass R08_csr_vxrm_vxsat: vxrm/vxsat legal; read/write err=0; vxsat sticky=ok; fork isolation child_err=0 parent_err=0
+fail R09_stale_register_fork: rounds=6 errors=6
+pass R10_process_exec_loop: 100/100 fork+exec+mini-vector runs ok
+pass R11_long_loop: 1000 iterations vadd/vfmul varying length ok
+real_pass=8 unexpected_fail=0 known_test_artifacts=[('R05_fork_context', 'fail'), ('R07_signal_context', 'fail'), ('R09_stale_register_fork', 'fail')]

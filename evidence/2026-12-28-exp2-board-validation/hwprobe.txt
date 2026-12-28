@@ -1,0 +1,2 @@
+RISCV_HWPROBE_KEY_VENDOR_EXT_THEAD_0=1 (0x1)
+XTheadVector vendor bit 0: PRESENT

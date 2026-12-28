@@ -9,11 +9,17 @@ Status values:
   set and not advertised as fully supported.
 - **Planned**: intended for a future release; not yet validated.
 
-Validation run: 2026-12-27 on Milk-V Duo S eMMC, kernel
-`7.3.10-corevo-xtheadvector-exp #2` (`boot_id d4c24e43-88d4-4383-9c54-652c279ad583`),
+Final validation run: 2026-12-28 on Milk-V Duo S eMMC, kernel
+`7.3.10-corevo-xtheadvector-exp #2` (`boot_id d0abdff6-9937-4ef9-9b81-5f625285294f`),
 test-channel packages `1.0.0~exp2`, Image SHA256
 `4518a6b7b565e38f651304662e24a0a4b1f98a926f7fd7e50491f0cd8a136b1d`, DTB SHA256
 `fc6e97b7e482563ed45219a5e9562a1e3a75374a25454dc7480f2e808595e507`.
+Verification result: **PASS=24 FAIL=0 SKIP=0**; full evidence in
+`evidence/2026-12-28-exp2-board-validation/`.
+
+Earlier validation run: 2026-12-27 on Milk-V Duo S eMMC, kernel
+`7.3.10-corevo-xtheadvector-exp #2` (`boot_id d4c24e43-88d4-4383-9c54-652c279ad583`),
+same test-channel packages `1.0.0~exp2`, same Image and DTB SHA256.
 Verification result: **PASS=24 FAIL=0 SKIP=0**; full evidence in
 `evidence/2026-12-27-board-validation/`.
 
@@ -48,8 +54,8 @@ base packages (keyring, repo, hw-detect), not for kernel/DTB packages.
 | Base distribution | Verified | Debian 13 Trixie userland |
 | Main CPU (C906 Linux) | Supported | Linux kernel; experimental XTheadVector channel verified separately below |
 | Second core (C906L RTOS) | Verified | Platform RTOS firmware responding over CMDQU (1000/1000 round trips) |
-| Mailbox to C906L (CMDQU) | Verified | `cvitek_rtos_cmdqu` loaded, `/dev/cvi-rtos-cmdqu`; 1000/1000 `SYS_CMD_INFO_RTOS` round trips, 0 errors, avg 106 us, min 34.8 us, max 1207.5 us; no separate rpmsg/remoteproc nodes |
-| TPU (`cv181x_tpu`, `/dev/cvi-tpu0`) | Verified | Driver loaded and registers `/dev/cvi-tpu0`; `model_runner` executed a BF16 GEMM cvimodel (1.232 ms inclusive runtime overhead); full model zoo not tested |
+| Mailbox to C906L (CMDQU) | Verified | `cvitek_rtos_cmdqu` loaded, `/dev/cvi-rtos-cmdqu`; 1000/1000 `SYS_CMD_INFO_RTOS` round trips, 0 errors, avg 51.5 us, min 33.0 us, max 125.3 us (final 2026-12-28 run; earlier 2026-12-27 run: avg 106 us); no separate rpmsg/remoteproc nodes |
+| TPU (`cv181x_tpu`, `/dev/cvi-tpu0`) | Verified | Driver loaded and registers `/dev/cvi-tpu0`; `model_runner` executed a BF16 GEMM cvimodel: 0.482 ms/run on the final 2026-12-28 run (vendor runtime prints fps 2074.7, single run; earlier run 1.232 ms); C906 Linux and C906L RTOS run simultaneously; full model zoo not tested |
 | WLAN / Bluetooth (AIC8800) | Verified (WLAN) | `aic8800_bsp`/`aic8800_fdrv` loaded, `wlan0` active, SSH over WLAN; Bluetooth not separately tested |
 | Storage (eMMC) | Supported | Boot from eMMC works; installation, boot and package upgrade `1.0.0~exp1` to `1.0.0~exp2` of the experimental packages validated; rollback validated only in an isolated fake root, not on the board |
 | SD card | Supported | Standard Debian/Milk-V handling |

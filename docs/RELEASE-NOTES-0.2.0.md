@@ -25,16 +25,23 @@ board-validated (2026-12-28, PASS=38 FAIL=0 SKIP=1) and remains opt-in in
 | `corbian-linux-image-7.3.10-corevo-xtheadvector-exp` | 1.0.0~exp2 |
 | `corbian-linux-dtb-7.3.10-corevo-xtheadvector-exp` | 1.0.0~exp2 |
 
-## Validated hardware (2026-12-27)
-Board: Milk-V Duo S, kernel `7.3.10-corevo-xtheadvector-exp` #2.
+## Validated hardware (2026-12-28 final run)
+Board: Milk-V Duo S, kernel `7.3.10-corevo-xtheadvector-exp` #2, packages
+`1.0.0~exp2`; evidence in `evidence/2026-12-28-exp2-board-validation/`.
 - Verification suite: PASS=24 FAIL=0 SKIP=0.
 - XTheadVector (VLEN 128): vector regression 8/8 cases, context switching 4/4,
   vector benchmarks 32/32.
-- C906L coprocessor via CMDQU mailbox: 1000/1000 replies, average 106 us; no
-  separate rpmsg/remoteproc nodes.
-- TPU: BF16 GEMM `model_runner` 1.232 ms per run; no model zoo bundled.
+- Dual-core operation: C906 Linux and C906L RTOS run simultaneously on
+  Linux 7.3.10.
+- C906L coprocessor via CMDQU mailbox: 1000/1000 replies, average 51.5 us
+  (min 33.0 us, max 125.3 us); no separate rpmsg/remoteproc nodes.
+- TPU: BF16 GEMM `model_runner` 0.482 ms per run (vendor runtime prints
+  fps 2074.7, single-run measurement); no model zoo bundled.
 - WLAN AIC8800 active (`wlan0`, SSH over WLAN).
-- Boot time: 80 % faster on the test board after disabling unrelated services.
+- Earlier 2026-12-27 run (same kernel/package generation): mailbox average
+  106 us, TPU 1.232 ms; archived in `evidence/2026-12-27-board-validation/`.
+  Boot time was 80 % faster on the test board after disabling unrelated
+  services.
 
 ## Stable kernel channel (7.3.10-corevo)
 - Packages 1.0.0 are built from the common Linux 7.3.10 base without CorBian

@@ -14,6 +14,7 @@ maintained system packages and an independent, signed APT repository.
 
 ## Features
 - Native Debian 13 Trixie userland
+- Dual-core operation on Linux 7.3.10: C906 Linux and C906L RTOS run simultaneously, with CMDQU mailbox and TPU acceleration
 - RISC-V 64-bit architecture
 - Milk-V Duo S platform integration
 - Dedicated kernel and device tree packages
@@ -47,9 +48,10 @@ Hardware functionality is rolled out in stages and tracked in
   PASS=38 FAIL=0 SKIP=1; `evidence/2026-12-28-stable-board-validation/`), and
   the XTheadVector test channel is experimental, opt-in, and hardware-verified
   on the Milk-V Duo S (packages `1.0.0~exp2`).
-- C906L RTOS and CMDQU mailbox: verified (1000/1000 round trips, 0 errors).
+- C906L RTOS and CMDQU mailbox: verified (1000/1000 round trips, 0 errors,
+  avg 51.5 us on the final 2026-12-28 test-channel run).
 - TPU (`cv181x_tpu`): verified with the vendor `model_runner` on a small
-  BF16 GEMM cvimodel.
+  BF16 GEMM cvimodel (0.482 ms/run on the final test-channel run).
 - WLAN (AIC8800): verified (interface active, SSH over WLAN); Bluetooth not
   separately tested.
 

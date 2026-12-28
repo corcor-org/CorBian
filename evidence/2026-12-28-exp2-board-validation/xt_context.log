@@ -1,0 +1,5 @@
+PASS  local vector canary v16..v23: no kernel transition
+PASS  preemption context switch (2 threads, no syscalls in loop): thread0 canary_bad=0 op_bad=0; thread1 canary_bad=0 op_bad=0
+PASS  signal context (handler without vector ops): signals=743 bad_checks=0
+PASS  signal context (handler clobbers v1..v31): signals=690 bad_checks=0
+SUMMARY pass=4 fail=0
