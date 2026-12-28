@@ -10,7 +10,7 @@ umask 022
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 POOL="${CORBIAN_POOL_DIR:-$ROOT/apt/pool}"
-PACKAGES=("corbian-keyring" "corbian-repo" "corbian-hw-detect")
+PACKAGES=("corbian-keyring" "corbian-repo" "corbian-hw-detect" "corbian-platform" "corbian-firmware-aic8800")
 
 if [ -z "${SOURCE_DATE_EPOCH:-}" ]; then
   if [ -s "$ROOT/packaging/SOURCE_DATE_EPOCH" ]; then
@@ -47,13 +47,26 @@ for pkg in "${PACKAGES[@]}"; do
   chmod 0755 "$stage"
 
   # Payload per debian/install: "<source> <target> [<mode>]"
+  # A source ending in / or a directory is copied recursively into <target>.
   while read -r src dst mode; do
     case "$src" in ''|'#'*) continue ;; esac
     mode="${mode:-644}"
-    [ -f "$srcdir/$src" ] || { echo "missing file: $srcdir/$src" >&2; exit 1; }
-    install -d -m 0755 "$stage/$(dirname "$dst")"
-    install -m "$mode" "$srcdir/$src" "$stage/$dst"
+    if [ -d "$srcdir/$src" ]; then
+      install -d -m 0755 "$stage/$dst"
+      cp -a "$srcdir/$src/." "$stage/$dst/"
+      find "$stage/$dst" -type d -exec chmod 0755 {} +
+      find "$stage/$dst" -type f -exec chmod "$mode" {} +
+    else
+      [ -f "$srcdir/$src" ] || { echo "missing file: $srcdir/$src" >&2; exit 1; }
+      install -d -m 0755 "$stage/$(dirname "$dst")"
+      install -m "$mode" "$srcdir/$src" "$stage/$dst"
+    fi
   done < "$srcdir/debian/install"
+
+  if [ -f "$srcdir/debian/postinst" ]; then
+    install -m 0755 "$srcdir/debian/postinst" "$stage/DEBIAN/postinst"
+  fi
+  find "$stage" -exec touch -h -d "@$SOURCE_DATE_EPOCH" {} +
 
   # copyright + changelog
   install -d -m 0755 "$stage/usr/share/doc/$pkg"

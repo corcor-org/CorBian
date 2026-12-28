@@ -1,0 +1,15 @@
+# USB gadget network fallback (fixed host-side subnet, DHCPServer on board).
+[Match]
+Name=usb0
+
+[Network]
+Address=192.168.42.1/24
+DHCPServer=yes
+LinkLocalAddressing=ipv6
+
+[DHCPServer]
+PoolOffset=136
+PoolSize=1
+
+EmitRouter=no
+EmitDNS=no

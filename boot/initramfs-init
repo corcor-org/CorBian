@@ -1,0 +1,53 @@
+#!/bin/busybox sh
+# SPDX-License-Identifier: LicenseRef-CPUL-1.0
+# Minimal CorBian initramfs init: locate the root filesystem by UUID (or explicit
+# device), mount it read-write and hand over to the real init.
+/bin/busybox mkdir -p /proc /sys /dev /newroot
+/bin/busybox mount -t proc proc /proc
+/bin/busybox mount -t sysfs sysfs /sys
+/bin/busybox mount -t devtmpfs devtmpfs /dev 2>/dev/null || true
+
+root=""
+for x in $(cat /proc/cmdline); do
+    case "$x" in
+        root=*) root="${x#root=}" ;;
+    esac
+done
+[ -n "$root" ] || { echo "corbian-init: root= missing"; exec /bin/busybox sh; }
+
+uuid=""
+case "$root" in
+    UUID=*) uuid="${root#UUID=}" ;;
+esac
+
+dev=""
+tries=0
+while [ "$tries" -lt 100 ]; do
+    if [ -n "$uuid" ]; then
+        for b in /sys/class/block/*; do
+            [ -f "$b/partition" ] || continue
+            n="${b##*/}"
+            out="$(/bin/busybox blkid "/dev/$n" 2>/dev/null || true)"
+            case "$out" in
+                *UUID=\"$uuid\"*|*UUID=$uuid*) dev="/dev/$n"; break ;;
+            esac
+        done
+    else
+        case "$root" in
+            /dev/*) [ -b "$root" ] && dev="$root" ;;
+        esac
+    fi
+    [ -n "$dev" ] && break
+    tries=$((tries + 1))
+    /bin/busybox sleep 0.1
+done
+[ -n "$dev" ] || { echo "corbian-init: root filesystem not found for $root"; exec /bin/busybox sh; }
+
+/bin/busybox mount -t ext4 -o rw "$dev" /newroot || {
+    echo "corbian-init: failed to mount $dev"
+    exec /bin/busybox sh
+}
+/bin/busybox mount --move /dev /newroot/dev 2>/dev/null || true
+/bin/busybox mount --move /proc /newroot/proc 2>/dev/null || true
+/bin/busybox mount --move /sys /newroot/sys 2>/dev/null || true
+exec /bin/busybox switch_root /newroot /sbin/init

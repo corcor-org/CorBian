@@ -1,0 +1,7 @@
+# CorBian default WiFi interface configuration (credentials in wpa_supplicant).
+[Match]
+Name=wlan0
+
+[Network]
+DHCP=yes
+IPv6AcceptRA=yes

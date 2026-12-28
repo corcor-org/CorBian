@@ -1,0 +1,9 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: aic8800
+Source: https://github.com/radxa-pkg/aic8800 (commit 12f527d090c8aac0f27f0a74f267567fd5ca1f14)
+
+Files: lib/firmware/aic8800/SDIO/*
+Copyright: AIC / Radxa Computer Co., Ltd and contributors
+License: Distributable vendor firmware as redistributed in the upstream
+ radxa-pkg/aic8800 repository (see upstream debian/copyright); the firmware
+ files are included unmodified from src/SDIO/driver_fw/fw/.

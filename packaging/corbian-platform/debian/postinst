@@ -1,0 +1,8 @@
+#!/bin/sh
+# SPDX-License-Identifier: LicenseRef-CPUL-1.0
+set -e
+getent group corbian-c906l >/dev/null || groupadd --system corbian-c906l
+getent group corbian-tpu >/dev/null || groupadd --system corbian-tpu
+getent passwd corbian >/dev/null || \
+    useradd --create-home --shell /bin/bash --groups corbian-c906l,corbian-tpu corbian
+exit 0

@@ -220,17 +220,24 @@ corbian_restore_file() {
 }
 
 corbian_boot_overlays() {
-    envf="${SYSROOT}/boot/armbianEnv.txt"
-    [ -r "$envf" ] || corbian_die "/boot/armbianEnv.txt missing or unreadable"
-    names="$(awk -F= '$1 == "user_overlays" {print $2; exit}' "$envf" | tr ',' ' ')"
+    if [ -r "${SYSROOT}/boot/armbianEnv.txt" ]; then
+        envf="${SYSROOT}/boot/armbianEnv.txt"
+        key="user_overlays"
+    elif [ -r "${SYSROOT}/boot/corbian.env" ]; then
+        envf="${SYSROOT}/boot/corbian.env"
+        key="overlays"
+    else
+        corbian_die "boot environment file missing (/boot/corbian.env or /boot/armbianEnv.txt)"
+    fi
+    names="$(awk -F= -v k="$key" '$1 == k {print $2; exit}' "$envf" | tr ',' ' ')"
     for n in $names; do
         case "$n" in
-            ''|*/*|*..*) corbian_die "invalid overlay name in armbianEnv.txt: '$n'" ;;
+            ''|*/*|*..*) corbian_die "invalid overlay name in boot environment: '$n'" ;;
         esac
         [ -s "${SYSROOT}/boot/overlay-user/${n}.dtbo" ] || \
-            corbian_die "active user overlay missing: /boot/overlay-user/${n}.dtbo"
+            corbian_die "active overlay missing: /boot/overlay-user/${n}.dtbo"
     done
-    [ -n "$names" ] && corbian_log "active user overlays verified: $names" || true
+    [ -n "$names" ] && corbian_log "active overlays verified: $names" || true
 }
 
 corbian_verify_boot_set() {
@@ -258,6 +265,9 @@ corbian_write_pending_state() {
     dtb_sha="$(sha256sum "${R}/boot/corbian/$kver/dtb/sg2000-milkv-duo-s.dtb" | awk '{print $1}')"
     initrd_sha="$(sha256sum "${R}/boot/uInitrd" | awk '{print $1}')"
     boot_id="$(cat "${SYSROOT}/proc/sys/kernel/random/boot_id" 2>/dev/null || true)"
+    if [ -z "$boot_id" ] && [ "${CORBIAN_IMAGE_BUILD:-0}" = "1" ]; then
+        boot_id="image-build"
+    fi
     tmp="${R}/var/lib/corbian/boot-pending.tmp.$$"
     {
         printf 'status=pending\n'

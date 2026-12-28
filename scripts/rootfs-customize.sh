@@ -1,0 +1,122 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: LicenseRef-CPUL-1.0
+# mmdebstrap customize hook: install CorBian kernel/DTB, boot assets, network
+# test hooks (optional, internal only) and verify a Debian-native rootfs.
+set -euo pipefail
+root="$1"
+REPO="${CORBIAN_REPO_ROOT:?}"
+KVER="${CORBIAN_KERNEL_KVER:?}"
+SDE="${SOURCE_DATE_EPOCH:?}"
+label="${CORBIAN_BUILD_LABEL:-test}"
+tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
+
+mkdir -p "$root/boot/overlay-user" "$root/boot/corbian-debs" "$root/etc/corbian" \
+  "$root/usr/lib/systemd/system/multi-user.target.wants"
+cp "$REPO/boot/boot.cmd" "$root/boot/boot.cmd"
+sed -e "s|rootdev=UUID=.*|rootdev=UUID=00000000-0000-4000-8000-000000000000|" \
+  "$REPO/boot/corbian.env.template" > "$root/boot/corbian.env"
+mkimage -q -C none -A arm -T script -d "$root/boot/boot.cmd" "$root/boot/boot.scr"
+dtc -@ -q -I dts -O dtb "$REPO/boot/overlays/corbian-c906l.dts" \
+  -o "$root/boot/overlay-user/corbian-c906l.dtbo"
+"$REPO/scripts/build-initramfs.sh" --busybox "$root/bin/busybox" \
+  --init "$REPO/boot/initramfs-init" --out-uinitrd "$root/boot/uInitrd"
+
+# Copy kernel/DTB debs into the chroot and install with image-build flags.
+for deb in "$CORBIAN_KERNEL_IMAGE_DEB" "$CORBIAN_KERNEL_DTB_DEB"; do
+  cp "$deb" "$root/boot/corbian-debs/"
+done
+imgdeb="$(basename "$CORBIAN_KERNEL_IMAGE_DEB")"
+dtbdeb="$(basename "$CORBIAN_KERNEL_DTB_DEB")"
+chroot "$root" /usr/bin/env -i PATH=/usr/sbin:/usr/bin:/sbin:/bin \
+  DEBIAN_FRONTEND=noninteractive CORBIAN_SKIP_HW_CHECK=1 CORBIAN_IMAGE_BUILD=1 \
+  CORBIAN_RUN_DEPMOD=1 /bin/sh -c \
+  "cd /boot/corbian-debs && dpkg -i './$imgdeb' './$dtbdeb'" >/dev/null
+rm -rf "$root/boot/corbian-debs"
+
+# Optional internal test credentials/keys (never part of public artifacts).
+if [ -n "${CORBIAN_WIFI_CONF:-}" ] && [ -s "$CORBIAN_WIFI_CONF" ]; then
+  install -m 600 "$CORBIAN_WIFI_CONF" "$root/etc/wpa_supplicant/wpa_supplicant-wlan0.conf"
+fi
+if [ -n "${CORBIAN_SSH_AUTHORIZED_KEY_FILE:-}" ] && [ -s "$CORBIAN_SSH_AUTHORIZED_KEY_FILE" ]; then
+  for d in "$root/root/.ssh" "$root/home/corbian/.ssh"; do
+    mkdir -p "$d"; chmod 700 "$d"
+    cat "$CORBIAN_SSH_AUTHORIZED_KEY_FILE" > "$d/authorized_keys"
+    chmod 600 "$d/authorized_keys"
+    if [ "$d" = "$root/home/corbian/.ssh" ]; then
+      chown -R 1000:1000 "$d" 2>/dev/null || true
+    fi
+  done
+fi
+
+# Debian snapshot APT source (pinned to the verified snapshot).
+if [ -e "$root/etc/apt/sources.list" ]; then rm -f "$root/etc/apt/sources.list"; fi
+mkdir -p "$root/etc/apt/sources.list.d"
+cat > "$root/etc/apt/sources.list.d/debian.sources" <<'SRC'
+# CorBian pinned Debian snapshot 20261130T210532Z
+Types: deb
+URIs: https://snapshot.debian.org/archive/debian/20261130T210532Z
+Suites: trixie trixie-updates trixie-backports
+Components: main contrib non-free non-free-firmware
+Check-Valid-Until: no
+Signed-By: /usr/share/keyrings/debian-archive-keyring.gpg
+
+Types: deb
+URIs: https://snapshot.debian.org/archive/debian-security/20261130T210532Z
+Suites: trixie-security
+Components: main contrib non-free non-free-firmware
+Check-Valid-Until: no
+Signed-By: /usr/share/keyrings/debian-archive-keyring.gpg
+SRC
+
+printf 'corbian-duos\n' > "$root/etc/hostname"
+printf '127.0.0.1 localhost\n127.0.1.1 corbian-duos\n::1 localhost ip6-localhost\n' > "$root/etc/hosts"
+rm -f "$root/etc/resolv.conf"
+ln -s /run/systemd/resolve/stub-resolv.conf "$root/etc/resolv.conf"
+rm -f "$root"/etc/ssh/ssh_host_* "$root/etc/corbian/install-profile"
+rm -rf "$root/var/lib/corbian/boot-confirmed" "$root/var/lib/corbian/first-boot-done"
+
+# Explain/record build nature without embedding internal details.
+cat > "$root/etc/corbian/image-build" <<REL
+build_label=$label
+kernel=$KVER
+source_date_epoch=$SDE
+boot_layout=corbian-native
+REL
+
+# Enable required systemd units offline.
+want="$root/etc/systemd/system/multi-user.target.wants"
+for unit in systemd-networkd.service systemd-networkd.socket systemd-resolved.service \
+            wpa_supplicant@wlan0.service ssh.service corbian-first-boot.service \
+            corbian-boot-confirm.service; do
+  case "$unit" in
+    wpa_supplicant@wlan0.service)
+      tgt="/lib/systemd/system/wpa_supplicant@.service" ;;
+    *) tgt="/lib/systemd/system/$unit" ;;
+  esac
+  # Resolve usr-merged paths as present in the chroot.
+  src="$root$tgt"
+  if [ ! -e "$src" ] && [ -e "$root/usr$tgt" ]; then src="$root/usr$tgt"; fi
+  if [ -e "$src" ]; then ln -sfn "$tgt" "$want/$unit"; fi
+done
+# First-boot ordering drop-in.
+mkdir -p "$root/etc/systemd/system/corbian-first-boot.service.d"
+cat > "$root/etc/systemd/system/corbian-first-boot.service.d/10-order.conf" <<'UNIT'
+[Unit]
+After=local-fs.target systemd-remount-fs.service
+Wants=local-fs.target
+Before=ssh.service
+UNIT
+
+# Fail build if Armbian leftovers or repositories slipped in.
+if chroot "$root" dpkg-query -W -f='${Package}\n' 2>/dev/null | grep -q '^armbian'; then
+  echo "rootfs-customize: Armbian packages installed" >&2; exit 1
+fi
+if grep -Rqs 'armbian' "$root/etc/apt/sources.list.d" "$root/etc/apt/sources.list" 2>/dev/null; then
+  echo "rootfs-customize: Armbian APT source present" >&2; exit 1
+fi
+[ -s "$root/boot/Image" ] && [ -s "$root/boot/dtb/sophgo/sg2000-milkv-duo-s.dtb" ]
+[ -s "$root/boot/uInitrd" ] && [ -s "$root/boot/overlay-user/corbian-c906l.dtbo" ]
+grep -q '^boot_id_before=image-build$' "$root/var/lib/corbian/boot-pending"
+[ -z "$(cat "$root/etc/machine-id" 2>/dev/null || true)" ]
+[ ! -e "$root/etc/ssh/ssh_host_ed25519_key" ]
+echo "rootfs-customize: OK ($label, $KVER)"

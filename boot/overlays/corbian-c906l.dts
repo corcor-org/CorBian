@@ -1,0 +1,82 @@
+// SPDX-License-Identifier: LicenseRef-CPUL-1.0
+// CorBian C906L RTOS CMDQU overlay for Milk-V Duo S (SG2000).
+// Reserves the C906L window and exposes cvitek,rtos_cmdqu to Linux.
+/dts-v1/;
+
+/ {
+
+	fragment@0 {
+		target-path = "/reserved-memory";
+
+		__overlay__ {
+			#address-cells = <0x01>;
+			#size-cells = <0x01>;
+
+			region@9fe00000 {
+				reg = <0x9fe00000 0x200000>;
+				no-map;
+				phandle = <0x01>;
+			};
+		};
+	};
+
+	fragment@1 {
+		target = <0xffffffff>;
+
+		__overlay__ {
+			status = "disabled";
+		};
+	};
+
+	fragment@2 {
+		target-path = "/soc";
+
+		__overlay__ {
+			#address-cells = <0x01>;
+			#size-cells = <0x01>;
+
+			rtos_cmdqu@1900000 {
+				compatible = "cvitek,rtos_cmdqu";
+				memory-region = <0x01>;
+				reg = <0x1900000 0x1000>;
+				interrupt-parent = <0xffffffff>;
+				interrupts = <0x65 0x04>;
+				interrupt-names = "mailbox";
+				status = "okay";
+				phandle = <0x02>;
+			};
+		};
+	};
+
+	fragment@3 {
+		target = <0xffffffff>;
+
+		__overlay__ {
+			status = "disabled";
+		};
+	};
+
+	__symbols__ {
+		c906l_rtos = "/fragment@0/__overlay__/region@9fe00000";
+		rtos_cmdqu = "/fragment@2/__overlay__/rtos_cmdqu@1900000";
+	};
+
+	__fixups__ {
+		mailbox = "/fragment@1:target:0";
+		plic = "/fragment@2/__overlay__/rtos_cmdqu@1900000:interrupt-parent:0";
+		remoteproc = "/fragment@3:target:0";
+	};
+
+	__local_fixups__ {
+
+		fragment@2 {
+
+			__overlay__ {
+
+				rtos_cmdqu@1900000 {
+					memory-region = <0x00>;
+				};
+			};
+		};
+	};
+};

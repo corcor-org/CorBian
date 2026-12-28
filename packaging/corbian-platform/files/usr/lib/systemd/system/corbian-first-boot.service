@@ -1,0 +1,13 @@
+[Unit]
+Description=CorBian first-boot identity and key provisioning
+ConditionPathExists=!/var/lib/corbian/first-boot-done
+After=local-fs.target
+Before=ssh.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/corbian/first-boot
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

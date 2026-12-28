@@ -1,0 +1,8 @@
+Package: corbian-firmware-aic8800
+Architecture: all
+Maintainer: CorBian Maintainers <apt@corbian.corcor.org>
+Section: kernel
+Priority: optional
+Description: AIC8800 WiFi/BT firmware for the Milk-V Duo S
+ Firmware blobs for the onboard AIC8800 SDIO WiFi device, taken from the
+ pinned radxa-pkg/aic8800 source tree.

@@ -1,0 +1,13 @@
+# Source (relative to packaging/corbian-platform) | Target in package | Mode
+files/etc/systemd/network/10-corbian-eth.network etc/systemd/network/10-corbian-eth.network 644
+files/etc/systemd/network/20-corbian-wlan0.network etc/systemd/network/20-corbian-wlan0.network 644
+files/etc/systemd/network/70-corbian-usb0.network etc/systemd/network/70-corbian-usb0.network 644
+files/etc/wpa_supplicant/wpa_supplicant-wlan0.conf etc/wpa_supplicant/wpa_supplicant-wlan0.conf 600
+files/etc/modules-load.d/corbian.conf etc/modules-load.d/corbian.conf 644
+files/etc/modprobe.d/corbian-aic8800.conf etc/modprobe.d/corbian-aic8800.conf 644
+files/etc/udev/rules.d/70-corbian-devices.rules etc/udev/rules.d/70-corbian-devices.rules 644
+files/etc/ssh/sshd_config.d/10-corbian.conf etc/ssh/sshd_config.d/10-corbian.conf 644
+files/usr/lib/sysusers.d/corbian.conf usr/lib/sysusers.d/corbian.conf 644
+files/usr/lib/tmpfiles.d/corbian.conf usr/lib/tmpfiles.d/corbian.conf 644
+files/usr/lib/corbian/first-boot usr/lib/corbian/first-boot 755
+files/usr/lib/systemd/system/corbian-first-boot.service usr/lib/systemd/system/corbian-first-boot.service 644

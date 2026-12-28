@@ -15,6 +15,7 @@ required=(
   test-boot-set.sh
   test-package-rollback.sh
   test-corbian-doctor.sh
+  test-board-restore.sh
 )
 for t in "${required[@]}"; do
   if [ ! -f "$ROOT/tests/$t" ]; then
