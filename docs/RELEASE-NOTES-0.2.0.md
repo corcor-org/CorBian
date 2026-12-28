@@ -36,7 +36,14 @@ Board: Milk-V Duo S, kernel `7.3.10-corevo-xtheadvector-exp` #2, packages
   1 MiB memcpy 0.91x; 2026-12-28 re-run 5.14x, 5.37x, 4.51x, 14.18x, 0.94x.
   No general performance claim is derived from these ratios.
 - Dual-core operation: C906 Linux and C906L RTOS run simultaneously on
-  Linux 7.3.10.
+  Linux 7.3.10. Dual-core measurements 2026-12-28
+  (`evidence/2026-12-28-dualcore-bench/`, two runs): C906 Linux scalar bench
+  ran at 66.8-67.2 million iterations/s alone and 23.8-23.9 million during a
+  100000-call C906L mailbox flood (single Linux-visible core is shared);
+  C906L answered 5000/5000 round trips while the C906 core was busy, with
+  idle p50 65.6-67.7 us / p95 71.6-74.0 us and loaded p50 80.2-81.4 us /
+  p95 511.9-534.2 us, 0 errors. CPU frequency is not exposed; the round-trip
+  includes Linux driver/IRQ time and RTOS-internal latency is not claimed.
 - C906L coprocessor via CMDQU mailbox: 1000/1000 replies, average 51.5 us
   (min 33.0 us, max 125.3 us); no separate rpmsg/remoteproc nodes.
 - TPU: `cv181x_tpu` is an inherited mainline port of the Cvitek vendor driver

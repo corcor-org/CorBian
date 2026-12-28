@@ -23,6 +23,11 @@ same test-channel packages `1.0.0~exp2`, same Image and DTB SHA256.
 Verification result: **PASS=24 FAIL=0 SKIP=0**; full evidence in
 `evidence/2026-12-27-board-validation/`.
 
+Follow-up runs on 2026-12-28 (watchdog reset observation and dual-core
+benchmark): same exp2 kernel/packages, `boot_id c9269f32-0c79-40d5-b67f-eee1ddd279f6`;
+evidence in `evidence/2026-12-28-watchdog-rpmsg/` and
+`evidence/2026-12-28-dualcore-bench/`.
+
 Stable validation run: 2026-12-28 on Milk-V Duo S eMMC, kernel
 `7.3.10-corevo #3` (`boot_id 78ff322e-40be-4cc0-8352-e26d29fe5aa9`), stable
 packages `1.0.0`, Image SHA256
@@ -53,8 +58,8 @@ base packages (keyring, repo, hw-detect), not for kernel/DTB packages.
 | Platform / SoC | Verified | Milk-V Duo S, Sophgo SG2000, riscv64 |
 | Base distribution | Verified | Debian 13 Trixie userland |
 | Main CPU (C906 Linux) | Supported | Linux kernel; experimental XTheadVector channel verified separately below |
-| Second core (C906L RTOS) | Verified | Platform RTOS firmware responding over CMDQU (1000/1000 round trips) |
-| Mailbox to C906L (CMDQU) | Verified | `cvitek_rtos_cmdqu` loaded, `/dev/cvi-rtos-cmdqu`; 1000/1000 `SYS_CMD_INFO_RTOS` round trips, 0 errors, avg 51.5 us, min 33.0 us, max 125.3 us (final 2026-12-28 run; earlier 2026-12-27 run: avg 106 us); no separate rpmsg/remoteproc nodes |
+| Second core (C906L RTOS) | Verified | Platform RTOS firmware responding over CMDQU (1000/1000 round trips; 5000/5000 while the C906 Linux core was loaded, 2026-12-28 dual-core bench) |
+| Mailbox to C906L (CMDQU) | Verified | `cvitek_rtos_cmdqu` loaded, `/dev/cvi-rtos-cmdqu`; 1000/1000 `SYS_CMD_INFO_RTOS` round trips, 0 errors, avg 51.5 us, min 33.0 us, max 125.3 us (final 2026-12-28 run; earlier 2026-12-27 run: avg 106 us). Dual-core bench 2026-12-28 (`evidence/2026-12-28-dualcore-bench/`): two runs, idle 5000/5000, p50 65.6-67.7 us, p95 71.6-74.0 us, p99 115.1-701.7 us; under CPU load 5000/5000, p50 80.2-81.4 us, p95 511.9-534.2 us, p99 577.1-831.5 us, 0 errors; one CMDQU IRQ per call (delta 261000 per run); no separate rpmsg/remoteproc nodes |
 | TPU (`cv181x_tpu`, `/dev/cvi-tpu0`) | Verified | Inherited mainline port of the Cvitek vendor driver (author Wellken Chen, GPL-2.0-or-later), base patch 0064 in the Sophgo/Armbian patch set; integrated/configured by CorBian for Linux 7.3.10 with dma-buf/CMA instead of ION, `dma_sync_sgtable_*()` cache sync and `CVITPU_GET_DMABUF_PADDR`/`CVITPU_RELEASE_DMABUF` ioctls. Driver loaded, `/dev/cvi-tpu0` present; Cvitek-derived runtime 1.4.0 (local build `6f8962c3-dirty@20261210`, not CorBian-packaged) uses `/dev/dma_heap/default_cma_region`; `ion_shim.so`, `llama-server-hybrid` and `tile-int8.so` are test-board components (not in repo/packages). Functional BF16 GEMM check: 0.482 ms single run 2026-12-28 (1.232 ms 2026-12-27; 100-run control 0.375-0.407 ms), high variance; no performance/speedup claim, no model zoo; C906 Linux and C906L RTOS run simultaneously |
 | WLAN / Bluetooth (AIC8800) | Verified (WLAN); Bluetooth blocked | `aic8800_bsp`/`aic8800_fdrv` loaded, `wlan0` active, SSH over WLAN. Bluetooth probe 2026-12-28: no `/sys/class/bluetooth`, no hci device, no bluetooth service/tools, no AIC8800 `*bt*` firmware, WLAN-only driver stack, no BT messages in dmesg - NOT_TESTED/blocked; see `evidence/2026-12-28-bluetooth/` |
 | Storage (eMMC) | Supported | Boot from eMMC works; installation, boot and package upgrade `1.0.0~exp1` to `1.0.0~exp2` of the experimental packages validated; `corbian-stock-rollback` validated on hardware 2026-12-28 (stock boot followed by return to exp2) |
@@ -100,6 +105,29 @@ base packages (keyring, repo, hw-detect), not for kernel/DTB packages.
   quantize i8 3.9x, ReLU 2.2x, SiLU 1.5x, attention head 1.3x, softmax 1.2x,
   RMSNorm 1.5x. `xt_bench` passes 32/32 cases in both runs.
 
+## Dual-core measurements (2026-12-28)
+Evidence: `evidence/2026-12-28-dualcore-bench/` (two consecutive runs,
+`run2/` for the second; board `7.3.10-corevo-xtheadvector-exp`, boot_id
+`c9269f32-0c79-40d5-b67f-eee1ddd279f6`, `nproc=1`).
+- C906 Linux scalar bench (`board/corbian-dualcore-bench --cpu-bench`, a
+  dependent 64-bit multiply/xorshift chain; iterations/s, not GOPS): alone
+  66.8-67.2 million iterations/s; during a 100000-call C906L mailbox flood
+  23.8-23.9 million iterations/s (about 35.5% of baseline). The Linux-visible
+  core is shared by the bench process, the mailbox caller and CMDQU IRQs.
+- `xt_bench_scalar --quick --impl=scalar` passed 16/16 alone and 16/16
+  during the 150000-call flood in both runs; per-case medians are
+  load-dependent.
+- C906L mailbox: all calls succeeded in idle, flood and CPU-load phases
+  (5000/5000 under a 6 s CPU load, zero errors); loaded p50 80.2-81.4 us
+  vs idle 65.6-67.7 us, tail latency is variable (see matrix row).
+  `/proc/interrupts` CMDQU delta was 261000 per run, equal to total calls.
+- Whole-run `/proc/stat` CPU busy was 82.07% and 86.40% (all phases combined).
+- Limits: no CPU-frequency sysfs/cpuinfo value is exposed, so no Hz/cycle
+  claim; C906L internal load/frequency and RTOS scheduling latency are not
+  observable; the round-trip includes Linux driver, IRQ and scheduling time;
+  only command 0x56 was exercised, and system services add run-to-run tail
+  noise. No performance speedup claim is derived.
+
 ## Boot time
 With unrelated board services disabled on the test board, boot time was
 reduced by **80 %** (raw `systemd-analyze` evidence is in
@@ -126,8 +154,11 @@ reduced by **80 %** (raw `systemd-analyze` evidence is in
 - Stable `7.3.10-corevo` 1.0.0 packages: host-validated build, package,
   APT-channel and dual-channel tests; board-validated 2026-12-28
   (PASS=38 FAIL=0 SKIP=1, cold boot, hardware checks).
-- C906L CMDQU mailbox round trips; TPU runtime model execution (inherited
-  mainline TPU port, base patch 0064); AIC8800 WLAN.
+- C906L CMDQU mailbox round trips and dual-core measurements (C906 Linux
+  scalar bench alone and under mailbox flood; C906L replies while the Linux
+  core is loaded; 2026-12-28, `evidence/2026-12-28-dualcore-bench/`); TPU
+  runtime model execution (inherited mainline TPU port, base patch 0064);
+  AIC8800 WLAN.
 
 ### Experimental or unvalidated features
 Experimental and planned components are not advertised as fully supported:

@@ -1,0 +1,1 @@
+cpu_bench: secs=3.001 iterations=201588736 iterations_per_sec=67175840.4 checksum=0xe35b608124800863

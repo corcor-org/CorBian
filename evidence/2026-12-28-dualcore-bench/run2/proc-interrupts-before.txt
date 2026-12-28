@@ -1,0 +1,23 @@
+            CPU0       
+   2:          0  SiFive PLIC   29 Level     dw_axi_dmac_platform
+   3:          0  SiFive PLIC   17 Level     rtc alarm
+   4:       1497  SiFive PLIC   44 Level     ttyS0
+   5:     433501  RISC-V INTC    5 Edge      riscv-timer
+  11:          0  SiFive PLIC   54 Level     4180000.spi
+  12:          0  SiFive PLIC   55 Level     4190000.spi
+  13:          0  SiFive PLIC   56 Level     41a0000.spi
+  14:          0  SiFive PLIC   57 Level     41b0000.spi
+  15:         31  SiFive PLIC   31 Level     eth0
+  16:          0  SiFive PLIC   16 Level     cv1800_thermal
+  17:          0  SiFive PLIC   58 Edge      3010000.watchdog
+  18:       2931  SiFive PLIC   36 Level     mmc0
+  19:      28234  SiFive PLIC   34 Level     mmc1
+  20:          0  SiFive PLIC   50 Level     4010000.i2c
+  21:          0  SiFive PLIC   51 Level     4020000.i2c
+  22:          0  SiFive PLIC   52 Level     4030000.i2c
+  23:          0  SiFive PLIC   53 Level     4040000.i2c
+  28:        235  SiFive PLIC   30 Level     4340000.usb, 4340000.usb
+  29:      31976  SiFive PLIC   38 Level     mmc2
+  30:     261001  SiFive PLIC  101 Level     cvi-rtos-cmdqu
+  31:          1  SiFive PLIC  100 Level     30f0000.adc
+  32:         83  SiFive PLIC   76 Level     cvi-tpu-tdma

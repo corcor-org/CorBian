@@ -1,0 +1,18 @@
+[PASS] int8_vector_add      n=16384      scalar   med=1.939807e-04 s  gops=0.0845  rel=0.000e+00
+[PASS] fp32_vector_add      n=16384      scalar   med=1.908057e-04 s  gops=0.0859  rel=0.000e+00
+[PASS] fp32_vector_mul      n=16384      scalar   med=1.837629e-04 s  gops=0.0892  rel=0.000e+00
+[PASS] fp32_vector_madd     n=16384      scalar   med=2.465349e-04 s  gops=0.1329  rel=0.000e+00
+[PASS] dot_fp32             n=1024       scalar   med=7.300250e-06 s  gops=0.2805  rel=0.000e+00
+[PASS] dot_int8_to_i32      n=1024       scalar   med=1.091538e-05 s  gops=0.1876  rel=0.000e+00
+[PASS] gemv_fp32            M=256,K=256  scalar   med=7.083410e-04 s  gops=0.1850  rel=0.000e+00
+[PASS] gemm_fp32_sgemm      64x64x64     scalar   med=2.919187e-03 s  gops=0.1796  rel=0.000e+00
+[PASS] memcpy_bandwidth     1024KiB      scalar   med=7.170820e-04 s  gops=2.9246  rel=0.000e+00
+[PASS] quantize_i8          n=16384      scalar   med=1.787543e-03 s  gops=0.0183  rel=0.000e+00
+[PASS] dequantize_i8        n=16384      scalar   med=2.024060e-04 s  gops=0.0809  rel=0.000e+00
+[PASS] softmax_row          n=256        scalar   med=2.882100e-05 s  gops=0.0355  rel=0.000e+00
+[PASS] rmsnorm_row          n=512        scalar   med=8.060000e-06 s  gops=0.2541  rel=0.000e+00
+[PASS] activation_relu      n=16384      scalar   med=1.584247e-04 s  gops=0.1034  rel=0.000e+00
+[PASS] activation_silu      n=16384      scalar   med=1.726711e-03 s  gops=0.0095  rel=0.000e+00
+[PASS] attention_head_fp32  seq=64,d=64  scalar   med=4.472333e-03 s  gops=0.2345  rel=0.000e+00
+JSON written: xt-bench-alone.json (16 rows)
+Summary: pass=16 fail=0 skip=0

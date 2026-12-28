@@ -22,6 +22,10 @@ and `evidence/2026-12-28-stable-board-validation/`.
 - `corbian-mailbox-ping.c` / `build-mailbox-ping.sh` - 8-byte CMDQU wire
   round-trip on `/dev/cvi-rtos-cmdqu` (IP_SYSTEM=6, cmd 0x56, block=1,
   1000 ms timeout).
+- `corbian-dualcore-bench.c` / `build-dualcore-bench.sh` /
+  `run-dualcore-bench.sh` - C906 Linux scalar bench and C906L CMDQU
+  round-trip percentiles, including parallel load phases; evidence in
+  `evidence/2026-12-28-dualcore-bench/`.
 - `install-test-kernel.sh`, `bootstrap-corbian-apt.sh`, `preflight.sh`,
   `rollback-stock.sh` - guarded installation/recovery helpers.
 

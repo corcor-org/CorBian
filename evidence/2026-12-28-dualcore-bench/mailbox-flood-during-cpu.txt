@@ -1,0 +1,1 @@
+mailbox: n=100000 ok=100000 bad=0 err=0 min_us=30.1 avg_us=68.2 p50_us=66.7 p95_us=95.2 p99_us=531.7 max_us=2044.1 throughput_pps=14476.3

@@ -1,0 +1,8 @@
+date_utc=2026-12-28T06:10:51Z
+kernel=7.3.10-corevo-xtheadvector-exp
+boot_id=c9269f32-0c79-40d5-b67f-eee1ddd279f6
+nproc=1
+cpu_max=unavailable
+cpu_cur=unavailable
+bench_sha256=10c3641f44b30824c1df5eb080f12028a1c5f9ca2914a2c39724ac8b1cc672c7
+xt_bench_sha256=58f46f7cd181a993b402109b2f2dec5114f0508cdfb1dc62a39f49ff6835dbc6

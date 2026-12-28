@@ -13,3 +13,4 @@ development/
 board/corbian-xt-probe
 board/corbian-xt-context-test
 board/corbian-mailbox-ping
+board/corbian-dualcore-bench

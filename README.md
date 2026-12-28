@@ -54,7 +54,13 @@ Hardware functionality is rolled out in stages and tracked in
   are load-dependent and reported for both the 2026-12-27 and 2026-12-28 runs
   in `docs/HARDWARE-MATRIX.md`.
 - C906L RTOS and CMDQU mailbox: verified (1000/1000 round trips, 0 errors,
-  avg 51.5 us on the final 2026-12-28 test-channel run).
+  avg 51.5 us on the final 2026-12-28 test-channel run). Dual-core
+  measurement 2026-12-28 (two runs, `evidence/2026-12-28-dualcore-bench/`):
+  idle 5000/5000 round trips, p50 65.6-67.7 us, p95 71.6-74.0 us, p99
+  115.1-701.7 us; with the C906 Linux core busy, 5000/5000 replies, p50
+  80.2-81.4 us, p95 511.9-534.2 us, p99 577.1-831.5 us, 0 errors. The
+  C906L keeps answering while the Linux core is loaded; the round-trip
+  includes Linux driver/IRQ time, and RTOS-internal latency is not claimed.
 - TPU (`cv181x_tpu`): inherited mainline port of the Cvitek vendor driver
   (author Wellken Chen, GPL-2.0-or-later), supplied as base patch 0064 in the
   Sophgo/Armbian patch set and integrated/configured by CorBian for Linux
