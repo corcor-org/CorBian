@@ -16,6 +16,9 @@ required=(
   test-package-rollback.sh
   test-corbian-doctor.sh
   test-board-restore.sh
+  test-fip-cimg.sh
+  test-initramfs.sh
+  test-media-pipeline.sh
 )
 for t in "${required[@]}"; do
   if [ ! -f "$ROOT/tests/$t" ]; then

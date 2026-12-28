@@ -57,6 +57,7 @@ extract_rootfs() {
     *) tar --numeric-owner -xf "$ROOTFS" -C "$dst" ;;
   esac
   # Canonicalise ownership and timestamps inside the fakeroot session.
+  chown -R 0:0 "$dst"
   find "$dst" -exec touch -h -d "@$SDE" {} +
 }
 
@@ -76,6 +77,7 @@ build_medium() {
 UUID=$root_uuid / ext4 defaults,noatime 0 1
 UUID=$fat_fmt /boot vfat defaults,umask=0077 0 2
 FSTAB
+  mkdir -p "$r/etc/corbian"
   cat > "$r/etc/corbian/image-medium" <<MED
 medium=$medium
 root_uuid=$root_uuid

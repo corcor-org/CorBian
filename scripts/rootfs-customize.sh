@@ -35,7 +35,9 @@ rm -rf "$root/boot/corbian-debs"
 
 # Optional internal test credentials/keys (never part of public artifacts).
 if [ -n "${CORBIAN_WIFI_CONF:-}" ] && [ -s "$CORBIAN_WIFI_CONF" ]; then
-  install -m 600 "$CORBIAN_WIFI_CONF" "$root/etc/wpa_supplicant/wpa_supplicant-wlan0.conf"
+  mkdir -p "$root/etc/wpa_supplicant"
+  cp "$CORBIAN_WIFI_CONF" "$root/etc/wpa_supplicant/wpa_supplicant-wlan0.conf"
+  chmod 600 "$root/etc/wpa_supplicant/wpa_supplicant-wlan0.conf"
 fi
 if [ -n "${CORBIAN_SSH_AUTHORIZED_KEY_FILE:-}" ] && [ -s "$CORBIAN_SSH_AUTHORIZED_KEY_FILE" ]; then
   for d in "$root/root/.ssh" "$root/home/corbian/.ssh"; do
@@ -114,9 +116,17 @@ fi
 if grep -Rqs 'armbian' "$root/etc/apt/sources.list.d" "$root/etc/apt/sources.list" 2>/dev/null; then
   echo "rootfs-customize: Armbian APT source present" >&2; exit 1
 fi
-[ -s "$root/boot/Image" ] && [ -s "$root/boot/dtb/sophgo/sg2000-milkv-duo-s.dtb" ]
-[ -s "$root/boot/uInitrd" ] && [ -s "$root/boot/overlay-user/corbian-c906l.dtbo" ]
-grep -q '^boot_id_before=image-build$' "$root/var/lib/corbian/boot-pending"
-[ -z "$(cat "$root/etc/machine-id" 2>/dev/null || true)" ]
-[ ! -e "$root/etc/ssh/ssh_host_ed25519_key" ]
+for f in boot/Image boot/dtb/sophgo/sg2000-milkv-duo-s.dtb boot/uInitrd          boot/overlay-user/corbian-c906l.dtbo; do
+  [ -s "$root/$f" ] || { echo "rootfs-customize: missing $f" >&2; exit 1; }
+done
+if ! grep -q '^boot_id_before=image-build$' "$root/var/lib/corbian/boot-pending"; then
+  echo "rootfs-customize: boot-pending missing image-build marker:" >&2
+  cat "$root/var/lib/corbian/boot-pending" >&2 || true
+  exit 1
+fi
+: > "$root/etc/machine-id"
+rm -f "$root"/etc/ssh/ssh_host_*
+if [ -e "$root/etc/ssh/ssh_host_ed25519_key" ]; then
+  echo "rootfs-customize: SSH host key still present" >&2; exit 1
+fi
 echo "rootfs-customize: OK ($label, $KVER)"

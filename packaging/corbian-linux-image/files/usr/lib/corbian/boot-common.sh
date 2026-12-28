@@ -188,6 +188,9 @@ corbian_install_boot_file() {
     if [ -L "$dst" ]; then corbian_die "target is a symlink: $dst"; fi
     src_kb="$(( ( $(wc -c < "$src") + 1023 ) / 1024 ))"
     corbian_check_boot_space "$(( src_kb + 1024 ))"
+    parent="$(dirname "$dst")"
+    if [ -L "$parent" ]; then corbian_die "target directory is a symlink: $parent"; fi
+    install -d -m 0755 "$parent"
     tmp="${dst}.corbian-tmp.$$"
     cp "$src" "$tmp"
     chmod "$mode" "$tmp"
@@ -265,7 +268,7 @@ corbian_write_pending_state() {
     dtb_sha="$(sha256sum "${R}/boot/corbian/$kver/dtb/sg2000-milkv-duo-s.dtb" | awk '{print $1}')"
     initrd_sha="$(sha256sum "${R}/boot/uInitrd" | awk '{print $1}')"
     boot_id="$(cat "${SYSROOT}/proc/sys/kernel/random/boot_id" 2>/dev/null || true)"
-    if [ -z "$boot_id" ] && [ "${CORBIAN_IMAGE_BUILD:-0}" = "1" ]; then
+    if [ "${CORBIAN_IMAGE_BUILD:-0}" = "1" ]; then
         boot_id="image-build"
     fi
     tmp="${R}/var/lib/corbian/boot-pending.tmp.$$"
