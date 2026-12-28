@@ -89,65 +89,92 @@ def pack(src_path, dst_path, offset, label, part_size=None):
 
 
 def verify(path, raw_out=None, expected_label=None):
-    data = Path(path).read_bytes()
-    if len(data) < HEADER_SIZE * 2:
-        raise ValueError("CIMG too small")
-    magic, version, hsz, count, payload = struct.unpack_from("<4sIIII", data, 0)
-    if magic != MAGIC or version != VERSION or hsz != HEADER_SIZE:
-        raise ValueError("bad global header")
-    label = data[20:20 + LABEL_SIZE].split(b"\x00", 1)[0].decode("ascii", "strict")
-    if data[20 + LABEL_SIZE:HEADER_SIZE] != b"\x00" * (HEADER_SIZE - 20 - LABEL_SIZE):
-        raise ValueError("global header reserved bytes not zero")
-    if payload != len(data) - HEADER_SIZE:
-        raise ValueError("payload size mismatch")
-    if count < 1:
-        raise ValueError("empty chunk count")
-    if expected_label is not None and label != expected_label:
-        raise ValueError("unexpected label %r" % label)
-    pos = HEADER_SIZE
-    remaining = payload
     image_hash = hashlib.sha256()
-    out = bytearray() if raw_out else None
+    cimg_hash = hashlib.sha256()
     chunks_info = []
     total_image = 0
     part_size_declared = None
-    for i in range(count):
-        if remaining < HEADER_SIZE:
-            raise ValueError("truncated chunk header")
-        ctype, csize, doff, psize, crc = struct.unpack_from("<IIIII", data, pos)
-        zero = data[pos + 20:pos + HEADER_SIZE]
-        if zero != b"\x00" * (HEADER_SIZE - 20):
-            raise ValueError("chunk header reserved bytes not zero")
-        if ctype != 1:
-            raise ValueError("chunk %d is not CRC-checked" % i)
-        if csize == 0 or (i < count - 1 and csize != CHUNK_DATA):
-            raise ValueError("chunk %d has invalid data size %d" % (i, csize))
-        if doff % 512:
-            raise ValueError("chunk %d destination not 512-byte aligned" % i)
-        if i == 0:
-            base_off = doff
-        elif doff != base_off + i * CHUNK_DATA:
-            raise ValueError("chunk %d destination offset mismatch" % i)
-        if psize > U32_MAX:
-            raise ValueError("chunk %d part size out of range" % i)
-        if i == count - 1:
-            part_size_declared = psize
-        pos += HEADER_SIZE
-        remaining -= HEADER_SIZE
-        if remaining < csize:
-            raise ValueError("truncated chunk data")
-        chunk = data[pos:pos + csize]
-        if (binascii.crc32(chunk) & U32_MAX) != crc:
-            raise ValueError("chunk %d CRC mismatch" % i)
-        image_hash.update(chunk)
-        total_image += csize
-        if out is not None:
-            out += chunk
-        chunks_info.append({"index": i, "size": csize, "offset": doff, "part_size": psize, "crc32": "%08x" % crc})
-        pos += csize
-        remaining -= csize
-    if remaining != 0 or pos != len(data):
-        raise ValueError("trailing data or chunk size mismatch")
+    base_off = 0
+    out = None
+    fsize = Path(path).stat().st_size
+    with Path(path).open("rb") as f:
+        header = f.read(HEADER_SIZE)
+        if len(header) < HEADER_SIZE:
+            raise ValueError("CIMG too small")
+        magic, version, hsz, count, payload = struct.unpack_from("<4sIIII", header, 0)
+        if magic != MAGIC or version != VERSION or hsz != HEADER_SIZE:
+            raise ValueError("bad global header")
+        label = header[20:20 + LABEL_SIZE].split(b"\x00", 1)[0].decode("ascii", "strict")
+        if header[20 + LABEL_SIZE:HEADER_SIZE] != b"\x00" * (HEADER_SIZE - 20 - LABEL_SIZE):
+            raise ValueError("global header reserved bytes not zero")
+        if payload != fsize - HEADER_SIZE:
+            raise ValueError("payload size mismatch")
+        if count < 1:
+            raise ValueError("empty chunk count")
+        if expected_label is not None and label != expected_label:
+            raise ValueError("unexpected label %r" % label)
+        cimg_hash.update(header)
+        remaining = payload
+        if raw_out is not None:
+            out = Path(raw_out).open("wb")
+        try:
+            for i in range(count):
+                if remaining < HEADER_SIZE:
+                    raise ValueError("truncated chunk header")
+                ch = f.read(HEADER_SIZE)
+                if len(ch) != HEADER_SIZE:
+                    raise ValueError("truncated chunk header")
+                cimg_hash.update(ch)
+                ctype, csize, doff, psize, crc = struct.unpack_from("<IIIII", ch, 0)
+                if ch[20:] != b"\x00" * (HEADER_SIZE - 20):
+                    raise ValueError("chunk header reserved bytes not zero")
+                if ctype != 1:
+                    raise ValueError("chunk %d is not CRC-checked" % i)
+                if csize == 0 or (i < count - 1 and csize != CHUNK_DATA):
+                    raise ValueError("chunk %d has invalid data size %d" % (i, csize))
+                if doff % 512:
+                    raise ValueError("chunk %d destination not 512-byte aligned" % i)
+                if i == 0:
+                    base_off = doff
+                elif doff != base_off + i * CHUNK_DATA:
+                    raise ValueError("chunk %d destination offset mismatch" % i)
+                if psize > U32_MAX:
+                    raise ValueError("chunk %d part size out of range" % i)
+                if i == count - 1:
+                    part_size_declared = psize
+                remaining -= HEADER_SIZE
+                if remaining < csize:
+                    raise ValueError("truncated chunk data")
+                crc_calc = 0
+                left = csize
+                chunk_hash = hashlib.sha256()
+                while left > 0:
+                    buf = f.read(min(left, 1024 * 1024))
+                    if not buf:
+                        raise ValueError("truncated chunk data")
+                    crc_calc = binascii.crc32(buf, crc_calc)
+                    image_hash.update(buf)
+                    chunk_hash.update(buf)
+                    if out is not None:
+                        out.write(buf)
+                    left -= len(buf)
+                    remaining -= len(buf)
+                crc_calc &= U32_MAX
+                if crc_calc != crc:
+                    raise ValueError("chunk %d CRC mismatch" % i)
+                total_image += csize
+                chunks_info.append({"index": i, "size": csize, "offset": doff,
+                                    "part_size": psize, "crc32": "%08x" % crc,
+                                    "sha256": chunk_hash.hexdigest()})
+                if f.tell() > fsize:
+                    raise ValueError("trailing data or chunk size mismatch")
+            if remaining != 0 or f.tell() != fsize:
+                raise ValueError("trailing data or chunk size mismatch")
+        finally:
+            if out is not None:
+                out.close()
+            if raw_out is not None:
+                pass
     if part_size_declared is None:
         raise ValueError("no chunks")
     for c in chunks_info:
@@ -156,8 +183,8 @@ def verify(path, raw_out=None, expected_label=None):
             raise ValueError("chunk %d part_size mismatch" % c["index"])
     result = {
         "file": str(path),
-        "size": len(data),
-        "sha256": hashlib.sha256(data).hexdigest(),
+        "size": fsize,
+        "sha256": cimg_hash.hexdigest(),
         "label": label,
         "chunk_count": count,
         "payload_size": payload,
@@ -168,12 +195,10 @@ def verify(path, raw_out=None, expected_label=None):
         "chunks": chunks_info,
     }
     if raw_out is not None:
-        Path(raw_out).write_bytes(out)
         result["extracted"] = str(raw_out)
-        result["extracted_sha256"] = hashlib.sha256(out).hexdigest()
-        result["extracted_size"] = len(out)
+        result["extracted_sha256"] = image_hash.hexdigest()
+        result["extracted_size"] = total_image
     return result
-
 
 def main():
     ap = argparse.ArgumentParser()

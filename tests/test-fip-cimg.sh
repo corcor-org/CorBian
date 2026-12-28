@@ -39,4 +39,11 @@ PY
 if python3 "$CIMG" verify --file "$tmp/bad.cimg" --label ROOTFS >/dev/null 2>&1; then
   echo "FAIL: CIMG CRC corruption accepted" >&2; exit 1
 fi
+
+# Large-file streaming regression (>1 GiB)
+truncate -s $((1024*1024*1024 + 1)) "$tmp/large.raw"
+python3 "$CIMG" pack --input "$tmp/large.raw" --output "$tmp/large.cimg" --label ROOTFS >/dev/null
+python3 "$CIMG" verify --file "$tmp/large.cimg" --label ROOTFS > "$tmp/large.json"
+[ "$(stat -c %s "$tmp/large.cimg")" -eq $((1024*1024*1024 + 1 + 65*64 + 64)) ]
+python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); assert d["image_size"]==1024*1024*1024+1 and d["chunk_count"]==65' "$tmp/large.json"
 echo "test-fip-cimg: OK"
