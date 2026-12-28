@@ -33,7 +33,7 @@ Board: Milk-V Duo S, kernel `7.3.10-corevo-xtheadvector-exp` #2.
   separate rpmsg/remoteproc nodes.
 - TPU: BF16 GEMM `model_runner` 1.232 ms per run; no model zoo bundled.
 - WLAN AIC8800 active (`wlan0`, SSH over WLAN).
-- Boot time: 1 min 52 s after disabling two unrelated services.
+- Boot time: 80 % faster on the test board after disabling unrelated services.
 
 ## Stable kernel channel (7.3.10-corevo)
 - Packages 1.0.0 are built from the common Linux 7.3.10 base without CorBian

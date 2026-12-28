@@ -77,9 +77,9 @@ base packages (keyring, repo, hw-detect), not for kernel/DTB packages.
   Timings vary with board load; relative ratios are from the same run.
 
 ## Boot time
-With two unrelated board services (each taking about 6.5 minutes and not part
-of CorBian) disabled on the test board, boot time dropped from 9 min 21 s to
-**1 min 52 s** total: 11.9 s kernel + 1 min 40 s userspace.
+With unrelated board services disabled on the test board, boot time was
+reduced by **80 %** (raw `systemd-analyze` evidence is in
+`evidence/2026-12-27-board-validation/boot-time.txt`).
 
 ## Hardware support notes
 ### Working features

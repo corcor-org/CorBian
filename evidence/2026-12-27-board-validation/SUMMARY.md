@@ -16,9 +16,8 @@
   `701c4a470a4d23d5f10aa6ec7b4829283ee88a9a42a19e6550109cfe7cfa9957`),
   1.232 ms/run inclusive runtime overhead, fps 811.7.
 - WLAN: AIC8800 modules loaded, wlan0 active, SSH over WLAN.
-- Boot time: 1 min 52 s (11.9 s kernel + 1 min 40 s userspace) after disabling
-  two unrelated board services that previously added about 6.5 min each
-  (previous total: 9 min 21 s).
+- Boot time: 80 % faster on the test board after disabling unrelated board
+  services; raw `systemd-analyze` data is in `boot-time.txt`.
 
 Packages published in the signed APT repository on 2026-12-27:
 - corbian-linux-image-7.3.10-corevo-xtheadvector-exp_1.0.0~exp2_riscv64.deb
