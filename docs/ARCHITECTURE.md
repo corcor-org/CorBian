@@ -26,9 +26,14 @@ CorBian contains no end-user applications or application-specific services.
 ## Debian-first packaging
 - Debian 13 Trixie (riscv64) is the standard package source from the regular
   Debian archives (`deb.debian.org` for `trixie`, `trixie-updates` and
-  `trixie-backports`; `security.debian.org` for `trixie-security`). A pinned
-  Debian snapshot (`snapshot.debian.org`) is planned but not implemented; the
-  board currently uses the standard Debian sources without snapshot pinning.
+  `trixie-backports`; `security.debian.org` for `trixie-security`).
+- `corbian-snapshot-pin` (source in `corbian-repo` 0.1.3) optionally pins the
+  Debian APT sources to fixed snapshot.debian.org timestamp `20261130T210532Z`
+  (`trixie`, `trixie-updates`, `trixie-backports` and `debian-security`
+  `trixie-security`, with `Check-Valid-Until: no`). The validation board has
+  this pin active and keeps the previous `debian.sources` backup for
+  `corbian-snapshot-pin disable`; see
+  `evidence/2026-12-28-snapshot-pin/SUMMARY.md`.
 - The CorBian repository provides only Duo S-specific additions and does not
   duplicate Debian packages. CorBian packages depend on Debian packages.
 - Foreign kernel and boot packages from other repositories are excluded via

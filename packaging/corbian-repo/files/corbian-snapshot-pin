@@ -1,0 +1,156 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: LicenseRef-CPUL-1.0
+# corbian-snapshot-pin - pin Debian APT sources to a fixed snapshot.debian.org
+# snapshot for the Milk-V Duo S validation image.
+set -euo pipefail
+
+PROG="${0##*/}"
+VERSION="0.1.0"
+SNAPSHOT_ID="${CORBIAN_SNAPSHOT_ID:-20261130T210532Z}"
+DEBIAN_BASE="https://snapshot.debian.org/archive/debian/$SNAPSHOT_ID"
+SECURITY_BASE="https://snapshot.debian.org/archive/debian-security/$SNAPSHOT_ID"
+SOURCES_FILE="${CORBIAN_SNAPSHOT_SOURCES_FILE:-/etc/apt/sources.list.d/debian.sources}"
+BACKUP_DIR="${CORBIAN_SNAPSHOT_BACKUP_DIR:-/var/backups/corbian/snapshot-pin}"
+BACKUP_FILE="$BACKUP_DIR/debian.sources"
+KEYRING="/usr/share/keyrings/debian-archive-keyring.gpg"
+
+die() { printf '%s: error: %s\n' "$PROG" "$*" >&2; exit 1; }
+say() { printf '%s: %s\n' "$PROG" "$*"; }
+need_root() { [ "${CORBIAN_SNAPSHOT_ALLOW_NONROOT:-0}" = 1 ] || [ "$(id -u)" -eq 0 ] || die "please run as root"; }
+require_cmd() { command -v "$1" >/dev/null 2>&1 || die "required tool missing: $1"; }
+
+usage() {
+  cat <<'EOF'
+Usage: corbian-snapshot-pin <command>
+
+Commands:
+  status   show whether Debian sources are pinned to snapshot.debian.org
+  check    verify that the configured snapshot Release files are reachable
+  enable   back up the current Debian sources and write snapshot-pinned sources
+  disable  restore the backed-up Debian sources
+  render   print the snapshot sources file to stdout
+
+Environment overrides (testing):
+  CORBIAN_SNAPSHOT_ID, CORBIAN_SNAPSHOT_SOURCES_FILE,
+  CORBIAN_SNAPSHOT_BACKUP_DIR
+EOF
+}
+
+render() {
+  cat <<EOF
+# Managed by corbian-snapshot-pin $VERSION
+# Fixed Debian snapshot: $SNAPSHOT_ID (snapshot.debian.org)
+Types: deb
+URIs: $DEBIAN_BASE
+Suites: trixie trixie-updates trixie-backports
+Components: main contrib non-free non-free-firmware
+Check-Valid-Until: no
+Signed-By: $KEYRING
+
+Types: deb
+URIs: $SECURITY_BASE
+Suites: trixie-security
+Components: main contrib non-free non-free-firmware
+Check-Valid-Until: no
+Signed-By: $KEYRING
+EOF
+}
+
+check_snapshot() {
+  require_cmd curl
+  local url code
+  for url in \
+    "$DEBIAN_BASE/dists/trixie/Release" \
+    "$DEBIAN_BASE/dists/trixie-updates/Release" \
+    "$DEBIAN_BASE/dists/trixie-backports/Release" \
+    "$SECURITY_BASE/dists/trixie-security/Release"; do
+    code="$(curl -fsSL --proto '=https' --max-time 30 -o /dev/null -w '%{http_code}' "$url" || true)"
+    [ "$code" = "200" ] || die "snapshot Release not reachable (HTTP ${code:-000}): $url"
+    say "reachable: $url"
+  done
+}
+
+is_pinned() {
+  [ -f "$SOURCES_FILE" ] && grep -q 'https://snapshot.debian.org/archive/debian/' "$SOURCES_FILE" \
+    && grep -q "archive/debian/$SNAPSHOT_ID" "$SOURCES_FILE"
+}
+
+cmd_status() {
+  if [ ! -e "$SOURCES_FILE" ]; then
+    say "sources file missing: $SOURCES_FILE"
+    return 1
+  fi
+  if is_pinned; then
+    say "pinned to snapshot $SNAPSHOT_ID ($SOURCES_FILE)"
+  elif grep -q 'snapshot.debian.org' "$SOURCES_FILE"; then
+    say "snapshot.debian.org configured but not matching snapshot $SNAPSHOT_ID"
+    return 1
+  else
+    say "not pinned (standard Debian archive sources in $SOURCES_FILE)"
+    return 1
+  fi
+  if [ -f "$BACKUP_FILE" ]; then
+    say "backup available: $BACKUP_FILE"
+  fi
+}
+
+cmd_check() {
+  check_snapshot
+  say "snapshot $SNAPSHOT_ID is reachable for all required suites"
+}
+
+cmd_enable() {
+  need_root
+  check_snapshot
+  install -d -m 0755 "$BACKUP_DIR"
+  if [ -f "$SOURCES_FILE" ] && ! grep -q 'Managed by corbian-snapshot-pin' "$SOURCES_FILE"; then
+    if [ -f "$BACKUP_FILE" ]; then
+      say "existing backup kept: $BACKUP_FILE"
+    else
+      cp -a "$SOURCES_FILE" "$BACKUP_FILE" || die "cannot back up $SOURCES_FILE"
+      chmod 0644 "$BACKUP_FILE"
+      say "backed up current sources: $BACKUP_FILE"
+    fi
+  fi
+  local tmp
+  tmp="$(mktemp "${SOURCES_FILE}.tmp.XXXXXX")" || die "cannot create temporary file"
+  render >"$tmp"
+  chmod 0644 "$tmp"
+  mv -f "$tmp" "$SOURCES_FILE"
+  say "enabled snapshot pin $SNAPSHOT_ID in $SOURCES_FILE"
+  say "run 'apt-get update' to refresh package lists"
+}
+
+cmd_disable() {
+  need_root
+  if [ -f "$BACKUP_FILE" ]; then
+    install -d -m 0755 "$(dirname "$SOURCES_FILE")"
+    cp -a "$BACKUP_FILE" "$SOURCES_FILE"
+    chmod 0644 "$SOURCES_FILE"
+    say "restored $SOURCES_FILE from $BACKUP_FILE"
+  elif [ -f "$SOURCES_FILE" ] && grep -q 'Managed by corbian-snapshot-pin' "$SOURCES_FILE"; then
+    rm -f -- "$SOURCES_FILE"
+    say "removed generated snapshot sources (no backup existed)"
+  else
+    die "no snapshot backup found at $BACKUP_FILE"
+  fi
+  say "run 'apt-get update' to refresh package lists"
+}
+
+main() {
+  local cmd="${1:-status}"
+  [ "$#" -le 1 ] || die "unexpected arguments (see --help)"
+  case "$cmd" in
+    status) cmd_status ;;
+    check) cmd_check ;;
+    enable) cmd_enable ;;
+    disable) cmd_disable ;;
+    render) render ;;
+    -h|--help|help) usage ;;
+    *) die "unknown command: $cmd (see --help)" ;;
+  esac
+}
+
+if [ "${BASH_SOURCE[0]}" = "$0" ]; then
+  main "$@"
+fi

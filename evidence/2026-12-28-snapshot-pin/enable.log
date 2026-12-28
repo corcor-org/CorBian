@@ -1,0 +1,7 @@
+corbian-snapshot-pin: reachable: https://snapshot.debian.org/archive/debian/20261130T210532Z/dists/trixie/Release
+corbian-snapshot-pin: reachable: https://snapshot.debian.org/archive/debian/20261130T210532Z/dists/trixie-updates/Release
+corbian-snapshot-pin: reachable: https://snapshot.debian.org/archive/debian/20261130T210532Z/dists/trixie-backports/Release
+corbian-snapshot-pin: reachable: https://snapshot.debian.org/archive/debian-security/20261130T210532Z/dists/trixie-security/Release
+corbian-snapshot-pin: backed up current sources: /var/backups/corbian/snapshot-pin/debian.sources
+corbian-snapshot-pin: enabled snapshot pin 20261130T210532Z in /etc/apt/sources.list.d/debian.sources
+corbian-snapshot-pin: run 'apt-get update' to refresh package lists

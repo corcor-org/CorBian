@@ -1,8 +1,9 @@
 # CorBian - Roadmap
 
 ## Foundation
-- Debian 13 Trixie userland tailored to the Milk-V Duo S (currently standard
-  Debian archives; pinned Debian snapshot is planned, not implemented).
+- Debian 13 Trixie userland tailored to the Milk-V Duo S (standard Debian
+  archives; optional fixed snapshot pin via `corbian-snapshot-pin`, validated
+  on the board 2026-12-28).
 - Signed APT repository with keyring and repository configuration packages.
 - CorBian kernel, device tree and module packaging. Firmware packaging is not
   provided in the current repository/APT package set and would only be added

@@ -1,0 +1,20 @@
+# Managed by corbian-snapshot-pin 0.1.0
+# Fixed Debian snapshot: 20261130T210532Z (snapshot.debian.org)
+Types: deb
+URIs: https://snapshot.debian.org/archive/debian/20261130T210532Z
+Suites: trixie trixie-updates trixie-backports
+Components: main contrib non-free non-free-firmware
+Check-Valid-Until: no
+Signed-By: /usr/share/keyrings/debian-archive-keyring.gpg
+
+Types: deb
+URIs: https://snapshot.debian.org/archive/debian-security/20261130T210532Z
+Suites: trixie-security
+Components: main contrib non-free non-free-firmware
+Check-Valid-Until: no
+Signed-By: /usr/share/keyrings/debian-archive-keyring.gpg
+==
+total 4
+-rw-r--r-- 1 root root 383 Nov 25 17:44 debian.sources
+39c2286ab09549564959cdc9f260cae2327bae4db787c4dfa881d7a80e035ff9  /etc/apt/sources.list.d/debian.sources
+767074f60a0d9ea99d690306e37bf5fa26ff89b05d859e00712715637aab5c47  /var/backups/corbian/snapshot-pin/debian.sources

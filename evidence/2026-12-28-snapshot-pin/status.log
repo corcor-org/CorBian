@@ -1,0 +1,3 @@
+corbian-snapshot-pin: pinned to snapshot 20261130T210532Z (/etc/apt/sources.list.d/debian.sources)
+corbian-snapshot-pin: backup available: /var/backups/corbian/snapshot-pin/debian.sources
+SIM_RC=0

@@ -1,0 +1,18 @@
+Hit:2 https://corbian.corcor.org/apt trixie InRelease
+Get:1 https://snapshot.debian.org/archive/debian/20261130T210532Z trixie InRelease [140 kB]
+Get:3 https://snapshot.debian.org/archive/debian/20261130T210532Z trixie-updates InRelease [47.3 kB]
+Get:4 https://snapshot.debian.org/archive/debian/20261130T210532Z trixie-backports InRelease [54.0 kB]
+Get:5 https://snapshot.debian.org/archive/debian-security/20261130T210532Z trixie-security InRelease [43.4 kB]
+Get:6 https://snapshot.debian.org/archive/debian/20261130T210532Z trixie/contrib riscv64 Packages [46.2 kB]
+Get:7 https://snapshot.debian.org/archive/debian/20261130T210532Z trixie/non-free-firmware riscv64 Packages [6,685 B]
+Get:8 https://snapshot.debian.org/archive/debian/20261130T210532Z trixie/main riscv64 Packages [12.9 MB]
+Get:9 https://snapshot.debian.org/archive/debian/20261130T210532Z trixie/non-free riscv64 Packages [67.9 kB]
+Get:10 https://snapshot.debian.org/archive/debian/20261130T210532Z trixie-updates/main riscv64 Packages [1,108 B]
+Get:11 https://snapshot.debian.org/archive/debian/20261130T210532Z trixie-backports/non-free-firmware riscv64 Packages [7,180 B]
+Get:12 https://snapshot.debian.org/archive/debian/20261130T210532Z trixie-backports/contrib riscv64 Packages [6,392 B]
+Get:13 https://snapshot.debian.org/archive/debian/20261130T210532Z trixie-backports/main riscv64 Packages [256 kB]
+Get:14 https://snapshot.debian.org/archive/debian/20261130T210532Z trixie-backports/non-free riscv64 Packages [1,508 B]
+Get:15 https://snapshot.debian.org/archive/debian-security/20261130T210532Z trixie-security/main riscv64 Packages [297 kB]
+Get:16 https://snapshot.debian.org/archive/debian-security/20261130T210532Z trixie-security/contrib riscv64 Packages [3,160 B]
+Fetched 13.9 MB in 21s (652 kB/s)
+Reading package lists...

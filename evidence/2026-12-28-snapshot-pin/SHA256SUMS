@@ -1,0 +1,9 @@
+c928e649669de604f5d54edf526f3fbc8147bc977b173a7ec3041779c22025db  evidence/2026-12-28-snapshot-pin/after.txt
+a8f9bdaf43edee3097256aad6f14368e40f98a044c80a09bf33ae05ab2b6c896  evidence/2026-12-28-snapshot-pin/apt-sim-upgrade.log
+60aef6c1e1522dbc7067323c9f5e1b92baf45f923fc93152d961321945d90c29  evidence/2026-12-28-snapshot-pin/apt-update.log
+81a0be84479b425a1e79556acacb983b9465243026750cdf0f46fea5641d8e5c  evidence/2026-12-28-snapshot-pin/apt-update.rc
+59134b1008cb0073460f61747421de502b90d401cdbb634740451d4baa02f1b0  evidence/2026-12-28-snapshot-pin/before.sha256
+ae0a2f4fb38f9fdbac6e4d1812556ae1dc49190a54e0336d2b0ede5ff7d15e2f  evidence/2026-12-28-snapshot-pin/enable.log
+b1a0ad62f3bccbaefa3a2b0b3b2a889270d2fd1080dce98475d768699546687b  evidence/2026-12-28-snapshot-pin/policy.txt
+e229c89ce7f06e384902b844529759f456843991b5dfef1433460b4c85412324  evidence/2026-12-28-snapshot-pin/status.log
+84ed20bc947aa281af143db29554f87464a9384013ce2413011ef041d365ceac  evidence/2026-12-28-snapshot-pin/SUMMARY.md

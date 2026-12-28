@@ -1,0 +1,12 @@
+bash:
+  Candidate: 5.2.37-2+b10
+        500 https://snapshot.debian.org/archive/debian/20261130T210532Z trixie/main riscv64 Packages
+ca-certificates:
+  Candidate: 20250419+deb13u1
+        500 https://snapshot.debian.org/archive/debian/20261130T210532Z trixie/main riscv64 Packages
+        500 https://snapshot.debian.org/archive/debian-security/20261130T210532Z trixie-security/main riscv64 Packages
+openssh-server:
+  Candidate: 1:10.0p1-7+deb13u4
+        100 https://snapshot.debian.org/archive/debian/20261130T210532Z trixie-backports/main riscv64 Packages
+        500 https://snapshot.debian.org/archive/debian/20261130T210532Z trixie/main riscv64 Packages
+        500 https://snapshot.debian.org/archive/debian-security/20261130T210532Z trixie-security/main riscv64 Packages
