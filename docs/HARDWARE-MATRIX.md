@@ -56,7 +56,7 @@ base packages (keyring, repo, hw-detect), not for kernel/DTB packages.
 | Second core (C906L RTOS) | Verified | Platform RTOS firmware responding over CMDQU (1000/1000 round trips) |
 | Mailbox to C906L (CMDQU) | Verified | `cvitek_rtos_cmdqu` loaded, `/dev/cvi-rtos-cmdqu`; 1000/1000 `SYS_CMD_INFO_RTOS` round trips, 0 errors, avg 51.5 us, min 33.0 us, max 125.3 us (final 2026-12-28 run; earlier 2026-12-27 run: avg 106 us); no separate rpmsg/remoteproc nodes |
 | TPU (`cv181x_tpu`, `/dev/cvi-tpu0`) | Verified | Inherited mainline port of the Cvitek vendor driver (author Wellken Chen, GPL-2.0-or-later), base patch 0064 in the Sophgo/Armbian patch set; integrated/configured by CorBian for Linux 7.3.10 with dma-buf/CMA instead of ION, `dma_sync_sgtable_*()` cache sync and `CVITPU_GET_DMABUF_PADDR`/`CVITPU_RELEASE_DMABUF` ioctls. Driver loaded, `/dev/cvi-tpu0` present; Cvitek-derived runtime 1.4.0 (local build `6f8962c3-dirty@20261210`, not CorBian-packaged) uses `/dev/dma_heap/default_cma_region`; `ion_shim.so`, `llama-server-hybrid` and `tile-int8.so` are test-board components (not in repo/packages). Functional BF16 GEMM check: 0.482 ms single run 2026-12-28 (1.232 ms 2026-12-27; 100-run control 0.375-0.407 ms), high variance; no performance/speedup claim, no model zoo; C906 Linux and C906L RTOS run simultaneously |
-| WLAN / Bluetooth (AIC8800) | Verified (WLAN) | `aic8800_bsp`/`aic8800_fdrv` loaded, `wlan0` active, SSH over WLAN; Bluetooth not separately tested |
+| WLAN / Bluetooth (AIC8800) | Verified (WLAN); Bluetooth blocked | `aic8800_bsp`/`aic8800_fdrv` loaded, `wlan0` active, SSH over WLAN. Bluetooth probe 2026-12-28: no `/sys/class/bluetooth`, no hci device, no bluetooth service/tools, no AIC8800 `*bt*` firmware, WLAN-only driver stack, no BT messages in dmesg - NOT_TESTED/blocked; see `evidence/2026-12-28-bluetooth/` |
 | Storage (eMMC) | Supported | Boot from eMMC works; installation, boot and package upgrade `1.0.0~exp1` to `1.0.0~exp2` of the experimental packages validated; `corbian-stock-rollback` validated on hardware 2026-12-28 (stock boot followed by return to exp2) |
 | SD card | Supported | Standard Debian/Milk-V handling |
 | USB host/device | Planned / partially supported | USB device overlay in stock images |
@@ -143,9 +143,11 @@ Experimental and planned components are not advertised as fully supported:
   cvimodel via the Cvitek-derived runtime 1.4.0 (local build
   `6f8962c3-dirty@20261210`, not CorBian-packaged); broad model-zoo,
   accuracy, performance and speedup claims are not supported.
-- Bluetooth on AIC8800 (no Bluetooth interface/service detected in the
-  2026-12-28 probe), separate rpmsg/remoteproc interfaces (absent; the C906L
-  path uses the CMDQU mailbox instead), additional TPU models (only the
+- Bluetooth on AIC8800 is not available in the current stack (2026-12-28
+  probe: no hci device, service/tools or BT firmware; NOT_TESTED/blocked;
+  see `evidence/2026-12-28-bluetooth/`), separate rpmsg/remoteproc interfaces
+  (absent; the C906L path uses the CMDQU mailbox instead), additional TPU
+  models (only the
   bundled BF16 GEMM cvimodel is present), watchdog-based recovery and vendor
   bootloader/FIP integration remain unvalidated.
 

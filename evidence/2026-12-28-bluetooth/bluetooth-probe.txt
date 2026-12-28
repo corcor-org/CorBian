@@ -1,0 +1,19 @@
+Bluetooth probe (Milk-V Duo S, kernel 7.3.10-corevo-xtheadvector-exp) - 2026-12-28
+
+- /sys/class/bluetooth: absent; hci devices: 0
+- lsmod: aic8800_fdrv, aic8800_bsp, cfg80211 (WLAN only; no bluetooth/hci modules loaded)
+- bluetooth.service: not present (unit not found)
+- tools: bluetoothctl, btmgmt, hciconfig, hcitool, rfkill not installed
+- /sys/class/rfkill/rfkill0: name=phy0 type=wlan soft=0 hard=0 (no Bluetooth rfkill)
+- /lib/firmware/aic8800: no *bt* firmware files (only WLAN firmware: fmacfw/fw_patch/fw_adid/lmacfw_rf/table/userconfig)
+- Kernel config: CONFIG_BT=m, CONFIG_BT_HCIUART=m, CONFIG_BT_HCIBTUSB=m;
+  CONFIG_BT_HCIBTSDIO is not set
+- /lib/modules/7.3.10-corevo-xtheadvector-exp: bluetooth core and 16 bluetooth
+  modules exist; no hci transport bound
+- dmesg: no bluetooth/hci0/btusb/hci_uart messages
+- AIC8800 firmware path loaded by kernel: /lib/firmware/aic8800/SDIO/aic8800D80
+  (WLAN fw_patch_table, fw_adid, fw_patch, fw_patch_ext0, fmacfw, lmacfw_rf)
+
+Conclusion: Bluetooth is not available in the current image/software stack.
+No hci0 device exists and no scan test could be performed. This is NOT_TESTED
+(blocked), not Verified.

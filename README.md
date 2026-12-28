@@ -67,8 +67,9 @@ Hardware functionality is rolled out in stages and tracked in
   `model_runner`; measurements fluctuate (0.482 ms single run on 2026-12-28,
   1.232 ms on 2026-12-27, 100-run average 0.375-0.407 ms). This is a
   functional check only, not a performance or speedup claim; no model zoo.
-- WLAN (AIC8800): verified (interface active, SSH over WLAN); Bluetooth not
-  separately tested.
+- WLAN (AIC8800): verified (interface active, SSH over WLAN); Bluetooth is
+  not available in the current stack (no hci device, service/tools or AIC8800
+  BT firmware; probe 2026-12-28, `evidence/2026-12-28-bluetooth/`).
 
 Only components marked Verified or Supported in the matrix are part of the
 stable feature set; XTheadVector remains opt-in experimental.
