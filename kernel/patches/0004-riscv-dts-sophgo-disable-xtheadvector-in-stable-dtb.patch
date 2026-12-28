@@ -1,0 +1,20 @@
+From: CorBian <apt@corbian.corcor.org>
+Subject: [PATCH] riscv: dts: sophgo: disable XTheadVector advertisement in stable DTB
+
+Stable channel only: the conservative kernel is built without
+CONFIG_RISCV_ISA_XTHEADVECTOR; the conservative DTB must not advertise
+xtheadvector/thead,vlenb either. Hardware drivers are unchanged.
+SPDX-License-Identifier: GPL-2.0-only
+diff --git a/arch/riscv/boot/dts/sophgo/cv180x-cpus.dtsi b/arch/riscv/boot/dts/sophgo/cv180x-cpus.dtsi
+--- a/arch/riscv/boot/dts/sophgo/cv180x-cpus.dtsi
++++ b/arch/riscv/boot/dts/sophgo/cv180x-cpus.dtsi
+@@ -24,8 +24,7 @@
+ 			riscv,isa = "rv64imafdc";
+ 			riscv,isa-base = "rv64i";
+ 			riscv,isa-extensions = "i", "m", "a", "f", "d", "c", "zicntr", "zicsr",
+-					       "zifencei", "zihpm", "xtheadvector";
+-			thead,vlenb = <16>;
++					       "zifencei", "zihpm";
+ 
+ 			cpu0_intc: interrupt-controller {
+ 				compatible = "riscv,cpu-intc";
