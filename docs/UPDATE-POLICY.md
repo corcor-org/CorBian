@@ -5,8 +5,9 @@
 2. **Signing:** Repository metadata is GPG-signed (`InRelease`); package hashes
    are listed in `Packages`; the public key is in `corbian-keyring`.
 3. **Channels:** The CorBian repository has two components: `main` (stable
-   packages) and `experimental` (opt-in XTheadVector test-channel kernel and
-   device tree packages). `corbian-repo` pins `experimental` with
+   base packages) and `experimental` (opt-in kernel and device tree packages:
+   both kernel channels until the stable kernel is promoted to `main` after
+   board validation). `corbian-repo` pins `experimental` with
    Pin-Priority -10, so its packages are not installed, upgraded or pulled in
    as dependencies by `apt upgrade`.
 4. **Debian first:** Standard software and libraries come from Debian Trixie.
@@ -35,7 +36,9 @@
    experimental version is installed explicitly. `corbian-kernel-select`
    selects the experimental channel only with confirmed hardware profile and
    explicit opt-in. Experimental components are not part of the stable feature
-   set; stable kernel/device tree packages are not yet published.
+   set. Stable `7.3.10-corevo` kernel/device tree packages are built,
+   host-validated and published in `experimental` pending board validation;
+   they are promoted to `main` afterwards.
 10. **Security updates:** Debian security updates are incorporated by refreshing
     the pinned Debian Trixie snapshot in reviewed steps; CorBian security fixes
     are released as signed package updates with versioning and test evidence.

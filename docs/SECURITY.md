@@ -20,8 +20,9 @@
 - Kernel module signature enforcement is currently not enabled
   (`CONFIG_MODULE_SIG` is not set); this is documented as a limitation.
 - The conservative default channel is implemented fail-closed in
-  `corbian-kernel-select`. The stable kernel package for that channel is not
-  yet published.
+  `corbian-kernel-select`. The stable `7.3.10-corevo` kernel/DTB packages
+  are built, host-validated and published in `experimental` pending board
+  validation; promotion to `main` follows after board validation.
 - Experimental kernel features are opt-in and documented as experimental, not
   as part of the stable feature set. `XTheadVector` is only enabled with an
   explicit profile selection and opt-in.

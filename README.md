@@ -32,20 +32,19 @@ base device tree from a backup; it does not restore a previously installed
 CorBian kernel. Bootloader/FIP, boot configuration and initramfs are not
 managed by CorBian packages yet; see `docs/ROADMAP.md`.
 
-The only kernel and device tree packages currently published are the
-experimental test-channel packages `1.0.0~exp2`
-(`corbian-linux-image-7.3.10-corevo-xtheadvector-exp`,
-`corbian-linux-dtb-7.3.10-corevo-xtheadvector-exp`). A stable kernel/device
-tree package (`7.3.10-corevo`) is not built or published yet; the conservative
-default of `corbian-kernel-select` selects it and therefore currently has no
-installable package in the repository. See
-[docs/RELEASE-NOTES-0.2.0.md](docs/RELEASE-NOTES-0.2.0.md).
+Two kernel channels are published in the `experimental` component for
+explicit opt-in: the stable-channel kernel/device tree `7.3.10-corevo`
+package set (`1.0.0`, host-validated) and the XTheadVector test-channel
+package set `7.3.10-corevo-xtheadvector-exp` (`1.0.0~exp2`, board-validated).
+The stable-channel packages are promoted to `main` only after board
+validation. See [docs/RELEASE-NOTES-0.2.0.md](docs/RELEASE-NOTES-0.2.0.md).
 
 Hardware functionality is rolled out in stages and tracked in
 `docs/HARDWARE-MATRIX.md`:
-- C906 Linux support: supported baseline; the XTheadVector test channel is
-  experimental, opt-in, and hardware-verified on the Milk-V Duo S
-  (packages `1.0.0~exp2`).
+- C906 Linux support: supported baseline; the stable `7.3.10-corevo`
+  packages are built and host-validated (board validation pending), and the
+  XTheadVector test channel is experimental, opt-in, and hardware-verified on
+  the Milk-V Duo S (packages `1.0.0~exp2`).
 - C906L RTOS and CMDQU mailbox: verified (1000/1000 round trips, 0 errors).
 - TPU (`cv181x_tpu`): verified with the vendor `model_runner` on a small
   BF16 GEMM cvimodel.

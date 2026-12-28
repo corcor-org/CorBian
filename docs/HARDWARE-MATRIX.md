@@ -17,9 +17,11 @@ test-channel packages `1.0.0~exp2`, Image SHA256
 Verification result: **PASS=24 FAIL=0 SKIP=0**; full evidence in
 `evidence/2026-12-27-board-validation/`.
 
-Channel state: only the experimental XTheadVector test packages
-(`1.0.0~exp2`) exist. A stable `corbian-linux-image`/`corbian-linux-dtb`
-package for the 7.3.10-corevo default has not been built or published yet.
+Channel state: the stable-channel `corbian-linux-image/dtb-7.3.10-corevo`
+packages `1.0.0` are built, host-validated and published in the
+`experimental` component; promotion to `main` is pending board validation.
+The XTheadVector test packages `1.0.0~exp2` are board-validated and remain
+in `experimental`.
 CorBian packages carry the kernel image, base DTB, modules and tools only;
 bootloader/FIP, boot configuration and initramfs are not managed by CorBian
 (roadmap). Reproducibility was verified only for two identical builds of the
@@ -43,7 +45,7 @@ base packages (keyring, repo, hw-detect), not for kernel/DTB packages.
 | Thermal / PMIC / GPIO / I2C / SPI / UART | Partially supported | Kernel and device tree basis |
 | Audio / Ethernet | Planned | Availability depends on board variant |
 | Boot chain / recovery | Planned / Supported | Platform boot chain (BootROM, FIP, boot script, initramfs) is not managed by CorBian; CorBian bootloader/FIP, boot configuration and initramfs packages are on the roadmap. `corbian-stock-rollback` restores the stock image and base DTB only |
-| XTheadVector kernel support | Verified (experimental channel) | Opt-in test-channel packages `1.0.0~exp2`; see details below; not part of the stable default. The stable kernel/DTB package has not been built or published yet |
+| XTheadVector kernel support | Verified (experimental channel) | Opt-in test-channel packages `1.0.0~exp2`; see details below; not part of the stable default. Stable `7.3.10-corevo` 1.0.0 packages are host-validated and in `experimental` (board validation pending) |
 | Hardware profile detection | Supported | Read-only, strict whitelist (`milkv-duos-sg2000-c906`); all other/incomplete data is `unsupported` (fail-closed) |
 
 ## XTheadVector test-channel details
@@ -94,14 +96,17 @@ of CorBian) disabled on the test board, boot time dropped from 9 min 21 s to
   stock rollback baseline exists but package rollback is not board-validated;
   XTheadVector arithmetic (8/8 `xt_regress` cases), context preservation (4/4)
   and benchmark (32/32) results.
+- Stable `7.3.10-corevo` 1.0.0 packages: host-validated build, package,
+  APT-channel and dual-channel tests; board validation pending.
 - C906L CMDQU mailbox round trips; TPU runtime model execution; AIC8800 WLAN.
 
 ### Experimental or unvalidated features
 Experimental and planned components are not advertised as fully supported:
 - XTheadVector remains an opt-in experimental test channel (not the stable
   default), although its current package is hardware-verified on this board.
-  The stable kernel/DTB package (`7.3.10-corevo`) is not published yet, so the
-  default channel has no board-installable package at present.
+  The stable kernel/DTB packages (`7.3.10-corevo` 1.0.0) are built and
+  host-validated in the `experimental` component; they are not yet
+  board-validated and not yet promoted to `main`.
 - Rollback has no board evidence (tested only in an isolated fake root); the
   package upgrade from `1.0.0~exp1` to `1.0.0~exp2` succeeded on the board.
 - TPU validation covers driver registration and a small BF16 GEMM model via

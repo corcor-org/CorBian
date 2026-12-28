@@ -18,8 +18,9 @@
 - Reproducible package builds and release artifacts. Status: only the base
   packages (keyring, repository configuration, hardware detection) are
   currently verified with two identical builds; kernel and DTB packages are
-  not yet verified. Release artifacts, manifest and `SHA256SUMS` are in
-  preparation.
+  not yet verified reproducible. Host-validation artifacts, build manifest and
+  `SHA256SUMS` for the stable kernel are recorded in `evidence/`; release
+  evidence is being finalized.
 - Controlled update flow with pre-update backup, health checks and rollback.
   Status: `corbian-update` performs a pre-update backup only; an automatic
   health check and automatic rollback are planned (phase 3).

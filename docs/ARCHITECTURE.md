@@ -19,9 +19,9 @@ CorBian contains no end-user applications or application-specific services.
 | Boot support (planned) | Bootloader/FIP, boot configuration and initramfs are not managed by CorBian; packaging is on the roadmap |
 | Update tooling | `corbian-update`: signature check, apt update, optional upgrade with pre-update backup in `/var/backups/corbian/<UTC-TS>/`; no automatic health check or rollback yet |
 | Hardware detection | `corbian-hw-detect` read-only profile detection with strict whitelist |
-| Kernel selection | `corbian-kernel-select` conservative default and opt-in experimental channel; stable kernel/DTB package not yet built (only `1.0.0~exp2` experimental packages exist) |
+| Kernel selection | `corbian-kernel-select` conservative default and opt-in experimental channel; stable `7.3.10-corevo` kernel/DTB packages 1.0.0 built and host-validated (published in `experimental`, board validation pending); XTheadVector `1.0.0~exp2` packages board-validated |
 | Recovery tooling | `corbian-stock-rollback` restores the stock image and base DTB; it does not restore a previously installed CorBian kernel |
-| APT repository | Signed repository at `https://corbian.corcor.org/apt/` (from `corbian-repo` 0.1.2: `main` for stable packages, `experimental` for XTheadVector packages) |
+| APT repository | Signed repository at `https://corbian.corcor.org/apt/` (from `corbian-repo` 0.1.2: `main` for stable base packages, `experimental` for opt-in kernel packages: both kernel channels until the stable kernel is promoted to `main` after board validation) |
 
 ## Debian-first packaging
 - Debian 13 Trixie (riscv64) is the standard package source, pinned to a
@@ -32,9 +32,9 @@ CorBian contains no end-user applications or application-specific services.
   APT pinning. No Armbian package repository is used.
 - Apt metadata is GPG-signed; the public key is distributed through
   `corbian-keyring`.
-- The `experimental` component is pinned to priority 1, so XTheadVector
-  packages are never installed automatically by `apt upgrade`; details in
-  `docs/UPDATE-POLICY.md`.
+- The `experimental` component is pinned to Pin-Priority -10, so its
+  packages are never installed automatically, not upgraded by `apt upgrade`
+  and not pulled in as dependencies; details in `docs/UPDATE-POLICY.md`.
 - Reproducibility is verified only for two identical builds of the base
   packages (`corbian-keyring`, `corbian-repo`, `corbian-hw-detect`). The
   kernel and device tree packages are not verified reproducible yet.
@@ -71,9 +71,12 @@ initramfs is on the roadmap; it is not part of the current packages.
     `milkv-duos-sg2000-c906` profile and explicit opt-in
     (`CORBIAN_EXPERIMENTAL_KERNEL=1` or `experimental_kernel=1` in
     `/etc/corbian/kernel-select.conf`).
-- Current package state: no stable `corbian-linux-image`/`corbian-linux-dtb`
-  package at version 7.3.10-corevo has been built or published yet; only the
-  experimental `...-xtheadvector-exp` package at `1.0.0~exp2` exists.
+- Current package state: the stable `corbian-linux-image-7.3.10-corevo` and
+  `corbian-linux-dtb-7.3.10-corevo` packages at version `1.0.0` are built,
+  host-validated and published in the `experimental` component; they are
+  promoted to `main` after board validation. The XTheadVector
+  `...-xtheadvector-exp` packages at `1.0.0~exp2` remain in
+  `experimental` and are board-validated.
 - Selection is fail-closed: unknown, missing or unsupported hardware data
   selects the conservative channel and never the experimental device tree.
 - Trust boundary: device tree and CPU identification data are detection
@@ -90,8 +93,10 @@ initramfs is on the roadmap; it is not part of the current packages.
   failure are planned (phase 3) and not implemented yet.
 - `corbian-stock-rollback` restores the stock image and base DTB. It does not
   restore a previously installed CorBian kernel.
-- Package upgrade and rollback have not been validated on the board yet; only
-  installation and boot of the experimental `1.0.0~exp2` packages were tested.
+- Board evidence (2026-12-27): installation, boot and package upgrade
+  `1.0.0~exp1` -> `1.0.0~exp2` of the experimental packages were tested on
+  the board; stock rollback was tested only in an isolated fake root. Stable
+  kernel board validation is pending.
 - Details: `docs/UPDATE-POLICY.md`, `docs/RECOVERY.md`.
 
 ## Security

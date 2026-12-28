@@ -5,10 +5,12 @@ published in the signed APT repository on 2026-12-27.
 
 ## Overview
 0.2.0 bundles the CorBian package set (keyring, signed repository, updater,
-hardware detection) together with an opt-in experimental RISC-V kernel with
-XTheadVector support for the Milk-V Duo S. Hardware validation covers the
-experimental vector kernel; a stable kernel package is not part of this
-release.
+hardware detection) with two kernel channels for the Milk-V Duo S: a
+conservative stable kernel (`7.3.10-corevo`, 1.0.0) and an opt-in
+experimental RISC-V kernel with XTheadVector support
+(`7.3.10-corevo-xtheadvector-exp`, 1.0.0~exp2). The experimental vector
+kernel is board-validated; the stable kernel is built and host-validated and
+is being board-validated before promotion to `main`.
 
 ## Packages and versions
 | Package | Version |
@@ -17,6 +19,8 @@ release.
 | `corbian-repo` (Components `main` + `experimental`, `experimental` Pin-Priority -10) | 0.1.2 |
 | `corbian-update` | 0.1.2 |
 | `corbian-hw-detect` | 0.1.0 |
+| `corbian-linux-image-7.3.10-corevo` | 1.0.0 |
+| `corbian-linux-dtb-7.3.10-corevo` | 1.0.0 |
 | `corbian-linux-image-7.3.10-corevo-xtheadvector-exp` | 1.0.0~exp2 |
 | `corbian-linux-dtb-7.3.10-corevo-xtheadvector-exp` | 1.0.0~exp2 |
 
@@ -31,16 +35,25 @@ Board: Milk-V Duo S, kernel `7.3.10-corevo-xtheadvector-exp` #2.
 - WLAN AIC8800 active (`wlan0`, SSH over WLAN).
 - Boot time: 1 min 52 s after disabling two unrelated services.
 
+## Stable kernel channel (7.3.10-corevo)
+- Packages 1.0.0 are built from the common Linux 7.3.10 base without CorBian
+  patches 0001-0003; XTheadVector is compiled out and the stable DTB does not
+  advertise `xtheadvector`/`thead,vlenb`.
+- Host validation: build, module ABI/vermagic, package metadata, channel
+  conflicts, dual-channel tests, signed repository and APT pinning passed.
+- Published in the `experimental` component until board validation is
+  complete; promotion to `main` follows a passed board run.
+
 ## XTheadVector (opt-in, experimental)
 - Provided by the `-xtheadvector-exp` kernel and DTB packages in the
   `experimental` repository component with Pin-Priority -10; not installed or
   upgraded automatically.
-- `corbian-kernel-select` defaults to `7.3.10-corevo`, which is not built or
-  published yet; the experimental package must be selected explicitly.
+- `corbian-kernel-select` defaults to `7.3.10-corevo`; the experimental
+  channel requires the confirmed hardware profile and an explicit opt-in.
 
 ## Known limitations and open items
-- No stable kernel package (`7.3.10-corevo`) built or published; the default
-  `corbian-kernel-select` target is not available in the repository.
+- Stable kernel board validation and promotion from `experimental` to
+  `main` were still pending at the time of this update.
 - `corbian-update` 0.1.1/0.1.2 verifies signatures, runs `apt update` and
   installs the upgrade with a pre-update backup, but has no automatic
   health check and no rollback on failure (Phase 3, planned).
@@ -55,8 +68,10 @@ Board: Milk-V Duo S, kernel `7.3.10-corevo-xtheadvector-exp` #2.
 - Recovery media / recovery image is planned, not delivered.
 
 ## Verification and evidence
-- Board validation 2026-12-27:
+- Board validation 2026-12-27 (experimental XTheadVector channel):
   `evidence/2026-12-27-board-validation/SUMMARY.md`
+- Stable kernel build and host validation 2026-12-28:
+  `evidence/2026-12-28-stable-kernel-build/BUILD-MANIFEST.md`
 - Recovery and rollback scope: `docs/RECOVERY.md`
 - Update policy: `docs/UPDATE-POLICY.md`
 - Licensing: `docs/LICENSES.md`
