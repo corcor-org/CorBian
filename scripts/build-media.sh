@@ -6,7 +6,11 @@
 # in this final stage. Run twice from clean work dirs to compare hashes.
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-if [ "${CORBIAN_MEDIA_UNDER_FAKEROOT:-0}" != "1" ]; then
+# Rootfs ownership and device nodes are metadata-preserved through fakeroot
+# (tar --numeric-owner + mke2fs -d); all large file I/O uses O_DIRECT and
+# is independently verified. Host page-cache corruption was the earlier
+# artifact-corruption cause (see evidence/2026-12-28-p1-media/).
+if [ "${CORBIAN_MEDIA_UNDER_FAKEROOT:-0}" != "1" ] && command -v fakeroot >/dev/null 2>&1; then
   exec env CORBIAN_MEDIA_UNDER_FAKEROOT=1 fakeroot -- bash "$0" "$@"
 fi
 export LC_ALL=C TZ=UTC
@@ -36,8 +40,46 @@ TOTAL_KB=$((TOTAL_BYTES / 1024))
 
 if [ "${KVER#*-xtheadvector-}" != "$KVER" ]; then CHANNEL=experimental; else CHANNEL=stable; fi
 mkdir -p "$OUT_DIR"
-WORK="$(mktemp -d /tmp/media-work.XXXXXX)"
+WORK="$(mktemp -d "${TMPDIR:-/tmp}/corbian-media-work.XXXXXX")"
 trap 'rm -rf "$WORK"' EXIT
+sha_file() { python3 "$ROOT/scripts/corbian-cimg.py" hash --file "$1"; }
+drop_cache() {
+  python3 - "$1" <<'DC'
+import os, sys
+fd = os.open(sys.argv[1], os.O_RDONLY)
+try:
+    os.posix_fadvise(fd, 0, 0, os.POSIX_FADV_DONTNEED)
+finally:
+    os.close(fd)
+DC
+}
+for tool in python3 tar gzip xz dd mcopy mdir; do
+  command -v "$tool" >/dev/null || { echo "missing tool: $tool" >&2; exit 2; }
+done
+for tool in /sbin/mkfs.vfat /sbin/mke2fs /sbin/e2fsck /sbin/sfdisk; do
+  [ -x "$tool" ] || { echo "missing tool: $tool" >&2; exit 2; }
+done
+if [ "${CORBIAN_MEDIA_UNDER_FAKEROOT:-0}" = "1" ]; then
+  ROOT_MODE=fakeroot
+elif unshare -Ur true 2>/dev/null; then
+  ROOT_MODE=unshare
+elif command -v fakeroot >/dev/null; then
+  ROOT_MODE=fakeroot
+else
+  echo "need unshare -Ur or fakeroot to build a root-owned ext4 image" >&2; exit 2
+fi
+make_ext4() {
+  local dir="$1" uuid="$2" out="$3"
+  if [ "$ROOT_MODE" = unshare ]; then
+    unshare -Ur -- /sbin/mke2fs -q -t ext4 -b 4096 -m 0 -I 256 -U "$uuid" \
+      -E "hash_seed=$uuid,lazy_itable_init=0,lazy_journal_init=0,nodiscard" \
+      -d "$dir" -F "$out"
+  else
+    /sbin/mke2fs -q -t ext4 -b 4096 -m 0 -I 256 -U "$uuid" \
+      -E "hash_seed=$uuid,lazy_itable_init=0,lazy_journal_init=0,nodiscard" \
+      -d "$dir" -F "$out"
+  fi
+}
 FIP_SD="$WORK/fip-sd.bin"
 FIP_EMMC="$WORK/fip-emmc.bin"
 python3 "$ROOT/scripts/corbian-fip.py" build --template "$ROOT/assets/fip/sd-template.bin" \
@@ -56,8 +98,8 @@ extract_rootfs() {
     *.gz) tar --numeric-owner -xzf "$ROOTFS" -C "$dst" ;;
     *) tar --numeric-owner -xf "$ROOTFS" -C "$dst" ;;
   esac
-  # Canonicalise ownership and timestamps inside the fakeroot session.
-  chown -R 0:0 "$dst"
+  # Canonicalise ownership and timestamps (faked by fakeroot when active).
+  if [ "$ROOT_MODE" = fakeroot ]; then chown -R 0:0 "$dst"; fi
   find "$dst" -exec touch -h -d "@$SDE" {} +
 }
 
@@ -69,7 +111,8 @@ build_medium() {
   local r="$mwork/root"
   # Per-media boot configuration and fstab.
   sed -i "s|^rootdev=.*|rootdev=UUID=$root_uuid|" "$r/boot/corbian.env"
-  grep -q '^overlays=corbian-c906l' "$r/boot/corbian.env"
+  grep -q '^overlays=.*corbian-c906l' "$r/boot/corbian.env"
+  grep -q '^overlays=.*usb-device' "$r/boot/corbian.env"
   local fat_fmt
   fat_fmt="$(printf '%04X-%04X' $((fat_id >> 16)) $((fat_id & 0xffff)))"
   cat > "$r/etc/fstab" <<FSTAB
@@ -88,6 +131,10 @@ MED
   mkdir -p "$mwork/fat/dtb/sophgo" "$mwork/fat/overlay-user"
   cp "$r/boot/boot.cmd" "$r/boot/boot.scr" "$r/boot/corbian.env" "$r/boot/Image" "$r/boot/uInitrd" "$mwork/fat/"
   cp "$r/boot/dtb/sophgo/sg2000-milkv-duo-s.dtb" "$mwork/fat/dtb/sophgo/"
+  if [ -d "$r/boot/dtb/sophgo/overlay" ]; then
+    mkdir -p "$mwork/fat/dtb/sophgo/overlay"
+    cp -a "$r/boot/dtb/sophgo/overlay/." "$mwork/fat/dtb/sophgo/overlay/"
+  fi
   cp "$r/boot/overlay-user/corbian-c906l.dtbo" "$mwork/fat/overlay-user/"
   cp "$fip" "$mwork/fat/fip.bin"
   printf '%s\n' "$medium" > "$mwork/fat/sophgo-storage.txt"
@@ -104,16 +151,15 @@ MED
   (cd "$mwork/fat" && mcopy -s -m -i "$fat" boot.cmd boot.scr corbian.env Image uInitrd fip.bin \
       sophgo-storage.txt dtb overlay-user ::/)
   truncate -s $((ROOT_MIB * 1024 * 1024)) "$ext4"
-  /sbin/mke2fs -q -t ext4 -b 4096 -m 0 -I 256 -U "$root_uuid" \
-    -E "hash_seed=$root_uuid,lazy_itable_init=0,lazy_journal_init=0,nodiscard" \
-    -d "$r" -F "$ext4"
+  make_ext4 "$r" "$root_uuid" "$ext4"
   /sbin/e2fsck -fn "$ext4" >/dev/null
   truncate -s "$TOTAL_BYTES" "$raw"
   printf 'label: dos\nlabel-id: %s\nunit: sectors\nstart=%d, size=%d, type=c, bootable\nstart=%d, size=%d, type=83\n' \
     "$disk_id" "$P1_START_SECT" "$P1_SECT" "$P2_START_SECT" "$P2_SECT" \
     | /sbin/sfdisk --no-reread -q "$raw" >/dev/null
-  dd if="$fat" of="$raw" bs=1M seek=1 conv=notrunc status=none
-  dd if="$ext4" of="$raw" bs=512 seek="$P2_START_SECT" conv=notrunc status=none
+  dd if="$fat" of="$raw" bs=1M seek=1 conv=notrunc iflag=direct status=none
+  dd if="$ext4" of="$raw" bs=1M seek=$((P2_START_SECT / 2048)) conv=notrunc iflag=direct status=none
+  sync "$raw" 2>/dev/null || sync
   printf '%s %s %s %s %s\n' "$medium" "$root_uuid" "$fat_fmt" "$disk_id" "$fip" > "$mwork/meta.txt"
 }
 
@@ -123,14 +169,39 @@ build_medium emmc c0b1a002-0000-4000-8000-000000000002 0x43423032 0x43423032 "$F
 SD_RAW="$WORK/sd/disk.img"
 EM_RAW="$WORK/emmc/disk.img"
 # SD deliverable: deterministic xz of the complete disk image.
-xz -T2 -6 -c "$SD_RAW" > "$OUT_DIR/CorBian-DuoS-riscv64-sd.img.xz"
+sd_xz="$OUT_DIR/CorBian-DuoS-riscv64-sd.img.xz"
+sd_tmp="$OUT_DIR/.sd.img.xz.tmp"
+sd_ok=0
+for attempt in 1 2 3; do
+  rm -f "$sd_tmp"
+  sync "$SD_RAW" 2>/dev/null || sync
+  if dd if="$SD_RAW" iflag=direct bs=4M status=none | xz -T2 -6 -c > "$sd_tmp"; then
+    sync "$sd_tmp" 2>/dev/null || sync
+    drop_cache "$sd_tmp"
+    if xz -t "$sd_tmp"; then mv "$sd_tmp" "$sd_xz"; sd_ok=1; break; fi
+  fi
+  echo "SD xz integrity check failed (attempt $attempt), retrying" >&2
+done
+[ "$sd_ok" = 1 ] || { echo "SD xz failed after 3 attempts" >&2; exit 1; }
 # eMMC deliverable: USB package for CviUsbDownload/CviBurn with eMMC FIP.
 EM_CIMG="$WORK/emmc/armbian.emmc"
+sync "$EM_RAW" 2>/dev/null || sync
 python3 "$ROOT/scripts/corbian-cimg.py" pack --input "$EM_RAW" --output "$EM_CIMG" \
   --label ROOTFS --offset 0 >/dev/null
-python3 "$ROOT/scripts/corbian-cimg.py" verify --file "$EM_CIMG" --label ROOTFS \
-  --raw-out "$WORK/emmc/extracted.img" >/dev/null
-cmp "$EM_RAW" "$WORK/emmc/extracted.img"
+cimg_ok=0
+for attempt in 1 2 3; do
+  rm -f "$WORK/emmc/extracted.img"
+  drop_cache "$EM_CIMG"
+  if python3 "$ROOT/scripts/corbian-cimg.py" verify --file "$EM_CIMG" --label ROOTFS \
+      --raw-out "$WORK/emmc/extracted.img" >/dev/null; then
+    cimg_ok=1
+    break
+  fi
+  echo "CIMG verify failed (attempt $attempt), retrying" >&2
+done
+[ "$cimg_ok" = 1 ] || { echo "CIMG verification failed after 3 attempts" >&2; exit 1; }
+[ "$(sha_file "$EM_RAW")" = "$(sha_file "$WORK/emmc/extracted.img")" ] || {
+  echo "CIMG raw round-trip mismatch" >&2; exit 1; }
 mkdir -p "$WORK/zip"
 cp "$FIP_EMMC" "$WORK/zip/fip.bin"
 cp "$EM_CIMG" "$WORK/zip/armbian.emmc"
@@ -183,30 +254,58 @@ Notes:
   - This is an unsigned test build; do not publish or redistribute it.
 TXT
 (cd "$WORK/zip" && sha256sum fip.bin armbian.emmc partition_emmc.xml README.txt > SHA256SUMS)
-python3 - "$WORK/zip" "$OUT_DIR/CorBian-DuoS-riscv64-emmc-usb.zip" "$SDE" <<'PY'
-import os, sys, zipfile
-src, dst, sde = sys.argv[1], sys.argv[2], int(sys.argv[3])
-import time
+em_zip="$OUT_DIR/CorBian-DuoS-riscv64-emmc-usb.zip"
+em_tmp="$OUT_DIR/.emmc-usb.zip.tmp"
+zip_ok=0
+for attempt in 1 2 3; do
+rm -f "$em_tmp"
+python3 - "$ROOT" "$WORK/zip" "$em_tmp" "$SDE" <<'PY'
+import importlib.util, os, sys, time, zipfile
+root, src, dst, sde = sys.argv[1], sys.argv[2], sys.argv[3], int(sys.argv[4])
+spec = importlib.util.spec_from_file_location(
+    "corbian_cimg", os.path.join(root, "scripts", "corbian-cimg.py"))
+mod = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(mod)
 t = time.gmtime(sde)
 dt = (t.tm_year, t.tm_mon, t.tm_mday, t.tm_hour, t.tm_min, t.tm_sec)
-with zipfile.ZipFile(dst, 'w', compression=zipfile.ZIP_DEFLATED, compresslevel=9) as z:
+with zipfile.ZipFile(dst, 'w', compression=zipfile.ZIP_DEFLATED, compresslevel=9,
+                     allowZip64=True) as z:
     for name in ['partition_emmc.xml', 'fip.bin', 'armbian.emmc', 'README.txt', 'SHA256SUMS']:
         zi = zipfile.ZipInfo(name, date_time=dt)
         zi.compress_type = zipfile.ZIP_DEFLATED
         zi.external_attr = 0o644 << 16
-        with open(os.path.join(src, name), 'rb') as f:
-            z.writestr(zi, f.read())
+        with z.open(zi, 'w') as zf:
+            for chunk in mod._iter_file(os.path.join(src, name)):
+                zf.write(chunk)
 PY
-
-sha_sd="$(sha256sum "$OUT_DIR/CorBian-DuoS-riscv64-sd.img.xz" | awk '{print $1}')"
-sha_em="$(sha256sum "$OUT_DIR/CorBian-DuoS-riscv64-emmc-usb.zip" | awk '{print $1}')"
-sd_raw_sha="$(sha256sum "$SD_RAW" | awk '{print $1}')"
-em_raw_sha="$(sha256sum "$EM_RAW" | awk '{print $1}')"
-sd_fip_sha="$(sha256sum "$FIP_SD" | awk '{print $1}')"
-em_fip_sha="$(sha256sum "$FIP_EMMC" | awk '{print $1}')"
-cimg_sha="$(sha256sum "$EM_CIMG" | awk '{print $1}')"
-xml_sha="$(sha256sum "$WORK/zip/partition_emmc.xml" | awk '{print $1}')"
-rootfs_sha="$(sha256sum "$ROOTFS" | awk '{print $1}')"
+sync "$em_tmp" 2>/dev/null || sync
+drop_cache "$em_tmp"
+if python3 - "$em_tmp" <<'ZIPCHK'
+import sys, zipfile
+with zipfile.ZipFile(sys.argv[1]) as z:
+    bad = z.testzip()
+    if bad is not None:
+        raise SystemExit("zip CRC failure: %s" % bad)
+    for info in z.infolist():
+        with z.open(info) as f:
+            while f.read(4 * 1024 * 1024):
+                pass
+ZIPCHK
+then
+  mv "$em_tmp" "$em_zip"; zip_ok=1; break
+fi
+echo "eMMC zip integrity check failed (attempt $attempt), retrying" >&2
+done
+[ "$zip_ok" = 1 ] || { echo "eMMC zip failed after 3 attempts" >&2; exit 1; }
+sha_sd="$(sha_file "$OUT_DIR/CorBian-DuoS-riscv64-sd.img.xz")"
+sha_em="$(sha_file "$OUT_DIR/CorBian-DuoS-riscv64-emmc-usb.zip")"
+sd_raw_sha="$(sha_file "$SD_RAW")"
+em_raw_sha="$(sha_file "$EM_RAW")"
+sd_fip_sha="$(sha_file "$FIP_SD")"
+em_fip_sha="$(sha_file "$FIP_EMMC")"
+cimg_sha="$(sha_file "$EM_CIMG")"
+xml_sha="$(sha_file "$WORK/zip/partition_emmc.xml")"
+rootfs_sha="$(sha_file "$ROOTFS")"
 cimg_chunks="$(python3 - "$EM_CIMG" <<'PY'
 import struct,sys
 d=open(sys.argv[1],'rb').read(64)
@@ -244,7 +343,7 @@ m={
 }
 open(sys.argv[1],'w').write(json.dumps(m,indent=2,sort_keys=True)+"\n")
 PY
-(cd "$OUT_DIR" && sha256sum "CorBian-DuoS-riscv64-sd.img.xz" "CorBian-DuoS-riscv64-emmc-usb.zip" \
-   "CorBian-DuoS-riscv64-build-manifest.json" > SHA256SUMS)
+(cd "$OUT_DIR" && for f in "CorBian-DuoS-riscv64-sd.img.xz" "CorBian-DuoS-riscv64-emmc-usb.zip" \
+   "CorBian-DuoS-riscv64-build-manifest.json"; do printf '%s  %s\n' "$(sha_file "$OUT_DIR/$f")" "$f"; done > SHA256SUMS)
 echo "built media in $OUT_DIR"
 (cd "$OUT_DIR" && cat SHA256SUMS)

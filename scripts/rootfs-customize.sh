@@ -18,6 +18,9 @@ sed -e "s|rootdev=UUID=.*|rootdev=UUID=00000000-0000-4000-8000-000000000000|" \
 mkimage -q -C none -A arm -T script -d "$root/boot/boot.cmd" "$root/boot/boot.scr"
 dtc -@ -q -I dts -O dtb "$REPO/boot/overlays/corbian-c906l.dts" \
   -o "$root/boot/overlay-user/corbian-c906l.dtbo"
+mkdir -p "$root/boot/dtb/sophgo/overlay"
+dtc -@ -q -I dts -O dtb "$REPO/boot/overlays/usb-device.dts" \
+  -o "$root/boot/dtb/sophgo/overlay/sg2000-usb-device.dtbo"
 "$REPO/scripts/build-initramfs.sh" --busybox "$root/bin/busybox" \
   --init "$REPO/boot/initramfs-init" --out-uinitrd "$root/boot/uInitrd"
 
@@ -93,7 +96,7 @@ REL
 want="$root/etc/systemd/system/multi-user.target.wants"
 for unit in systemd-networkd.service systemd-networkd.socket systemd-resolved.service \
             wpa_supplicant@wlan0.service ssh.service corbian-first-boot.service \
-            corbian-boot-confirm.service; do
+            corbian-boot-confirm.service corbian-usb-gadget.service; do
   case "$unit" in
     wpa_supplicant@wlan0.service)
       tgt="/lib/systemd/system/wpa_supplicant@.service" ;;
@@ -133,4 +136,53 @@ rm -f "$root"/etc/ssh/ssh_host_*
 if [ -e "$root/etc/ssh/ssh_host_ed25519_key" ]; then
   echo "rootfs-customize: SSH host key still present" >&2; exit 1
 fi
+# Network/SSH package and unit check (fail closed on missing packages or
+# dangling enablement symlinks).
+for pkg in wpasupplicant openssh-server systemd systemd-resolved iproute2 ca-certificates; do
+  st="$(chroot "$root" dpkg-query -W -f='${Status}' "$pkg" 2>/dev/null || true)"
+  case "$st" in
+    *"install ok installed"*) ;;
+    *) echo "rootfs-customize: required package missing: $pkg" >&2; exit 1 ;;
+  esac
+done
+for f in usr/sbin/wpa_supplicant usr/sbin/sshd usr/lib/systemd/systemd-networkd \
+         usr/lib/systemd/system/wpa_supplicant.service \
+         usr/lib/systemd/system/wpa_supplicant@.service \
+         etc/wpa_supplicant/wpa_supplicant-wlan0.conf \
+         etc/systemd/network/20-corbian-wlan0.network \
+         etc/systemd/network/70-corbian-usb0.network \
+         usr/lib/corbian/usb-gadget \
+         usr/lib/systemd/system/corbian-usb-gadget.service \
+         boot/dtb/sophgo/overlay/sg2000-usb-device.dtbo; do
+  [ -e "$root/$f" ] || { echo "rootfs-customize: missing network/ssh/usb file: $f" >&2; exit 1; }
+done
+grep -q '^Address=192\\.168\\.42\\.1/24$' "$root/etc/systemd/network/70-corbian-usb0.network" || {
+  echo "rootfs-customize: usb0 network address is not 192.168.42.1/24" >&2; exit 1; }
+grep -q '^overlays=.*usb-device' "$root/boot/corbian.env" || {
+  echo "rootfs-customize: usb-device overlay not enabled in corbian.env" >&2; exit 1; }
+check_unit_link() {
+  local link="$root/$1" target
+  if [ ! -L "$link" ]; then echo "rootfs-customize: missing unit symlink: $1" >&2; return 1; fi
+  target="$(readlink "$link")"
+  case "$target" in
+    /*) [ -e "$root$target" ] ;;
+    *) [ -e "$(dirname "$link")/$target" ] ;;
+  esac || { echo "rootfs-customize: dangling unit symlink: $1 -> $target" >&2; return 1; }
+}
+for l in etc/systemd/system/multi-user.target.wants/ssh.service \
+         etc/systemd/system/multi-user.target.wants/systemd-networkd.service \
+         etc/systemd/system/multi-user.target.wants/systemd-networkd.socket \
+         etc/systemd/system/multi-user.target.wants/systemd-resolved.service \
+         etc/systemd/system/multi-user.target.wants/wpa_supplicant@wlan0.service \
+         etc/systemd/system/multi-user.target.wants/corbian-usb-gadget.service; do
+  check_unit_link "$l"
+done
+for link in "$root/etc/systemd/system/multi-user.target.wants"/*; do
+  [ -L "$link" ] || continue
+  target="$(readlink "$link")"
+  case "$target" in
+    /*) [ -e "$root$target" ] ;;
+    *) [ -e "$(dirname "$link")/$target" ] ;;
+  esac || { echo "rootfs-customize: dangling unit symlink: ${link#"$root"} -> $target" >&2; exit 1; }
+done
 echo "rootfs-customize: OK ($label, $KVER)"

@@ -7,6 +7,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Install test dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            u-boot-tools dosfstools mtools e2fsprogs fdisk util-linux \
+            xz-utils zip unzip fakeroot file python3
       - name: Repository and license checks
         run: |
           bash scripts/repo-check.sh

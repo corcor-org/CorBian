@@ -5,4 +5,7 @@ getent group corbian-c906l >/dev/null || groupadd --system corbian-c906l
 getent group corbian-tpu >/dev/null || groupadd --system corbian-tpu
 getent passwd corbian >/dev/null || \
     useradd --create-home --shell /bin/bash --groups corbian-c906l,corbian-tpu corbian
+if command -v systemctl >/dev/null 2>&1; then
+    systemctl enable corbian-usb-gadget.service >/dev/null 2>&1 || true
+fi
 exit 0

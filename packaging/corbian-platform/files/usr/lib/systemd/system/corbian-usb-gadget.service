@@ -1,0 +1,15 @@
+# SPDX-License-Identifier: LicenseRef-CPUL-1.0
+[Unit]
+Description=CorBian USB CDC-NCM gadget
+After=sys-kernel-config.mount
+Wants=sys-kernel-config.mount
+ConditionPathExists=/sys/kernel/config
+ConditionPathIsDirectory=/sys/class/udc
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/corbian/usb-gadget
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

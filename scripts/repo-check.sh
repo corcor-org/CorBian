@@ -68,7 +68,10 @@ for path in files():
     # test fixture intentionally emulates a non-English locale; documented.
     if path == 'tests/test-corbian-update.sh': continue
     for i, line in enumerate(s.splitlines(), 1):
-        if pat.search(line):
+        # The Milk-V Duo S USB gadget default subnet 192.168.42.0/24 is a
+        # documented public convention; other private addresses stay banned.
+        scan_line = line.replace('192.168.42.', '')
+        if pat.search(scan_line):
             bad.append(f'{path}:{i}: forbidden reference')
         # non-ASCII characters are not used in English repository text
         if any(ord(c) > 127 for c in line):

@@ -3,7 +3,7 @@
 # Offline end-to-end test of scripts/build-media.sh with a minimal fixture rootfs.
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-tmp="$(mktemp -d /tmp/media-test.XXXXXX)"; trap 'rm -rf "$tmp"' EXIT
+tmp="$(mktemp -d "${TMPDIR:-/tmp}/corbian-media-test.XXXXXX")"; trap 'rm -rf "$tmp"' EXIT
 r="$tmp/root"
 mkdir -p "$r/boot/dtb/sophgo" "$r/boot/overlay-user" "$r/etc" "$r/usr/bin" "$r/var/lib/corbian"
 cp "$ROOT/boot/boot.cmd" "$r/boot/boot.cmd"
@@ -35,6 +35,8 @@ grep -q '<partition label="ROOTFS" size_in_kb="1573888" file="armbian.emmc" />' 
 python3 "$ROOT/scripts/corbian-cimg.py" verify --file "$tmp/zip/armbian.emmc" --label ROOTFS --raw-out "$tmp/emmc.img" >/dev/null
 python3 "$ROOT/scripts/corbian-fip.py" verify --file "$tmp/zip/fip.bin" --blcp "$ROOT/assets/fip/cvirtos-heartbeat.bin" --medium emmc >/dev/null
 xz -dc "$OUT/CorBian-DuoS-riscv64-sd.img.xz" > "$tmp/sd.img"
+dd if="$tmp/sd.img" of="$tmp/root.ext4" bs=512 skip=526336 count=2621440 status=none
+/sbin/debugfs -R 'stat /etc/passwd' "$tmp/root.ext4" 2>/dev/null | grep -q 'User: *0 *Group: *0' || { echo 'FAIL: ext4 ownership not root' >&2; exit 1; }
 /sbin/sfdisk -d "$tmp/sd.img" > "$tmp/sd.sfdisk"
 grep -q 'start= *2048, size= *524288, type=c, bootable' "$tmp/sd.sfdisk"
 grep -q 'start= *526336, size= *2621440, type=83' "$tmp/sd.sfdisk"

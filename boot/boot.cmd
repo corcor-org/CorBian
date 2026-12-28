@@ -5,6 +5,7 @@ setenv overlay_error "false"
 setenv rootdev "/dev/mmcblk0p2"
 setenv rootfstype "ext4"
 setenv fdtfile "sophgo/sg2000-milkv-duo-s.dtb"
+setenv overlay_prefix "sg2000"
 setenv extraargs "cma=192M"
 
 test -n "${distro_bootpart}" || distro_bootpart=1
@@ -21,9 +22,19 @@ load ${devtype} ${devnum}:${distro_bootpart} ${fdt_addr_r} dtb/${fdtfile}
 fdt addr ${fdt_addr_r}
 fdt resize 65536
 for overlay_file in ${overlays}; do
-	if load ${devtype} ${devnum}:${distro_bootpart} ${load_addr} overlay-user/${overlay_file}.dtbo; then
-		echo "Applying CorBian device-tree overlay ${overlay_file}.dtbo"
+	setenv overlay_applied "0"
+	if test -e ${devtype} ${devnum}:${distro_bootpart} dtb/sophgo/overlay/${overlay_prefix}-${overlay_file}.dtbo; then
+		load ${devtype} ${devnum}:${distro_bootpart} ${load_addr} dtb/sophgo/overlay/${overlay_prefix}-${overlay_file}.dtbo
+		echo "Applying kernel device-tree overlay ${overlay_prefix}-${overlay_file}.dtbo"
 		fdt apply ${load_addr} || setenv overlay_error "true"
+		setenv overlay_applied "1"
+	fi
+	if test "${overlay_applied}" = "0"; then
+		if test -e ${devtype} ${devnum}:${distro_bootpart} overlay-user/${overlay_file}.dtbo; then
+			load ${devtype} ${devnum}:${distro_bootpart} ${load_addr} overlay-user/${overlay_file}.dtbo
+			echo "Applying CorBian device-tree overlay ${overlay_file}.dtbo"
+			fdt apply ${load_addr} || setenv overlay_error "true"
+		fi
 	fi
 done
 if test "${overlay_error}" = "true"; then

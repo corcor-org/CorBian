@@ -1,0 +1,34 @@
+// SPDX-License-Identifier: LicenseRef-CPUL-1.0
+// CorBian USB device-mode overlay for Milk-V Duo S (SG2000).
+// Configures the USB controller as peripheral and disables USB VBUS.
+/dts-v1/;
+/plugin/;
+
+/ {
+	fragment@0 {
+		target-path = "/";
+
+		__overlay__ {
+			regulator_usb_no_vbus: regulator-usb-no-vbus {
+				compatible = "regulator-fixed";
+				regulator-name = "usb-vbus-off";
+			};
+		};
+	};
+
+	fragment@1 {
+		target = <&usb>;
+
+		__overlay__ {
+			dr_mode = "peripheral";
+		};
+	};
+
+	fragment@2 {
+		target = <&usbphy>;
+
+		__overlay__ {
+			phy-supply = <&regulator_usb_no_vbus>;
+		};
+	};
+};

@@ -1,0 +1,51 @@
+#!/bin/sh
+# SPDX-License-Identifier: LicenseRef-CPUL-1.0
+# Configure a USB CDC-NCM gadget via configfs for host networking.
+set -eu
+
+G=/sys/kernel/config/usb_gadget/corbian
+[ -d /sys/kernel/config/usb_gadget ] || exit 0
+
+udc=""
+for u in /sys/class/udc/*; do
+    [ -e "$u" ] || continue
+    udc="$(basename "$u")"
+    break
+done
+[ -n "$udc" ] || {
+    echo "corbian-usb-gadget: no UDC available, skipping" >&2
+    exit 0
+}
+
+if [ -d "$G" ] && [ -s "$G/UDC" ]; then
+    echo "corbian-usb-gadget: already bound to $(cat "$G/UDC")" >&2
+    exit 0
+fi
+
+mkdir -p "$G"
+echo 0x1d6b > "$G/idVendor"
+echo 0x0104 > "$G/idProduct"
+echo 0x0200 > "$G/bcdUSB"
+echo 0x0100 > "$G/bcdDevice"
+
+mkdir -p "$G/strings/0x409"
+echo "CorBian" > "$G/strings/0x409/manufacturer"
+echo "CorBian USB Network" > "$G/strings/0x409/product"
+serial="$(cat /etc/machine-id 2>/dev/null || true)"
+[ -n "$serial" ] || serial="$(cat /sys/class/net/eth0/address 2>/dev/null | tr -d ':' || true)"
+[ -n "$serial" ] || serial="corbian"
+echo "$serial" > "$G/strings/0x409/serialnumber"
+
+mkdir -p "$G/configs/c.1/strings/0x409"
+echo "CDC NCM" > "$G/configs/c.1/strings/0x409/configuration"
+echo 250 > "$G/configs/c.1/MaxPower"
+
+mkdir -p "$G/functions/ncm.usb0"
+if [ ! -e "$G/configs/c.1/ncm.usb0" ]; then
+    ln -s "$G/functions/ncm.usb0" "$G/configs/c.1/ncm.usb0"
+fi
+
+if [ -e "$G/UDC" ] && [ -z "$(cat "$G/UDC" 2>/dev/null || true)" ]; then
+    echo "$udc" > "$G/UDC"
+    echo "corbian-usb-gadget: bound NCM to $udc" >&2
+fi

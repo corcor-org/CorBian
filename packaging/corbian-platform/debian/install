@@ -10,4 +10,6 @@ files/etc/ssh/sshd_config.d/10-corbian.conf etc/ssh/sshd_config.d/10-corbian.con
 files/usr/lib/sysusers.d/corbian.conf usr/lib/sysusers.d/corbian.conf 644
 files/usr/lib/tmpfiles.d/corbian.conf usr/lib/tmpfiles.d/corbian.conf 644
 files/usr/lib/corbian/first-boot usr/lib/corbian/first-boot 755
+files/usr/lib/corbian/usb-gadget usr/lib/corbian/usb-gadget 755
 files/usr/lib/systemd/system/corbian-first-boot.service usr/lib/systemd/system/corbian-first-boot.service 644
+files/usr/lib/systemd/system/corbian-usb-gadget.service usr/lib/systemd/system/corbian-usb-gadget.service 644

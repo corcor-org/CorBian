@@ -16,6 +16,8 @@ import argparse
 import binascii
 import hashlib
 import json
+import mmap
+import os
 import struct
 import sys
 from pathlib import Path
@@ -26,6 +28,194 @@ HEADER_SIZE = 64
 CHUNK_DATA = 16 * 1024 * 1024
 LABEL_SIZE = 32
 U32_MAX = 0xFFFFFFFF
+BLOCK_ALIGN = 4096
+
+
+def _iter_direct(path, size):
+    """Yield the file content via O_DIRECT, bypassing the page cache."""
+    fd = os.open(path, os.O_RDONLY | os.O_DIRECT)
+    buf = mmap.mmap(-1, CHUNK_DATA)
+    view = memoryview(buf)
+    try:
+        off = 0
+        while off < size:
+            want = min(CHUNK_DATA, size - off)
+            req = min(CHUNK_DATA, ((want + BLOCK_ALIGN - 1) // BLOCK_ALIGN) * BLOCK_ALIGN)
+            got = 0
+            while got < want:
+                n = os.readv(fd, [view[got:req]])
+                if n <= 0:
+                    raise ValueError("unexpected end of file in %s" % path)
+                got += n
+            yield buf[:want]
+            off += want
+    finally:
+        view.release()
+        buf.close()
+        os.close(fd)
+
+
+def _fsync_path(path):
+    """Flush buffered writes before O_DIRECT reads see final data."""
+    try:
+        fd = os.open(path, os.O_RDONLY)
+    except OSError:
+        return
+    try:
+        os.fsync(fd)
+    except OSError:
+        pass
+    finally:
+        os.close(fd)
+
+
+class _DirectWriter:
+    """Write a file through O_DIRECT in aligned blocks, then truncate."""
+
+    def __init__(self, path, block=4 * 1024 * 1024):
+        self.path = str(path)
+        self.block = block
+        self.size = 0
+        self.pos = 0
+        self.direct = False
+        self.buf = None
+        self.view = None
+        try:
+            self.fd = os.open(self.path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC | os.O_DIRECT, 0o644)
+            self.buf = mmap.mmap(-1, block)
+            self.view = memoryview(self.buf)
+            self.direct = True
+        except OSError:
+            self.fd = open(self.path, "wb")
+
+    def _flush_block(self, length):
+        written = 0
+        while written < length:
+            written += os.write(self.fd, self.view[written:length])
+        self.pos = 0
+
+    def write(self, data):
+        self.size += len(data)
+        if not self.direct:
+            self.fd.write(data)
+            return
+        mv = memoryview(data)
+        off = 0
+        while off < len(mv):
+            take = min(len(mv) - off, self.block - self.pos)
+            self.view[self.pos:self.pos + take] = mv[off:off + take]
+            self.pos += take
+            off += take
+            if self.pos == self.block:
+                self._flush_block(self.block)
+
+    def close(self):
+        if self.direct:
+            if self.pos:
+                plen = ((self.pos + BLOCK_ALIGN - 1) // BLOCK_ALIGN) * BLOCK_ALIGN
+                self.view[self.pos:plen] = b"\x00" * (plen - self.pos)
+                self._flush_block(plen)
+            os.ftruncate(self.fd, self.size)
+            os.fsync(self.fd)
+            self.view.release()
+            self.buf.close()
+            os.close(self.fd)
+        else:
+            self.fd.flush()
+            os.fsync(self.fd.fileno())
+            self.fd.close()
+
+
+def _iter_file(path, chunk=CHUNK_DATA):
+    """Yield file content without trusting cached pages.
+
+    The build host has shown sporadic single-byte page-cache corruption.
+    Read via O_DIRECT where supported; otherwise evict cached pages first.
+    """
+    _fsync_path(path)
+    size = os.path.getsize(path)
+    if size > 0:
+        it = _iter_direct(path, size)
+        try:
+            first = next(it)
+        except StopIteration:
+            return
+        except OSError:
+            pass
+        else:
+            yield first
+            yield from it
+            return
+    fd = os.open(path, os.O_RDONLY)
+    try:
+        os.posix_fadvise(fd, 0, 0, os.POSIX_FADV_DONTNEED)
+    except OSError:
+        pass
+    finally:
+        os.close(fd)
+    with open(path, "rb") as f:
+        while True:
+            data = f.read(chunk)
+            if not data:
+                break
+            yield data
+
+
+class _Reader:
+    """Streaming reader over _iter_file with read()/tell()."""
+
+    def __init__(self, path):
+        self._it = _iter_file(path)
+        self._buf = b""
+        self._pos = 0
+        self._offset = 0
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        return False
+
+    def read(self, n):
+        if self._pos >= len(self._buf):
+            try:
+                self._buf = next(self._it)
+                self._pos = 0
+            except StopIteration:
+                self._buf = b""
+                self._pos = 0
+                return b""
+        avail = len(self._buf) - self._pos
+        if avail >= n:
+            out = self._buf[self._pos:self._pos + n]
+            self._pos += len(out)
+            self._offset += len(out)
+            return out
+        parts = [self._buf[self._pos:]]
+        have = avail
+        while have < n:
+            try:
+                c = next(self._it)
+            except StopIteration:
+                break
+            parts.append(c)
+            have += len(c)
+        joined = b"".join(parts)
+        out = joined[:n]
+        self._buf = joined[len(out):]
+        self._pos = 0
+        self._offset += len(out)
+        return out
+
+    def tell(self):
+        return self._offset
+
+
+def _sha256_file(path):
+    h = hashlib.sha256()
+    for data in _iter_file(path):
+        h.update(data)
+    return h.hexdigest()
 
 
 def pack(src_path, dst_path, offset, label, part_size=None):
@@ -53,39 +243,45 @@ def pack(src_path, dst_path, offset, label, part_size=None):
     header = struct.pack("<4sIIII", MAGIC, VERSION, HEADER_SIZE, chunks, payload_size)
     header += encoded.ljust(LABEL_SIZE, b"\x00")
     header = header.ljust(HEADER_SIZE, b"\x00")
-    image_hash = hashlib.sha256()
-    cimg_hash = hashlib.sha256(header)
-    with src.open("rb") as fin, Path(dst_path).open("wb") as fout:
-        fout.write(header)
-        index = 0
-        while True:
-            data = fin.read(CHUNK_DATA)
-            if not data:
-                break
-            image_hash.update(data)
-            crc32 = binascii.crc32(data) & U32_MAX
-            dest = offset + index * CHUNK_DATA
-            psize = min(part_size, (index + 1) * CHUNK_DATA)
-            ch = struct.pack("<IIIII", 1, len(data), dest, psize, crc32).ljust(HEADER_SIZE, b"\x00")
-            fout.write(ch)
-            fout.write(data)
-            cimg_hash.update(ch)
-            cimg_hash.update(data)
-            index += 1
-        if index != chunks:
-            raise ValueError("input size changed while reading")
-    return {
-        "input": str(src_path),
-        "output": str(dst_path),
-        "image_size": size,
-        "image_sha256": image_hash.hexdigest(),
-        "chunk_count": chunks,
-        "cimg_size": HEADER_SIZE + payload_size,
-        "cimg_sha256": cimg_hash.hexdigest(),
-        "label": label,
-        "offset": offset,
-        "part_size": part_size,
-    }
+    for _attempt in range(3):
+        image_hash = hashlib.sha256()
+        cimg_hash = hashlib.sha256(header)
+        fout = _DirectWriter(dst_path)
+        try:
+            fout.write(header)
+            index = 0
+            for data in _iter_file(src):
+                image_hash.update(data)
+                crc32 = binascii.crc32(data) & U32_MAX
+                dest = offset + index * CHUNK_DATA
+                psize = min(part_size, (index + 1) * CHUNK_DATA)
+                ch = struct.pack("<IIIII", 1, len(data), dest, psize, crc32).ljust(HEADER_SIZE, b"\x00")
+                fout.write(ch)
+                fout.write(data)
+                cimg_hash.update(ch)
+                cimg_hash.update(data)
+                index += 1
+            if index != chunks:
+                raise ValueError("input size changed while reading")
+        finally:
+            fout.close()
+        expected = cimg_hash.hexdigest()
+        # Verify the written file through O_DIRECT: a flaky page cache can
+        # otherwise return flipped bytes from freshly written cached pages.
+        if _sha256_file(dst_path) == expected:
+            return {
+                "input": str(src_path),
+                "output": str(dst_path),
+                "image_size": size,
+                "image_sha256": image_hash.hexdigest(),
+                "chunk_count": chunks,
+                "cimg_size": HEADER_SIZE + payload_size,
+                "cimg_sha256": expected,
+                "label": label,
+                "offset": offset,
+                "part_size": part_size,
+            }
+    raise ValueError("output verification failed after 3 attempts (page-cache corruption?)")
 
 
 def verify(path, raw_out=None, expected_label=None):
@@ -97,7 +293,7 @@ def verify(path, raw_out=None, expected_label=None):
     base_off = 0
     out = None
     fsize = Path(path).stat().st_size
-    with Path(path).open("rb") as f:
+    with _Reader(path) as f:
         header = f.read(HEADER_SIZE)
         if len(header) < HEADER_SIZE:
             raise ValueError("CIMG too small")
@@ -116,7 +312,7 @@ def verify(path, raw_out=None, expected_label=None):
         cimg_hash.update(header)
         remaining = payload
         if raw_out is not None:
-            out = Path(raw_out).open("wb")
+            out = _DirectWriter(raw_out)
         try:
             for i in range(count):
                 if remaining < HEADER_SIZE:
@@ -173,8 +369,6 @@ def verify(path, raw_out=None, expected_label=None):
         finally:
             if out is not None:
                 out.close()
-            if raw_out is not None:
-                pass
     if part_size_declared is None:
         raise ValueError("no chunks")
     for c in chunks_info:
@@ -200,6 +394,7 @@ def verify(path, raw_out=None, expected_label=None):
         result["extracted_size"] = total_image
     return result
 
+
 def main():
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -213,7 +408,16 @@ def main():
     pv.add_argument("--file", required=True)
     pv.add_argument("--label", default=None)
     pv.add_argument("--raw-out", default=None)
+    ph = sub.add_parser("hash")
+    ph.add_argument("--file", required=True)
     args = ap.parse_args()
+    if args.cmd == "hash":
+        try:
+            print(_sha256_file(args.file))
+        except (OSError, ValueError) as exc:
+            sys.stderr.write("corbian-cimg: %s\n" % exc)
+            return 1
+        return 0
     try:
         if args.cmd == "pack":
             info = pack(args.input, args.output, args.offset, args.label, args.part_size)

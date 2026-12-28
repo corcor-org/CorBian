@@ -51,7 +51,7 @@ done
 cp "$ROOT/scripts/rootfs-customize.sh" "$stage/customize.sh"; chmod 0755 "$stage/customize.sh"
 cp "$ROOT/scripts/build-initramfs.sh" "$stage/repo/scripts/build-initramfs.sh"; chmod 0755 "$stage/repo/scripts/build-initramfs.sh"
 cp -a "$ROOT/boot/boot.cmd" "$ROOT/boot/corbian.env.template" "$ROOT/boot/initramfs-init" "$stage/repo/boot/"
-cp -a "$ROOT/boot/overlays/corbian-c906l.dts" "$stage/repo/boot/overlays/"
+cp -a "$ROOT/boot/overlays/corbian-c906l.dts" "$ROOT/boot/overlays/usb-device.dts" "$stage/repo/boot/overlays/"
 find "$stage/repo" -type d -exec chmod 0755 {} +; find "$stage/repo" -type f -exec chmod 0644 {} +; chmod 0755 "$stage/repo/scripts/build-initramfs.sh"
 KEYRING_DEB="$stage/debs/$(basename "$KEYRING_DEB")"
 REPO_DEB="$stage/debs/$(basename "$REPO_DEB")"
