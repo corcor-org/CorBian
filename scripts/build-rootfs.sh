@@ -74,11 +74,11 @@ if [ -n "${CORBIAN_SSH_CORBIAN_EXTRA_KEY_FILE:-}" ] && [ -s "$CORBIAN_SSH_CORBIA
   export CORBIAN_SSH_CORBIAN_EXTRA_KEY_FILE="$stage/secrets/corbian_extra_key.pub"
 fi
 if [ -n "${CORBIAN_ROOT_PASSWORD_FILE:-}" ] && [ -s "$CORBIAN_ROOT_PASSWORD_FILE" ]; then
-  cp "$CORBIAN_ROOT_PASSWORD_FILE" "$stage/secrets/root-password"; chmod 0600 "$stage/secrets/root-password"
+  cp "$CORBIAN_ROOT_PASSWORD_FILE" "$stage/secrets/root-password"; chmod 0644 "$stage/secrets/root-password"
   export CORBIAN_ROOT_PASSWORD_FILE="$stage/secrets/root-password"
 fi
 
-pkg_list="systemd-sysv,udev,dosfstools,openssh-server,wpasupplicant,systemd-resolved,busybox-static,kmod,zstd,xz-utils,e2fsprogs,util-linux,iproute2,ca-certificates,curl,gpgv,tar,gzip,fake-hwclock,procps,passwd,iputils-ping,file"
+pkg_list="systemd-sysv,udev,dosfstools,openssh-server,sudo,wpasupplicant,systemd-resolved,busybox-static,kmod,zstd,xz-utils,e2fsprogs,util-linux,iproute2,ca-certificates,curl,gpgv,tar,gzip,fake-hwclock,procps,passwd,iputils-ping,file"
 mmdebstrap \
   --mode=unshare --arch=riscv64 --variant=minbase \
   --keyring=/usr/share/keyrings/debian-archive-keyring.gpg \

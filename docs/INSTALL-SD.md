@@ -106,6 +106,9 @@ host keys and the first-boot marker. It takes roughly one minute.
 - The initial root password is **expired**. On the first console or SSH login
   the system forces a new password before starting a shell
   (`chage -d 0 root`; `passwd` prompts for the current and new password).
+- `apt`, `dpkg` and `sudo` are preinstalled. The `corbian` user is in the
+  `sudo` group with passwordless sudo (`/etc/sudoers.d/90-corbian`) for
+  key-only SSH administration.
 - SSH password authentication is enabled for the installation phase:
   `PermitRootLogin yes`, `PasswordAuthentication yes`,
   `KbdInteractiveAuthentication no` (password method only). Use the direct

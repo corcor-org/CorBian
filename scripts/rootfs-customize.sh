@@ -99,6 +99,25 @@ for p in /home/corbian /home/corbian/.ssh /home/corbian/.ssh/authorized_keys; do
     echo "rootfs-customize: wrong ownership on $p ($got)" >&2; exit 1; }
 done
 
+# sudo for the key-only corbian admin user. The initial root password stays
+# available on the console/SSH recovery path.
+chroot "$root" getent group sudo >/dev/null || {
+  echo "rootfs-customize: sudo group missing" >&2; exit 1; }
+chroot "$root" usermod -aG sudo corbian
+chroot "$root" id -nG corbian | tr ' ' '\n' | grep -qx sudo || {
+  echo "rootfs-customize: corbian not in sudo group" >&2; exit 1; }
+mkdir -p "$root/etc/sudoers.d"
+cat > "$root/etc/sudoers.d/90-corbian" <<'SUDOERS'
+# CorBian: the corbian user is provisioned with SSH keys; allow passwordless sudo.
+Defaults:corbian !requiretty
+corbian ALL=(ALL:ALL) NOPASSWD: ALL
+SUDOERS
+chown 0:0 "$root/etc/sudoers.d" "$root/etc/sudoers.d/90-corbian"
+chmod 0755 "$root/etc/sudoers.d"
+chmod 0440 "$root/etc/sudoers.d/90-corbian"
+chroot "$root" visudo -c >/dev/null || {
+  echo "rootfs-customize: sudoers configuration invalid" >&2; exit 1; }
+
 # Debian snapshot APT source (pinned to the verified snapshot).
 if [ -e "$root/etc/apt/sources.list" ]; then rm -f "$root/etc/apt/sources.list"; fi
 mkdir -p "$root/etc/apt/sources.list.d"
@@ -180,7 +199,7 @@ if [ -e "$root/etc/ssh/ssh_host_ed25519_key" ]; then
 fi
 # Network/SSH package and unit check (fail closed on missing packages or
 # dangling enablement symlinks).
-for pkg in wpasupplicant openssh-server systemd systemd-sysv systemd-resolved iproute2 ca-certificates udev dosfstools util-linux; do
+for pkg in wpasupplicant openssh-server systemd systemd-sysv systemd-resolved iproute2 ca-certificates udev dosfstools util-linux sudo; do
   st="$(chroot "$root" dpkg-query -W -f='${Status}' "$pkg" 2>/dev/null || true)"
   case "$st" in
     *"install ok installed"*) ;;
@@ -203,11 +222,12 @@ for f in usr/sbin/wpa_supplicant usr/sbin/sshd usr/lib/systemd/systemd-networkd 
          usr/lib/systemd/system/systemd-udevd-control.socket \
          usr/lib/systemd/system/systemd-udevd-kernel.socket \
          usr/sbin/blkid usr/sbin/fsck.vfat \
+         usr/bin/sudo usr/sbin/visudo \
          boot/dtb/sophgo/overlay/sg2000-usb-device.dtbo \
          boot/overlay-user/usb-device.dtbo; do
   [ -e "$root/$f" ] || { echo "rootfs-customize: missing network/ssh/usb/udev file: $f" >&2; exit 1; }
 done
-for bin in /lib/systemd/systemd-udevd /usr/bin/udevadm /usr/sbin/blkid /sbin/fsck.vfat; do
+for bin in /lib/systemd/systemd-udevd /usr/bin/udevadm /usr/sbin/blkid /sbin/fsck.vfat /usr/bin/sudo /usr/sbin/visudo; do
   chroot "$root" test -x "$bin" || {
     echo "rootfs-customize: required executable missing: $bin" >&2; exit 1; }
 done
