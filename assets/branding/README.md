@@ -4,6 +4,21 @@
 - `corbian-logo.png` - official CorBian logo with icon and wordmark
   (2000 x 667 px, RGBA, transparent background), provided by the project
   owner. This file is the unmodified original.
+- `corbian-icon.png` - icon-only mark (512 x 512 px, RGBA, transparent
+  background).
+- `favicon.ico` - multi-size favicon (16, 32, 48, 64 px).
+- `favicon-16x16.png`, `favicon-32x32.png` - PNG favicons.
+- `apple-touch-icon.png` - 180 x 180 px touch icon.
+- `android-chrome-192x192.png`, `android-chrome-512x512.png` - manifest icons.
+- `site.webmanifest` - web app manifest.
+
+## Third-party marks
+Tux, the Linux mascot, was originally created by Larry Ewing with GIMP.
+CorBian uses a custom-designed red variant.
+The "Linux" word mark is subject to separate trademark terms of the Linux
+Foundation.
+The CorBian logo contains its own artwork and does not include third-party
+logos. CorBian is based on Debian 13; Debian is a separate project.
 
 ## Permitted use
 You may use the unmodified CorBian logo to refer to the CorBian project in
