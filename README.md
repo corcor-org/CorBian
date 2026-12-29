@@ -52,7 +52,7 @@ published, locally built and validated versions.
 Personal, non-commercial use is free under CPUL-1.0 for covered components;
 GPL components retain their licenses. Source-available, not OSI open source.
 
-**Languages:** [English](README.md) | [Deutsch](README.de.md) | [简体中文](README.zh.md) | [Français](README.fr.md) | [Español](README.es.md) | [Русский](README.ru.md)
+**Languages:** [English](README.md) | [Deutsch](README.de.md) | [Chinese](README.zh.md) | [French](README.fr.md) | [Spanish](README.es.md) | [Russian](README.ru.md)
 
 ## Documentation
 
