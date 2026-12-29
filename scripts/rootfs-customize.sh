@@ -173,6 +173,7 @@ for f in usr/sbin/wpa_supplicant usr/sbin/sshd usr/lib/systemd/systemd-networkd 
          etc/systemd/network/20-corbian-wlan0.network \
          etc/systemd/network/70-corbian-usb0.network \
          etc/ssh/sshd_config.d/10-corbian.conf \
+         etc/profile.d/99-corbian-motd.sh \
          usr/lib/corbian/first-boot \
          usr/lib/corbian/usb-gadget \
          usr/lib/systemd/system/corbian-usb-gadget.service \
