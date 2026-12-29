@@ -1,3 +1,11 @@
+corbian-platform (0.1.3) trixie; urgency=medium
+
+  * Do not create a default non-root user account; images now ship only the
+    root account with sudo, apt, SSH, LAN and Wi-Fi ready.
+  * Remove boot-partition authorized_keys provisioning for the removed user.
+
+ -- CorBian Maintainers <apt@corcor.org>  Tue, 29 Dec 2026 12:40:00 +0000
+
 corbian-platform (0.1.2) trixie; urgency=medium
 
   * Pin the CDC-NCM host and device MAC addresses so the USB host keeps

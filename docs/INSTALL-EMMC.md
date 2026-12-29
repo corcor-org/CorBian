@@ -150,17 +150,13 @@ The initial SSH password login exists only so that the first installation
 login works. After changing the root password, switch SSH to key-only
 authentication and disable root password access over SSH:
 
-1. Add your public key, for example for root:
+1. Add your public key for root:
 
    ```
    mkdir -p /root/.ssh && chmod 700 /root/.ssh
    echo 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAA... user@example' >> /root/.ssh/authorized_keys
    chmod 600 /root/.ssh/authorized_keys
    ```
-
-   For the `corbian` user you can put the key line(s) into
-   `/boot/corbian-authorized_keys` on the FAT boot partition before first
-   boot, or edit `/home/corbian/.ssh/authorized_keys` as root.
 
 2. Create a local SSH drop-in that overrides the package drop-in
    `/etc/ssh/sshd_config.d/10-corbian.conf`:
@@ -236,7 +232,7 @@ Rules:
 - Never guess or write raw boot0/boot1 devices; only use the official CviBurn USB BootROM procedure below.
 - Do not unplug USB-C or remove power while flashing.
 - First login on the image is root with initial password corcor. It is expired and forces a new password on the first console or SSH login. Tell me to change it immediately. Do not write passwords or Wi-Fi credentials into repositories, logs or public files.
-- After login, switch SSH to key-only authentication and disable root password login over SSH: add the user's OpenSSH public key to /root/.ssh/authorized_keys (or to /boot/corbian-authorized_keys for the corbian user), create /etc/ssh/sshd_config.d/20-local.conf with:
+- After login, switch SSH to key-only authentication and disable root password login over SSH: add the user's OpenSSH public key to /root/.ssh/authorized_keys , create /etc/ssh/sshd_config.d/20-local.conf with:
   PermitRootLogin prohibit-password
   PasswordAuthentication no
   KbdInteractiveAuthentication no

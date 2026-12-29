@@ -68,21 +68,11 @@ macOS:
 xz -dc CorBian-DuoS-riscv64-sd.img.xz | sudo dd of=/dev/rdiskN bs=4m
 ```
 
-## 3. Optional: provision an SSH public key before first boot
+## 3. No preinstalled extra users or keys
 
-The FAT16 boot partition has the label `CORBIANBOOT` and is visible to the
-host (on Linux it is usually auto-mounted; on Windows it may appear as a
-removable drive). To provision the `corbian` user before first boot, copy a
-file named `corbian-authorized_keys` into the root directory of that
-partition. The file contains one OpenSSH public key per line, for example:
-
-```
-ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAA... user@example
-```
-
-On first boot the CorBian first-boot service appends these keys to
-`/home/corbian/.ssh/authorized_keys`. This does not change the initial root
-password or the first-login rule below.
+The images ship only the `root` account. There is no preinstalled non-root user and
+no authorized_keys file; add your own SSH public key after the first login (see
+section 5).
 
 ## 4. Boot
 
@@ -146,17 +136,13 @@ The initial SSH password login exists only so that the first installation
 login works. After changing the root password, switch SSH to key-only
 authentication and disable root password access over SSH:
 
-1. Add your public key, for example for root:
+1. Add your public key for root:
 
    ```
    mkdir -p /root/.ssh && chmod 700 /root/.ssh
    echo 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAA... user@example' >> /root/.ssh/authorized_keys
    chmod 600 /root/.ssh/authorized_keys
    ```
-
-   For the `corbian` user you can put the key line(s) into
-   `/boot/corbian-authorized_keys` on the FAT boot partition before first
-   boot, or edit `/home/corbian/.ssh/authorized_keys` as root.
 
 2. Create a local SSH drop-in that overrides the package drop-in
    `/etc/ssh/sshd_config.d/10-corbian.conf` (local drop-ins are loaded after
@@ -229,7 +215,7 @@ Rules:
 - Write the raw decompressed image to the whole card (not to a partition and not by copying the file onto a formatted card).
 - Do not flash or modify the eMMC, boot0/boot1 or the board bootloader.
 - First login on the image is root with initial password corcor. It is expired and forces a new password on the first console or SSH login. Tell me to change it immediately. Do not write passwords or Wi-Fi credentials into repositories, logs or public files.
-- After login, switch SSH to key-only authentication and disable root password login over SSH: add the user's OpenSSH public key to /root/.ssh/authorized_keys (or to /boot/corbian-authorized_keys for the corbian user), create /etc/ssh/sshd_config.d/20-local.conf with:
+- After login, switch SSH to key-only authentication and disable root password login over SSH: add the user's OpenSSH public key to /root/.ssh/authorized_keys , create /etc/ssh/sshd_config.d/20-local.conf with:
   PermitRootLogin prohibit-password
   PasswordAuthentication no
   KbdInteractiveAuthentication no
@@ -238,7 +224,6 @@ then run `sshd -t && systemctl reload ssh` and verify key login in a second sess
 Steps:
 1. Verify checksum: Linux/macOS `sha256sum -c SHA256SUMS --ignore-missing`; Windows `certutil -hashfile CorBian-DuoS-riscv64-sd.img.xz SHA256`.
 2. Write the image: Linux `xz -dc CorBian-DuoS-riscv64-sd.img.xz | sudo dd of=<WHOLE_CARD_DEVICE> bs=4M conv=fsync status=progress && sync`; Windows use balenaEtcher or Raspberry Pi Imager custom image (extract the .img first if the tool does not accept .xz).
-3. Optional before boot: copy my OpenSSH public key line(s) into /corbian-authorized_keys on the FAT partition labeled CORBIANBOOT (provisions the corbian user on first boot).
 4. Insert the microSD card, connect power via USB-C. The BootROM tries SD first; keep the card inserted. First boot takes about one minute.
 5. Connect via USB-C NCM gadget `ssh root@192.168.42.1` (DHCP pool 192.168.42.136-139; fixed USB MACs), or serial console ttyS0 115200 8N1 (J3 pin 6 GND, pin 8 UART0_TX, pin 10 UART0_RX, 3.3 V TTL; never use J4), or wired eth0 DHCP.
 6. Log in as root / corcor and set a new root password when prompted. Apply the SSH hardening above. Verify with `uname -r` (expect 7.3.10-corevo-xtheadvector-exp), `findmnt -no SOURCE,FSTYPE,UUID / /boot` (root UUID c0b1a001-0000-4000-8000-000000000001, /boot UUID 4342-3031) and `systemctl --failed`.

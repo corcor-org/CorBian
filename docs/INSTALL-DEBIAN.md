@@ -235,7 +235,7 @@ Rules:
 - Back up /boot before installing packages. Do not flash FIP/bootloader or overwrite uInitrd/boot.scr.
 - Both kernel channels are in the APT experimental component (Pin-Priority -10) and must be installed by exact version. Ask me which channel I want: stable 7.3.10-corevo (1.0.0) or experimental XTheadVector 7.3.10-corevo-xtheadvector-exp (1.0.0~exp2).
 - Keep a serial console connection recommended for the first reboot.
-- After login, switch SSH to key-only authentication and disable root password login over SSH: add the user's OpenSSH public key to /root/.ssh/authorized_keys (or to /boot/corbian-authorized_keys for the corbian user), create /etc/ssh/sshd_config.d/20-local.conf with:
+- After login, switch SSH to key-only authentication and disable root password login over SSH: add the user's OpenSSH public key to /root/.ssh/authorized_keys , create /etc/ssh/sshd_config.d/20-local.conf with:
   PermitRootLogin prohibit-password
   PasswordAuthentication no
   KbdInteractiveAuthentication no

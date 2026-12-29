@@ -69,10 +69,6 @@ if [ -n "${CORBIAN_SSH_AUTHORIZED_KEY_FILE:-}" ] && [ -s "$CORBIAN_SSH_AUTHORIZE
   cp "$CORBIAN_SSH_AUTHORIZED_KEY_FILE" "$stage/secrets/authorized_key.pub"; chmod 0644 "$stage/secrets/authorized_key.pub"
   export CORBIAN_SSH_AUTHORIZED_KEY_FILE="$stage/secrets/authorized_key.pub"
 fi
-if [ -n "${CORBIAN_SSH_CORBIAN_EXTRA_KEY_FILE:-}" ] && [ -s "$CORBIAN_SSH_CORBIAN_EXTRA_KEY_FILE" ]; then
-  cp "$CORBIAN_SSH_CORBIAN_EXTRA_KEY_FILE" "$stage/secrets/corbian_extra_key.pub"; chmod 0644 "$stage/secrets/corbian_extra_key.pub"
-  export CORBIAN_SSH_CORBIAN_EXTRA_KEY_FILE="$stage/secrets/corbian_extra_key.pub"
-fi
 if [ -n "${CORBIAN_ROOT_PASSWORD_FILE:-}" ] && [ -s "$CORBIAN_ROOT_PASSWORD_FILE" ]; then
   cp "$CORBIAN_ROOT_PASSWORD_FILE" "$stage/secrets/root-password"; chmod 0644 "$stage/secrets/root-password"
   export CORBIAN_ROOT_PASSWORD_FILE="$stage/secrets/root-password"

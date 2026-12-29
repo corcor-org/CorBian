@@ -79,10 +79,8 @@ is reachable after roughly one minute on the first boot.
 
 ### Switch to SSH key-only after installation
 
-Add your public key to `/root/.ssh/authorized_keys` and/or to the FAT boot
-partition file `/boot/corbian-authorized_keys` (the `corbian` user picks this
-up on first boot), then create a local SSH override that sorts after the
-CorBian package drop-in:
+Add your public key to `/root/.ssh/authorized_keys`, then create a local
+SSH override that sorts after the CorBian package drop-in:
 
 ```
 /etc/ssh/sshd_config.d/20-local.conf:

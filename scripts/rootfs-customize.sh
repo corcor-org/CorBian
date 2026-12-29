@@ -69,36 +69,12 @@ if [ -n "${CORBIAN_ROOT_PASSWORD_FILE:-}" ] && [ -s "$CORBIAN_ROOT_PASSWORD_FILE
   [ "$root_changed" = "0" ] || {
     echo "rootfs-customize: root password expiry not set to 0" >&2; exit 1; }
 fi
-corbian_uid="$(chroot "$root" id -u corbian 2>/dev/null || true)"
-corbian_gid="$(chroot "$root" id -g corbian 2>/dev/null || true)"
-[ -n "$corbian_uid" ] && [ -n "$corbian_gid" ] || {
-  echo "rootfs-customize: corbian user missing" >&2; exit 1; }
-chmod 700 "$root/home/corbian"
-chown "$corbian_uid:$corbian_gid" "$root/home/corbian"
 if [ -n "${CORBIAN_SSH_AUTHORIZED_KEY_FILE:-}" ] && [ -s "$CORBIAN_SSH_AUTHORIZED_KEY_FILE" ]; then
   mkdir -p "$root/root/.ssh"; chmod 700 "$root/root/.ssh"
   cat "$CORBIAN_SSH_AUTHORIZED_KEY_FILE" > "$root/root/.ssh/authorized_keys"
   chmod 600 "$root/root/.ssh/authorized_keys"
   chown 0:0 "$root/root/.ssh" "$root/root/.ssh/authorized_keys"
-  mkdir -p "$root/home/corbian/.ssh"; chmod 700 "$root/home/corbian/.ssh"
-  cat "$CORBIAN_SSH_AUTHORIZED_KEY_FILE" > "$root/home/corbian/.ssh/authorized_keys"
-  chmod 600 "$root/home/corbian/.ssh/authorized_keys"
-  chown "$corbian_uid:$corbian_gid" "$root/home/corbian/.ssh" "$root/home/corbian/.ssh/authorized_keys"
 fi
-if [ -n "${CORBIAN_SSH_CORBIAN_EXTRA_KEY_FILE:-}" ] && [ -s "$CORBIAN_SSH_CORBIAN_EXTRA_KEY_FILE" ]; then
-  mkdir -p "$root/home/corbian/.ssh"; chmod 700 "$root/home/corbian/.ssh"
-  cat "$CORBIAN_SSH_CORBIAN_EXTRA_KEY_FILE" >> "$root/home/corbian/.ssh/authorized_keys"
-  sort -u -o "$root/home/corbian/.ssh/authorized_keys" "$root/home/corbian/.ssh/authorized_keys"
-  chmod 600 "$root/home/corbian/.ssh/authorized_keys"
-  chown "$corbian_uid:$corbian_gid" "$root/home/corbian/.ssh" "$root/home/corbian/.ssh/authorized_keys"
-fi
-for p in /home/corbian /home/corbian/.ssh /home/corbian/.ssh/authorized_keys; do
-  [ -e "$root$p" ] || continue
-  got="$(chroot "$root" stat -c '%u:%g' "$p")"
-  [ "$got" = "$corbian_uid:$corbian_gid" ] || {
-    echo "rootfs-customize: wrong ownership on $p ($got)" >&2; exit 1; }
-done
-
 
 # Debian snapshot APT source (pinned to the verified snapshot).
 if [ -e "$root/etc/apt/sources.list" ]; then rm -f "$root/etc/apt/sources.list"; fi
