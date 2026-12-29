@@ -3,6 +3,89 @@
 CorBian is built on Debian 13 (trixie). Installation is performed on a
 Milk-V Duo S running Debian Trixie (riscv64).
 
+## Installation paths
+
+- [Install on SD card](INSTALL-SD.md)
+- [Install on eMMC (USB BootROM / CviBurn)](INSTALL-EMMC.md)
+- [Install on an existing Debian 13 system](INSTALL-DEBIAN.md)
+
+The image guides cover the first login (user `root`, initial password
+`corcor`, forced password change), the connection paths and the recommended
+SSH hardening (key-only SSH, root password login disabled over SSH). The
+shared first-boot and APT details follow below.
+
+## Install images: first boot and connection
+
+CorBian install images are produced for two media:
+
+- **SD card** (`CorBian-DuoS-riscv64-sd.img.xz`): decompress and write the raw
+  image to a microSD card (for example with `xz -dc IMAGE | dd of=/dev/sdX
+  bs=4M conv=fsync` on Linux or Raspberry Pi Imager / balenaEtcher on
+  Windows). The Milk-V Duo S BootROM tries the SD card first; if no SD card
+  is inserted or SD initialisation fails, it falls back to eMMC.
+- **eMMC** (`CorBian-DuoS-riscv64-emmc-usb.zip`): USB BootROM package for the
+  vendor CviBurn/CviUsbDownload tool. Remove the microSD card, hold the
+  Duo S recovery button while connecting USB-C to the PC, release it, and
+  flash with `usb_dl.exe -s linux -c cv181x -i <rom-dir>` after verifying the
+  packaged `SHA256SUMS`. Do not power off or unplug USB during flashing.
+  Without a microSD card the board then boots from eMMC.
+
+On first boot the image creates a unique machine-id, hostname
+(`corbian-<id>`), SSH host keys and the first-boot state marker. The system
+is reachable after roughly one minute on the first boot.
+
+### Initial login
+
+- **User:** `root`
+- **Initial password:** `corcor` (configured at build time from a private
+  secret file, never stored in the repository; images built without that
+  secret keep root password login locked).
+- The initial root password is **expired**. On the first console or SSH login
+  the system forces a new password before a shell is started.
+- SSH password authentication is enabled **during installation only**
+  (`PermitRootLogin yes`, `PasswordAuthentication yes`,
+  `KbdInteractiveAuthentication no`). Use the board on a trusted local
+  network or the direct USB-C connection until the password is changed.
+- After the password change, key-only SSH is recommended (see below). The
+  serial console always remains available as recovery access.
+
+### Connection paths
+
+1. **Serial console (UART0, 3.3 V TTL, 115200 8N1):** connect a USB-UART
+   adapter to the debug header J3: adapter RX to board pin 8 (UART0_TX),
+   adapter TX to board pin 10 (UART0_RX), GND to pin 6. Do not use J4
+   (1.8 V). Log in at the `ttyS0` prompt.
+2. **USB-C network (CDC-NCM gadget):** connect USB-C data to the host. The
+   board runs `corbian-usb-gadget.service` and exposes `usb0` as
+   `192.168.42.1/24` with DHCP pool `192.168.42.136`-`139`. The host
+   receives an address automatically; on Windows the adapter appears as
+   "UsbNcm Host Device". Then run `ssh root@192.168.42.1`. The gadget uses
+   fixed locally administered MACs (host `02:c0:42:00:00:01`, device
+   `02:c0:42:00:00:02`) so the host network profile and DHCP lease stay
+   stable across reboots.
+3. **Wired Ethernet:** `eth0` uses DHCP when a cable is connected.
+4. **WLAN (AIC8800):** public images ship no Wi-Fi credentials. Configure
+   `/etc/wpa_supplicant/wpa_supplicant-wlan0.conf` (SSID/PSK; a 64-hex PSK
+   must be unquoted, a passphrase is quoted), then
+   `systemctl restart wpa_supplicant@wlan0`. Do not commit credentials or
+   test images containing them.
+
+### Switch to SSH key-only after installation
+
+Add your public key to `/root/.ssh/authorized_keys` and/or to the FAT boot
+partition file `/boot/corbian-authorized_keys` (the `corbian` user picks this
+up on first boot), then create a local SSH override that sorts after the
+CorBian package drop-in:
+
+```
+/etc/ssh/sshd_config.d/20-local.conf:
+PermitRootLogin prohibit-password
+PasswordAuthentication no
+```
+
+Reload with `systemctl reload ssh`. Keep the root password for console
+recovery.
+
 ## Add the CorBian APT repository
 1. Install the CorBian archive keyring package (`corbian-keyring`) or place
    the public key at `/usr/share/keyrings/corbian-archive-keyring.gpg`.

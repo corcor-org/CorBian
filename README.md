@@ -27,7 +27,8 @@ integration for the Milk-V Duo S and its Sophgo SG2000 SoC.
 
 ## Get started
 
-- [Installation](docs/INSTALLATION.md)
+- [Installation overview](docs/INSTALLATION.md)
+- Install guides: [SD card](docs/INSTALL-SD.md) | [eMMC](docs/INSTALL-EMMC.md) | [From Debian 13](docs/INSTALL-DEBIAN.md)
 - [Hardware support](docs/HARDWARE-MATRIX.md)
 - [Release notes](docs/RELEASE-NOTES-0.2.0.md)
 - [Release status and manifest](docs/RELEASE-MANIFEST.md)

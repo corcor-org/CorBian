@@ -29,7 +29,8 @@ Hardware-Integration für das Milk-V Duo S und seinen Sophgo SG2000.
 
 ## Erste Schritte
 
-- [Installation](docs/INSTALLATION.md)
+- [Installationsuebersicht](docs/INSTALLATION.md)
+- Installationsanleitungen: [SD-Karte](docs/INSTALL-SD.md) | [eMMC](docs/INSTALL-EMMC.md) | [Von Debian 13](docs/INSTALL-DEBIAN.md)
 - [Hardware-Unterstützung](docs/HARDWARE-MATRIX.md)
 - [Release-Hinweise](docs/RELEASE-NOTES-0.2.0.md)
 - [Release-Status und Manifest](docs/RELEASE-MANIFEST.md)

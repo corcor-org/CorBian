@@ -26,6 +26,7 @@ CorBian 将 Debian 13（Trixie）生态系统与面向 Milk-V Duo S（Sophgo SG2
 ## 快速开始
 
 - [安装](docs/INSTALLATION.md)
+- ?????[SD ?](docs/INSTALL-SD.md) | [eMMC](docs/INSTALL-EMMC.md) | [? Debian 13](docs/INSTALL-DEBIAN.md)
 - [硬件支持](docs/HARDWARE-MATRIX.md)
 - [发布说明](docs/RELEASE-NOTES-0.2.0.md)
 - [发布状态与清单](docs/RELEASE-MANIFEST.md)
