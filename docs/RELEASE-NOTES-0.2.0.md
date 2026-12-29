@@ -27,7 +27,7 @@ board-validated kernel channels.
   `0x54434C48`, `corbian-mailbox-ping 10` -> `ok=10 bad=0 err=0`, CMDQU IRQ
   increased from 0 to 10.
 - The next CorBian image release includes the package and the fixed eMMC FIP
-  automatically; the SD-image FIP variant remains tracked in issue #1.
+  automatically; the SD-image FIP variant remains tracked in issue #2.
 - Update instructions: [INSTALLATION.md](INSTALLATION.md).
 
 ## Final SD-card and eMMC images (2026-12-29)

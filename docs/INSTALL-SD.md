@@ -239,7 +239,7 @@ Ask me before every destructive command and guide me through the physical steps.
 ## C906L RTOS heartbeat fix (APT update)
 
 If the C906L mailbox returns EIO or the CMDQU IRQ stays at 0 on an eMMC
-data setup; the SD-image FIP variant remains tracked in issue #1, update the bootloader package with `sudo apt update && sudo
+data setup; the SD-image FIP variant remains tracked in issue #2, update the bootloader package with `sudo apt update && sudo
 apt upgrade && sudo reboot`. `corbian-platform` 0.1.10 depends on
 `corbian-firmware-fip` 0.1.0, which installs the working FIP into
 `/boot/fip.bin` and both eMMC boot0 copies. See
