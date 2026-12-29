@@ -43,9 +43,7 @@ is reachable after roughly one minute on the first boot.
   secret keep root password login locked).
 - The initial root password is **expired**. On the first console or SSH login
   the system forces a new password before a shell is started.
-- `apt`, `dpkg` and `sudo` are preinstalled. The `corbian` user is in the
-  `sudo` group with passwordless sudo (`/etc/sudoers.d/90-corbian`) and is
-  intended for key-only SSH administration.
+- `apt`, `dpkg` and `sudo` are preinstalled.
 - SSH password authentication is enabled **during installation only**
   (`PermitRootLogin yes`, `PasswordAuthentication yes`,
   `KbdInteractiveAuthentication no`). Use the board on a trusted local

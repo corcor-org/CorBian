@@ -99,24 +99,6 @@ for p in /home/corbian /home/corbian/.ssh /home/corbian/.ssh/authorized_keys; do
     echo "rootfs-customize: wrong ownership on $p ($got)" >&2; exit 1; }
 done
 
-# sudo for the key-only corbian admin user. The initial root password stays
-# available on the console/SSH recovery path.
-chroot "$root" getent group sudo >/dev/null || {
-  echo "rootfs-customize: sudo group missing" >&2; exit 1; }
-chroot "$root" usermod -aG sudo corbian
-chroot "$root" id -nG corbian | tr ' ' '\n' | grep -qx sudo || {
-  echo "rootfs-customize: corbian not in sudo group" >&2; exit 1; }
-mkdir -p "$root/etc/sudoers.d"
-cat > "$root/etc/sudoers.d/90-corbian" <<'SUDOERS'
-# CorBian: the corbian user is provisioned with SSH keys; allow passwordless sudo.
-Defaults:corbian !requiretty
-corbian ALL=(ALL:ALL) NOPASSWD: ALL
-SUDOERS
-chown 0:0 "$root/etc/sudoers.d" "$root/etc/sudoers.d/90-corbian"
-chmod 0755 "$root/etc/sudoers.d"
-chmod 0440 "$root/etc/sudoers.d/90-corbian"
-chroot "$root" visudo -c >/dev/null || {
-  echo "rootfs-customize: sudoers configuration invalid" >&2; exit 1; }
 
 # Debian snapshot APT source (pinned to the verified snapshot).
 if [ -e "$root/etc/apt/sources.list" ]; then rm -f "$root/etc/apt/sources.list"; fi
