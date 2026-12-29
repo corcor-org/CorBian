@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/branding/corbian-logo.png" alt="CorBian 标志" width="560">
+  <img src="assets/branding/corbian-logo.png?v=20261229" alt="CorBian 标志" width="560">
 </p>
 
 # CorBian
