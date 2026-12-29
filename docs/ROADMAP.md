@@ -1,5 +1,7 @@
 # CorBian - Roadmap
 
+> Current published, locally built and validated state: see [RELEASE-MANIFEST.md](RELEASE-MANIFEST.md).
+
 ## Foundation
 - Debian 13 Trixie userland tailored to the Milk-V Duo S (standard Debian
   archives; optional fixed snapshot pin via `corbian-snapshot-pin`, validated
@@ -20,14 +22,15 @@
 - Experimental XTheadVector kernel channel (opt-in, clearly marked).
 
 ## Installation and updates
-- Reproducible package builds and release artifacts. Status: only the base
-  packages (keyring, repository configuration, hardware detection) are
-  currently verified with two identical builds; kernel and DTB packages are
-  not yet verified reproducible. Host- and board-validation artifacts, build
-  manifest and `SHA256SUMS` for the stable kernel are recorded in `evidence/`;
-  release evidence is being finalized.
+- Reproducible package builds and release artifacts. Status: base packages
+  (keyring, repository configuration, hardware detection) and root filesystem
+  builds from the pinned Debian snapshot are verified with identical builds;
+  kernel/DTB rebuilds from fixed artifacts were verified identical for the
+  2026-12-28 validation build, full package reproducibility is being extended.
+  Host- and board-validation artifacts, build manifest and `SHA256SUMS` for
+  the stable kernel are recorded in `evidence/`.
 - Controlled update flow with pre-update backup, health checks and rollback.
-  Status: `corbian-update` 0.2.0 performs pre-update backup, configurable
+  Status: `corbian-update` 0.2.1 (local build) performs pre-update backup, configurable
   post-upgrade health checks and automatic file/dpkg rollback; board-test
   evidence is recorded. Portable kernel/DTB identity checks before mutation,
   full boot-set verification and post-reboot `corbian-boot-confirm` are
@@ -48,8 +51,8 @@
 
 ## Operations
 - CI checks for licensing, language and packaging.
-- Release evidence and source archives for GPL-covered components (in
-  preparation; no source tarball is published yet).
+- Release evidence, written source offer and consolidated GPL/FIP source
+  archive (see `docs/GPL-SOURCES.md`; consolidated archive in preparation).
 
 Roadmap items are plans, not commitments; current validated, experimental and
 planned status is listed in `docs/HARDWARE-MATRIX.md`.

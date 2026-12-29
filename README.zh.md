@@ -1,0 +1,62 @@
+<p align="center">
+  <img src="assets/branding/corbian-logo.png" alt="CorBian 标志" width="560">
+</p>
+
+# CorBian
+
+**释放你的 Milk-V Duo S 的潜能。**
+
+Debian 13 · RISC-V 64 位 · 双核运行 · 硬件加速
+
+CorBian 将 Debian 13（Trixie）生态系统与面向 Milk-V Duo S（Sophgo SG2000）
+的专用硬件集成结合在一起。
+
+- **Debian 13 Trixie 用户空间** —— 基于固定版本的官方 Debian 快照构建；
+  CorBian 仅补充 Duo S 专用内核、设备树、initramfs、启动与恢复组件
+  （不预装应用或厂商服务）。
+- **Linux 7.3.10 双核运行** —— C906 Linux 与 C906L RTOS 同时运行；
+  CMDQU 邮箱经 1000/1000 次往返（0 错误）及负载下 5000/5000 次应答验证。
+- **硬件加速** —— TPU 内核集成（`cv181x_tpu`、DMA-BUF/CMA）以及实验性的
+  XTheadVector 可选内核通道（VLEN 128；24/24 项开发板检查、32/32 项基准测试）。
+- **签名软件包、诊断与恢复** —— GPG 签名 APT 软件仓库、可复现的基础软件包、
+  `corbian-doctor`、带更新前备份与文件/软件包回滚的 `corbian-update`、
+  `corbian-stock-rollback`，以及用于 `/boot` 清单、备份校验与恢复的
+  `corbian-boot-config`。
+
+## 快速开始
+
+- [安装](docs/INSTALLATION.md)
+- [硬件支持](docs/HARDWARE-MATRIX.md)
+- [发布说明](docs/RELEASE-NOTES-0.2.0.md)
+- [发布状态与清单](docs/RELEASE-MANIFEST.md)
+- [网站](https://corbian.corcor.org/zh/) · [APT 软件仓库](https://corbian.corcor.org/apt/)
+
+现在即可在 Milk-V Duo S 上已有的 Debian 13（Trixie）`riscv64` 系统上开始使用。
+CorBian SD 卡与 eMMC 安装镜像正处于最终验证阶段。
+
+**候选发布版（项目 v0.2.0）。** 两个内核通道目前均为**可选的 `experimental`
+APT 组件**（Pin-Priority -10，需按精确版本安装）：稳定内核/设备树
+`7.3.10-corevo` `1.0.0`，以及 XTheadVector 测试通道
+`7.3.10-corevo-xtheadvector-exp` `1.0.0~exp2`；`main` 组件包含仓库工具。
+确切的已发布、本地构建与已验证版本见 [发布状态与清单](docs/RELEASE-MANIFEST.md)。
+
+对于受覆盖的组件，个人非商业使用在 CPUL-1.0 下免费；GPL 组件保留其许可证。
+源码可见，但并非 OSI 认可的开源许可。
+
+**语言：** [English](README.md) · [Deutsch](README.de.md) · [简体中文](README.zh.md)
+
+## 文档
+
+- [架构](docs/ARCHITECTURE.md)
+- [安装](docs/INSTALLATION.md)
+- [硬件支持与兼容性矩阵](docs/HARDWARE-MATRIX.md)
+- [发布状态与清单](docs/RELEASE-MANIFEST.md)
+- [更新策略](docs/UPDATE-POLICY.md)
+- [恢复](docs/RECOVERY.md)
+- [安全](docs/SECURITY.md)
+- [路线图](docs/ROADMAP.md)
+- [许可](docs/LICENSES.md) · [GPL 与第三方源码](docs/GPL-SOURCES.md)
+
+## 联系方式
+
+安全问题与 GPL 源码请求：`apt@corbian.corcor.org`

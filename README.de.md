@@ -1,0 +1,70 @@
+<p align="center">
+  <img src="assets/branding/corbian-logo.png" alt="CorBian Logo" width="560">
+</p>
+
+# CorBian
+
+**Entdecke das Potenzial deines Milk-V Duo S.**
+
+Debian 13. RISC-V 64-Bit. Dual-Core-Betrieb. Hardwarebeschleunigung.
+
+CorBian verbindet das Debian-13-(Trixie-)Ökosystem mit gezielter
+Hardware-Integration für das Milk-V Duo S und seinen Sophgo SG2000.
+
+- **Debian-13-Trixie-Userland** — gebaut aus gepinnten offiziellen
+  Debian-Snapshots; CorBian ergänzt nur Duo-S-spezifische Kernel-, Device-Tree-,
+  Initramfs-, Boot- und Recovery-Komponenten (keine vorinstallierten Apps oder
+  Vendor-Dienste).
+- **Dual-Core-Betrieb unter Linux 7.3.10** — C906 Linux und C906L RTOS laufen
+  gleichzeitig; die CMDQU-Mailbox ist verifiziert mit 1000/1000 Roundtrips
+  (0 Fehler) und 5000/5000 Antworten unter Last.
+- **Hardwarebeschleunigung** — TPU-Kernel-Integration (`cv181x_tpu`,
+  DMA-BUF/CMA) und der experimentelle Opt-in-Kanal für XTheadVector
+  (VLEN 128; 24/24 Board-Prüfungen, 32/32 Benchmarks).
+- **Signierte Pakete, Diagnose und Recovery** — GPG-signiertes
+  APT-Repository, reproduzierbare Basispakete, `corbian-doctor`,
+  `corbian-update` mit Backup vor dem Update und Datei-/Paket-Rollback,
+  `corbian-stock-rollback` sowie `corbian-boot-config` für Inventar,
+  Backup/Verifikation und Wiederherstellung von `/boot`.
+
+## Erste Schritte
+
+- [Installation](docs/INSTALLATION.md)
+- [Hardware-Unterstützung](docs/HARDWARE-MATRIX.md)
+- [Release-Hinweise](docs/RELEASE-NOTES-0.2.0.md)
+- [Release-Status und Manifest](docs/RELEASE-MANIFEST.md)
+- [Website](https://corbian.corcor.org/de/) · [APT-Repository](https://corbian.corcor.org/apt/)
+
+Starte heute auf einem bestehenden Debian-13-(Trixie-)-`riscv64`-System auf
+dem Milk-V Duo S. CorBian-Images für SD-Karte und eMMC befinden sich in
+finaler Validierung.
+
+**Release Candidate (Projekt v0.2.0).** Beide Kernel-Kanäle sind derzeit
+**Opt-in in der APT-Komponente `experimental`** (Pin-Priority -10, Installation
+per exakter Version): der stabile Kernel/Device-Tree `7.3.10-corevo` `1.0.0`
+und der XTheadVector-Testkanal `7.3.10-corevo-xtheadvector-exp` `1.0.0~exp2`.
+Die Komponente `main` enthält die Repository-Werkzeuge. Exakte veröffentlichte,
+lokal gebaute und validierte Versionen stehen in
+[Release-Status und Manifest](docs/RELEASE-MANIFEST.md).
+
+Die private, nicht-kommerzielle Nutzung ist für abgedeckte Komponenten unter
+CPUL-1.0 kostenlos; GPL-Komponenten behalten ihre Lizenzen.
+Source-available, kein OSI-Open-Source.
+
+**Sprachen:** [English](README.md) · [Deutsch](README.de.md) · [简体中文](README.zh.md)
+
+## Dokumentation
+
+- [Architektur](docs/ARCHITECTURE.md)
+- [Installation](docs/INSTALLATION.md)
+- [Hardware-Unterstützung und Kompatibilitätsmatrix](docs/HARDWARE-MATRIX.md)
+- [Release-Status und Manifest](docs/RELEASE-MANIFEST.md)
+- [Update-Richtlinie](docs/UPDATE-POLICY.md)
+- [Recovery](docs/RECOVERY.md)
+- [Sicherheit](docs/SECURITY.md)
+- [Roadmap](docs/ROADMAP.md)
+- [Lizenzierung](docs/LICENSES.md) · [GPL- und Drittquellen](docs/GPL-SOURCES.md)
+
+## Kontakt
+
+Sicherheitsmeldungen und GPL-Quellenanfragen: `apt@corbian.corcor.org`

@@ -29,7 +29,7 @@
 
 ## Updates, fallback and recovery limits
 - There is no automatic boot fallback and no automatic panic rollback.
-- `corbian-update` 0.2.0 performs a configurable post-upgrade health check
+- `corbian-update` 0.2.1 (source version; local build, see `docs/RELEASE-MANIFEST.md`) performs a configurable post-upgrade health check
   and automatically restores `/boot`, `/lib/modules` and dpkg status from the
   pre-update backup on failure. This is not a boot-level fallback and cannot
   recover a board that no longer boots.
@@ -41,6 +41,19 @@
   `corbian-repo` 0.1.7 provides `/boot` inventory, SHA256 backup/verify and
   guarded restore only (local build, not yet in public APT, which currently
   lists 0.1.2); see `docs/RECOVERY.md` and `docs/ROADMAP.md`.
+
+## GhostWrite exception (XTheadVector, experimental only)
+
+- Kernel patch 0001 ("GhostWrite C906 exemption") is part of the opt-in
+  XTheadVector test channel (`7.3.10-corevo-xtheadvector-exp`) only.
+- On that channel the kernel reports the `ghostwrite` CPU vulnerability state
+  as "Not affected" because the experimental exemption is active. This is not
+  an independent security audit, vendor statement or proof of immunity.
+- The conservative default channel (`7.3.10-corevo`) does not carry the
+  exemption.
+- An independent security review of the exemption and its threat model is open
+  (tracked in `docs/RELEASE-MANIFEST.md`); use the conservative kernel for
+  exposed or production workloads.
 
 ## Reporting security issues
 Security reports can be sent to `apt@corbian.corcor.org`. Please do not disclose

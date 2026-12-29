@@ -3,6 +3,9 @@
 Status: release candidate, feature freeze. These notes describe the packages
 published in the signed APT repository on 2026-12-27.
 
+> Current separation of published APT versions, locally built packages and
+> validated state (as of 2026-12-29): see [RELEASE-MANIFEST.md](RELEASE-MANIFEST.md).
+
 ## Overview
 0.2.0 bundles the CorBian package set (keyring, signed repository, updater,
 hardware detection) with two kernel channels for the Milk-V Duo S: a

@@ -74,7 +74,8 @@ for path in files():
         if pat.search(scan_line):
             bad.append(f'{path}:{i}: forbidden reference')
         # non-ASCII characters are not used in English repository text
-        if any(ord(c) > 127 for c in line):
+        # Localized README translations intentionally contain non-English text.
+        if path not in ('README.de.md', 'README.zh.md') and any(ord(c) > 127 for c in line):
             bad.append(f'{path}:{i}: non-ASCII character')
 if bad:
     print('\n'.join(bad[:80]), file=sys.stderr)
