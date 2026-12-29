@@ -45,7 +45,7 @@ oder füge CorBian einem bestehenden Debian-13-(Trixie-)-`riscv64`-System hinzu.
 **Opt-in in der APT-Komponente `experimental`** (Pin-Priority -10, Installation
 per exakter Version): der stabile Kernel/Device-Tree `7.3.10-corevo` `1.0.0`
 und der XTheadVector-Testkanal `7.3.10-corevo-xtheadvector-exp` `1.0.0~exp2`.
-Die Komponente `main` enthält die Repository-Werkzeuge. Exakte veröffentlichte,
+Die Komponente `main` enthält Repository-, Plattform- und Firmware-Pakete. Exakte veröffentlichte,
 lokal gebaute und validierte Versionen stehen in
 [Release-Status und Manifest](docs/RELEASE-MANIFEST.md).
 
@@ -53,7 +53,7 @@ Die private, nicht-kommerzielle Nutzung ist für abgedeckte Komponenten unter
 CPUL-1.0 kostenlos; GPL-Komponenten behalten ihre Lizenzen.
 Source-available, kein OSI-Open-Source.
 
-**Sprachen:** [English](README.md) · [Deutsch](README.de.md) · [简体中文](README.zh.md)
+**Sprachen:** [English](README.md) · [Deutsch](README.de.md) · [简体中文](README.zh.md) · [Français](README.fr.md) · [Español](README.es.md) · [Русский](README.ru.md)
 
 ## Dokumentation
 

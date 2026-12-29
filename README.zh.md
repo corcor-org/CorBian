@@ -40,13 +40,13 @@ CorBian 将 Debian 13（Trixie）生态系统与面向 Milk-V Duo S（Sophgo SG2
 **候选发布版（项目 v0.2.0）。** 两个内核通道目前均为**可选的 `experimental`
 APT 组件**（Pin-Priority -10，需按精确版本安装）：稳定内核/设备树
 `7.3.10-corevo` `1.0.0`，以及 XTheadVector 测试通道
-`7.3.10-corevo-xtheadvector-exp` `1.0.0~exp2`；`main` 组件包含仓库工具。
+`7.3.10-corevo-xtheadvector-exp` `1.0.0~exp2`；`main` 组件包含仓库、平台与固件软件包。
 确切的已发布、本地构建与已验证版本见 [发布状态与清单](docs/RELEASE-MANIFEST.md)。
 
 对于受覆盖的组件，个人非商业使用在 CPUL-1.0 下免费；GPL 组件保留其许可证。
 源码可见，但并非 OSI 认可的开源许可。
 
-**语言：** [English](README.md) · [Deutsch](README.de.md) · [简体中文](README.zh.md)
+**语言：** [English](README.md) · [Deutsch](README.de.md) · [简体中文](README.zh.md) · [Français](README.fr.md) · [Español](README.es.md) · [Русский](README.ru.md)
 
 ## 文档
 

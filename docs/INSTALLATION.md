@@ -35,7 +35,7 @@ CorBian install images are produced for two media:
   flash with `usb_dl.exe -s linux -c cv181x -i <rom-dir>` after verifying the
   packaged `SHA256SUMS`. Do not power off or unplug USB during flashing.
   Without a microSD card the board then boots from eMMC. CviBurn and the USB
-driver are vendor tools from Milk-V; CorBian does not redistribute them.
+  driver are vendor tools from Milk-V; CorBian does not redistribute them.
   Official downloads: CviBurn CLI,
   https://github.com/milkv-duo/duo-buildroot-sdk/releases/download/Duo-V1.1.0/CviBurn_v2.0_cli_windows.zip ;
   USB driver,

@@ -1,0 +1,94 @@
+<p align="center">
+  <img src="assets/branding/corbian-logo.png" alt="Logo de CorBian" width="560">
+</p>
+
+# CorBian
+
+**Desbloquea el potencial de tu Milk-V Duo S.**
+
+Debian 13. RISC-V de 64 bits. Funcionamiento de doble núcleo. Aceleración por hardware.
+
+CorBian combina el ecosistema Debian 13 (Trixie) con una integración de
+hardware dedicada para el Milk-V Duo S y su SoC Sophgo SG2000.
+
+- **Espacio de usuario Debian 13 Trixie** — construido a partir de instantáneas
+  oficiales de Debian fijadas; CorBian solo añade componentes específicos del
+  Duo S: kernel, árbol de dispositivos, initramfs, arranque y recuperación
+  (sin aplicaciones preinstaladas ni servicios del fabricante).
+- **Doble núcleo en Linux 7.3.10** — C906 Linux y C906L RTOS se ejecutan
+  simultáneamente; el buzón CMDQU está verificado con 1000/1000 intercambios
+  (0 errores) y 5000/5000 respuestas bajo carga.
+- **Aceleración por hardware** — integración del kernel TPU (`cv181x_tpu`,
+  DMA-BUF/CMA) y canal experimental de kernel XTheadVector en opt-in
+  (VLEN 128; 24/24 comprobaciones de placa, 32/32 benchmarks).
+- **Paquetes firmados, diagnóstico y recuperación** — repositorio APT firmado
+  con GPG, paquetes base reproducibles, `corbian-doctor`, `corbian-update` con
+  copia previa a la actualización y rollback de archivos/paquetes,
+  `corbian-stock-rollback` y `corbian-boot-config` para inventario,
+  copia/verificación y restauración de `/boot`.
+
+## Primeros pasos
+
+- [Descargar imágenes de instalación y sumas de verificación (release de GitHub)](https://github.com/corcor-org/CorBian/releases/latest)
+- [Descripción general de la instalación](docs/INSTALLATION.md)
+- Guías de instalación (en inglés): [tarjeta SD](docs/INSTALL-SD.md) | [eMMC](docs/INSTALL-EMMC.md) | [desde Debian 13](docs/INSTALL-DEBIAN.md)
+- Prompts de instalación para asistentes de IA: [SD / eMMC / Debian](docs/AI-INSTALL-PROMPTS.md)
+- [Soporte de hardware](docs/HARDWARE-MATRIX.md)
+- [Notas de versión](docs/RELEASE-NOTES-0.2.0.md)
+- [Estado y manifiesto de versión](docs/RELEASE-MANIFEST.md)
+- [Sitio web](https://corbian.corcor.org/es/) | [Repositorio APT](https://corbian.corcor.org/apt/)
+
+Instala CorBian en un Milk-V Duo S desde la imagen SD o eMMC validada
+([descargas y sumas de verificación](https://github.com/corcor-org/CorBian/releases/latest)),
+o añade CorBian a un sistema Debian 13 (Trixie) `riscv64` existente.
+
+**Release candidate (proyecto v0.2.0).** Ambos canales de kernel están
+actualmente en **opt-in en el componente APT `experimental`** (Pin-Priority
+-10, instalación por versión exacta): el kernel/árbol de dispositivos estable
+`7.3.10-corevo` `1.0.0` y el canal de pruebas XTheadVector
+`7.3.10-corevo-xtheadvector-exp` `1.0.0~exp2`. El componente `main` contiene
+las herramientas de la plataforma y el firmware. Consulta
+[Estado y manifiesto de versión](docs/RELEASE-MANIFEST.md) para las versiones
+publicadas, construidas localmente y validadas.
+
+El uso personal no comercial es gratuito bajo CPUL-1.0 para los componentes
+cubiertos; los componentes GPL conservan sus licencias.
+Source-available, no es open source OSI.
+
+**Idiomas:** [English](README.md) | [Deutsch](README.de.md) | [简体中文](README.zh.md) | [Français](README.fr.md) | [Español](README.es.md) | [Русский](README.ru.md)
+
+## Documentación (en inglés)
+
+- [Arquitectura](docs/ARCHITECTURE.md)
+- [Instalación](docs/INSTALLATION.md)
+- [Soporte de hardware y matriz de compatibilidad](docs/HARDWARE-MATRIX.md)
+- [Estado y manifiesto de versión](docs/RELEASE-MANIFEST.md)
+- [Política de actualización](docs/UPDATE-POLICY.md)
+- [Recuperación](docs/RECOVERY.md)
+- [Seguridad](docs/SECURITY.md)
+- [Hoja de ruta](docs/ROADMAP.md)
+- [Licencias](docs/LICENSES.md) | [Fuentes GPL y de terceros](docs/GPL-SOURCES.md)
+
+## Licencias
+
+Los componentes originales de CorBian cubiertos por la licencia CorBian
+Personal Use License 1.0 (CPUL-1.0) siguen un modelo de doble licencia.
+CPUL-1.0 es source-available, no open source OSI: mantiene CorBian abierto
+para uso privado de particulares mientras protege el valor de la tecnología
+desarrollada internamente para organizaciones y uso comercial.
+
+- **Edición personal:** gratuita para uso privado y no comercial por
+  particulares.
+- **Edición profesional:** licencia escrita separada para uso comercial y
+  organizacional de los componentes cubiertos por CPUL.
+
+El módulo de kernel del buzón CorBian (`kernel/mailbox/`), los parches y la
+configuración del kernel están bajo GPL-2.0-only por compatibilidad con Linux.
+El controlador TPU (`cv181x_tpu`) está bajo GPL-2.0-or-later. Debian, Linux,
+U-Boot, OpenSBI y otros componentes de terceros conservan sus licencias
+originales. Consulta [LICENSE](LICENSE), [NOTICE](NOTICE), [docs/LICENSES.md](docs/LICENSES.md)
+y [docs/GPL-SOURCES.md](docs/GPL-SOURCES.md).
+
+## Contacto
+
+Informes de seguridad y solicitudes de fuentes GPL: `apt@corcor.org`

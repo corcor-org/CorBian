@@ -44,14 +44,15 @@ or add CorBian to an existing Debian 13 (Trixie) `riscv64` system.
 **opt-in in the `experimental` APT component** (Pin-Priority -10, install by
 exact version): the stable-channel kernel/device tree `7.3.10-corevo` `1.0.0`
 and the XTheadVector test channel `7.3.10-corevo-xtheadvector-exp`
-`1.0.0~exp2`. The `main` component carries repository tooling. See
+`1.0.0~exp2`. The `main` component carries repository, platform and firmware
+packages. See
 [Release status and manifest](docs/RELEASE-MANIFEST.md) for the exact
 published, locally built and validated versions.
 
 Personal, non-commercial use is free under CPUL-1.0 for covered components;
 GPL components retain their licenses. Source-available, not OSI open source.
 
-**Languages:** [English](README.md) | [Deutsch](README.de.md) | [Chinese](README.zh.md)
+**Languages:** [English](README.md) | [Deutsch](README.de.md) | [简体中文](README.zh.md) | [Français](README.fr.md) | [Español](README.es.md) | [Русский](README.ru.md)
 
 ## Documentation
 
