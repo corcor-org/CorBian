@@ -5,7 +5,8 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 tmp="$(mktemp -d "${TMPDIR:-/tmp}/corbian-media-test.XXXXXX")"; trap 'rm -rf "$tmp"' EXIT
 r="$tmp/root"
-mkdir -p "$r/boot/dtb/sophgo" "$r/boot/overlay-user" "$r/etc" "$r/usr/bin" "$r/var/lib/corbian"
+mkdir -p "$r/boot/dtb/sophgo" "$r/boot/overlay-user" "$r/etc" "$r/usr/bin" \
+  "$r/home/corbian/.ssh" "$r/var/lib/corbian"
 cp "$ROOT/boot/boot.cmd" "$r/boot/boot.cmd"
 cp "$ROOT/boot/corbian.env.template" "$r/boot/corbian.env"
 printf 'script\n' > "$r/boot/boot.scr"
@@ -13,9 +14,32 @@ printf 'fixture-kernel\n' > "$r/boot/Image"
 printf 'fixture-initrd\n' > "$r/boot/uInitrd"
 printf 'fixture-dtb\n' > "$r/boot/dtb/sophgo/sg2000-milkv-duo-s.dtb"
 printf 'fixture-overlay\n' > "$r/boot/overlay-user/corbian-c906l.dtbo"
-printf 'root:x:0:0:root:/root:/bin/sh\n' > "$r/etc/passwd"
+printf 'root:x:0:0:root:/root:/bin/sh\ncorbian:x:1000:1000::/home/corbian:/bin/sh\n' > "$r/etc/passwd"
+printf 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFixtureKeyOnly fixture\n' > "$r/home/corbian/.ssh/authorized_keys"
+chmod 700 "$r/home/corbian" "$r/home/corbian/.ssh"
+chmod 600 "$r/home/corbian/.ssh/authorized_keys"
 printf 'status=pending\nboot_id_before=image-build\n' > "$r/var/lib/corbian/boot-pending"
-tar --numeric-owner -C "$r" -cf "$tmp/rootfs.tar" .
+python3 - "$r" "$tmp/rootfs.tar" <<'PY'
+import os, sys, tarfile
+src, out = sys.argv[1], sys.argv[2]
+with tarfile.open(out, 'w') as tf:
+    for root, dirs, files in os.walk(src):
+        dirs.sort(); files.sort()
+        for name in dirs + files:
+            path = os.path.join(root, name)
+            rel = os.path.relpath(path, src)
+            ti = tf.gettarinfo(path, arcname='./' + rel)
+            ti.uname = ''; ti.gname = ''
+            if rel == 'home/corbian' or rel.startswith('home/corbian/'):
+                ti.uid = 1000; ti.gid = 1000
+            else:
+                ti.uid = 0; ti.gid = 0
+            if ti.isfile():
+                with open(path, 'rb') as f:
+                    tf.addfile(ti, f)
+            else:
+                tf.addfile(ti)
+PY
 OUT="$tmp/out"
 CORBIAN_BUILD_LABEL=test-fixture bash "$ROOT/scripts/build-media.sh" --rootfs "$tmp/rootfs.tar" --out-dir "$OUT" > "$tmp/build.log"
 [ -s "$OUT/CorBian-DuoS-riscv64-sd.img.xz" ]
@@ -33,10 +57,15 @@ z.extractall(sys.argv[2])
 PY
 grep -q '<partition label="ROOTFS" size_in_kb="1573888" file="armbian.emmc" />' "$tmp/zip/partition_emmc.xml"
 python3 "$ROOT/scripts/corbian-cimg.py" verify --file "$tmp/zip/armbian.emmc" --label ROOTFS --raw-out "$tmp/emmc.img" >/dev/null
+dd if="$tmp/emmc.img" of="$tmp/emmc-root.ext4" bs=512 skip=526336 count=2621440 status=none
+/sbin/debugfs -R 'stat /home/corbian/.ssh/authorized_keys' "$tmp/emmc-root.ext4" 2>/dev/null | grep -q 'User: *1000 *Group: *1000' || { echo 'FAIL: eMMC authorized_keys ownership not 1000:1000' >&2; exit 1; }
 python3 "$ROOT/scripts/corbian-fip.py" verify --file "$tmp/zip/fip.bin" --blcp "$ROOT/assets/fip/cvirtos-heartbeat.bin" --medium emmc >/dev/null
 xz -dc "$OUT/CorBian-DuoS-riscv64-sd.img.xz" > "$tmp/sd.img"
 dd if="$tmp/sd.img" of="$tmp/root.ext4" bs=512 skip=526336 count=2621440 status=none
 /sbin/debugfs -R 'stat /etc/passwd' "$tmp/root.ext4" 2>/dev/null | grep -q 'User: *0 *Group: *0' || { echo 'FAIL: ext4 ownership not root' >&2; exit 1; }
+/sbin/debugfs -R 'stat /home/corbian' "$tmp/root.ext4" 2>/dev/null | grep -q 'User: *1000 *Group: *1000' || { echo 'FAIL: ext4 /home/corbian ownership not 1000:1000' >&2; exit 1; }
+/sbin/debugfs -R 'stat /home/corbian/.ssh' "$tmp/root.ext4" 2>/dev/null | grep -q 'User: *1000 *Group: *1000' || { echo 'FAIL: ext4 .ssh ownership not 1000:1000' >&2; exit 1; }
+/sbin/debugfs -R 'stat /home/corbian/.ssh/authorized_keys' "$tmp/root.ext4" 2>/dev/null | grep -q 'User: *1000 *Group: *1000' || { echo 'FAIL: ext4 authorized_keys ownership not 1000:1000' >&2; exit 1; }
 /sbin/sfdisk -d "$tmp/sd.img" > "$tmp/sd.sfdisk"
 grep -q 'start= *2048, size= *524288, type=c, bootable' "$tmp/sd.sfdisk"
 grep -q 'start= *526336, size= *2621440, type=83' "$tmp/sd.sfdisk"

@@ -69,8 +69,12 @@ if [ -n "${CORBIAN_SSH_AUTHORIZED_KEY_FILE:-}" ] && [ -s "$CORBIAN_SSH_AUTHORIZE
   cp "$CORBIAN_SSH_AUTHORIZED_KEY_FILE" "$stage/secrets/authorized_key.pub"; chmod 0644 "$stage/secrets/authorized_key.pub"
   export CORBIAN_SSH_AUTHORIZED_KEY_FILE="$stage/secrets/authorized_key.pub"
 fi
+if [ -n "${CORBIAN_SSH_CORBIAN_EXTRA_KEY_FILE:-}" ] && [ -s "$CORBIAN_SSH_CORBIAN_EXTRA_KEY_FILE" ]; then
+  cp "$CORBIAN_SSH_CORBIAN_EXTRA_KEY_FILE" "$stage/secrets/corbian_extra_key.pub"; chmod 0644 "$stage/secrets/corbian_extra_key.pub"
+  export CORBIAN_SSH_CORBIAN_EXTRA_KEY_FILE="$stage/secrets/corbian_extra_key.pub"
+fi
 
-pkg_list="openssh-server,wpasupplicant,systemd-resolved,busybox-static,kmod,zstd,xz-utils,e2fsprogs,util-linux,iproute2,ca-certificates,curl,gpgv,tar,gzip,fake-hwclock,procps,passwd,iputils-ping,file"
+pkg_list="systemd-sysv,openssh-server,wpasupplicant,systemd-resolved,busybox-static,kmod,zstd,xz-utils,e2fsprogs,util-linux,iproute2,ca-certificates,curl,gpgv,tar,gzip,fake-hwclock,procps,passwd,iputils-ping,file"
 mmdebstrap \
   --mode=unshare --arch=riscv64 --variant=minbase \
   --keyring=/usr/share/keyrings/debian-archive-keyring.gpg \

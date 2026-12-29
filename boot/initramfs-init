@@ -8,7 +8,9 @@
 /bin/busybox mount -t devtmpfs devtmpfs /dev 2>/dev/null || true
 
 root=""
-for x in $(cat /proc/cmdline); do
+cmdline=""
+IFS= read -r cmdline < /proc/cmdline || true
+for x in $cmdline; do
     case "$x" in
         root=*) root="${x#root=}" ;;
     esac
@@ -19,19 +21,21 @@ uuid=""
 case "$root" in
     UUID=*) uuid="${root#UUID=}" ;;
 esac
+if [ -n "$uuid" ]; then
+    case "$uuid" in
+        ????????-????-????-????-????????????) ;;
+        *) echo "corbian-init: malformed root UUID: $uuid"; exec /bin/busybox sh ;;
+    esac
+fi
 
 dev=""
 tries=0
-while [ "$tries" -lt 100 ]; do
+while [ "$tries" -lt 20 ]; do
     if [ -n "$uuid" ]; then
-        for b in /sys/class/block/*; do
-            [ -f "$b/partition" ] || continue
-            n="${b##*/}"
-            out="$(/bin/busybox blkid "/dev/$n" 2>/dev/null || true)"
-            case "$out" in
-                *UUID=\"$uuid\"*|*UUID=$uuid*) dev="/dev/$n"; break ;;
-            esac
-        done
+        found="$(/bin/busybox findfs "UUID=$uuid" 2>/dev/null || true)"
+        case "$found" in
+            /dev/*) [ -b "$found" ] && dev="$found" ;;
+        esac
     else
         case "$root" in
             /dev/*) [ -b "$root" ] && dev="$root" ;;
@@ -39,7 +43,7 @@ while [ "$tries" -lt 100 ]; do
     fi
     [ -n "$dev" ] && break
     tries=$((tries + 1))
-    /bin/busybox sleep 0.1
+    /bin/busybox sleep 0.5
 done
 [ -n "$dev" ] || { echo "corbian-init: root filesystem not found for $root"; exec /bin/busybox sh; }
 
@@ -50,4 +54,13 @@ done
 /bin/busybox mount --move /dev /newroot/dev 2>/dev/null || true
 /bin/busybox mount --move /proc /newroot/proc 2>/dev/null || true
 /bin/busybox mount --move /sys /newroot/sys 2>/dev/null || true
-exec /bin/busybox switch_root /newroot /sbin/init
+
+init="/sbin/init"
+if [ ! -x "/newroot$init" ]; then
+    init="/usr/lib/systemd/systemd"
+    if [ ! -x "/newroot$init" ]; then
+        echo "corbian-init: no usable init found in root filesystem"
+        exec /bin/busybox sh
+    fi
+fi
+exec /bin/busybox switch_root /newroot "$init"

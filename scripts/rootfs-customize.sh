@@ -48,16 +48,35 @@ if [ -n "${CORBIAN_WIFI_CONF:-}" ] && [ -s "$CORBIAN_WIFI_CONF" ]; then
   cp "$CORBIAN_WIFI_CONF" "$root/etc/wpa_supplicant/wpa_supplicant-wlan0.conf"
   chmod 600 "$root/etc/wpa_supplicant/wpa_supplicant-wlan0.conf"
 fi
+corbian_uid="$(chroot "$root" id -u corbian 2>/dev/null || true)"
+corbian_gid="$(chroot "$root" id -g corbian 2>/dev/null || true)"
+[ -n "$corbian_uid" ] && [ -n "$corbian_gid" ] || {
+  echo "rootfs-customize: corbian user missing" >&2; exit 1; }
+chmod 700 "$root/home/corbian"
+chown "$corbian_uid:$corbian_gid" "$root/home/corbian"
 if [ -n "${CORBIAN_SSH_AUTHORIZED_KEY_FILE:-}" ] && [ -s "$CORBIAN_SSH_AUTHORIZED_KEY_FILE" ]; then
-  for d in "$root/root/.ssh" "$root/home/corbian/.ssh"; do
-    mkdir -p "$d"; chmod 700 "$d"
-    cat "$CORBIAN_SSH_AUTHORIZED_KEY_FILE" > "$d/authorized_keys"
-    chmod 600 "$d/authorized_keys"
-    if [ "$d" = "$root/home/corbian/.ssh" ]; then
-      chown -R 1000:1000 "$d" 2>/dev/null || true
-    fi
-  done
+  mkdir -p "$root/root/.ssh"; chmod 700 "$root/root/.ssh"
+  cat "$CORBIAN_SSH_AUTHORIZED_KEY_FILE" > "$root/root/.ssh/authorized_keys"
+  chmod 600 "$root/root/.ssh/authorized_keys"
+  chown 0:0 "$root/root/.ssh" "$root/root/.ssh/authorized_keys"
+  mkdir -p "$root/home/corbian/.ssh"; chmod 700 "$root/home/corbian/.ssh"
+  cat "$CORBIAN_SSH_AUTHORIZED_KEY_FILE" > "$root/home/corbian/.ssh/authorized_keys"
+  chmod 600 "$root/home/corbian/.ssh/authorized_keys"
+  chown "$corbian_uid:$corbian_gid" "$root/home/corbian/.ssh" "$root/home/corbian/.ssh/authorized_keys"
 fi
+if [ -n "${CORBIAN_SSH_CORBIAN_EXTRA_KEY_FILE:-}" ] && [ -s "$CORBIAN_SSH_CORBIAN_EXTRA_KEY_FILE" ]; then
+  mkdir -p "$root/home/corbian/.ssh"; chmod 700 "$root/home/corbian/.ssh"
+  cat "$CORBIAN_SSH_CORBIAN_EXTRA_KEY_FILE" >> "$root/home/corbian/.ssh/authorized_keys"
+  sort -u -o "$root/home/corbian/.ssh/authorized_keys" "$root/home/corbian/.ssh/authorized_keys"
+  chmod 600 "$root/home/corbian/.ssh/authorized_keys"
+  chown "$corbian_uid:$corbian_gid" "$root/home/corbian/.ssh" "$root/home/corbian/.ssh/authorized_keys"
+fi
+for p in /home/corbian /home/corbian/.ssh /home/corbian/.ssh/authorized_keys; do
+  [ -e "$root$p" ] || continue
+  got="$(chroot "$root" stat -c '%u:%g' "$p")"
+  [ "$got" = "$corbian_uid:$corbian_gid" ] || {
+    echo "rootfs-customize: wrong ownership on $p ($got)" >&2; exit 1; }
+done
 
 # Debian snapshot APT source (pinned to the verified snapshot).
 if [ -e "$root/etc/apt/sources.list" ]; then rm -f "$root/etc/apt/sources.list"; fi
@@ -140,7 +159,7 @@ if [ -e "$root/etc/ssh/ssh_host_ed25519_key" ]; then
 fi
 # Network/SSH package and unit check (fail closed on missing packages or
 # dangling enablement symlinks).
-for pkg in wpasupplicant openssh-server systemd systemd-resolved iproute2 ca-certificates; do
+for pkg in wpasupplicant openssh-server systemd systemd-sysv systemd-resolved iproute2 ca-certificates; do
   st="$(chroot "$root" dpkg-query -W -f='${Status}' "$pkg" 2>/dev/null || true)"
   case "$st" in
     *"install ok installed"*) ;;
@@ -148,6 +167,7 @@ for pkg in wpasupplicant openssh-server systemd systemd-resolved iproute2 ca-cer
   esac
 done
 for f in usr/sbin/wpa_supplicant usr/sbin/sshd usr/lib/systemd/systemd-networkd \
+         usr/lib/systemd/systemd usr/sbin/init usr/bin/ssh-keygen \
          usr/lib/systemd/system/wpa_supplicant.service \
          usr/lib/systemd/system/wpa_supplicant@.service \
          etc/wpa_supplicant/wpa_supplicant-wlan0.conf \
@@ -159,6 +179,47 @@ for f in usr/sbin/wpa_supplicant usr/sbin/sshd usr/lib/systemd/systemd-networkd 
          boot/overlay-user/usb-device.dtbo; do
   [ -e "$root/$f" ] || { echo "rootfs-customize: missing network/ssh/usb file: $f" >&2; exit 1; }
 done
+chroot "$root" test -x /sbin/init || {
+  echo "rootfs-customize: /sbin/init is not executable" >&2; exit 1; }
+init_target="$(chroot "$root" readlink -f /sbin/init)"
+case "$init_target" in
+  /usr/lib/systemd/systemd|/lib/systemd/systemd) ;;
+  *) echo "rootfs-customize: /sbin/init resolves to unexpected target: $init_target" >&2; exit 1 ;;
+esac
+chroot "$root" /bin/busybox --list > "$tmp/busybox-applets"
+grep -qx findfs "$tmp/busybox-applets" || {
+  echo "rootfs-customize: target busybox lacks findfs applet" >&2; exit 1; }
+grep -q '/bin/busybox findfs' "$REPO/boot/initramfs-init" || {
+  echo "rootfs-customize: initramfs-init does not use busybox findfs" >&2; exit 1; }
+python3 - "$root/boot/uInitrd" "$REPO/boot/initramfs-init" <<'PY'
+import gzip, sys
+uinitrd, init_src = sys.argv[1], sys.argv[2]
+raw = open(uinitrd, 'rb').read()
+assert raw[:4] == b'\x27\x05\x19\x56', 'bad uInitrd magic'
+cpio = gzip.decompress(raw[64:])
+i = 0
+init_data = None
+while True:
+    assert cpio[i:i+6] == b'070701', 'bad cpio header'
+    fields = [int(cpio[i+6+8*j:i+6+8*(j+1)], 16) for j in range(13)]
+    namesize, filesize = fields[11], fields[6]
+    i += 110
+    name = cpio[i:i+namesize-1].decode()
+    i += namesize
+    i = (i + 3) & ~3
+    data = cpio[i:i+filesize]
+    i += filesize
+    i = (i + 3) & ~3
+    if name == 'TRAILER!!!':
+        break
+    if name == 'init':
+        init_data = data
+assert init_data is not None, 'uInitrd lacks init'
+expected = open(init_src, 'rb').read()
+assert init_data == expected, 'uInitrd init differs from boot/initramfs-init'
+assert b'blkid' not in init_data, 'uInitrd init still references blkid'
+print('rootfs-customize: uInitrd init verified')
+PY
 grep -q '^Address=192\.168\.42\.1/24$' "$root/etc/systemd/network/70-corbian-usb0.network" || {
   echo "rootfs-customize: usb0 network address is not 192.168.42.1/24" >&2; exit 1; }
 grep -q '^overlays=.*usb-device' "$root/boot/corbian.env" || {

@@ -44,10 +44,13 @@ def _iter_direct(path, size):
             got = 0
             while got < want:
                 n = os.readv(fd, [view[got:req]])
-                if n <= 0:
-                    raise ValueError("unexpected end of file in %s" % path)
+                if n < 0:
+                    raise ValueError("unexpected read result in %s" % path)
+                if n == 0:
+                    raise ValueError("unexpected end of file in %s at %d/%d" %
+                                     (path, off + got, size))
                 got += n
-            yield buf[:want]
+            yield bytes(buf[:want])
             off += want
     finally:
         view.release()
@@ -57,9 +60,14 @@ def _iter_direct(path, size):
 
 def _fsync_path(path):
     """Flush buffered writes before O_DIRECT reads see final data."""
-    try:
-        fd = os.open(path, os.O_RDONLY)
-    except OSError:
+    fd = None
+    for flags in (os.O_RDWR, os.O_RDONLY):
+        try:
+            fd = os.open(path, flags)
+            break
+        except OSError:
+            continue
+    if fd is None:
         return
     try:
         os.fsync(fd)
@@ -126,39 +134,73 @@ class _DirectWriter:
             self.fd.close()
 
 
+def _iter_buffered(path, start, chunk=CHUNK_DATA):
+    """Yield file content from start, evicting cached pages first."""
+    fd = os.open(path, os.O_RDONLY)
+    try:
+        try:
+            os.posix_fadvise(fd, 0, 0, os.POSIX_FADV_DONTNEED)
+        except OSError:
+            pass
+        with os.fdopen(fd, "rb", closefd=False) as f:
+            f.seek(start)
+            while True:
+                data = f.read(chunk)
+                if not data:
+                    return
+                yield data
+    finally:
+        os.close(fd)
+
+
 def _iter_file(path, chunk=CHUNK_DATA):
     """Yield file content without trusting cached pages.
 
     The build host has shown sporadic single-byte page-cache corruption.
-    Read via O_DIRECT where supported; otherwise evict cached pages first.
+    Read via O_DIRECT where supported and fall back to buffered reads (after
+    evicting cached pages) from the current stream offset if O_DIRECT fails
+    at any point, not only on the first read.
     """
     _fsync_path(path)
     size = os.path.getsize(path)
-    if size > 0:
-        it = _iter_direct(path, size)
-        try:
-            first = next(it)
-        except StopIteration:
-            return
-        except OSError:
-            pass
-        else:
-            yield first
-            yield from it
-            return
-    fd = os.open(path, os.O_RDONLY)
+    if size <= 0:
+        return
+    off = 0
+    direct = True
+    it = _iter_direct(path, size) if size > 0 else None
     try:
-        os.posix_fadvise(fd, 0, 0, os.POSIX_FADV_DONTNEED)
-    except OSError:
-        pass
-    finally:
-        os.close(fd)
-    with open(path, "rb") as f:
-        while True:
-            data = f.read(chunk)
+        while off < size:
+            if direct:
+                try:
+                    data = next(it)
+                except StopIteration:
+                    if off != size:
+                        raise ValueError("short read in %s: %d/%d" % (path, off, size))
+                    return
+                except OSError:
+                    direct = False
+                    try:
+                        it.close()
+                    except Exception:
+                        pass
+                    for data in _iter_buffered(path, off, chunk):
+                        if not data:
+                            break
+                        off += len(data)
+                        yield data
+                    if off != size:
+                        raise ValueError("short read in %s: %d/%d" % (path, off, size))
+                    return
             if not data:
-                break
+                raise ValueError("empty read in %s at %d" % (path, off))
+            off += len(data)
             yield data
+    finally:
+        if direct:
+            try:
+                it.close()
+            except Exception:
+                pass
 
 
 class _Reader:
@@ -243,9 +285,11 @@ def pack(src_path, dst_path, offset, label, part_size=None):
     header = struct.pack("<4sIIII", MAGIC, VERSION, HEADER_SIZE, chunks, payload_size)
     header += encoded.ljust(LABEL_SIZE, b"\x00")
     header = header.ljust(HEADER_SIZE, b"\x00")
-    for _attempt in range(3):
+    last_diag = "no verification result"
+    for attempt in range(1, 4):
         image_hash = hashlib.sha256()
         cimg_hash = hashlib.sha256(header)
+        chunk_crcs = []
         fout = _DirectWriter(dst_path)
         try:
             fout.write(header)
@@ -260,6 +304,7 @@ def pack(src_path, dst_path, offset, label, part_size=None):
                 fout.write(data)
                 cimg_hash.update(ch)
                 cimg_hash.update(data)
+                chunk_crcs.append((index, crc32, len(data)))
                 index += 1
             if index != chunks:
                 raise ValueError("input size changed while reading")
@@ -268,7 +313,8 @@ def pack(src_path, dst_path, offset, label, part_size=None):
         expected = cimg_hash.hexdigest()
         # Verify the written file through O_DIRECT: a flaky page cache can
         # otherwise return flipped bytes from freshly written cached pages.
-        if _sha256_file(dst_path) == expected:
+        actual = _sha256_file(dst_path)
+        if actual == expected:
             return {
                 "input": str(src_path),
                 "output": str(dst_path),
@@ -280,8 +326,71 @@ def pack(src_path, dst_path, offset, label, part_size=None):
                 "label": label,
                 "offset": offset,
                 "part_size": part_size,
+                "attempts": attempt,
             }
-    raise ValueError("output verification failed after 3 attempts (page-cache corruption?)")
+        last_diag = _diagnose_difference(dst_path, src_path, chunk_crcs, expected, actual)
+        print("corbian-cimg: output verification attempt %d failed: %s" %
+              (attempt, last_diag), file=sys.stderr)
+    raise ValueError("output verification failed after 3 attempts: %s" % last_diag)
+
+
+def _diagnose_difference(dst_path, src_path, chunk_crcs, expected_sha, actual_sha):
+    """Describe where a freshly written CIMG differs from what was intended."""
+    parts = ["cimg_sha256 expected=%s actual=%s" % (expected_sha[:16], actual_sha[:16])]
+    try:
+        fsize = os.path.getsize(dst_path)
+        parts.append("size=%d" % fsize)
+        with _Reader(dst_path) as f:
+            hdr = f.read(HEADER_SIZE)
+            if len(hdr) != HEADER_SIZE:
+                parts.append("short header")
+                return "; ".join(parts)
+            magic, version, hsz, count, payload = struct.unpack_from("<4sIIII", hdr, 0)
+            if magic != MAGIC or count != len(chunk_crcs):
+                parts.append("header magic=%r count=%d/%d" %
+                             (magic[:4], count, len(chunk_crcs)))
+                return "; ".join(parts)
+            for i in range(count):
+                ch = f.read(HEADER_SIZE)
+                if len(ch) != HEADER_SIZE:
+                    parts.append("chunk %d header truncated" % i)
+                    break
+                ctype, csize, doff, psize, crc = struct.unpack_from("<IIIII", ch, 0)
+                exp_index, exp_crc, exp_size = chunk_crcs[i]
+                data = f.read(csize)
+                calc = (binascii.crc32(data) & U32_MAX) if len(data) == csize else None
+                if (len(data) != csize or csize != exp_size or crc != exp_crc or
+                        calc != exp_crc):
+                    hdr_off = HEADER_SIZE + i * (HEADER_SIZE + CHUNK_DATA)
+                    parts.append("chunk=%d hdr_offset=%d data_offset=%d size=%d/%d "
+                                 "hdr_crc=%08x write_crc=%08x read_crc=%s" %
+                                 (i, hdr_off, hdr_off + HEADER_SIZE, csize, exp_size,
+                                  crc, exp_crc,
+                                  ("%08x" % calc) if calc is not None else "short"))
+                    try:
+                        idx = 0
+                        src_crc = None
+                        for sdata in _iter_file(src_path):
+                            if idx == i:
+                                src_crc = binascii.crc32(sdata) & U32_MAX
+                                n = min(len(data), len(sdata))
+                                for j in range(n):
+                                    if data[j] != sdata[j]:
+                                        parts.append("src_diff_idx=%d dst=0x%02x src=0x%02x "
+                                                     "src_crc=%08x" %
+                                                     (j, data[j], sdata[j], src_crc))
+                                        break
+                                else:
+                                    parts.append("src_diff_prefix_matches src_crc=%08x" %
+                                                 src_crc)
+                                break
+                            idx += 1
+                    except Exception as exc:
+                        parts.append("src_cmp_error=%r" % (exc,))
+                    break
+    except Exception as exc:
+        parts.append("diagnose_error=%r" % (exc,))
+    return "; ".join(parts)
 
 
 def verify(path, raw_out=None, expected_label=None):
@@ -341,6 +450,7 @@ def verify(path, raw_out=None, expected_label=None):
                 remaining -= HEADER_SIZE
                 if remaining < csize:
                     raise ValueError("truncated chunk data")
+                chunk_data_start = f.tell()
                 crc_calc = 0
                 left = csize
                 chunk_hash = hashlib.sha256()
@@ -357,7 +467,9 @@ def verify(path, raw_out=None, expected_label=None):
                     remaining -= len(buf)
                 crc_calc &= U32_MAX
                 if crc_calc != crc:
-                    raise ValueError("chunk %d CRC mismatch" % i)
+                    raise ValueError("chunk %d CRC mismatch at file offset %d "
+                                     "(header %08x, data %08x)" %
+                                     (i, chunk_data_start, crc, crc_calc))
                 total_image += csize
                 chunks_info.append({"index": i, "size": csize, "offset": doff,
                                     "part_size": psize, "crc32": "%08x" % crc,

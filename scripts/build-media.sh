@@ -53,10 +53,29 @@ finally:
     os.close(fd)
 DC
 }
+sync_file() {
+  python3 - "$1" <<'SY'
+import os, sys
+path = sys.argv[1]
+fd = None
+for flags in (os.O_RDWR, os.O_RDONLY):
+    try:
+        fd = os.open(path, flags)
+        break
+    except OSError:
+        continue
+if fd is None:
+    raise SystemExit("cannot open for sync: " + path)
+try:
+    os.fsync(fd)
+finally:
+    os.close(fd)
+SY
+}
 for tool in python3 tar gzip xz dd mcopy mdir; do
   command -v "$tool" >/dev/null || { echo "missing tool: $tool" >&2; exit 2; }
 done
-for tool in /sbin/mkfs.vfat /sbin/mke2fs /sbin/e2fsck /sbin/sfdisk; do
+for tool in /sbin/mkfs.vfat /sbin/mke2fs /sbin/e2fsck /sbin/sfdisk /sbin/debugfs; do
   [ -x "$tool" ] || { echo "missing tool: $tool" >&2; exit 2; }
 done
 if [ "${CORBIAN_MEDIA_UNDER_FAKEROOT:-0}" = "1" ]; then
@@ -98,8 +117,8 @@ extract_rootfs() {
     *.gz) tar --numeric-owner -xzf "$ROOTFS" -C "$dst" ;;
     *) tar --numeric-owner -xf "$ROOTFS" -C "$dst" ;;
   esac
-  # Canonicalise ownership and timestamps (faked by fakeroot when active).
-  if [ "$ROOT_MODE" = fakeroot ]; then chown -R 0:0 "$dst"; fi
+  # Keep the numeric ownership recorded in the rootfs tar (fakeroot records
+  # chown calls from tar; a blanket chown would break guest users like corbian).
   find "$dst" -exec touch -h -d "@$SDE" {} +
 }
 
@@ -127,6 +146,8 @@ root_uuid=$root_uuid
 boot_fat_uuid=$fat_fmt
 fip_medium=$medium
 MED
+  chown 0:0 "$r/boot/corbian.env" "$r/etc/fstab" "$r/etc/corbian" \
+    "$r/etc/corbian/image-medium"
   # Boot payload for the FAT16 partition.
   mkdir -p "$mwork/fat/dtb/sophgo" "$mwork/fat/overlay-user"
   cp "$r/boot/boot.cmd" "$r/boot/boot.scr" "$r/boot/corbian.env" "$r/boot/Image" "$r/boot/uInitrd" "$mwork/fat/"
@@ -155,13 +176,27 @@ MED
   truncate -s $((ROOT_MIB * 1024 * 1024)) "$ext4"
   make_ext4 "$r" "$root_uuid" "$ext4"
   /sbin/e2fsck -fn "$ext4" >/dev/null
+  sync_file "$fat"
+  sync_file "$ext4"
+  corbian_ids="$(awk -F: '$1=="corbian"{print $3":"$4}' "$r/etc/passwd" 2>/dev/null || true)"
+  if [ -n "$corbian_ids" ]; then
+    got_ids="$(/sbin/debugfs -R 'stat /home/corbian' "$ext4" 2>/dev/null | awk '$1=="User:"{print $2":"$4}')"
+    [ "$got_ids" = "$corbian_ids" ] || {
+      echo "ext4 ownership mismatch for /home/corbian ($got_ids != $corbian_ids)" >&2; exit 1; }
+    if [ -e "$r/home/corbian/.ssh/authorized_keys" ]; then
+      got_ids="$(/sbin/debugfs -R 'stat /home/corbian/.ssh/authorized_keys' "$ext4" 2>/dev/null | awk '$1=="User:"{print $2":"$4}')"
+      [ "$got_ids" = "$corbian_ids" ] || {
+        echo "ext4 ownership mismatch for authorized_keys ($got_ids != $corbian_ids)" >&2; exit 1; }
+    fi
+  fi
   truncate -s "$TOTAL_BYTES" "$raw"
   printf 'label: dos\nlabel-id: %s\nunit: sectors\nstart=%d, size=%d, type=c, bootable\nstart=%d, size=%d, type=83\n' \
     "$disk_id" "$P1_START_SECT" "$P1_SECT" "$P2_START_SECT" "$P2_SECT" \
     | /sbin/sfdisk --no-reread -q "$raw" >/dev/null
-  dd if="$fat" of="$raw" bs=1M seek=1 conv=notrunc iflag=direct status=none
-  dd if="$ext4" of="$raw" bs=1M seek=$((P2_START_SECT / 2048)) conv=notrunc iflag=direct status=none
-  sync "$raw" 2>/dev/null || sync
+  sync_file "$raw"
+  dd if="$fat" of="$raw" bs=1M seek=1 conv=notrunc iflag=direct oflag=direct status=none
+  dd if="$ext4" of="$raw" bs=1M seek=$((P2_START_SECT / 2048)) conv=notrunc iflag=direct oflag=direct status=none
+  sync_file "$raw"
   printf '%s %s %s %s %s\n' "$medium" "$root_uuid" "$fat_fmt" "$disk_id" "$fip" > "$mwork/meta.txt"
 }
 
