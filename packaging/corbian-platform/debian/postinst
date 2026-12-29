@@ -6,4 +6,17 @@ getent group corbian-tpu >/dev/null || groupadd --system corbian-tpu
 if command -v systemctl >/dev/null 2>&1; then
     systemctl enable corbian-usb-gadget.service >/dev/null 2>&1 || true
 fi
+# Preserve an existing site WiFi configuration across upgrades where older
+# package versions shipped this file without conffile metadata. If no site
+# configuration exists, install the default template once.
+install -d -m 0755 /etc/wpa_supplicant
+if [ -s /var/lib/corbian/wpa_supplicant-wlan0.conf.saved ]; then
+    install -m 0600 /var/lib/corbian/wpa_supplicant-wlan0.conf.saved \
+        /etc/wpa_supplicant/wpa_supplicant-wlan0.conf
+    rm -f /var/lib/corbian/wpa_supplicant-wlan0.conf.saved
+elif [ ! -e /etc/wpa_supplicant/wpa_supplicant-wlan0.conf ] && \
+     [ -f /usr/share/corbian/wpa_supplicant-wlan0.conf.template ]; then
+    install -m 0600 /usr/share/corbian/wpa_supplicant-wlan0.conf.template \
+        /etc/wpa_supplicant/wpa_supplicant-wlan0.conf
+fi
 exit 0

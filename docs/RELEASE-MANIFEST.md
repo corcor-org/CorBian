@@ -14,7 +14,7 @@ superseded pre-release builds have been removed.
 | --- | --- | --- | --- |
 | `corbian-keyring` | 0.1.1 | `main` | repository signing key |
 | `corbian-repo` | 0.1.7 | `main` | repository setup, snapshot pin, `corbian-doctor`, `corbian-boot-config`; board-tested 2026-12-28 (`evidence/2026-12-28-boot-chain/`) |
-| `corbian-platform` | 0.1.7 | `main` | network defaults, USB-NCM gadget with fixed MACs, initial SSH login policy, first-boot helpers, approved login MOTD; 0.1.7 depends on `corbian-firmware-fip` (>= 0.1.0) |
+| `corbian-platform` | 0.1.7 | `main` | network defaults, USB-NCM gadget with fixed MACs, initial SSH login policy, first-boot helpers, approved login MOTD; 0.1.9 depends on `corbian-firmware-fip` (>= 0.1.0) and preserves existing WiFi config on upgrade |
 | `corbian-firmware-fip` | 0.1.0 | `main` | validated eMMC FIP with C906L heartbeat; writes `/boot/fip.bin` and both eMMC boot0 copies (fix for issue #1); board-verified 2026-12-29 |
 | `corbian-hw-detect` | 0.1.0 | `main` | read-only hardware profile detection |
 | `corbian-firmware-aic8800` | 0.1.0 | `main` | AIC8800 WLAN/Bluetooth firmware and driver payload |
@@ -27,7 +27,7 @@ component; it stays in `experimental` until promotion to `main`.
 
 ## 2. Final install images (build label `final-20261229b`)
 
-Built from the pinned Debian snapshot with `corbian-platform` 0.1.6 (the later `corbian-platform` 0.1.7 + `corbian-firmware-fip` 0.1.0 fix is delivered via APT and is included in the next image release),
+Built from the pinned Debian snapshot with `corbian-platform` 0.1.6 (the later `corbian-platform` 0.1.10 + `corbian-firmware-fip` 0.1.0 fix is delivered via APT and is included in the next image release),
 `corbian-repo` 0.1.7, `corbian-firmware-aic8800` 0.1.0 and the XTheadVector
 kernel packages `1.0.0~exp2`. Only the `root` login account is present (initial
 password `corcor`, expired; forced password change on first login); there is

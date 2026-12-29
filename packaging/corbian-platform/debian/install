@@ -2,7 +2,7 @@
 files/etc/systemd/network/10-corbian-eth.network etc/systemd/network/10-corbian-eth.network 644
 files/etc/systemd/network/20-corbian-wlan0.network etc/systemd/network/20-corbian-wlan0.network 644
 files/etc/systemd/network/70-corbian-usb0.network etc/systemd/network/70-corbian-usb0.network 644
-files/etc/wpa_supplicant/wpa_supplicant-wlan0.conf etc/wpa_supplicant/wpa_supplicant-wlan0.conf 600
+files/usr/share/corbian/wpa_supplicant-wlan0.conf.template usr/share/corbian/wpa_supplicant-wlan0.conf.template 644
 files/etc/modules-load.d/corbian.conf etc/modules-load.d/corbian.conf 644
 files/etc/modprobe.d/corbian-aic8800.conf etc/modprobe.d/corbian-aic8800.conf 644
 files/etc/udev/rules.d/70-corbian-devices.rules etc/udev/rules.d/70-corbian-devices.rules 644

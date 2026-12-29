@@ -17,9 +17,11 @@ board-validated kernel channels.
   eMMC hybrid FIP (vendor FSBL + Armbian U-Boot/OpenSBI + CorBian heartbeat)
   and writes it to `/boot/fip.bin` and both eMMC boot0 copies (sectors 0 and
   2048) with SHA-256 readback verification.
-- Published `corbian-platform` 0.1.7 which depends on `corbian-firmware-fip`
+- Published `corbian-platform` 0.1.10 which depends on `corbian-firmware-fip`
   (`>= 0.1.0`), so existing eMMC installations receive the fix automatically
-  with `sudo apt update && sudo apt upgrade && sudo reboot`.
+  with `sudo apt update && sudo apt upgrade && sudo reboot`. 0.1.9 also
+  preserves an existing `/etc/wpa_supplicant/wpa_supplicant-wlan0.conf` across
+  package upgrades (preinst backup + postinst restore).
 - Verified on the Milk-V Duo S: apt install updated `/boot/fip.bin` and kept
   both boot0 copies at SHA-256 `740ee66c...8a78`; heartbeat magic
   `0x54434C48`, `corbian-mailbox-ping 10` -> `ok=10 bad=0 err=0`, CMDQU IRQ

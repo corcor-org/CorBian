@@ -1,3 +1,25 @@
+corbian-platform (0.1.10) trixie; urgency=medium
+
+  * preinst: keep /var/lib/corbian mode 0755 when saving the WiFi config.
+
+ -- CorBian Maintainers <apt@corcor.org>  Tue, 29 Dec 2026 16:30:00 +0000
+
+corbian-platform (0.1.9) trixie; urgency=medium
+
+  * preinst/postinst: preserve an existing site WiFi configuration when
+    upgrading from older versions that shipped the wpa_supplicant file
+    without conffile metadata, and install the template only when absent.
+
+ -- CorBian Maintainers <apt@corcor.org>  Tue, 29 Dec 2026 16:25:00 +0000
+
+corbian-platform (0.1.8) trixie; urgency=medium
+
+  * Ship the default wpa_supplicant template under /usr/share/corbian and
+    create /etc/wpa_supplicant/wpa_supplicant-wlan0.conf only when absent,
+    so package upgrades no longer overwrite an existing site WiFi config.
+
+ -- CorBian Maintainers <apt@corcor.org>  Tue, 29 Dec 2026 16:15:00 +0000
+
 corbian-platform (0.1.7) trixie; urgency=medium
 
   * Depend on corbian-firmware-fip so existing eMMC installations receive

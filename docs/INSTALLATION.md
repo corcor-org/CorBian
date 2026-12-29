@@ -223,7 +223,7 @@ The 2026-12-29 eMMC FIP generated from the Armbian FSBL template does not start
 the C906L heartbeat BLCP_2ND: `/dev/cvi-rtos-cmdqu` exists, but the mailbox
 returns EIO (`ok=0`) and the CMDQU IRQ counter stays at 0. The fixed eMMC FIP
 is published in the `main` APT component as `corbian-firmware-fip` 0.1.0, and
-`corbian-platform` 0.1.7 depends on it. Existing eMMC installations receive
+`corbian-platform` 0.1.10 depends on it. Existing eMMC installations receive
 the fix automatically:
 
 ```

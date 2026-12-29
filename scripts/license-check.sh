@@ -37,7 +37,7 @@ mapfile -t code_files < <({
 for f in "${code_files[@]}"; do
   case "$f" in
     kernel/mailbox/*) expected='SPDX-License-Identifier: GPL-2.0-only' ;;
-    packaging/corbian-firmware-aic8800/files/lib/firmware/*|packaging/corbian-firmware-fip/files/fip-duos-emmc.bin)
+    packaging/corbian-firmware-aic8800/files/lib/firmware/*|packaging/corbian-firmware-fip/files/fip-duos-emmc.bin|packaging/corbian-firmware-fip/files/fip-duos-emmc.bin.sha256)
       # Upstream/vendor firmware blobs: provenance/license documented in
       # the package debian/copyright.
       continue ;;

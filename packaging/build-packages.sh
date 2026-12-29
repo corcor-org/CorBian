@@ -66,6 +66,16 @@ for pkg in "${PACKAGES[@]}"; do
   if [ -f "$srcdir/debian/postinst" ]; then
     install -m 0755 "$srcdir/debian/postinst" "$stage/DEBIAN/postinst"
   fi
+  if [ -f "$srcdir/debian/preinst" ]; then
+    install -m 0755 "$srcdir/debian/preinst" "$stage/DEBIAN/preinst"
+  fi
+  # Register shipped /etc files as dpkg conffiles so local configuration is
+  # preserved across upgrades.
+  if [ -d "$stage/etc" ]; then
+    ( cd "$stage" && find etc -type f | sort | sed 's|^|/|' ) > "$stage/DEBIAN/conffiles"
+    [ -s "$stage/DEBIAN/conffiles" ] || rm -f "$stage/DEBIAN/conffiles"
+    chmod 0644 "$stage/DEBIAN/conffiles" 2>/dev/null || true
+  fi
   find "$stage" -exec touch -h -d "@$SOURCE_DATE_EPOCH" {} +
 
   # copyright + changelog
