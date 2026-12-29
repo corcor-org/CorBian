@@ -14,4 +14,4 @@ files/usr/lib/corbian/usb-gadget usr/lib/corbian/usb-gadget 755
 files/usr/lib/systemd/system/corbian-first-boot.service usr/lib/systemd/system/corbian-first-boot.service 644
 files/usr/lib/systemd/system/corbian-usb-gadget.service usr/lib/systemd/system/corbian-usb-gadget.service 644
 files/etc/corbian-release etc/corbian-release 644
-files/etc/update-motd.d/50-corbian etc/update-motd.d/50-corbian 755
+files/etc/profile.d/corbian-motd.sh etc/profile.d/corbian-motd.sh 755

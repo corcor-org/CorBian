@@ -118,7 +118,7 @@ printf 'CorBian 0.2.0-rc (Debian 13 trixie) \\l\n' > "$root/etc/issue"
 printf 'CorBian 0.2.0-rc (Debian 13 trixie)\n' > "$root/etc/issue.net"
 chmod 0644 "$root/etc/issue" "$root/etc/issue.net"
 # Only the CorBian dynamic MOTD fragment; no default Debian MOTD text.
-find "$root/etc/update-motd.d" -mindepth 1 -maxdepth 1 ! -name '50-corbian' -delete 2>/dev/null || true
+find "$root/etc/update-motd.d" -mindepth 1 -maxdepth 1 -delete 2>/dev/null || true
 : > "$root/etc/motd"
 chmod 0644 "$root/etc/motd"
 printf '127.0.0.1 localhost\n127.0.1.1 corbian-duos\n::1 localhost ip6-localhost\n' > "$root/etc/hosts"
@@ -181,7 +181,7 @@ if [ -e "$root/etc/ssh/ssh_host_ed25519_key" ]; then
 fi
 # Network/SSH package and unit check (fail closed on missing packages or
 # dangling enablement symlinks).
-for pkg in apt dpkg wpasupplicant openssh-server systemd systemd-sysv systemd-resolved systemd-timesyncd figlet iproute2 ca-certificates udev dosfstools util-linux sudo; do
+for pkg in apt dpkg wpasupplicant openssh-server systemd systemd-sysv systemd-resolved systemd-timesyncd iproute2 ca-certificates udev dosfstools util-linux sudo; do
   st="$(chroot "$root" dpkg-query -W -f='${Status}' "$pkg" 2>/dev/null || true)"
   case "$st" in
     *"install ok installed"*) ;;
@@ -198,7 +198,7 @@ for f in usr/sbin/wpa_supplicant usr/sbin/sshd usr/lib/systemd/systemd-networkd 
          etc/systemd/network/70-corbian-usb0.network \
          etc/ssh/sshd_config.d/10-corbian.conf \
          etc/corbian-release \
-         etc/update-motd.d/50-corbian \
+         etc/profile.d/corbian-motd.sh \
          usr/lib/corbian/first-boot \
          usr/lib/corbian/usb-gadget \
          usr/lib/systemd/system/corbian-usb-gadget.service \

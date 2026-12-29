@@ -1,3 +1,13 @@
+corbian-platform (0.1.6) trixie; urgency=medium
+
+  * Use the approved /etc/profile.d/corbian-motd.sh login design: large
+    two-colour ASCII CorBian wordmark (Cor light, Bian crimson), single-column
+    aligned sections, per-CPU utilisation percentages, GitHub link, no
+    separator rules, no Failed/Network command hints.
+  * Drop the figlet package dependency and the update-motd.d fragment.
+
+ -- CorBian Maintainers <apt@corcor.org>  Tue, 29 Dec 2026 13:10:00 +0000
+
 corbian-platform (0.1.5) trixie; urgency=medium
 
   * Replace the simple profile.d banner with the CorBian dynamic login MOTD
