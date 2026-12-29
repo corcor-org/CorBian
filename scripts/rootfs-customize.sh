@@ -159,7 +159,7 @@ for f in usr/sbin/wpa_supplicant usr/sbin/sshd usr/lib/systemd/systemd-networkd 
          boot/overlay-user/usb-device.dtbo; do
   [ -e "$root/$f" ] || { echo "rootfs-customize: missing network/ssh/usb file: $f" >&2; exit 1; }
 done
-grep -q '^Address=192\\.168\\.42\\.1/24$' "$root/etc/systemd/network/70-corbian-usb0.network" || {
+grep -q '^Address=192\.168\.42\.1/24$' "$root/etc/systemd/network/70-corbian-usb0.network" || {
   echo "rootfs-customize: usb0 network address is not 192.168.42.1/24" >&2; exit 1; }
 grep -q '^overlays=.*usb-device' "$root/boot/corbian.env" || {
   echo "rootfs-customize: usb-device overlay not enabled in corbian.env" >&2; exit 1; }
