@@ -35,8 +35,8 @@ FW_DEB="$(find_deb 'corbian-firmware-aic8800_*_all.deb')"
 export CORBIAN_KERNEL_IMAGE_DEB="$(find_deb "corbian-linux-image-${KVER}_${PKGVER}_riscv64.deb")"
 export CORBIAN_KERNEL_DTB_DEB="$(find_deb "corbian-linux-dtb-${KVER}_${PKGVER}_riscv64.deb")"
 
-work="$(mktemp -d /tmp/rootfs-build.XXXXXX)"
-stage="$(mktemp -d /tmp/rootfs-stage.XXXXXX)"
+work="$(mktemp -d "${TMPDIR:-/tmp}/rootfs-build.XXXXXX")"
+stage="$(mktemp -d "${TMPDIR:-/tmp}/rootfs-stage.XXXXXX")"
 chmod 0755 "$stage"
 trap 'rm -rf "$work" "$stage"' EXIT
 raw="$work/rootfs.tar"
@@ -73,8 +73,12 @@ if [ -n "${CORBIAN_SSH_CORBIAN_EXTRA_KEY_FILE:-}" ] && [ -s "$CORBIAN_SSH_CORBIA
   cp "$CORBIAN_SSH_CORBIAN_EXTRA_KEY_FILE" "$stage/secrets/corbian_extra_key.pub"; chmod 0644 "$stage/secrets/corbian_extra_key.pub"
   export CORBIAN_SSH_CORBIAN_EXTRA_KEY_FILE="$stage/secrets/corbian_extra_key.pub"
 fi
+if [ -n "${CORBIAN_ROOT_PASSWORD_FILE:-}" ] && [ -s "$CORBIAN_ROOT_PASSWORD_FILE" ]; then
+  cp "$CORBIAN_ROOT_PASSWORD_FILE" "$stage/secrets/root-password"; chmod 0600 "$stage/secrets/root-password"
+  export CORBIAN_ROOT_PASSWORD_FILE="$stage/secrets/root-password"
+fi
 
-pkg_list="systemd-sysv,openssh-server,wpasupplicant,systemd-resolved,busybox-static,kmod,zstd,xz-utils,e2fsprogs,util-linux,iproute2,ca-certificates,curl,gpgv,tar,gzip,fake-hwclock,procps,passwd,iputils-ping,file"
+pkg_list="systemd-sysv,udev,dosfstools,openssh-server,wpasupplicant,systemd-resolved,busybox-static,kmod,zstd,xz-utils,e2fsprogs,util-linux,iproute2,ca-certificates,curl,gpgv,tar,gzip,fake-hwclock,procps,passwd,iputils-ping,file"
 mmdebstrap \
   --mode=unshare --arch=riscv64 --variant=minbase \
   --keyring=/usr/share/keyrings/debian-archive-keyring.gpg \

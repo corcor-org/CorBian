@@ -6,7 +6,21 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 tmp="$(mktemp -d "${TMPDIR:-/tmp}/corbian-media-test.XXXXXX")"; trap 'rm -rf "$tmp"' EXIT
 r="$tmp/root"
 mkdir -p "$r/boot/dtb/sophgo" "$r/boot/overlay-user" "$r/etc" "$r/usr/bin" \
+  "$r/usr/sbin" "$r/usr/lib/systemd/system/sysinit.target.wants" \
+  "$r/usr/lib/systemd/system/sockets.target.wants" "$r/usr/lib/udev/rules.d" \
   "$r/home/corbian/.ssh" "$r/var/lib/corbian"
+for f in usr/sbin/fsck.vfat usr/sbin/blkid usr/lib/systemd/systemd-udevd usr/bin/udevadm \
+  usr/lib/udev/rules.d/60-persistent-storage.rules \
+  usr/lib/systemd/system/systemd-udevd.service \
+  usr/lib/systemd/system/systemd-udev-trigger.service \
+  usr/lib/systemd/system/systemd-udevd-control.socket \
+  usr/lib/systemd/system/systemd-udevd-kernel.socket; do
+  printf 'fixture\n' > "$r/$f"
+done
+ln -s ../systemd-udevd.service "$r/usr/lib/systemd/system/sysinit.target.wants/systemd-udevd.service"
+ln -s ../systemd-udev-trigger.service "$r/usr/lib/systemd/system/sysinit.target.wants/systemd-udev-trigger.service"
+ln -s ../systemd-udevd-control.socket "$r/usr/lib/systemd/system/sockets.target.wants/systemd-udevd-control.socket"
+ln -s ../systemd-udevd-kernel.socket "$r/usr/lib/systemd/system/sockets.target.wants/systemd-udevd-kernel.socket"
 cp "$ROOT/boot/boot.cmd" "$r/boot/boot.cmd"
 cp "$ROOT/boot/corbian.env.template" "$r/boot/corbian.env"
 printf 'script\n' > "$r/boot/boot.scr"
@@ -66,6 +80,10 @@ dd if="$tmp/sd.img" of="$tmp/root.ext4" bs=512 skip=526336 count=2621440 status=
 /sbin/debugfs -R 'stat /home/corbian' "$tmp/root.ext4" 2>/dev/null | grep -q 'User: *1000 *Group: *1000' || { echo 'FAIL: ext4 /home/corbian ownership not 1000:1000' >&2; exit 1; }
 /sbin/debugfs -R 'stat /home/corbian/.ssh' "$tmp/root.ext4" 2>/dev/null | grep -q 'User: *1000 *Group: *1000' || { echo 'FAIL: ext4 .ssh ownership not 1000:1000' >&2; exit 1; }
 /sbin/debugfs -R 'stat /home/corbian/.ssh/authorized_keys' "$tmp/root.ext4" 2>/dev/null | grep -q 'User: *1000 *Group: *1000' || { echo 'FAIL: ext4 authorized_keys ownership not 1000:1000' >&2; exit 1; }
+/sbin/debugfs -R 'cat /etc/fstab' "$tmp/root.ext4" 2>/dev/null > "$tmp/fstab"
+grep -q '^UUID=c0b1a001-0000-4000-8000-000000000001 / ext4 defaults,noatime 0 1$' "$tmp/fstab" || { echo 'FAIL: root fstab entry' >&2; exit 1; }
+grep -q '^UUID=4342-3031 /boot vfat defaults,umask=0077 0 2$' "$tmp/fstab" || { echo 'FAIL: /boot fstab entry' >&2; exit 1; }
+if grep -q 'nofail' "$tmp/fstab"; then echo 'FAIL: fstab must not use nofail' >&2; exit 1; fi
 /sbin/sfdisk -d "$tmp/sd.img" > "$tmp/sd.sfdisk"
 grep -q 'start= *2048, size= *524288, type=c, bootable' "$tmp/sd.sfdisk"
 grep -q 'start= *526336, size= *2621440, type=83' "$tmp/sd.sfdisk"
@@ -76,4 +94,7 @@ mdir -i "$tmp/sd.img@@1048576" ::/overlay-user/corbian-c906l.dtbo >/dev/null
 if mdir -i "$tmp/sd.img@@1048576" ::/fip-emmc.bin >/dev/null 2>&1; then echo 'FAIL: eMMC FIP on SD image' >&2; exit 1; fi
 mcopy -i "$tmp/sd.img@@1048576" ::/fip.bin "$tmp/sd-fip.bin"
 python3 "$ROOT/scripts/corbian-fip.py" verify --file "$tmp/sd-fip.bin" --blcp "$ROOT/assets/fip/cvirtos-heartbeat.bin" --medium sd >/dev/null
+dd if="$tmp/sd.img" of="$tmp/sd-fat.img" bs=512 skip=2048 count=524288 status=none
+[ "$(/usr/sbin/blkid -p -o value -s UUID "$tmp/sd-fat.img")" = "4342-3031" ] || { echo 'FAIL: SD FAT UUID mismatch' >&2; exit 1; }
+/sbin/fsck.vfat -n "$tmp/sd-fat.img" >/dev/null
 echo "test-media-pipeline: OK"

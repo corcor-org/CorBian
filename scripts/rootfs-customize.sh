@@ -48,6 +48,27 @@ if [ -n "${CORBIAN_WIFI_CONF:-}" ] && [ -s "$CORBIAN_WIFI_CONF" ]; then
   cp "$CORBIAN_WIFI_CONF" "$root/etc/wpa_supplicant/wpa_supplicant-wlan0.conf"
   chmod 600 "$root/etc/wpa_supplicant/wpa_supplicant-wlan0.conf"
 fi
+# Optional initial root password (secret build input, never stored in the
+# repository). The password is written as a crypt hash and expired so the
+# first console or SSH login must change it immediately.
+if [ -n "${CORBIAN_ROOT_PASSWORD_FILE:-}" ] && [ -s "$CORBIAN_ROOT_PASSWORD_FILE" ]; then
+  root_pw="$(head -n 1 "$CORBIAN_ROOT_PASSWORD_FILE" | tr -d '\r')"
+  [ -n "$root_pw" ] || { echo "rootfs-customize: empty root password file" >&2; exit 1; }
+  printf 'root:%s\n' "$root_pw" | chroot "$root" /usr/bin/env -i \
+    PATH=/usr/sbin:/usr/bin:/sbin:/bin chpasswd
+  unset root_pw
+  chroot "$root" /usr/bin/env -i PATH=/usr/sbin:/usr/bin:/sbin:/bin \
+    chage -d 0 root
+  root_shadow="$(awk -F: '$1=="root"{print $2 ":" $3}' "$root/etc/shadow")"
+  root_hash="${root_shadow%%:*}"
+  root_changed="${root_shadow##*:}"
+  case "$root_hash" in
+    \$6\$*|\$5\$*|\$y\$*) ;;
+    *) echo "rootfs-customize: root password hash missing or unexpected" >&2; exit 1 ;;
+  esac
+  [ "$root_changed" = "0" ] || {
+    echo "rootfs-customize: root password expiry not set to 0" >&2; exit 1; }
+fi
 corbian_uid="$(chroot "$root" id -u corbian 2>/dev/null || true)"
 corbian_gid="$(chroot "$root" id -g corbian 2>/dev/null || true)"
 [ -n "$corbian_uid" ] && [ -n "$corbian_gid" ] || {
@@ -159,7 +180,7 @@ if [ -e "$root/etc/ssh/ssh_host_ed25519_key" ]; then
 fi
 # Network/SSH package and unit check (fail closed on missing packages or
 # dangling enablement symlinks).
-for pkg in wpasupplicant openssh-server systemd systemd-sysv systemd-resolved iproute2 ca-certificates; do
+for pkg in wpasupplicant openssh-server systemd systemd-sysv systemd-resolved iproute2 ca-certificates udev dosfstools util-linux; do
   st="$(chroot "$root" dpkg-query -W -f='${Status}' "$pkg" 2>/dev/null || true)"
   case "$st" in
     *"install ok installed"*) ;;
@@ -175,9 +196,20 @@ for f in usr/sbin/wpa_supplicant usr/sbin/sshd usr/lib/systemd/systemd-networkd 
          etc/systemd/network/70-corbian-usb0.network \
          usr/lib/corbian/usb-gadget \
          usr/lib/systemd/system/corbian-usb-gadget.service \
+         usr/lib/systemd/systemd-udevd usr/bin/udevadm \
+         usr/lib/udev/rules.d/60-persistent-storage.rules \
+         usr/lib/systemd/system/systemd-udevd.service \
+         usr/lib/systemd/system/systemd-udev-trigger.service \
+         usr/lib/systemd/system/systemd-udevd-control.socket \
+         usr/lib/systemd/system/systemd-udevd-kernel.socket \
+         usr/sbin/blkid usr/sbin/fsck.vfat \
          boot/dtb/sophgo/overlay/sg2000-usb-device.dtbo \
          boot/overlay-user/usb-device.dtbo; do
-  [ -e "$root/$f" ] || { echo "rootfs-customize: missing network/ssh/usb file: $f" >&2; exit 1; }
+  [ -e "$root/$f" ] || { echo "rootfs-customize: missing network/ssh/usb/udev file: $f" >&2; exit 1; }
+done
+for bin in /lib/systemd/systemd-udevd /usr/bin/udevadm /usr/sbin/blkid /sbin/fsck.vfat; do
+  chroot "$root" test -x "$bin" || {
+    echo "rootfs-customize: required executable missing: $bin" >&2; exit 1; }
 done
 chroot "$root" test -x /sbin/init || {
   echo "rootfs-customize: /sbin/init is not executable" >&2; exit 1; }
@@ -249,4 +281,32 @@ for link in "$root/etc/systemd/system/multi-user.target.wants"/*; do
     *) [ -e "$(dirname "$link")/$target" ] ;;
   esac || { echo "rootfs-customize: dangling unit symlink: ${link#"$root"} -> $target" >&2; exit 1; }
 done
+check_root_link() {
+  local rel="$1" link="$root/$1" target
+  if [ ! -L "$link" ]; then echo "rootfs-customize: missing symlink: $rel" >&2; return 1; fi
+  target="$(readlink "$link")"
+  case "$target" in
+    /*) [ -e "$root$target" ] ;;
+    *) [ -e "$(dirname "$link")/$target" ] ;;
+  esac || { echo "rootfs-customize: dangling symlink: $rel -> $target" >&2; return 1; }
+}
+for l in usr/lib/systemd/system/sysinit.target.wants/systemd-udevd.service \
+         usr/lib/systemd/system/sysinit.target.wants/systemd-udev-trigger.service \
+         usr/lib/systemd/system/sockets.target.wants/systemd-udevd-control.socket \
+         usr/lib/systemd/system/sockets.target.wants/systemd-udevd-kernel.socket; do
+  check_root_link "$l"
+done
+grep -q '^Sockets=.*systemd-udevd-control.socket.*systemd-udevd-kernel.socket' \
+  "$root/usr/lib/systemd/system/systemd-udevd.service" || {
+  echo "rootfs-customize: udevd socket dependencies missing" >&2; exit 1; }
+grep -q '^Wants=systemd-udevd.service' \
+  "$root/usr/lib/systemd/system/systemd-udev-trigger.service" || {
+  echo "rootfs-customize: udev coldplug trigger dependency missing" >&2; exit 1; }
+grep -q '^ExecStart=.*udevadm trigger' \
+  "$root/usr/lib/systemd/system/systemd-udev-trigger.service" || {
+  echo "rootfs-customize: udev coldplug trigger command missing" >&2; exit 1; }
+if find "$root/etc/systemd/system" "$root/usr/lib/systemd/system" \
+    -maxdepth 2 -type l -name 'systemd-udev-settle.service' 2>/dev/null | grep -q .; then
+  echo "rootfs-customize: systemd-udev-settle must not be enabled" >&2; exit 1
+fi
 echo "rootfs-customize: OK ($label, $KVER)"

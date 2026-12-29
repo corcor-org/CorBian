@@ -75,7 +75,7 @@ SY
 for tool in python3 tar gzip xz dd mcopy mdir; do
   command -v "$tool" >/dev/null || { echo "missing tool: $tool" >&2; exit 2; }
 done
-for tool in /sbin/mkfs.vfat /sbin/mke2fs /sbin/e2fsck /sbin/sfdisk /sbin/debugfs; do
+for tool in /usr/sbin/blkid /sbin/mkfs.vfat /sbin/fsck.vfat /sbin/mke2fs /sbin/e2fsck /sbin/sfdisk /sbin/debugfs; do
   [ -x "$tool" ] || { echo "missing tool: $tool" >&2; exit 2; }
 done
 if [ "${CORBIAN_MEDIA_UNDER_FAKEROOT:-0}" = "1" ]; then
@@ -173,9 +173,35 @@ MED
   /sbin/mkfs.vfat --invariant -F 16 -n CORBIANBOOT -i "$fat_id" "$fat" >/dev/null
   (cd "$mwork/fat" && mcopy -s -m -i "$fat" boot.cmd boot.scr corbian.env Image uInitrd fip.bin \
       sophgo-storage.txt dtb overlay-user ::/)
+  got_fat_uuid="$(/usr/sbin/blkid -p -o value -s UUID "$fat" 2>/dev/null || true)"
+  [ "$got_fat_uuid" = "$fat_fmt" ] || {
+    echo "FAT UUID mismatch: got '$got_fat_uuid', expected '$fat_fmt'" >&2; exit 1; }
+  /sbin/fsck.vfat -n "$fat" >/dev/null
   truncate -s $((ROOT_MIB * 1024 * 1024)) "$ext4"
   make_ext4 "$r" "$root_uuid" "$ext4"
   /sbin/e2fsck -fn "$ext4" >/dev/null
+  for f in /usr/sbin/fsck.vfat /usr/sbin/blkid \
+           /usr/lib/systemd/systemd-udevd /usr/bin/udevadm \
+           /usr/lib/udev/rules.d/60-persistent-storage.rules \
+           /usr/lib/systemd/system/systemd-udevd.service \
+           /usr/lib/systemd/system/systemd-udev-trigger.service \
+           /usr/lib/systemd/system/systemd-udevd-control.socket \
+           /usr/lib/systemd/system/systemd-udevd-kernel.socket \
+           /usr/lib/systemd/system/sysinit.target.wants/systemd-udevd.service \
+           /usr/lib/systemd/system/sysinit.target.wants/systemd-udev-trigger.service \
+           /usr/lib/systemd/system/sockets.target.wants/systemd-udevd-control.socket \
+           /usr/lib/systemd/system/sockets.target.wants/systemd-udevd-kernel.socket; do
+    /sbin/debugfs -R "stat $f" "$ext4" 2>/dev/null | grep -q 'Inode:' || {
+      echo "ext4 missing required boot dependency: $f" >&2; exit 1; }
+  done
+  ext4_fstab="$(/sbin/debugfs -R 'cat /etc/fstab' "$ext4" 2>/dev/null)"
+  printf '%s\n' "$ext4_fstab" | grep -q "UUID=$root_uuid / ext4 defaults,noatime 0 1" || {
+    echo "ext4 fstab root entry mismatch" >&2; exit 1; }
+  printf '%s\n' "$ext4_fstab" | grep -q "UUID=$fat_fmt /boot vfat defaults,umask=0077 0 2" || {
+    echo "ext4 fstab /boot entry mismatch" >&2; exit 1; }
+  if printf '%s\n' "$ext4_fstab" | grep -q 'nofail'; then
+    echo "ext4 fstab must not use nofail fallback" >&2; exit 1
+  fi
   sync_file "$fat"
   sync_file "$ext4"
   corbian_ids="$(awk -F: '$1=="corbian"{print $3":"$4}' "$r/etc/passwd" 2>/dev/null || true)"
