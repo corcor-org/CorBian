@@ -1,0 +1,13 @@
+=== start 2026-12-29T13:19:44+01:00 ===
+media_rc=0 at 2026-12-29T13:43:37+01:00
+CorBian-DuoS-riscv64-sd.img.xz: OK
+CorBian-DuoS-riscv64-emmc-usb.zip: OK
+CorBian-DuoS-riscv64-build-manifest.json: OK
+sd_sha=48b55efaa69cec30a2f73f5ad3973ccf8559b69f1bce89aa2de4719d18a2b3ec raw_sha=8d38e78cba88158d5289b5cf8dea41ea26b40af5bdb38add967a2777bc5a8ce5
+copy image to board at 2026-12-29T13:43:41+01:00
+board copy verified; writing SD at 2026-12-29T13:44:09+01:00
+DD_RC=0
+write done; readback at 2026-12-29T13:48:02+01:00
+readback_sha=8d38e78cba88158d5289b5cf8dea41ea26b40af5bdb38add967a2777bc5a8ce5
+READBACK_MATCH=yes at 2026-12-29T13:51:21+01:00
+=== READY_FOR_SD_REBOOT 2026-12-29T13:51:21+01:00 ===

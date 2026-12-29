@@ -38,9 +38,9 @@
 - Rollback requires SSH/network access or physical access to the device.
 - Bootloader/FIP flashing and automatic boot configuration/initramfs
   generation are not managed by CorBian. `corbian-boot-config` in
-  `corbian-repo` 0.1.7 provides `/boot` inventory, SHA256 backup/verify and
-  guarded restore only (local build, not yet in public APT, which currently
-  lists 0.1.2); see `docs/RECOVERY.md` and `docs/ROADMAP.md`.
+  `corbian-repo` 0.1.7 (published in `main` since 2026-12-29) provides `/boot`
+  inventory, SHA256 backup/verify and guarded restore only; see
+  `docs/RECOVERY.md` and `docs/ROADMAP.md`.
 
 ## GhostWrite exception (XTheadVector, experimental only)
 

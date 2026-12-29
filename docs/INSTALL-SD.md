@@ -5,8 +5,13 @@ image is a complete Debian 13 (Trixie) riscv64 system with the CorBian kernel
 and device tree, minimal initramfs, boot script and the FIP with the C906L
 RTOS heartbeat.
 
-Status: the SD-card installation path is ready for the release; exact
-artifact and validation status is tracked in
+Status: validated on the Milk-V Duo S on 2026-12-29. The written SD card was
+read back with a matching SHA-256 from the build manifest, booted from the SD
+card, completed the forced first-login password change, synchronized the clock
+via `systemd-timesyncd`, and passed `apt-get update`, `apt-get upgrade` and
+`apt-get dist-upgrade`. Download the image and `SHA256SUMS` from the
+[GitHub release](https://github.com/corcor-org/CorBian/releases/latest); exact
+artifact hashes and validation status are tracked in
 [RELEASE-MANIFEST.md](RELEASE-MANIFEST.md).
 
 ## Requirements

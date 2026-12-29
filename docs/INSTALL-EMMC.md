@@ -4,10 +4,15 @@ This guide installs CorBian on the Milk-V Duo S eMMC using the USB BootROM
 package. The eMMC is written through the vendor USB download tool; no
 microSD card is used during flashing.
 
-Status: documentation and AI prompt are prepared; real-hardware validation of
-the USB BootROM/CviBurn flash path is still pending. Finalize and publish the
-eMMC package and this guide only after that hardware test passes (see
-[RELEASE-MANIFEST.md](RELEASE-MANIFEST.md)).
+Status: the USB BootROM/CviBurn flash path was validated on a Milk-V Duo S on
+2026-12-29 (`USB download complete`, boot from the on-board eMMC). The final
+SD image uses the same rootfs and passed the full end-to-end validation (boot,
+forced first-login password change, NTP clock sync, `apt-get update`, upgrade
+and dist-upgrade); the final eMMC package is rebuilt from that rootfs. Download
+`CorBian-DuoS-riscv64-emmc-usb.zip` and `SHA256SUMS` from the
+[GitHub release](https://github.com/corcor-org/CorBian/releases/latest); exact
+artifact hashes and validation status are tracked in
+[RELEASE-MANIFEST.md](RELEASE-MANIFEST.md).
 
 The package `CorBian-DuoS-riscv64-emmc-usb.zip` contains:
 
@@ -32,6 +37,16 @@ any important data on the eMMC before you start.
   already installed)
 - USB-C data cable connected directly to the PC (avoid USB hubs)
 - release files: `CorBian-DuoS-riscv64-emmc-usb.zip` and `SHA256SUMS`
+
+Official Milk-V downloads (not bundled with CorBian; the vendor archive includes
+no license file, so link to Milk-V instead of redistributing it):
+
+- CviBurn command line tool (`CviBurn_v2.0_cli_windows.zip`):
+  https://github.com/milkv-duo/duo-buildroot-sdk/releases/download/Duo-V1.1.0/CviBurn_v2.0_cli_windows.zip
+- USB download driver (`CviUsbDownloadInstallDriver.zip`):
+  https://github.com/milkv-duo/duo-buildroot-sdk/releases/download/Duo-V1.1.0/CviUsbDownloadInstallDriver.zip
+- Vendor Duo S documentation:
+  https://milkv.io/docs/duo/getting-started/duos
 
 ## 1. Verify the package
 

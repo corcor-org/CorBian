@@ -1,0 +1,100 @@
+=== SD board apt retest against published repository 2026-12-29T13:57:56
+
+### CMD: hostname; cat /proc/sys/kernel/random/boot_id; findmnt -no SOURCE,TARGET /; findmnt -no SOURCE,TARGET /boot -> RC 0
+corbian-461401
+edf07c23-37d3-4af1-8f34-4bc02239a1e1
+/dev/mmcblk0p2 /
+/dev/mmcblk0p1 /boot
+
+### CMD: cp -a /etc/wpa_supplicant/wpa_supplicant-wlan0.conf /tmp/wpa.clean && echo saved-clean -> RC 0
+saved-clean
+
+### CMD: systemctl restart wpa_supplicant@wlan0; sleep 4; systemctl restart systemd-networkd; sleep 8; ip -4 -br addr show wlan0 -> RC 0
+wlan0            UP             198.51.100.182/24 metric 1024
+
+### CMD: ip -4 -o addr show wlan0 | awk '{print $4}' -> RC 0
+198.51.100.182/24
+
+### CMD: timedatectl show -p NTPSynchronized --value; date -u -> RC 0
+yes
+Tue Dec 29 12:58:11 UTC 2026
+
+### CMD: apt-get update -> RC 0
+Get:4 https://corbian.corcor.org/apt trixie InRelease [2879 B]
+Hit:1 https://snapshot.debian.org/archive/debian/20261130T210532Z trixie InRelease
+Hit:2 https://snapshot.debian.org/archive/debian/20261130T210532Z trixie-updates InRelease
+Hit:3 https://snapshot.debian.org/archive/debian/20261130T210532Z trixie-backports InRelease
+Hit:5 https://snapshot.debian.org/archive/debian-security/20261130T210532Z trixie-security InRelease
+Get:6 https://corbian.corcor.org/apt trixie/main riscv64 Packages [2017 B]
+Get:7 https://corbian.corcor.org/apt trixie/experimental riscv64 Packages [1527 B]
+Fetched 6423 B in 2s (2627 B/s)
+Reading package lists...
+
+### CMD: apt-get -y upgrade -> RC 0
+Reading package lists...
+Building dependency tree...
+Reading state information...
+Calculating upgrade...
+0 upgraded, 0 newly installed, 0 to remove and 0 not upgraded.
+
+### CMD: apt-get -y dist-upgrade -> RC 0
+Reading package lists...
+Building dependency tree...
+Reading state information...
+Calculating upgrade...
+0 upgraded, 0 newly installed, 0 to remove and 0 not upgraded.
+
+### CMD: apt-cache policy corbian-platform corbian-repo corbian-firmware-aic8800 corbian-hw-detect 'corbian-linux-image-*' -> RC 0
+corbian-platform:
+  Installed: 0.1.6
+  Candidate: 0.1.6
+  Version table:
+ *** 0.1.6 900
+        900 https://corbian.corcor.org/apt trixie/main riscv64 Packages
+        100 /var/lib/dpkg/status
+corbian-repo:
+  Installed: 0.1.7
+  Candidate: 0.1.7
+  Version table:
+ *** 0.1.7 900
+        900 https://corbian.corcor.org/apt trixie/main riscv64 Packages
+        100 /var/lib/dpkg/status
+corbian-firmware-aic8800:
+  Installed: 0.1.0
+  Candidate: 0.1.0
+  Version table:
+ *** 0.1.0 900
+        900 https://corbian.corcor.org/apt trixie/main riscv64 Packages
+        100 /var/lib/dpkg/status
+corbian-hw-detect:
+  Installed: (none)
+  Candidate: 0.1.0
+  Version table:
+     0.1.0 900
+        900 https://corbian.corcor.org/apt trixie/main riscv64 Packages
+corbian-linux-image-7.3.10-corevo-xtheadvector-exp:
+  Installed: 1.0.0~exp2
+  Candidate: 1.0.0~exp2
+  Version table:
+ *** 1.0.0~exp2 100
+        -10 https://corbian.corcor.org/apt trixie/experimental riscv64 Packages
+        100 /var/lib/dpkg/status
+corbian-linux-image-7.3.10-corevo:
+  Installed: (none)
+  Candidate: (none)
+  Version table:
+     1.0.0 -10
+        -10 https://corbian.corcor.org/apt trixie/experimental riscv64 Packages
+
+### CMD: apt-get check; dpkg --audit; systemctl --failed --no-pager --plain -> RC 0
+Reading package lists...
+Building dependency tree...
+Reading state information...
+UNIT LOAD ACTIVE SUB DESCRIPTION
+
+0 loaded units listed.
+
+### CMD: mv /tmp/wpa.clean /etc/wpa_supplicant/wpa_supplicant-wlan0.conf && chmod 600 /etc/wpa_supplicant/wpa_supplicant-wlan0.conf && echo clean-wlan-template-restored; sha256sum /etc/wpa_supplicant/wpa_supplicant-wlan0.conf -> RC 0
+clean-wlan-template-restored
+7c4dda28d624bd4a2ba674833fb4e1766ce35b89f93d8e2ad89754f07ce8909f  /etc/wpa_supplicant/wpa_supplicant-wlan0.conf
+=== APT_RETEST_DONE

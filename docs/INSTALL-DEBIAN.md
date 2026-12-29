@@ -5,14 +5,12 @@ This guide adds CorBian to a Milk-V Duo S that already runs Debian 13
 optionally the CorBian kernel/device-tree packages; no disk image is written
 and the existing Debian userland is kept.
 
-Status: this Debian-to-CorBian migration path is ready with the published
-signed APT packages; exact published, locally built and validated package
-versions are listed in [RELEASE-MANIFEST.md](RELEASE-MANIFEST.md). The signed
-repository provides
-`corbian-keyring`, `corbian-repo` and `corbian-hw-detect` in `main`; both
-kernel channels are opt-in in `experimental` (Pin-Priority -10). Additional
-packages such as `corbian-platform` and `corbian-firmware-aic8800` are local
-builds until they appear in the public APT index; check
+Status: ready with the published signed APT packages. The public repository
+(`main`) provides `corbian-keyring` 0.1.1, `corbian-repo` 0.1.7 (including
+`corbian-doctor` and `corbian-boot-config`), `corbian-platform` 0.1.6,
+`corbian-hw-detect` 0.1.0 and `corbian-firmware-aic8800` 0.1.0; both kernel
+channels are opt-in in `experimental` (Pin-Priority -10). Exact published and
+validated package versions are listed in
 [RELEASE-MANIFEST.md](RELEASE-MANIFEST.md).
 
 ## 1. Requirements and preflight checks
@@ -214,8 +212,9 @@ access over SSH on the resulting system:
 - No FIP/bootloader flashing and no automatic boot configuration or initramfs
   generation are performed by CorBian packages.
 - `corbian-platform` (USB-NCM gadget service, network defaults, first-boot
-  helpers) and `corbian-firmware-aic8800` are local builds at the time of
-  writing; see [RELEASE-MANIFEST.md](RELEASE-MANIFEST.md) for their status.
+  helpers, login MOTD) and `corbian-firmware-aic8800` are published in `main`
+  with the 2026-12-29 repository update; see
+  [RELEASE-MANIFEST.md](RELEASE-MANIFEST.md) for versions and status.
 - For an installation from scratch including the tested boot chain, use the
   [SD-card](INSTALL-SD.md) or [eMMC](INSTALL-EMMC.md) image instead.
 

@@ -1,10 +1,35 @@
-# CorBian 0.2.0 - Release Notes (Release Candidate, 2026-12-27)
+# CorBian 0.2.0 - Release Notes (Release Candidate, 2026-12-29)
 
-Status: release candidate, feature freeze. These notes describe the packages
-published in the signed APT repository on 2026-12-27.
+Status: release candidate. These notes describe the 2026-12-29 release of the
+signed APT repository, the validated SD-card and eMMC images, and the
+board-validated kernel channels.
 
-> Current separation of published APT versions, locally built packages and
-> validated state (as of 2026-12-29): see [RELEASE-MANIFEST.md](RELEASE-MANIFEST.md).
+> Current separation of published APT versions, validated images, locally
+> built packages and open items (as of 2026-12-29): see
+> [RELEASE-MANIFEST.md](RELEASE-MANIFEST.md).
+
+## Final SD-card and eMMC images (2026-12-29)
+
+- `CorBian-DuoS-riscv64-sd.img.xz` (SHA-256
+  `48b55efaa69cec30a2f73f5ad3973ccf8559b69f1bce89aa2de4719d18a2b3ec`):
+  written to a microSD card, SHA-256 read-back matched the manifest, booted
+  from SD, first login forced a password change, NTP clock synchronized via
+  `systemd-timesyncd`, and `apt-get update`, `apt-get upgrade` and
+  `apt-get dist-upgrade` passed (exit code 0).
+- `CorBian-DuoS-riscv64-emmc-usb.zip` (SHA-256
+  `249b8ea7a8b9bf8cb37ce082febc799c4d2da02877eac68ddc18c8d40cc9181f`): the
+  CviBurn USB BootROM flash path was validated on the Milk-V Duo S on
+  2026-12-29 with the `final-20261229` media build (`USB download complete`,
+  boot from eMMC). The final `final-20261229b` eMMC package is rebuilt from
+  the same pipeline with the SD-validated rootfs and was not separately
+  re-flashed.
+- The images contain only the `root` login account (initial password
+  `corcor`, expired and forced to change), no `corbian` user, no test Wi-Fi
+  or SSH credentials, `systemd-timesyncd` enabled and the approved login MOTD.
+- Downloads, `SHA256SUMS` and the build manifest are published in the
+  [GitHub release](https://github.com/corcor-org/CorBian/releases/latest).
+  Install guides: [SD card](INSTALL-SD.md), [eMMC](INSTALL-EMMC.md),
+  [existing Debian 13](INSTALL-DEBIAN.md), [AI prompts](AI-INSTALL-PROMPTS.md).
 
 ## Overview
 0.2.0 bundles the CorBian package set (keyring, signed repository, updater,
@@ -20,10 +45,12 @@ board-validated (2026-12-28, PASS=38 FAIL=0 SKIP=1) and remains opt-in in
 | Package | Version |
 | --- | --- |
 | `corbian-keyring` | 0.1.1 |
-| `corbian-repo` (Components `main` + `experimental`, `experimental` Pin-Priority -10; snapshot-pin, boot-config helper and health config; local build, public APT index currently 0.1.2) | 0.1.7 |
-| `corbian-update` | 0.2.0 |
+| `corbian-repo` (Components `main` + `experimental`, `experimental` Pin-Priority -10; repository setup, snapshot pin, `corbian-doctor` and `corbian-boot-config`) | 0.1.7 |
+| `corbian-platform` (network defaults, USB-NCM gadget, first-boot helpers, approved login MOTD, no default non-root user) | 0.1.6 |
 | `corbian-hw-detect` | 0.1.0 |
+| `corbian-firmware-aic8800` | 0.1.0 |
 | `corbian-doctor` (read-only OS diagnostics, in `corbian-repo` 0.1.7) | 0.1.0 |
+| `corbian-update` (source package; local build and tests; not in the public APT pool) | 0.2.1 |
 | `corbian-linux-image-7.3.10-corevo` | 1.0.0 |
 | `corbian-linux-dtb-7.3.10-corevo` | 1.0.0 |
 | `corbian-linux-image-7.3.10-corevo-xtheadvector-exp` | 1.0.0~exp2 |
@@ -128,8 +155,8 @@ Board: Milk-V Duo S, kernel `7.3.10-corevo-xtheadvector-exp` #2, packages
   2026-12-28 with live backup and temp-root restore;
   `evidence/2026-12-28-boot-chain/`). It does not flash FIP/raw devices and
   does not automatically generate boot configuration/initramfs; those remain
-  roadmap. `corbian-repo` 0.1.7 is a local build and not yet in public APT
-  (index currently 0.1.2).
+  roadmap. `corbian-repo` 0.1.7 (including `corbian-boot-config`) is
+  published in `main` since 2026-12-29.
 - The package upgrade of the experimental kernel/DTB packages from
   `1.0.0~exp1` to `1.0.0~exp2` succeeded on the board. Stock rollback was
   validated on hardware: stock kernel `7.3.10-edge-sophgo-sg200x-riscv64`

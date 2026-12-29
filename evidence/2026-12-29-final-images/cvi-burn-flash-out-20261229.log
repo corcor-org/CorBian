@@ -1,0 +1,797 @@
+[INFO] Using libusb v1.0.26.11724
+[INFO] Waiting for USB device connection: ---    
+[INFO] Waiting for USB device connection:  \    
+[INFO] Waiting for USB device connection:  \    
+[INFO] Waiting for USB device connection:  |     
+[INFO] Waiting for USB device connection:  |     
+[INFO] Waiting for USB device connection:  /    
+[INFO] Waiting for USB device connection:  /    
+[INFO] Waiting for USB device connection: ---    
+[INFO] Waiting for USB device connection: ---    
+[INFO] Waiting for USB device connection:  \    
+[INFO] Waiting for USB device connection:  \    
+[INFO] Waiting for USB device connection:  |     
+[INFO] Waiting for USB device connection:  |     
+[INFO] Waiting for USB device connection:  /    
+[INFO] Waiting for USB device connection:  /    
+[INFO] Waiting for USB device connection: ---    
+[INFO] Waiting for USB device connection: ---    
+[INFO] Waiting for USB device connection:  \    
+[INFO] Waiting for USB device connection:  \    
+[INFO] Waiting for USB device connection:  |     
+[INFO] Waiting for USB device connection:  |     
+[INFO] Waiting for USB device connection:  /    
+[INFO] Waiting for USB device connection:  /    
+[INFO] Waiting for USB device connection: ---    
+[INFO] Waiting for USB device connection: ---    
+[INFO] Waiting for USB device connection:  \    
+[INFO] Waiting for USB device connection:  \    
+[INFO] Waiting for USB device connection:  |     
+[INFO] Waiting for USB device connection:  |     
+[INFO] Waiting for USB device connection:  /    
+[INFO] Waiting for USB device connection:  /    
+[INFO] Waiting for USB device connection: ---    
+[INFO] Waiting for USB device connection: ---    
+[INFO] Waiting for USB device connection:  \    
+[INFO] Waiting for USB device connection:  \    
+[INFO] Waiting for USB device connection:  |     
+[INFO] Waiting for USB device connection:  |     
+[INFO] Waiting for USB device connection:  /    
+[INFO] Waiting for USB device connection:  /    
+[INFO] Waiting for USB device connection: ---    
+[INFO] Waiting for USB device connection: ---    
+[INFO] Waiting for USB device connection:  \    
+[INFO] Waiting for USB device connection:  \    
+[INFO] Waiting for USB device connection:  |     
+[INFO] Waiting for USB device connection:  |     
+[INFO] Waiting for USB device connection:  /    
+[INFO] Waiting for USB device connection:  /    
+[INFO] Waiting for USB device connection: ---    
+[INFO] Waiting for USB device connection: ---    
+[INFO] Waiting for USB device connection:  \    
+[INFO] Waiting for USB device connection:  \    
+[INFO] Waiting for USB device connection:  |     
+[INFO] Waiting for USB device connection:  |     
+[INFO] Waiting for USB device connection:  /    
+[INFO] Waiting for USB device connection:  /    
+[INFO] Waiting for USB device connection: ---    
+[INFO] Waiting for USB device connection: ---    
+[INFO] Waiting for USB device connection:  \    
+[INFO] Waiting for USB device connection:  \    
+[INFO] Waiting for USB device connection:  |     
+[INFO] Waiting for USB device connection:  |     
+[INFO] Waiting for USB device connection:  /    
+[INFO] Waiting for USB device connection:  /    
+[INFO] Waiting for USB device connection: ---    
+[INFO] Waiting for USB device connection: ---    
+[INFO] Waiting for USB device connection:  \    
+[INFO] Waiting for USB device connection:  \    
+[INFO] Waiting for USB device connection:  |     
+[INFO] Waiting for USB device connection:  |     
+[INFO] Waiting for USB device connection:  /    
+[INFO] Waiting for USB device connection:  /    
+[INFO] Waiting for USB device connection: ---    
+[INFO] Waiting for USB device connection: ---    
+[INFO] Waiting for USB device connection:  \    
+[INFO] Waiting for USB device connection:  \    
+[INFO] Waiting for USB device connection:  |     
+[INFO] Waiting for USB device connection:  |     
+[INFO] Waiting for USB device connection:  /    
+[INFO] Waiting for USB device connection:  /    
+[INFO] Waiting for USB device connection: ---    
+[INFO] Waiting for USB device connection: ---    
+[INFO] Waiting for USB device connection:  \    
+[INFO] Waiting for USB device connection:  \    
+[INFO] Waiting for USB device connection:  |     
+[INFO] Waiting for USB device connection:  |     
+[INFO] Waiting for USB device connection:  /    
+[INFO] Waiting for USB device connection:  /    
+[INFO] Waiting for USB device connection: ---    
+[INFO] Waiting for USB device connection: ---    
+[INFO] Waiting for USB device connection:  \    
+[INFO] Waiting for USB device connection:  \    
+[INFO] Waiting for USB device connection:  |     
+[INFO] Waiting for USB device connection:  |     
+[INFO] Waiting for USB device connection:  /    
+[INFO] Waiting for USB device connection:  /    
+[INFO] Waiting for USB device connection: ---    
+[INFO] Waiting for USB device connection: ---    
+[INFO] Waiting for USB device connection:  \    
+[INFO] Waiting for USB device connection:  \    
+[INFO] Waiting for USB device connection:  |     
+[INFO] Waiting for USB device connection:  |     
+[INFO] Waiting for USB device connection:  /    
+[INFO] Waiting for USB device connection:  /    
+[INFO] Waiting for USB device connection: ---    
+[INFO] Waiting for USB device connection: ---    
+[INFO] Waiting for USB device connection:  \    
+[INFO] Waiting for USB device connection:  \    
+[INFO] Waiting for USB device connection:  |     
+[INFO] Waiting for USB device connection:  |     
+[INFO] Waiting for USB device connection:  /    
+[INFO] Waiting for USB device connection:  /    
+[INFO] Waiting for USB device connection: ---    
+[INFO] Waiting for USB device connection: ---    
+[INFO] Waiting for USB device connection:  \    
+[INFO] Waiting for USB device connection:  \    
+[INFO] Waiting for USB device connection:  |     
+[INFO] Waiting for USB device connection:  |     
+[INFO] Waiting for USB device connection:  /    
+[INFO] Waiting for USB device connection:  /    
+[INFO] Waiting for USB device connection: ---    
+[INFO] Waiting for USB device connection: ---    
+[INFO] Waiting for USB device connection:  \    
+[INFO] Waiting for USB device connection:  \    
+[INFO] Waiting for USB device connection:  |     
+[INFO] Waiting for USB device connection:  |     
+[INFO] Waiting for USB device connection:  /    
+[INFO] Waiting for USB device connection:  /    
+[INFO] Waiting for USB device connection: ---    
+[INFO] Waiting for USB device connection: ---    
+[INFO] Waiting for USB device connection:  \    
+[INFO] Waiting for USB device connection:  \    
+[INFO] Waiting for USB device connection:  |     
+[INFO] Waiting for USB device connection:  |     
+[INFO] Waiting for USB device connection:  /    
+[INFO] Waiting for USB device connection:  /    
+[INFO] Waiting for USB device connection: ---    
+[INFO] Waiting for USB device connection: ---    
+[INFO] Waiting for USB device connection:  \    
+[INFO] Waiting for USB device connection:  \    
+[INFO] Waiting for USB device connection:  |     
+[INFO] Waiting for USB device connection:  |     
+[INFO] Waiting for USB device connection:  /    
+[INFO] Waiting for USB device connection:  /    
+[INFO] Waiting for USB device connection: ---    
+[INFO] Waiting for USB device connection: ---    
+[INFO] Waiting for USB device connection:  \    
+[INFO] Waiting for USB device connection:  \    
+[INFO] Waiting for USB device connection:  |     
+[INFO] Waiting for USB device connection:  |     
+[INFO] Waiting for USB device connection:  /    
+[INFO] Waiting for USB device connection:  /    
+[INFO] Waiting for USB device connection: ---    
+[INFO] Waiting for USB device connection: ---    
+[INFO] Waiting for USB device connection:  \    
+[INFO] Waiting for USB device connection:  \    
+[INFO] Waiting for USB device connection:  |     
+[INFO] Waiting for USB device connection:  |     
+[INFO] Waiting for USB device connection:  /    
+[INFO] Waiting for USB device connection:  /    
+[INFO] Waiting for USB device connection: ---    
+[INFO] Waiting for USB device connection: ---    
+[INFO] Waiting for USB device connection:  \    
+[INFO] Waiting for USB device connection:  \    
+[INFO] Waiting for USB device connection:  |     
+[INFO] Waiting for USB device connection:  |     
+[INFO] Waiting for USB device connection:  /    
+[INFO] Waiting for USB device connection:  /    
+[INFO] Waiting for USB device connection: ---    
+[INFO] Waiting for USB device connection: ---    
+[INFO] Waiting for USB device connection:  \    
+[INFO] Waiting for USB device connection:  \    
+[INFO] Waiting for USB device connection:  |     
+[INFO] Waiting for USB device connection:  |     
+[INFO] Waiting for USB device connection:  /    
+[INFO] Waiting for USB device connection:  /    
+[INFO] Waiting for USB device connection: ---    
+[INFO] Waiting for USB device connection: ---    
+[INFO] Waiting for USB device connection:  \    
+[INFO] Waiting for USB device connection:  \    
+[INFO] Waiting for USB device connection:  |     
+[INFO] Waiting for USB device connection:  |     
+[INFO] Waiting for USB device connection:  /    
+[INFO] Waiting for USB device connection:  /    
+[INFO] Waiting for USB device connection: ---    
+[INFO] Waiting for USB device connection: ---    
+[INFO] Waiting for USB device connection:  \    
+[INFO] Waiting for USB device connection:  \    
+[INFO] Waiting for USB device connection:  |     
+[INFO] Waiting for USB device connection:  |     
+[INFO] Waiting for USB device connection:  /    
+[INFO] Waiting for USB device connection:  /    
+[INFO] Waiting for USB device connection: ---    
+[INFO] Waiting for USB device connection: ---    
+[INFO] Waiting for USB device connection:  \    
+[INFO] Waiting for USB device connection:  \    
+[INFO] Waiting for USB device connection:  |     
+[INFO] Waiting for USB device connection:  |     
+[INFO] Waiting for USB device connection:  /    
+[INFO] Waiting for USB device connection:  /    
+[INFO] Waiting for USB device connection: ---    
+[INFO] Waiting for USB device connection: ---    
+[INFO] Waiting for USB device connection:  \    
+[INFO] Waiting for USB device connection:  \    
+[INFO] Waiting for USB device connection:  |     
+[INFO] Waiting for USB device connection:  |     
+[INFO] Waiting for USB device connection:  /    
+[INFO] Waiting for USB device connection:  /    
+[INFO] Waiting for USB device connection: ---    
+[INFO] Waiting for USB device connection: ---    
+[INFO] Waiting for USB device connection:  \    
+[INFO] Waiting for USB device connection:  \    
+[INFO] Waiting for USB device connection:  |     
+[INFO] Waiting for USB device connection:  |     
+[INFO] Waiting for USB device connection:  /    
+[INFO] Waiting for USB device connection:  /    
+[INFO] Waiting for USB device connection: ---    
+[INFO] Waiting for USB device connection: ---    
+[INFO] Waiting for USB device connection:  \    
+[INFO] Waiting for USB device connection:  \    
+[INFO] Waiting for USB device connection:  |     
+[INFO] Waiting for USB device connection:  |     
+[INFO] Waiting for USB device connection:  /    
+[INFO] Waiting for USB device connection:  /    
+[INFO] Waiting for USB device connection: ---    
+[INFO] Waiting for USB device connection: ---    
+[INFO] Waiting for USB device connection:  \    
+[INFO] Waiting for USB device connection:  \    
+[INFO] Waiting for USB device connection:  |     
+[INFO] Waiting for USB device connection:  |     
+[INFO] Waiting for USB device connection:  /    
+[INFO] Waiting for USB device connection:  /    
+[INFO] Waiting for USB device connection: ---    
+[INFO] Waiting for USB device connection: ---    
+[INFO] Waiting for USB device connection:  \    
+[INFO] Waiting for USB device connection:  \    
+[INFO] Waiting for USB device connection:  |     
+[INFO] Waiting for USB device connection:  |     
+[INFO] Waiting for USB device connection:  /    
+[INFO] Waiting for USB device connection:  /    
+[INFO] Waiting for USB device connection: ---    
+[INFO] Waiting for USB device connection: ---    
+[INFO] Waiting for USB device connection:  \    
+[INFO] Waiting for USB device connection:  \    
+[INFO] Waiting for USB device connection:  |     
+[INFO] Waiting for USB device connection:  |     
+[INFO] Waiting for USB device connection:  /    
+[INFO] Waiting for USB device connection:  /    
+[INFO] Waiting for USB device connection: ---    
+[INFO] Waiting for USB device connection: ---    
+[INFO] Waiting for USB device connection:  \    
+[INFO] Waiting for USB device connection:  \    
+[INFO] Waiting for USB device connection:  |     
+[INFO] Waiting for USB device connection:  |     
+[INFO] Waiting for USB device connection:  /    
+[INFO] Waiting for USB device connection:  /    
+[INFO] Waiting for USB device connection: ---    
+[INFO] Waiting for USB device connection: ---    
+[INFO] Waiting for USB device connection:  \    
+[INFO] Waiting for USB device connection:  \    
+[INFO] Waiting for USB device connection:  |     
+[INFO] Waiting for USB device connection:  |     
+[INFO] Waiting for USB device connection:  /    
+[INFO] Waiting for USB device connection:  /    
+[INFO] Waiting for USB device connection: ---    
+[INFO] Waiting for USB device connection: ---    
+[INFO] Waiting for USB device connection:  \    
+[INFO] Waiting for USB device connection:  \    
+[INFO] Waiting for USB device connection:  |     
+[INFO] Waiting for USB device connection:  |     
+[INFO] Waiting for USB device connection:  /    
+[INFO] Waiting for USB device connection:  /    
+[INFO] Waiting for USB device connection: ---    
+[INFO] Waiting for USB device connection: ---    
+[INFO] Waiting for USB device connection:  \    
+[INFO] Waiting for USB device connection:  \    
+[INFO] Waiting for USB device connection:  |     
+[INFO] Waiting for USB device connection:  |     
+[INFO] Waiting for USB device connection:  /    
+[INFO] Waiting for USB device connection:  /    
+[INFO] Waiting for USB device connection: ---    
+[INFO] Waiting for USB device connection: ---    
+[INFO] Waiting for USB device connection:  \    
+[INFO] Waiting for USB device connection:  \    
+[INFO] Waiting for USB device connection:  |     
+[INFO] Waiting for USB device connection:  |     
+[INFO] Waiting for USB device connection:  /    
+[INFO] Waiting for USB device connection:  /    
+[INFO] Waiting for USB device connection: ---    
+[INFO] Waiting for USB device connection: ---    
+[INFO] Waiting for USB device connection:  \    
+[INFO] Waiting for USB device connection:  \    
+[INFO] Waiting for USB device connection:  |     
+[INFO] Waiting for USB device connection:  |     
+[INFO] Waiting for USB device connection:  /    
+[INFO] Waiting for USB device connection:  /    
+[INFO] Waiting for USB device connection: ---    
+[INFO] Waiting for USB device connection: ---    
+[INFO] Waiting for USB device connection:  \    
+[INFO] Waiting for USB device connection:  \    
+[INFO] Waiting for USB device connection:  |     
+[INFO] Waiting for USB device connection:  |     
+[INFO] Waiting for USB device connection:  /    
+[INFO] Waiting for USB device connection:  /    
+[INFO] Waiting for USB device connection: ---    
+[INFO] Waiting for USB device connection: ---    
+[INFO] Waiting for USB device connection:  \    
+[INFO] Waiting for USB device connection:  \    
+[INFO] Waiting for USB device connection:  |     
+[INFO] Waiting for USB device connection:  |     
+[INFO] Waiting for USB device connection:  /    
+[INFO] Waiting for USB device connection:  /    
+[INFO] Waiting for USB device connection: ---    
+[INFO] Waiting for USB device connection: ---    
+[INFO] Waiting for USB device connection:  \    
+[INFO] Waiting for USB device connection:  \    
+[INFO] Waiting for USB device connection:  |     
+[INFO] Waiting for USB device connection:  |     
+[INFO] Waiting for USB device connection:  /    
+[INFO] Waiting for USB device connection:  /    
+[INFO] Waiting for USB device connection: ---    
+[INFO] Waiting for USB device connection: ---    
+[INFO] Waiting for USB device connection:  \    
+[INFO] Waiting for USB device connection:  \    
+[INFO] Waiting for USB device connection:  |     
+[INFO] Waiting for USB device connection:  |     
+[INFO] Waiting for USB device connection:  /    
+[INFO] Waiting for USB device connection:  /    
+[INFO] Waiting for USB device connection: ---    
+[INFO] Waiting for USB device connection: ---    
+[INFO] Waiting for USB device connection:  \    
+[INFO] Waiting for USB device connection:  \    
+[INFO] Waiting for USB device connection:  |     
+[INFO] Waiting for USB device connection:  |     
+[INFO] Waiting for USB device connection:  /    
+[INFO] Waiting for USB device connection:  /    
+[INFO] Waiting for USB device connection: ---    
+[INFO] Waiting for USB device connection: ---    
+[INFO] Waiting for USB device connection:  \    
+[INFO] Waiting for USB device connection:  \    
+[INFO] Waiting for USB device connection:  |     
+[INFO] Waiting for USB device connection:  |     
+[INFO] Waiting for USB device connection:  /    
+[INFO] Waiting for USB device connection:  /    
+[INFO] Waiting for USB device connection: ---    
+[INFO] Waiting for USB device connection: ---    
+[INFO] Waiting for USB device connection:  \    
+[INFO] Waiting for USB device connection:  \    
+[INFO] Waiting for USB device connection:  |     
+[INFO] Waiting for USB device connection:  |     
+[INFO] Waiting for USB device connection:  /    
+[INFO] Waiting for USB device connection:  /    
+[INFO] Waiting for USB device connection: ---    
+[INFO] Waiting for USB device connection: ---    
+[INFO] Waiting for USB device connection:  \    
+[INFO] Waiting for USB device connection:  \    
+[INFO] Waiting for USB device connection:  |     
+[INFO] Waiting for USB device connection:  |     
+[INFO] Waiting for USB device connection:  /    
+[INFO] Waiting for USB device connection:  /    
+[INFO] Waiting for USB device connection: ---    
+[INFO] Waiting for USB device connection: ---    
+[INFO] Waiting for USB device connection:  \    
+[INFO] Waiting for USB device connection:  \    
+[INFO] Waiting for USB device connection:  |     
+[INFO] Waiting for USB device connection:  |     
+[INFO] Waiting for USB device connection:  /    
+[INFO] Waiting for USB device connection:  /    
+[INFO] Waiting for USB device connection: ---    
+[INFO] Waiting for USB device connection: ---    
+[INFO] Waiting for USB device connection:  \    
+[INFO] Waiting for USB device connection:  \    
+[INFO] Waiting for USB device connection:  |     
+[INFO] Waiting for USB device connection:  |     
+[INFO] Waiting for USB device connection:  /    
+[INFO] Waiting for USB device connection:  /    
+[INFO] Waiting for USB device connection: ---    
+[INFO] Waiting for USB device connection: ---    
+[INFO] Waiting for USB device connection:  \    
+[INFO] Waiting for USB device connection:  \    
+[INFO] Waiting for USB device connection:  |     
+[INFO] Waiting for USB device connection:  |     
+[INFO] Waiting for USB device connection:  /    
+[INFO] Waiting for USB device connection:  /    
+[INFO] Waiting for USB device connection: ---    
+[INFO] Waiting for USB device connection: ---    
+[INFO] Waiting for USB device connection:  \    
+[INFO] Waiting for USB device connection:  \    
+[INFO] Waiting for USB device connection:  |     
+[INFO] Waiting for USB device connection:  |     
+[INFO] Waiting for USB device connection:  /    
+[INFO] Waiting for USB device connection:  /    
+[INFO] Waiting for USB device connection: ---    
+[INFO] Waiting for USB device connection: ---    
+[INFO] Waiting for USB device connection:  \    
+[INFO] Waiting for USB device connection:  \    
+[INFO] Waiting for USB device connection:  |     
+[INFO] Waiting for USB device connection:  |     
+[INFO] Waiting for USB device connection:  /    
+[INFO] Waiting for USB device connection:  /    
+[INFO] Waiting for USB device connection: ---    
+[INFO] Waiting for USB device connection: ---    
+[INFO] Waiting for USB device connection:  \    
+[INFO] Waiting for USB device connection:  \    
+[INFO] Waiting for USB device connection:  |     
+[INFO] Waiting for USB device connection:  |     
+[INFO] Waiting for USB device connection:  /    
+[INFO] Waiting for USB device connection:  /    
+[INFO] Waiting for USB device connection: ---    
+[INFO] Waiting for USB device connection: ---    
+[INFO] Waiting for USB device connection:  \    
+[INFO] Waiting for USB device connection:  \    
+[INFO] Waiting for USB device connection:  |     
+[INFO] Waiting for USB device connection:  |     
+[INFO] Waiting for USB device connection:  /    
+[INFO] Waiting for USB device connection:  /    
+[INFO] Waiting for USB device connection: ---    
+[INFO] Waiting for USB device connection: ---    
+[INFO] Waiting for USB device connection:  \    
+[INFO] Waiting for USB device connection:  \    
+[INFO] Waiting for USB device connection:  |     
+[INFO] Waiting for USB device connection:  |     
+[INFO] Waiting for USB device connection:  /    
+[INFO] Waiting for USB device connection:  /    
+[INFO] Waiting for USB device connection: ---    
+[INFO] Waiting for USB device connection: ---    
+[INFO] Waiting for USB device connection:  \    
+[INFO] Waiting for USB device connection:  \    
+[INFO] Waiting for USB device connection:  |     
+[INFO] Waiting for USB device connection:  |     
+[INFO] Waiting for USB device connection:  /    
+[INFO] Waiting for USB device connection:  /    
+[INFO] Waiting for USB device connection: ---    
+[INFO] Waiting for USB device connection: ---    
+[INFO] Waiting for USB device connection:  \    
+[INFO] Waiting for USB device connection:  \    
+[INFO] Waiting for USB device connection:  |     
+[INFO] Waiting for USB device connection:  |     
+[INFO] Waiting for USB device connection:  /    
+[INFO] Waiting for USB device connection:  /    
+[INFO] Waiting for USB device connection: ---    
+[INFO] Waiting for USB device connection: ---    
+[INFO] Waiting for USB device connection:  \    
+[INFO] Waiting for USB device connection:  \    
+[INFO] Waiting for USB device connection:  |     
+[INFO] Waiting for USB device connection:  |     
+[INFO] Waiting for USB device connection:  /    
+[INFO] Waiting for USB device connection:  /    
+[INFO] Waiting for USB device connection: ---    
+[INFO] Waiting for USB device connection: ---    
+[INFO] Waiting for USB device connection:  \    
+[INFO] Waiting for USB device connection:  \    
+[INFO] Waiting for USB device connection:  |     
+[INFO] Waiting for USB device connection:  |     
+[INFO] Waiting for USB device connection:  /    
+[INFO] Waiting for USB device connection:  /    
+[INFO] Waiting for USB device connection: ---    
+[INFO] Waiting for USB device connection: ---    
+
+[INFO] found usb device vid=0x3346 pid=0x1000
+[INFO] USB download start...
+
+[INFO] Waiting for USB device connection: ---    
+[INFO] Waiting for USB device connection:  \    
+[INFO] Waiting for USB device connection:  \    
+[INFO] Waiting for USB device connection:  |     
+[INFO] Waiting for USB device connection:  |     
+
+[INFO] found usb device vid=0x3346 pid=0x1000
+[INFO] set MGN1 flag
+[INFO] break
+[INFO] Connecting to ROM 2nd stage...
+[INFO] Waiting for USB device connection: ---    
+[INFO] Waiting for USB device connection:  \    
+[INFO] Waiting for USB device connection:  \    
+[INFO] Waiting for USB device connection:  |     
+[INFO] Waiting for USB device connection:  |     
+
+[INFO] found usb device vid=0x3346 pid=0x1000
+[INFO] fip_tx_offset: 4096, fip_tx_size: 41984
+[INFO] set MGN1 flag
+[INFO] break
+
+[INFO] Waiting for USB device connection: ---    
+[INFO] Waiting for USB device connection:  \    
+[INFO] Waiting for USB device connection:  \    
+[INFO] Waiting for USB device connection:  |     
+[INFO] Waiting for USB device connection:  |     
+
+[INFO] found usb device vid=0x3346 pid=0x1000
+[INFO] fip_tx_offset: 46080, fip_tx_size: 4096
+[INFO] set MGN1 flag
+[INFO] break
+
+[INFO] Waiting for USB device connection: ---    
+[INFO] Waiting for USB device connection:  \    
+[INFO] Waiting for USB device connection:  \    
+[INFO] Waiting for USB device connection:  |     
+[INFO] Waiting for USB device connection:  |     
+
+[INFO] found usb device vid=0x3346 pid=0x1000
+[INFO] fip_tx_offset: 50176, fip_tx_size: 75264
+[INFO] set MGN1 flag
+[INFO] break
+
+[INFO] Waiting for USB device connection: ---    
+[INFO] Waiting for USB device connection:  \    
+[INFO] Waiting for USB device connection:  \    
+[INFO] Waiting for USB device connection:  |     
+[INFO] Waiting for USB device connection:  |     
+
+[INFO] found usb device vid=0x3346 pid=0x1000
+[INFO] fip_tx_offset: 125440, fip_tx_size: 149504
+[INFO] set MGN1 flag
+[INFO] break
+
+[INFO] Waiting for USB device connection: ---    
+[INFO] Waiting for USB device connection:  \    
+[INFO] Waiting for USB device connection:  \    
+[INFO] Waiting for USB device connection:  |     
+[INFO] Waiting for USB device connection:  |     
+
+[INFO] found usb device vid=0x3346 pid=0x1000
+[INFO] fip_tx_offset: 274944, fip_tx_size: 512
+[INFO] set MGN1 flag
+[INFO] break
+
+[INFO] Waiting for USB device connection: ---    
+[INFO] Waiting for USB device connection:  \    
+[INFO] Waiting for USB device connection:  \    
+[INFO] Waiting for USB device connection:  |     
+[INFO] Waiting for USB device connection:  |     
+
+[INFO] found usb device vid=0x3346 pid=0x1000
+[INFO] fip_tx_offset: 274944, fip_tx_size: 229376
+[INFO] set MGN1 flag
+[INFO] break
+
+[INFO] Waiting for USB device connection: ---    
+[INFO] Waiting for USB device connection:  \    
+[INFO] Waiting for USB device connection:  \    
+[INFO] Waiting for USB device connection:  |     
+[INFO] Waiting for USB device connection:  |     
+[INFO] Waiting for USB device connection:  /    
+[INFO] Waiting for USB device connection:  /    
+[INFO] Waiting for USB device connection: ---    
+[INFO] Waiting for USB device connection: ---    
+[INFO] Waiting for USB device connection:  \    
+[INFO] Waiting for USB device connection:  \    
+[INFO] Waiting for USB device connection:  |     
+[INFO] Waiting for USB device connection:  |     
+[INFO] Waiting for USB device connection:  /    
+[INFO] Waiting for USB device connection:  /    
+[INFO] Waiting for USB device connection: ---    
+[INFO] Waiting for USB device connection: ---    
+[INFO] Waiting for USB device connection:  \    
+[INFO] Waiting for USB device connection:  \    
+[INFO] Waiting for USB device connection:  |     
+[INFO] Waiting for USB device connection:  |     
+[INFO] Waiting for USB device connection:  /    
+[INFO] Waiting for USB device connection:  /    
+[INFO] Waiting for USB device connection: ---    
+[INFO] Waiting for USB device connection: ---    
+[INFO] Waiting for USB device connection:  \    
+[INFO] Waiting for USB device connection:  \    
+[INFO] Waiting for USB device connection:  |     
+[INFO] Waiting for USB device connection:  |     
+[INFO] Waiting for USB device connection:  /    
+
+[INFO] found usb device vid=0x3346 pid=0x1000
+[INFO] Waiting for USB device connection:  /    
+
+[INFO] found usb device vid=0x3346 pid=0x1000
+[INFO] xml file is partition_emmc.xml
+[INFO] xml storage type: emmc
+[INFO] update total size: 1612171904 byte
+[INFO] downloading file: .\rom\fip.bin
+[INFO] send fip.bin finish
+[INFO] break
+
+[INFO] Waiting for USB device connection: ---    
+[INFO] Waiting for USB device connection:  \    
+[INFO] Waiting for USB device connection:  \    
+[INFO] Waiting for USB device connection:  |     
+[INFO] Waiting for USB device connection:  |     
+[INFO] Waiting for USB device connection:  /    
+[INFO] Waiting for USB device connection:  /    
+[INFO] Waiting for USB device connection: ---    
+[INFO] Waiting for USB device connection: ---    
+[INFO] Waiting for USB device connection:  \    
+[INFO] Waiting for USB device connection:  \    
+[INFO] Waiting for USB device connection:  |     
+[INFO] Waiting for USB device connection:  |     
+[INFO] Waiting for USB device connection:  /    
+[INFO] Waiting for USB device connection:  /    
+[INFO] Waiting for USB device connection: ---    
+[INFO] Waiting for USB device connection: ---    
+[INFO] Waiting for USB device connection:  \    
+[INFO] Waiting for USB device connection:  \    
+
+[INFO] found usb device vid=0x3346 pid=0x1000
+[INFO] downloading file: .\rom\armbian.emmc
+[INFO] CVI_USB_PROGRAM
+[INFO] updated size: 17281600/1612171904(1%)
+[INFO] CVI_USB_PROGRAM
+[INFO] updated size: 34058880/1612171904(2%)
+[INFO] CVI_USB_PROGRAM
+[INFO] updated size: 50836160/1612171904(3%)
+[INFO] CVI_USB_PROGRAM
+[INFO] updated size: 67613440/1612171904(4%)
+[INFO] CVI_USB_PROGRAM
+[INFO] updated size: 84390720/1612171904(5%)
+[INFO] CVI_USB_PROGRAM
+[INFO] updated size: 101168000/1612171904(6%)
+[INFO] CVI_USB_PROGRAM
+[INFO] updated size: 117945280/1612171904(7%)
+[INFO] CVI_USB_PROGRAM
+[INFO] updated size: 134722560/1612171904(8%)
+[INFO] CVI_USB_PROGRAM
+[INFO] updated size: 151499840/1612171904(9%)
+[INFO] CVI_USB_PROGRAM
+[INFO] updated size: 168277120/1612171904(10%)
+[INFO] CVI_USB_PROGRAM
+[INFO] updated size: 185054400/1612171904(11%)
+[INFO] CVI_USB_PROGRAM
+[INFO] updated size: 201831680/1612171904(12%)
+[INFO] CVI_USB_PROGRAM
+[INFO] updated size: 218608960/1612171904(13%)
+[INFO] CVI_USB_PROGRAM
+[INFO] updated size: 235386240/1612171904(14%)
+[INFO] CVI_USB_PROGRAM
+[INFO] updated size: 252163520/1612171904(15%)
+[INFO] CVI_USB_PROGRAM
+[INFO] updated size: 268940800/1612171904(16%)
+[INFO] CVI_USB_PROGRAM
+[INFO] updated size: 285718080/1612171904(17%)
+[INFO] CVI_USB_PROGRAM
+[INFO] updated size: 302495360/1612171904(18%)
+[INFO] CVI_USB_PROGRAM
+[INFO] updated size: 319272640/1612171904(19%)
+[INFO] CVI_USB_PROGRAM
+[INFO] updated size: 336049920/1612171904(20%)
+[INFO] CVI_USB_PROGRAM
+[INFO] updated size: 352827200/1612171904(21%)
+[INFO] CVI_USB_PROGRAM
+[INFO] updated size: 369604480/1612171904(22%)
+[INFO] CVI_USB_PROGRAM
+[INFO] updated size: 386381760/1612171904(23%)
+[INFO] CVI_USB_PROGRAM
+[INFO] updated size: 403159040/1612171904(25%)
+[INFO] CVI_USB_PROGRAM
+[INFO] updated size: 419936320/1612171904(26%)
+[INFO] CVI_USB_PROGRAM
+[INFO] updated size: 436713600/1612171904(27%)
+[INFO] CVI_USB_PROGRAM
+[INFO] updated size: 453490880/1612171904(28%)
+[INFO] CVI_USB_PROGRAM
+[INFO] updated size: 470268160/1612171904(29%)
+[INFO] CVI_USB_PROGRAM
+[INFO] updated size: 487045440/1612171904(30%)
+[INFO] CVI_USB_PROGRAM
+[INFO] updated size: 503822720/1612171904(31%)
+[INFO] CVI_USB_PROGRAM
+[INFO] updated size: 520600000/1612171904(32%)
+[INFO] CVI_USB_PROGRAM
+[INFO] updated size: 537377280/1612171904(33%)
+[INFO] CVI_USB_PROGRAM
+[INFO] updated size: 554154560/1612171904(34%)
+[INFO] CVI_USB_PROGRAM
+[INFO] updated size: 570931840/1612171904(35%)
+[INFO] CVI_USB_PROGRAM
+[INFO] updated size: 587709120/1612171904(36%)
+[INFO] CVI_USB_PROGRAM
+[INFO] updated size: 604486400/1612171904(37%)
+[INFO] CVI_USB_PROGRAM
+[INFO] updated size: 621263680/1612171904(38%)
+[INFO] CVI_USB_PROGRAM
+[INFO] updated size: 638040960/1612171904(39%)
+[INFO] CVI_USB_PROGRAM
+[INFO] updated size: 654818240/1612171904(40%)
+[INFO] CVI_USB_PROGRAM
+[INFO] updated size: 671595520/1612171904(41%)
+[INFO] CVI_USB_PROGRAM
+[INFO] updated size: 688372800/1612171904(42%)
+[INFO] CVI_USB_PROGRAM
+[INFO] updated size: 705150080/1612171904(43%)
+[INFO] CVI_USB_PROGRAM
+[INFO] updated size: 721927360/1612171904(44%)
+[INFO] CVI_USB_PROGRAM
+[INFO] updated size: 738704640/1612171904(45%)
+[INFO] CVI_USB_PROGRAM
+[INFO] updated size: 755481920/1612171904(46%)
+[INFO] CVI_USB_PROGRAM
+[INFO] updated size: 772259200/1612171904(47%)
+[INFO] CVI_USB_PROGRAM
+[INFO] updated size: 789036480/1612171904(48%)
+[INFO] CVI_USB_PROGRAM
+[INFO] updated size: 805813760/1612171904(49%)
+[INFO] CVI_USB_PROGRAM
+[INFO] updated size: 822591040/1612171904(51%)
+[INFO] CVI_USB_PROGRAM
+[INFO] updated size: 839368320/1612171904(52%)
+[INFO] CVI_USB_PROGRAM
+[INFO] updated size: 856145600/1612171904(53%)
+[INFO] CVI_USB_PROGRAM
+[INFO] updated size: 872922880/1612171904(54%)
+[INFO] CVI_USB_PROGRAM
+[INFO] updated size: 889700160/1612171904(55%)
+[INFO] CVI_USB_PROGRAM
+[INFO] updated size: 906477440/1612171904(56%)
+[INFO] CVI_USB_PROGRAM
+[INFO] updated size: 923254720/1612171904(57%)
+[INFO] CVI_USB_PROGRAM
+[INFO] updated size: 940032000/1612171904(58%)
+[INFO] CVI_USB_PROGRAM
+[INFO] updated size: 956809280/1612171904(59%)
+[INFO] CVI_USB_PROGRAM
+[INFO] updated size: 973586560/1612171904(60%)
+[INFO] CVI_USB_PROGRAM
+[INFO] updated size: 990363840/1612171904(61%)
+[INFO] CVI_USB_PROGRAM
+[INFO] updated size: 1007141120/1612171904(62%)
+[INFO] CVI_USB_PROGRAM
+[INFO] updated size: 1023918400/1612171904(63%)
+[INFO] CVI_USB_PROGRAM
+[INFO] updated size: 1040695680/1612171904(64%)
+[INFO] CVI_USB_PROGRAM
+[INFO] updated size: 1057472960/1612171904(65%)
+[INFO] CVI_USB_PROGRAM
+[INFO] updated size: 1074250240/1612171904(66%)
+[INFO] CVI_USB_PROGRAM
+[INFO] updated size: 1091027520/1612171904(67%)
+[INFO] CVI_USB_PROGRAM
+[INFO] updated size: 1107804800/1612171904(68%)
+[INFO] CVI_USB_PROGRAM
+[INFO] updated size: 1124582080/1612171904(69%)
+[INFO] CVI_USB_PROGRAM
+[INFO] updated size: 1141359360/1612171904(70%)
+[INFO] CVI_USB_PROGRAM
+[INFO] updated size: 1158136640/1612171904(71%)
+[INFO] CVI_USB_PROGRAM
+[INFO] updated size: 1174913920/1612171904(72%)
+[INFO] CVI_USB_PROGRAM
+[INFO] updated size: 1191691200/1612171904(73%)
+[INFO] CVI_USB_PROGRAM
+[INFO] updated size: 1208468480/1612171904(74%)
+[INFO] CVI_USB_PROGRAM
+[INFO] updated size: 1225245760/1612171904(75%)
+[INFO] CVI_USB_PROGRAM
+[INFO] updated size: 1242023040/1612171904(77%)
+[INFO] CVI_USB_PROGRAM
+[INFO] updated size: 1258800320/1612171904(78%)
+[INFO] CVI_USB_PROGRAM
+[INFO] updated size: 1275577600/1612171904(79%)
+[INFO] CVI_USB_PROGRAM
+[INFO] updated size: 1292354880/1612171904(80%)
+[INFO] CVI_USB_PROGRAM
+[INFO] updated size: 1309132160/1612171904(81%)
+[INFO] CVI_USB_PROGRAM
+[INFO] updated size: 1325909440/1612171904(82%)
+[INFO] CVI_USB_PROGRAM
+[INFO] updated size: 1342686720/1612171904(83%)
+[INFO] CVI_USB_PROGRAM
+[INFO] updated size: 1359464000/1612171904(84%)
+[INFO] CVI_USB_PROGRAM
+[INFO] updated size: 1376241280/1612171904(85%)
+[INFO] CVI_USB_PROGRAM
+[INFO] updated size: 1393018560/1612171904(86%)
+[INFO] CVI_USB_PROGRAM
+[INFO] updated size: 1409795840/1612171904(87%)
+[INFO] CVI_USB_PROGRAM
+[INFO] updated size: 1426573120/1612171904(88%)
+[INFO] CVI_USB_PROGRAM
+[INFO] updated size: 1443350400/1612171904(89%)
+[INFO] CVI_USB_PROGRAM
+[INFO] updated size: 1460127680/1612171904(90%)
+[INFO] CVI_USB_PROGRAM
+[INFO] updated size: 1476904960/1612171904(91%)
+[INFO] CVI_USB_PROGRAM
+[INFO] updated size: 1493682240/1612171904(92%)
+[INFO] CVI_USB_PROGRAM
+[INFO] updated size: 1510459520/1612171904(93%)
+[INFO] CVI_USB_PROGRAM
+[INFO] updated size: 1527236800/1612171904(94%)
+[INFO] CVI_USB_PROGRAM
+[INFO] updated size: 1544014080/1612171904(95%)
+[INFO] CVI_USB_PROGRAM
+[INFO] updated size: 1560791360/1612171904(96%)
+[INFO] CVI_USB_PROGRAM
+[INFO] updated size: 1577568640/1612171904(97%)
+[INFO] CVI_USB_PROGRAM
+[INFO] updated size: 1594345920/1612171904(98%)
+[INFO] CVI_USB_PROGRAM
+[INFO] updated size: 1611123200/1612171904(99%)
+[INFO] CVI_USB_PROGRAM
+[INFO] updated size: 1612171840/1612171904(99%)
+[INFO] USB download complete

@@ -1,0 +1,45 @@
+{
+  "artifacts": {
+    "CorBian-DuoS-riscv64-emmc-usb.zip": {
+      "boot_fat_uuid": "4342-3032",
+      "cimg_chunks": 97,
+      "cimg_label": "ROOTFS",
+      "cimg_sha256": "d6fbb1a91a4ca302e2f7fd5d1d428a36401f92755cd910ee53aa21db0f44c533",
+      "disk_id": "0x43423032",
+      "fip_medium": "emmc",
+      "fip_sha256": "3c1325e89a7d178d594360188f272e14e23298c05e46dd0bf34413b3cbdcbf2d",
+      "partition_xml_sha256": "a0a03063638eeb76c46578677580165baa10d891cfdb5a182716d99a21599a6e",
+      "payload_name": "armbian.emmc",
+      "raw_sha256": "86e4bd77073fb3d4f3ae58266d63cd728f6c3ee1a591ab8134e0757eb456b0c0",
+      "raw_size": 1611661312,
+      "root_uuid": "c0b1a002-0000-4000-8000-000000000002",
+      "sha256": "249b8ea7a8b9bf8cb37ce082febc799c4d2da02877eac68ddc18c8d40cc9181f",
+      "size": 133926464
+    },
+    "CorBian-DuoS-riscv64-sd.img.xz": {
+      "boot_fat_uuid": "4342-3031",
+      "disk_id": "0x43423031",
+      "fip_medium": "sd",
+      "fip_sha256": "6b8c9a36b39b713331531e9b3074772bad7c1bc7fcf748f4a1174e04853722b6",
+      "raw_sha256": "8d38e78cba88158d5289b5cf8dea41ea26b40af5bdb38add967a2777bc5a8ce5",
+      "raw_size": 1611661312,
+      "root_uuid": "c0b1a001-0000-4000-8000-000000000001",
+      "sha256": "48b55efaa69cec30a2f73f5ad3973ccf8559b69f1bce89aa2de4719d18a2b3ec",
+      "size": 99691900
+    }
+  },
+  "build_label": "final-20261229b",
+  "format": "corbian-media-build-v1",
+  "kernel": "7.3.10-corevo-xtheadvector-exp",
+  "kernel_channel": "experimental",
+  "kernel_package_version": "1.0.0~exp2",
+  "rootfs_tar_sha256": "f8040b631702f62da8583442b6c4601d8c40fe11236392d621d34587eee7a6f1",
+  "source_date_epoch": 1798374600,
+  "test_build": false,
+  "tools": {
+    "cimg": "scripts/corbian-cimg.py",
+    "fip_builder": "scripts/corbian-fip.py",
+    "initramfs": "scripts/build-initramfs.sh",
+    "rootfs": "scripts/build-rootfs.sh"
+  }
+}

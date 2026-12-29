@@ -25,15 +25,17 @@ CorBian 将 Debian 13（Trixie）生态系统与面向 Milk-V Duo S（Sophgo SG2
 
 ## 快速开始
 
+- [下载安装镜像与校验值（GitHub Release）](https://github.com/corcor-org/CorBian/releases/latest)
 - [安装](docs/INSTALLATION.md)
-- ?????[SD ?](docs/INSTALL-SD.md) | [eMMC](docs/INSTALL-EMMC.md) | [? Debian 13](docs/INSTALL-DEBIAN.md)
+- 安装指南：[SD 卡](docs/INSTALL-SD.md) | [eMMC](docs/INSTALL-EMMC.md) | [现有 Debian 13](docs/INSTALL-DEBIAN.md)
 - [硬件支持](docs/HARDWARE-MATRIX.md)
 - [发布说明](docs/RELEASE-NOTES-0.2.0.md)
 - [发布状态与清单](docs/RELEASE-MANIFEST.md)
 - [网站](https://corbian.corcor.org/zh/) · [APT 软件仓库](https://corbian.corcor.org/apt/)
 
-现在即可在 Milk-V Duo S 上已有的 Debian 13（Trixie）`riscv64` 系统上开始使用。
-CorBian SD 卡与 eMMC 安装镜像正处于最终验证阶段。
+可通过已验证的 SD 卡或 eMMC 镜像在 Milk-V Duo S 上安装 CorBian
+（[下载与校验值](https://github.com/corcor-org/CorBian/releases/latest)），
+也可将 CorBian 添加到现有的 Debian 13（Trixie）`riscv64` 系统。
 
 **候选发布版（项目 v0.2.0）。** 两个内核通道目前均为**可选的 `experimental`
 APT 组件**（Pin-Priority -10，需按精确版本安装）：稳定内核/设备树

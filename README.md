@@ -27,6 +27,7 @@ integration for the Milk-V Duo S and its Sophgo SG2000 SoC.
 
 ## Get started
 
+- [Download install images and checksums (GitHub release)](https://github.com/corcor-org/CorBian/releases/latest)
 - [Installation overview](docs/INSTALLATION.md)
 - Install guides: [SD card](docs/INSTALL-SD.md) | [eMMC](docs/INSTALL-EMMC.md) | [From Debian 13](docs/INSTALL-DEBIAN.md)
 - AI assistant install prompts: [SD card / eMMC / Debian](docs/AI-INSTALL-PROMPTS.md)
@@ -35,8 +36,9 @@ integration for the Milk-V Duo S and its Sophgo SG2000 SoC.
 - [Release status and manifest](docs/RELEASE-MANIFEST.md)
 - [Website](https://corbian.corcor.org/) | [APT repository](https://corbian.corcor.org/apt/)
 
-Start today from an existing Debian 13 (Trixie) `riscv64` system on the
-Milk-V Duo S. CorBian SD-card and eMMC install images are in final validation.
+Install CorBian on a Milk-V Duo S from the validated SD-card or eMMC image
+([downloads and checksums](https://github.com/corcor-org/CorBian/releases/latest)),
+or add CorBian to an existing Debian 13 (Trixie) `riscv64` system.
 
 **Release candidate (project v0.2.0).** Both kernel channels are currently
 **opt-in in the `experimental` APT component** (Pin-Priority -10, install by

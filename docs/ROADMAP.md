@@ -44,7 +44,8 @@
   `corbian-boot-config` in `corbian-repo` 0.1.7 provides `/boot` inventory,
   SHA256 manifest backup/verify and guarded restore for boot configuration,
   initramfs, kernel/DTB and FIP files (local build and board test 2026-12-28,
-  `evidence/2026-12-28-boot-chain/`; public APT index currently 0.1.2).
+  `evidence/2026-12-28-boot-chain/`; published in public APT as `corbian-repo`
+  0.1.7).
   FIP flashing, bootloader packaging and automatic boot configuration/
   initramfs generation remain planned.
 - CorBian environment images for installation and recovery.

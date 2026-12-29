@@ -1,0 +1,314 @@
+=== SD final validation 2026-12-29T13:54:00 host 192.168.42.1
+Connect with new password failed (expected on pristine first boot): Authentication failed.
+First login: performing forced password change via interactive SSH shell
+Password-change session output:
+
+passwd: password updated successfully
+Password change interactive flow completed; stage: 3
+Connected with new root password after change.
+
+### CMD: hostname; echo BOOT_ID=$(cat /proc/sys/kernel/random/boot_id); uname -a; cat /etc/debian_version; cat /etc/os-release; cat /etc/corbian-release; echo; findmnt -no SOURCE,FSTYPE,TARGET /; findmnt -no SOURCE,FSTYPE,TARGET /boot; lsblk -o NAME,SIZE,FSTYPE,LABEL,MOUNTPOINTS; ip -4 -br addr -> RC 0
+corbian-461401
+BOOT_ID=edf07c23-37d3-4af1-8f34-4bc02239a1e1
+Linux corbian-461401 7.3.10-corevo-xtheadvector-exp #2 PREEMPT Sun Dec 27 19:32:54 CET 2026 riscv64 GNU/Linux
+13.8
+PRETTY_NAME="CorBian 0.2.0-rc (Debian 13 trixie)"
+NAME="CorBian"
+VERSION_ID="13"
+VERSION="13 (trixie)"
+VERSION_CODENAME=trixie
+ID=debian
+ID_LIKE=debian
+DEBIAN_VERSION_FULL="13.8"
+HOME_URL="https://corbian.corcor.org/"
+SUPPORT_URL="https://github.com/corcor-org/CorBian/issues"
+BUG_REPORT_URL="https://github.com/corcor-org/CorBian/issues"
+CORBIAN_VERSION="0.2.0-rc"
+CORBIAN_BASE="Debian 13 (trixie)"
+CORBIAN_TARGET="Milk-V Duo S (Sophgo SG2000, RISC-V 64-bit)"
+
+/dev/mmcblk0p2 ext4 /
+/dev/mmcblk0p1 vfat /boot
+NAME          SIZE FSTYPE LABEL       MOUNTPOINTS
+mmcblk0        58G                    
+|-mmcblk0p1   256M vfat   CORBIANBOOT /boot
+`-mmcblk0p2   1.3G ext4               /
+mmcblk1       7.3G                    
+|-mmcblk1p1   256M vfat   CORBIANBOOT 
+`-mmcblk1p2   1.3G ext4               
+mmcblk1boot0    4M                    
+mmcblk1boot1    4M                    
+lo               UNKNOWN        127.0.0.1/8 
+usb0             UP             192.168.42.1/24
+
+### CMD: echo '--- passwd root/corbian/corcor'; getent passwd root; getent passwd corbian || echo 'corbian user absent (expected)'; getent passwd corcor || echo 'corcor user absent on pristine image (expected)'; echo '--- root password status'; passwd -S root; chage -l root; echo '--- privileged files'; ls -la /etc/sudoers.d; echo '--- sshd effective'; sshd -T | grep -E '^(permitrootlogin|passwordauthentication|kbdinteractiveauthentication|pubkeyauthentication) ' -> RC 0
+--- passwd root/corbian/corcor
+root:x:0:0:root:/root:/bin/bash
+corbian user absent (expected)
+corcor user absent on pristine image (expected)
+--- root password status
+root P 2026-12-27 0 99999 7 -1
+Last password change					: Dec 27, 2026
+Password expires					: never
+Password inactive					: never
+Account expires						: never
+Minimum number of days between password change		: 0
+Maximum number of days between password change		: 99999
+Number of days of warning before password expires	: 7
+--- privileged files
+total 12
+drwxr-xr-x  2 root root 4096 Dec 27 12:30 .
+drwxr-xr-x 55 root root 4096 Dec 27 12:32 ..
+-r--r-----  1 root root 1068 Dec 27 12:30 README
+--- sshd effective
+permitrootlogin yes
+pubkeyauthentication yes
+passwordauthentication yes
+kbdinteractiveauthentication no
+
+### CMD: dpkg-query -W -f='${Package} ${Version} ${Status}\n' corbian-platform corbian-repo corbian-keyring corbian-hw-detect corbian-firmware-aic8800 corbian-linux-image-7.3.10-corevo-xtheadvector-exp corbian-linux-dtb-7.3.10-corevo-xtheadvector-exp sudo openssh-server systemd-timesyncd figlet 2>&1; echo '--- figlet'; command -v figlet || echo 'figlet absent (expected)'; echo '--- motd files'; ls -la /etc/profile.d/corbian-motd.sh /etc/corbian-release /etc/update-motd.d/ /etc/motd /run/motd.dynamic 2>&1; echo '--- units'; systemctl is-enabled systemd-timesyncd; systemctl is-active systemd-timesyncd; systemctl is-active systemd-networkd systemd-resolved wpa_supplicant@wlan0 corbian-usb-gadget corbian-first-boot 2>&1; systemctl --failed --no-pager --plain -> RC 0
+dpkg-query: no packages found matching corbian-hw-detect
+dpkg-query: no packages found matching figlet
+corbian-firmware-aic8800 0.1.0 install ok installed
+corbian-keyring 0.1.1 install ok installed
+corbian-linux-dtb-7.3.10-corevo-xtheadvector-exp 1.0.0~exp2 install ok installed
+corbian-linux-image-7.3.10-corevo-xtheadvector-exp 1.0.0~exp2 install ok installed
+corbian-platform 0.1.6 install ok installed
+corbian-repo 0.1.7 install ok installed
+openssh-server 1:10.0p1-7+deb13u4 install ok installed
+sudo 1.9.16p2-3+deb13u5 install ok installed
+systemd-timesyncd 257.13-1~deb13u1 install ok installed
+--- figlet
+figlet absent (expected)
+--- motd files
+-rw-r--r-- 1 root root  122 Dec 27 12:30 /etc/corbian-release
+-rw-r--r-- 1 root root    0 Dec 27 12:30 /etc/motd
+-rwxr-xr-x 1 root root 4649 Dec 27 12:30 /etc/profile.d/corbian-motd.sh
+-rw-r--r-- 1 root root    0 Dec 27 12:32 /run/motd.dynamic
+
+/etc/update-motd.d/:
+total 8
+drwxr-xr-x  2 root root 4096 Dec 27 12:30 .
+drwxr-xr-x 55 root root 4096 Dec 27 12:32 ..
+--- units
+enabled
+active
+active
+active
+active
+active
+active
+UNIT LOAD ACTIVE SUB DESCRIPTION
+
+0 loaded units listed.
+
+### Interactive login banner: raw_has_ansi = True | separators = 0
+Last login: Sun Dec 27 12:32:11 2026 from 192.168.42.136
+
+    ___           ___ _           
+   / __|___ _ _  | _ |_)__ _ _ _  
+  | (__/ _ \ '_| | _ \ / _` | ' \ 
+   \___\___/_|   |___/_\__,_|_||_|
+  Debian 13 (trixie) ? Milk-V Duo S ? RISC-V 64-bit ? 0.2.0-rc
+  apt@corcor.org  ?  https://github.com/corcor-org/CorBian
+
+  SYSTEM
+    Host         corbian-461401
+    OS           CorBian 0.2.0-rc (Debian 13 trixie)
+    Kernel       7.3.10-corevo-xtheadvector-exp
+    Uptime       2 minutes
+    IPv4         192.168.42.1
+    WLAN         available
+
+  HARDWARE
+    TPU          online
+    C906L        online
+    XTheadVec    active (VLEN 128)
+    Memory       68 / 463 MiB
+    Boot pkg     7.3.10-corevo-xtheadvector-exp 1.0.0~exp2
+
+  PERFORMANCE
+    CPU          CPU0 10%  (CPU temp 54 C)
+    Disk         276M / 1.2G (23%)
+    Channel      experimental XTheadVector
+
+  COMMANDS
+    Update       corbian-update check
+    Kernel       apt-cache policy corbian-linux-image-7.3.10-corevo-xtheadvector-exp
+
+  CorBian - clean Debian 13 for the Milk-V Duo S
+
+root@corbian-461401:~# 
+
+### CMD: cp -a /etc/wpa_supplicant/wpa_supplicant-wlan0.conf /tmp/wpa.clean && echo saved-clean-template -> RC 0
+saved-clean-template
+
+### CMD: systemctl restart wpa_supplicant@wlan0; sleep 4; systemctl restart systemd-networkd; sleep 8; ip -4 -br addr show wlan0; ip route -> RC 0
+wlan0            UP             198.51.100.182/24 metric 1024 
+default via 198.51.100.1 dev wlan0 proto dhcp src 198.51.100.182 metric 1024 
+192.168.42.0/24 dev usb0 proto kernel scope link src 192.168.42.1 
+198.51.100.0/24 dev wlan0 proto kernel scope link src 198.51.100.182 metric 1024 
+198.51.100.1 dev wlan0 proto dhcp scope link src 198.51.100.182 metric 1024
+wlan0 IPv4: 198.51.100.182/24
+
+### CMD: timedatectl set-ntp true; systemctl restart systemd-timesyncd; sleep 2; timedatectl show -p NTPSynchronized -p TimeUSec -p Timezone -> RC 0
+Timezone=Etc/UTC
+NTPSynchronized=yes
+TimeUSec=Tue 2026-12-29 12:54:45 UTC
+
+### CMD: date -u; timedatectl status -> RC 0
+Tue Dec 29 12:54:45 UTC 2026
+               Local time: Tue 2026-12-29 12:54:45 UTC
+           Universal time: Tue 2026-12-29 12:54:45 UTC
+                 RTC time: Tue 2026-12-29 12:54:45
+                Time zone: Etc/UTC (UTC, +0000)
+System clock synchronized: yes
+              NTP service: active
+          RTC in local TZ: no
+
+### CMD: apt-get update -> RC 0
+Get:1 https://corbian.corcor.org/apt trixie InRelease [2879 B]
+Get:2 https://snapshot.debian.org/archive/debian/20261130T210532Z trixie InRelease [140 kB]
+Get:3 https://snapshot.debian.org/archive/debian/20261130T210532Z trixie-updates InRelease [47.3 kB]
+Get:4 https://snapshot.debian.org/archive/debian/20261130T210532Z trixie-backports InRelease [54.0 kB]
+Get:5 https://snapshot.debian.org/archive/debian-security/20261130T210532Z trixie-security InRelease [43.4 kB]
+Get:6 https://corbian.corcor.org/apt trixie/main riscv64 Packages [1501 B]
+Get:7 https://corbian.corcor.org/apt trixie/experimental riscv64 Packages [1529 B]
+Get:8 https://snapshot.debian.org/archive/debian/20261130T210532Z trixie/main riscv64 Packages [9387 kB]
+Get:9 https://snapshot.debian.org/archive/debian/20261130T210532Z trixie/main Translation-en [6486 kB]
+Get:10 https://snapshot.debian.org/archive/debian/20261130T210532Z trixie/contrib riscv64 Packages [39.4 kB]
+Get:11 https://snapshot.debian.org/archive/debian/20261130T210532Z trixie/contrib Translation-en [49.6 kB]
+Get:12 https://snapshot.debian.org/archive/debian/20261130T210532Z trixie/non-free riscv64 Packages [55.4 kB]
+Get:13 https://snapshot.debian.org/archive/debian/20261130T210532Z trixie/non-free Translation-en [67.1 kB]
+Get:14 https://snapshot.debian.org/archive/debian/20261130T210532Z trixie/non-free-firmware riscv64 Packages [6132 B]
+Get:15 https://snapshot.debian.org/archive/debian/20261130T210532Z trixie/non-free-firmware Translation-en [4704 B]
+Get:16 https://snapshot.debian.org/archive/debian/20261130T210532Z trixie-updates/main riscv64 Packages [1108 B]
+Get:17 https://snapshot.debian.org/archive/debian/20261130T210532Z trixie-updates/main Translation-en [1032 B]
+Get:18 https://snapshot.debian.org/archive/debian/20261130T210532Z trixie-backports/main riscv64 Packages [256 kB]
+Get:19 https://snapshot.debian.org/archive/debian/20261130T210532Z trixie-backports/main Translation-en [248 kB]
+Get:20 https://snapshot.debian.org/archive/debian/20261130T210532Z trixie-backports/contrib riscv64 Packages [6392 B]
+Get:21 https://snapshot.debian.org/archive/debian/20261130T210532Z trixie-backports/contrib Translation-en [7712 B]
+Get:22 https://snapshot.debian.org/archive/debian/20261130T210532Z trixie-backports/non-free riscv64 Packages [1508 B]
+Get:23 https://snapshot.debian.org/archive/debian/20261130T210532Z trixie-backports/non-free Translation-en [6384 B]
+Get:24 https://snapshot.debian.org/archive/debian/20261130T210532Z trixie-backports/non-free-firmware riscv64 Packages [7180 B]
+Get:25 https://snapshot.debian.org/archive/debian/20261130T210532Z trixie-backports/non-free-firmware Translation-en [4824 B]
+Get:26 https://snapshot.debian.org/archive/debian-security/20261130T210532Z trixie-security/main riscv64 Packages [297 kB]
+Get:27 https://snapshot.debian.org/archive/debian-security/20261130T210532Z trixie-security/main Translation-en [189 kB]
+Get:28 https://snapshot.debian.org/archive/debian-security/20261130T210532Z trixie-security/contrib riscv64 Packages [3160 B]
+Get:29 https://snapshot.debian.org/archive/debian-security/20261130T210532Z trixie-security/contrib Translation-en [2564 B]
+Get:30 https://snapshot.debian.org/archive/debian-security/20261130T210532Z trixie-security/non-free-firmware Translation-en [352 B]
+Fetched 17.4 MB in 30s (584 kB/s)
+Reading package lists...
+
+### CMD: apt-get -y upgrade -> RC 0
+Reading package lists...
+Building dependency tree...
+Reading state information...
+Calculating upgrade...
+The following packages will be upgraded:
+  libgssapi-krb5-2 libk5crypto3 libkrb5-3 libkrb5support0 libzstd1 login.defs
+  passwd zstd
+8 upgraded, 0 newly installed, 0 to remove and 0 not upgraded.
+Need to get 3217 kB of archives.
+After this operation, 0 B of additional disk space will be used.
+Get:1 https://snapshot.debian.org/archive/debian-security/20261130T210532Z trixie-security/main riscv64 login.defs all 1:4.17.4-2+deb13u1 [186 kB]
+Get:2 https://snapshot.debian.org/archive/debian-security/20261130T210532Z trixie-security/main riscv64 passwd riscv64 1:4.17.4-2+deb13u1 [1228 kB]
+Get:3 https://snapshot.debian.org/archive/debian-security/20261130T210532Z trixie-security/main riscv64 libzstd1 riscv64 1.5.7+dfsg-1+deb13u1 [361 kB]
+Get:4 https://snapshot.debian.org/archive/debian-security/20261130T210532Z trixie-security/main riscv64 libk5crypto3 riscv64 1.21.3-5+deb13u2 [101 kB]
+Get:5 https://snapshot.debian.org/archive/debian-security/20261130T210532Z trixie-security/main riscv64 libgssapi-krb5-2 riscv64 1.21.3-5+deb13u2 [144 kB]
+Get:6 https://snapshot.debian.org/archive/debian-security/20261130T210532Z trixie-security/main riscv64 libkrb5support0 riscv64 1.21.3-5+deb13u2 [34.8 kB]
+Get:7 https://snapshot.debian.org/archive/debian-security/20261130T210532Z trixie-security/main riscv64 libkrb5-3 riscv64 1.21.3-5+deb13u2 [336 kB]
+Get:8 https://snapshot.debian.org/archive/debian-security/20261130T210532Z trixie-security/main riscv64 zstd riscv64 1.5.7+dfsg-1+deb13u1 [826 kB]
+Fetched 3217 kB in 3s (1047 kB/s)
+(Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 11316 files and directories currently installed.)
+Preparing to unpack .../login.defs_1%3a4.17.4-2+deb13u1_all.deb ...
+Unpacking login.defs (1:4.17.4-2+deb13u1) over (1:4.17.4-2) ...
+Setting up login.defs (1:4.17.4-2+deb13u1) ...
+(Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 11316 files and directories currently installed.)
+Preparing to unpack .../passwd_1%3a4.17.4-2+deb13u1_riscv64.deb ...
+Unpacking passwd (1:4.17.4-2+deb13u1) over (1:4.17.4-2) ...
+Setting up passwd (1:4.17.4-2+deb13u1) ...
+(Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 11316 files and directories currently installed.)
+Preparing to unpack .../libzstd1_1.5.7+dfsg-1+deb13u1_riscv64.deb ...
+Unpacking libzstd1:riscv64 (1.5.7+dfsg-1+deb13u1) over (1.5.7+dfsg-1) ...
+Setting up libzstd1:riscv64 (1.5.7+dfsg-1+deb13u1) ...
+(Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 11316 files and directories currently installed.)
+Preparing to unpack .../libk5crypto3_1.21.3-5+deb13u2_riscv64.deb ...
+Unpacking libk5crypto3:riscv64 (1.21.3-5+deb13u2) over (1.21.3-5+deb13u1) ...
+Preparing to unpack .../libgssapi-krb5-2_1.21.3-5+deb13u2_riscv64.deb ...
+Unpacking libgssapi-krb5-2:riscv64 (1.21.3-5+deb13u2) over (1.21.3-5+deb13u1) ...
+Preparing to unpack .../libkrb5support0_1.21.3-5+deb13u2_riscv64.deb ...
+Unpacking libkrb5support0:riscv64 (1.21.3-5+deb13u2) over (1.21.3-5+deb13u1) ...
+Preparing to unpack .../libkrb5-3_1.21.3-5+deb13u2_riscv64.deb ...
+Unpacking libkrb5-3:riscv64 (1.21.3-5+deb13u2) over (1.21.3-5+deb13u1) ...
+Preparing to unpack .../zstd_1.5.7+dfsg-1+deb13u1_riscv64.deb ...
+Unpacking zstd (1.5.7+dfsg-1+deb13u1) over (1.5.7+dfsg-1) ...
+Setting up libkrb5support0:riscv64 (1.21.3-5+deb13u2) ...
+Setting up libk5crypto3:riscv64 (1.21.3-5+deb13u2) ...
+Setting up libkrb5-3:riscv64 (1.21.3-5+deb13u2) ...
+Setting up zstd (1.5.7+dfsg-1+deb13u1) ...
+Setting up libgssapi-krb5-2:riscv64 (1.21.3-5+deb13u2) ...
+Processing triggers for libc-bin (2.41-12+deb13u5) ...
+[stderr] debconf: unable to initialize frontend: Dialog
+debconf: (TERM is not set, so the dialog frontend is not usable.)
+debconf: falling back to frontend: Readline
+debconf: unable to initialize frontend: Readline
+debconf: (Can't locate Term/ReadLine.pm in @INC (you may need to install the Term::ReadLine module) (@INC entries checked: /etc/perl /usr/local/lib/riscv64-linux-gnu/perl/5.40.1 /usr/local/share/perl/5.40.1 /usr/lib/riscv64-linux-gnu/perl5/5.40 /usr/share/perl5 /usr/lib/riscv64-linux-gnu/perl-base /usr/lib/riscv64-linux-gnu/perl/5.40 /usr/share/perl/5.40 /usr/local/lib/site_perl) at /usr/share/perl5/Debconf/FrontEnd/Readline.pm line 8, <STDIN> line 8.)
+debconf: falling back to frontend: Teletype
+debconf: unable to initialize frontend: Teletype
+debconf: (This frontend requires a controlling tty.)
+debconf: falling back to frontend: Noninteractive
+
+### CMD: apt-get -y dist-upgrade -> RC 0
+Reading package lists...
+Building dependency tree...
+Reading state information...
+Calculating upgrade...
+0 upgraded, 0 newly installed, 0 to remove and 0 not upgraded.
+
+### CMD: echo '--- kernel candidates/pins'; apt-cache policy 'corbian-linux-image-*' 2>&1 | head -60; echo '--- installed kernel'; dpkg-query -W -f='${Package} ${Version}\n' 'corbian-linux-*' 'corbian-platform' 'corbian-repo' 2>&1 -> RC 0
+--- kernel candidates/pins
+corbian-linux-image-7.3.10-corevo-xtheadvector-exp:
+  Installed: 1.0.0~exp2
+  Candidate: 1.0.0~exp2
+  Version table:
+     1.0.0~exp2 -10
+        -10 https://corbian.corcor.org/apt trixie/experimental riscv64 Packages
+ *** 1.0.0~exp2 100
+        100 /var/lib/dpkg/status
+corbian-linux-image-7.3.10-corevo:
+  Installed: (none)
+  Candidate: (none)
+  Version table:
+     1.0.0 -10
+        -10 https://corbian.corcor.org/apt trixie/experimental riscv64 Packages
+--- installed kernel
+corbian-linux-dtb-7.3.10-corevo-xtheadvector-exp 1.0.0~exp2
+corbian-linux-image-7.3.10-corevo-xtheadvector-exp 1.0.0~exp2
+corbian-platform 0.1.6
+corbian-repo 0.1.7
+
+### CMD: apt-get check; dpkg --audit; echo '--- failed units'; systemctl --failed --no-pager --plain; echo '--- failed count'; systemctl --failed --no-legend --plain | wc -l -> RC 0
+Reading package lists...
+Building dependency tree...
+Reading state information...
+--- failed units
+UNIT LOAD ACTIVE SUB DESCRIPTION
+
+0 loaded units listed.
+--- failed count
+0
+
+### CMD: mv /tmp/wpa.clean /etc/wpa_supplicant/wpa_supplicant-wlan0.conf && chmod 600 /etc/wpa_supplicant/wpa_supplicant-wlan0.conf && echo clean-wlan-template-restored; sha256sum /etc/wpa_supplicant/wpa_supplicant-wlan0.conf; wc -l /etc/wpa_supplicant/wpa_supplicant-wlan0.conf -> RC 0
+clean-wlan-template-restored
+7c4dda28d624bd4a2ba674833fb4e1766ce35b89f93d8e2ad89754f07ce8909f  /etc/wpa_supplicant/wpa_supplicant-wlan0.conf
+5 /etc/wpa_supplicant/wpa_supplicant-wlan0.conf
+
+### CMD: echo '--- final summary'; cat /proc/sys/kernel/random/boot_id; hostname; findmnt -no SOURCE,TARGET /; findmnt -no SOURCE,TARGET /boot; grep -c '^corcor' /etc/shadow || true -> RC 0
+--- final summary
+edf07c23-37d3-4af1-8f34-4bc02239a1e1
+corbian-461401
+/dev/mmcblk0p2 /
+/dev/mmcblk0p1 /boot
+0
+=== SD_VALIDATION_DONE

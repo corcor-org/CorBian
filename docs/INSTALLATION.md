@@ -3,6 +3,11 @@
 CorBian is built on Debian 13 (trixie). Installation is performed on a
 Milk-V Duo S running Debian Trixie (riscv64).
 
+Status (2026-12-29): final SD-card and eMMC images are available from the
+[GitHub release](https://github.com/corcor-org/CorBian/releases/latest) and
+validated on the Milk-V Duo S; see [RELEASE-MANIFEST.md](RELEASE-MANIFEST.md)
+and `evidence/2026-12-29-final-images/`.
+
 ## Installation paths
 
 - [Install on SD card](INSTALL-SD.md)
@@ -29,7 +34,12 @@ CorBian install images are produced for two media:
   Duo S recovery button while connecting USB-C to the PC, release it, and
   flash with `usb_dl.exe -s linux -c cv181x -i <rom-dir>` after verifying the
   packaged `SHA256SUMS`. Do not power off or unplug USB during flashing.
-  Without a microSD card the board then boots from eMMC.
+  Without a microSD card the board then boots from eMMC. CviBurn and the USB
+driver are vendor tools from Milk-V; CorBian does not redistribute them.
+  Official downloads: CviBurn CLI,
+  https://github.com/milkv-duo/duo-buildroot-sdk/releases/download/Duo-V1.1.0/CviBurn_v2.0_cli_windows.zip ;
+  USB driver,
+  https://github.com/milkv-duo/duo-buildroot-sdk/releases/download/Duo-V1.1.0/CviUsbDownloadInstallDriver.zip .
 
 On first boot the image creates a unique machine-id, hostname
 (`corbian-<id>`), SSH host keys and the first-boot state marker. The system
@@ -140,8 +150,8 @@ Only CorBian kernel and device tree packages are used. The packages currently
 provide the kernel image (with kernel modules, System.map and config) and the
 base device tree, and keep backups of replaced stock files. Bootloader/FIP
 flashing and automatic boot configuration/initramfs generation are not
-managed by CorBian. `corbian-boot-config` in `corbian-repo` 0.1.7 (local
-build, not yet in public APT, which currently lists 0.1.2) provides `/boot`
+managed by CorBian. `corbian-boot-config` in `corbian-repo` 0.1.7 (published
+in `main`) provides `/boot`
 inventory, SHA256 backup/verify and safe restore for boot configuration,
 initramfs, kernel/DTB and FIP files (board-tested 2026-12-28,
 `evidence/2026-12-28-boot-chain/`); see `docs/RECOVERY.md` and
