@@ -61,6 +61,10 @@
   initial root password (`corcor` for the current release candidate) that is
   **expired immediately** (`chage -d 0 root`); the first console or SSH login
   must change it before a shell is available.
+- This initial login (`root` / `corcor`) is a deliberate, documented public
+  exception for the installation guides; it is not treated as a leaked secret
+  by the server-side GitHub upload guard (the password is expired and must be
+  changed on first login).
 - SSH password login is enabled only to allow this initial installation
   login (`PermitRootLogin yes`, `PasswordAuthentication yes`,
   `KbdInteractiveAuthentication no`, password method only). Use direct
