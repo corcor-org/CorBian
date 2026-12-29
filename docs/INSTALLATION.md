@@ -8,6 +8,7 @@ Milk-V Duo S running Debian Trixie (riscv64).
 - [Install on SD card](INSTALL-SD.md)
 - [Install on eMMC (USB BootROM / CviBurn)](INSTALL-EMMC.md)
 - [Install on an existing Debian 13 system](INSTALL-DEBIAN.md)
+- [Copy-paste prompts for AI assistants](AI-INSTALL-PROMPTS.md)
 
 The image guides cover the first login (user `root`, initial password
 `corcor`, forced password change), the connection paths and the recommended

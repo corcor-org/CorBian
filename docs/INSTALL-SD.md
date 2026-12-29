@@ -3,7 +3,10 @@
 This guide installs CorBian on a Milk-V Duo S from the SD-card image. The
 image is a complete Debian 13 (Trixie) riscv64 system with the CorBian kernel
 and device tree, minimal initramfs, boot script and the FIP with the C906L
-RTOS heartbeat. Release and validation status:
+RTOS heartbeat.
+
+Status: the SD-card installation path is ready for the release; exact
+artifact and validation status is tracked in
 [RELEASE-MANIFEST.md](RELEASE-MANIFEST.md).
 
 ## Requirements
@@ -202,3 +205,38 @@ filesystem UUIDs identify the SD installation unambiguously.
 - For updates see [UPDATE-POLICY.md](UPDATE-POLICY.md), for recovery
   [RECOVERY.md](RECOVERY.md), and for shared connection details
   [INSTALLATION.md](INSTALLATION.md).
+
+## Copy-paste prompt for an AI assistant
+
+Copy this block to a shell-capable AI assistant or a chat assistant
+guiding you through this installation (also collected in
+[AI-INSTALL-PROMPTS.md](AI-INSTALL-PROMPTS.md)):
+
+````text
+Install CorBian on a Milk-V Duo S from the official SD-card image.
+
+Target: Milk-V Duo S (Sophgo SG2000, 512 MB). Host for writing the card: <Windows|Linux|macOS>.
+Release files: CorBian-DuoS-riscv64-sd.img.xz and SHA256SUMS from the same CorBian release.
+
+Rules:
+- Never guess a block device. Ask me to confirm the whole microSD card device (for example /dev/sdX or diskN) before writing; writing erases the card.
+- Verify the SHA256 of the .xz against SHA256SUMS before writing and stop on a mismatch.
+- Write the raw decompressed image to the whole card (not to a partition and not by copying the file onto a formatted card).
+- Do not flash or modify the eMMC, boot0/boot1 or the board bootloader.
+- First login on the image is root with initial password corcor. It is expired and forces a new password on the first console or SSH login. Tell me to change it immediately. Do not write passwords or Wi-Fi credentials into repositories, logs or public files.
+- After login, switch SSH to key-only authentication and disable root password login over SSH: add the user's OpenSSH public key to /root/.ssh/authorized_keys (or to /boot/corbian-authorized_keys for the corbian user), create /etc/ssh/sshd_config.d/20-local.conf with:
+  PermitRootLogin prohibit-password
+  PasswordAuthentication no
+  KbdInteractiveAuthentication no
+then run `sshd -t && systemctl reload ssh` and verify key login in a second session before closing the current one. Keep the root password for serial/local console recovery. Never put passwords, API keys, tokens or Wi-Fi credentials into repositories, logs or public files.
+
+Steps:
+1. Verify checksum: Linux/macOS `sha256sum -c SHA256SUMS --ignore-missing`; Windows `certutil -hashfile CorBian-DuoS-riscv64-sd.img.xz SHA256`.
+2. Write the image: Linux `xz -dc CorBian-DuoS-riscv64-sd.img.xz | sudo dd of=<WHOLE_CARD_DEVICE> bs=4M conv=fsync status=progress && sync`; Windows use balenaEtcher or Raspberry Pi Imager custom image (extract the .img first if the tool does not accept .xz).
+3. Optional before boot: copy my OpenSSH public key line(s) into /corbian-authorized_keys on the FAT partition labeled CORBIANBOOT (provisions the corbian user on first boot).
+4. Insert the microSD card, connect power via USB-C. The BootROM tries SD first; keep the card inserted. First boot takes about one minute.
+5. Connect via USB-C NCM gadget `ssh root@192.168.42.1` (DHCP pool 192.168.42.136-139; fixed USB MACs), or serial console ttyS0 115200 8N1 (J3 pin 6 GND, pin 8 UART0_TX, pin 10 UART0_RX, 3.3 V TTL; never use J4), or wired eth0 DHCP.
+6. Log in as root / corcor and set a new root password when prompted. Apply the SSH hardening above. Verify with `uname -r` (expect 7.3.10-corevo-xtheadvector-exp), `findmnt -no SOURCE,FSTYPE,UUID / /boot` (root UUID c0b1a001-0000-4000-8000-000000000001, /boot UUID 4342-3031) and `systemctl --failed`.
+
+Ask me before every destructive command and guide me through the physical steps. Report what succeeded and any failure honestly.
+````

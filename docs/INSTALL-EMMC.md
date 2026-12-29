@@ -2,8 +2,12 @@
 
 This guide installs CorBian on the Milk-V Duo S eMMC using the USB BootROM
 package. The eMMC is written through the vendor USB download tool; no
-microSD card is used during flashing. Release and validation status:
-[RELEASE-MANIFEST.md](RELEASE-MANIFEST.md).
+microSD card is used during flashing.
+
+Status: documentation and AI prompt are prepared; real-hardware validation of
+the USB BootROM/CviBurn flash path is still pending. Finalize and publish the
+eMMC package and this guide only after that hardware test passes (see
+[RELEASE-MANIFEST.md](RELEASE-MANIFEST.md)).
 
 The package `CorBian-DuoS-riscv64-emmc-usb.zip` contains:
 
@@ -208,3 +212,41 @@ prove which medium booted, independent of kernel device names such as
 - For updates see [UPDATE-POLICY.md](UPDATE-POLICY.md), for recovery
   [RECOVERY.md](RECOVERY.md), and for shared connection details
   [INSTALLATION.md](INSTALLATION.md).
+
+## Copy-paste prompt for an AI assistant
+
+Copy this block to a shell-capable AI assistant or a chat assistant
+guiding you through this installation (also collected in
+[AI-INSTALL-PROMPTS.md](AI-INSTALL-PROMPTS.md)):
+
+````text
+Help me install CorBian on the eMMC of a Milk-V Duo S using the USB BootROM / CviBurn package.
+
+Target: Milk-V Duo S with eMMC, Windows PC, official Milk-V CviBurn/CviUsbDownload CLI tool (usb_dl.exe, cv_dl_magic.bin) and the CviUsbDownloadInstallDriver driver installed (not bundled with CorBian).
+Release files: CorBian-DuoS-riscv64-emmc-usb.zip and SHA256SUMS from the same CorBian release.
+Warning: flashing overwrites the complete eMMC including its bootloader. Ask me to back up important eMMC data first.
+
+Rules:
+- Verify the SHA256 of CorBian-DuoS-riscv64-emmc-usb.zip against SHA256SUMS first. Stop on mismatch.
+- Never guess or write raw boot0/boot1 devices; only use the official CviBurn USB BootROM procedure below.
+- Do not unplug USB-C or remove power while flashing.
+- First login on the image is root with initial password corcor. It is expired and forces a new password on the first console or SSH login. Tell me to change it immediately. Do not write passwords or Wi-Fi credentials into repositories, logs or public files.
+- After login, switch SSH to key-only authentication and disable root password login over SSH: add the user's OpenSSH public key to /root/.ssh/authorized_keys (or to /boot/corbian-authorized_keys for the corbian user), create /etc/ssh/sshd_config.d/20-local.conf with:
+  PermitRootLogin prohibit-password
+  PasswordAuthentication no
+  KbdInteractiveAuthentication no
+then run `sshd -t && systemctl reload ssh` and verify key login in a second session before closing the current one. Keep the root password for serial/local console recovery. Never put passwords, API keys, tokens or Wi-Fi credentials into repositories, logs or public files.
+
+Steps:
+1. Verify checksum with `certutil -hashfile CorBian-DuoS-riscv64-emmc-usb.zip SHA256` and compare with SHA256SUMS.
+2. Extract the official CviBurn tool to a folder (for example C:/tools/CviBurn_v2.0_cli_windows) containing usb_dl.exe and cv_dl_magic.bin; create a `rom` subfolder.
+3. Extract fip.bin, armbian.emmc and partition_emmc.xml from CorBian-DuoS-riscv64-emmc-usb.zip directly into `rom` (not into a nested folder).
+4. Open PowerShell/cmd in the CviBurn folder and start `.\usb_dl.exe -s linux -c cv181x -i .\rom`; wait until it waits for the USB device.
+5. Physical steps (guide me step by step): remove the microSD card from the board; hold the recovery button; connect USB-C data directly to the PC; keep the button pressed for about 1-2 seconds; release it. The tool should detect VID 0x3346 PID 0x1000 and show flashing progress.
+6. Wait until the tool prints `USB download complete` and exits with code 0. The image is about 1.6 GB and flashing can take several minutes. On errors or timeouts, tell me to stop, reconnect USB-C and retry instead of assuming success.
+7. After completion the board restarts. Keep the microSD card removed; power the board on; it boots from eMMC because the BootROM tries SD first.
+8. Connect via USB-C NCM gadget `ssh root@192.168.42.1` (DHCP pool 192.168.42.136-139; fixed USB MACs) or serial console ttyS0 115200 8N1 (J3 pin 6 GND, pin 8 UART0_TX, pin 10 UART0_RX, 3.3 V TTL; never J4). Log in as root / corcor and set a new root password when prompted. Apply the SSH hardening above.
+9. Verify `uname -r` (expect 7.3.10-corevo-xtheadvector-exp), `findmnt -no SOURCE,FSTYPE,UUID / /boot` (root UUID c0b1a002-0000-4000-8000-000000000002, /boot UUID 4342-3032) and `systemctl --failed`.
+
+Ask me before every destructive command and guide me through the physical steps. Report what succeeded and any failure honestly.
+````

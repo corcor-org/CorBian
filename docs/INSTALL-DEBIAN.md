@@ -5,8 +5,10 @@ This guide adds CorBian to a Milk-V Duo S that already runs Debian 13
 optionally the CorBian kernel/device-tree packages; no disk image is written
 and the existing Debian userland is kept.
 
-Published, locally built and validated package versions are listed in
-[RELEASE-MANIFEST.md](RELEASE-MANIFEST.md). The signed repository provides
+Status: this Debian-to-CorBian migration path is ready with the published
+signed APT packages; exact published, locally built and validated package
+versions are listed in [RELEASE-MANIFEST.md](RELEASE-MANIFEST.md). The signed
+repository provides
 `corbian-keyring`, `corbian-repo` and `corbian-hw-detect` in `main`; both
 kernel channels are opt-in in `experimental` (Pin-Priority -10). Additional
 packages such as `corbian-platform` and `corbian-firmware-aic8800` are local
@@ -216,3 +218,43 @@ access over SSH on the resulting system:
   writing; see [RELEASE-MANIFEST.md](RELEASE-MANIFEST.md) for their status.
 - For an installation from scratch including the tested boot chain, use the
   [SD-card](INSTALL-SD.md) or [eMMC](INSTALL-EMMC.md) image instead.
+
+## Copy-paste prompt for an AI assistant
+
+Copy this block to a shell-capable AI assistant or a chat assistant
+guiding you through this installation (also collected in
+[AI-INSTALL-PROMPTS.md](AI-INSTALL-PROMPTS.md)):
+
+````text
+Help me add CorBian to an existing Debian 13 (Trixie) riscv64 installation on a Milk-V Duo S without reflashing the system.
+
+Target: Milk-V Duo S already running Debian 13 Trixie riscv64. The existing Debian root password and user accounts stay unchanged; this method does not set the image initial password root / corcor.
+
+Rules:
+- Do not run this on a system whose / or /boot layout differs from the preflight requirements; the CorBian kernel/DTB packages are fail-closed and will abort without changes. Stop and report the preflight mismatch instead of forcing anything.
+- Back up /boot before installing packages. Do not flash FIP/bootloader or overwrite uInitrd/boot.scr.
+- Both kernel channels are in the APT experimental component (Pin-Priority -10) and must be installed by exact version. Ask me which channel I want: stable 7.3.10-corevo (1.0.0) or experimental XTheadVector 7.3.10-corevo-xtheadvector-exp (1.0.0~exp2).
+- Keep a serial console connection recommended for the first reboot.
+- After login, switch SSH to key-only authentication and disable root password login over SSH: add the user's OpenSSH public key to /root/.ssh/authorized_keys (or to /boot/corbian-authorized_keys for the corbian user), create /etc/ssh/sshd_config.d/20-local.conf with:
+  PermitRootLogin prohibit-password
+  PasswordAuthentication no
+  KbdInteractiveAuthentication no
+then run `sshd -t && systemctl reload ssh` and verify key login in a second session before closing the current one. Keep the root password for serial/local console recovery. Never put passwords, API keys, tokens or Wi-Fi credentials into repositories, logs or public files.
+- Public exception note: the image initial login root / corcor is documented for the SD/eMMC images only and is not used by this Debian migration.
+
+Preflight checks:
+1. Run `uname -m` (expect riscv64), `cat /etc/debian_version` (expect 13.x / trixie), `tr -d "\0" < /proc/device-tree/model` (expect Milk-V Duo S), `findmnt -no SOURCE,FSTYPE,TARGET /` and `findmnt -no SOURCE,FSTYPE,TARGET /boot` (root and /boot must be separate partitions on the same mmcblk device; /boot must be vfat), `ls -l /boot/uInitrd`, `ls -l /boot/armbianEnv.txt /boot/corbian.env`, `df -h /boot` (at least 16 MiB free).
+2. Ensure every overlay listed in the boot environment file exists as /boot/overlay-user/<name>.dtbo and /lib/firmware is non-empty.
+
+Repository and installation:
+3. Install the CorBian archive key from https://corbian.corcor.org/apt/corbian-archive-keyring.gpg into /usr/share/keyrings/corbian-archive-keyring.gpg and verify the fingerprint 5ACB75AB65C257A0CBF7B8716DF9DA8B6C860E7F with `gpg --show-keys --with-fingerprint`.
+4. Create /etc/apt/sources.list.d/corbian.sources with Types: deb, URIs: https://corbian.corcor.org/apt/, Suites: trixie, Components: main, Architectures: riscv64, Signed-By: /usr/share/keyrings/corbian-archive-keyring.gpg, then run `sudo apt update`.
+5. Run `sudo apt install corbian-keyring corbian-repo corbian-hw-detect`, `sudo apt update`, `corbian-hw-detect --format profile` (expect milkv-duos-sg2000-c906) and `apt-cache policy | grep -A2 -B2 CorBian`.
+6. Install the chosen channel by exact version with apt-get install, for example:
+   `sudo apt-get install corbian-linux-image-7.3.10-corevo-xtheadvector-exp=1.0.0~exp2 corbian-linux-dtb-7.3.10-corevo-xtheadvector-exp=1.0.0~exp2`
+   or `sudo apt-get install corbian-linux-image-7.3.10-corevo=1.0.0 corbian-linux-dtb-7.3.10-corevo=1.0.0`.
+7. Reboot with `sudo reboot`, reconnect, verify `uname -r` (7.3.10-corevo-xtheadvector-exp or 7.3.10-corevo), `systemctl status corbian-boot-confirm --no-pager` and `ls -l /var/lib/corbian/`.
+8. Harden SSH as described above. For rollback, `sudo corbian-stock-rollback` restores the stock kernel image and base DTB and requires a reboot.
+
+Ask me before every destructive command and report what succeeded and any failure honestly.
+````
