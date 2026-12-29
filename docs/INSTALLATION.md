@@ -43,7 +43,10 @@ is reachable after roughly one minute on the first boot.
   secret keep root password login locked).
 - The initial root password is **expired**. On the first console or SSH login
   the system forces a new password before a shell is started.
-- `apt`, `dpkg` and `sudo` are preinstalled.
+- `apt`, `dpkg`, `sudo`, `openssh-server`, `wpa_supplicant` and systemd-networkd
+  are preinstalled and enabled. Wired LAN (`eth0`) uses DHCP; Wi-Fi (`wlan0`)
+  is enabled once credentials are placed in
+  `/etc/wpa_supplicant/wpa_supplicant-wlan0.conf`.
 - SSH password authentication is enabled **during installation only**
   (`PermitRootLogin yes`, `PasswordAuthentication yes`,
   `KbdInteractiveAuthentication no`). Use the board on a trusted local

@@ -106,7 +106,9 @@ host keys and the first-boot marker. It takes roughly one minute.
 - The initial root password is **expired**. On the first console or SSH login
   the system forces a new password before starting a shell
   (`chage -d 0 root`; `passwd` prompts for the current and new password).
-- `apt`, `dpkg` and `sudo` are preinstalled.
+- `apt`, `dpkg`, `sudo`, `openssh-server`, `wpa_supplicant` and systemd-networkd
+  are preinstalled and enabled. Wired LAN uses DHCP; Wi-Fi needs credentials
+  in `/etc/wpa_supplicant/wpa_supplicant-wlan0.conf`.
 - SSH password authentication is enabled for the installation phase:
   `PermitRootLogin yes`, `PasswordAuthentication yes`,
   `KbdInteractiveAuthentication no` (password method only). Use the direct

@@ -135,11 +135,10 @@ source_date_epoch=$SDE
 boot_layout=corbian-native
 REL
 
-# Enable required systemd units offline.
+# Enable required systemd units offline (fail closed when a unit is missing).
 want="$root/etc/systemd/system/multi-user.target.wants"
-for unit in systemd-networkd.service systemd-networkd.socket systemd-resolved.service \
-            wpa_supplicant@wlan0.service ssh.service corbian-first-boot.service \
-            corbian-boot-confirm.service corbian-usb-gadget.service; do
+required_units="systemd-networkd.service systemd-networkd.socket systemd-resolved.service wpa_supplicant@wlan0.service ssh.service corbian-first-boot.service corbian-boot-confirm.service corbian-usb-gadget.service"
+for unit in $required_units; do
   case "$unit" in
     wpa_supplicant@wlan0.service)
       tgt="/lib/systemd/system/wpa_supplicant@.service" ;;
@@ -148,7 +147,8 @@ for unit in systemd-networkd.service systemd-networkd.socket systemd-resolved.se
   # Resolve usr-merged paths as present in the chroot.
   src="$root$tgt"
   if [ ! -e "$src" ] && [ -e "$root/usr$tgt" ]; then src="$root/usr$tgt"; fi
-  if [ -e "$src" ]; then ln -sfn "$tgt" "$want/$unit"; fi
+  [ -e "$src" ] || { echo "rootfs-customize: required systemd unit missing: $unit" >&2; exit 1; }
+  ln -sfn "$tgt" "$want/$unit"
 done
 # First-boot ordering drop-in.
 mkdir -p "$root/etc/systemd/system/corbian-first-boot.service.d"
@@ -181,7 +181,7 @@ if [ -e "$root/etc/ssh/ssh_host_ed25519_key" ]; then
 fi
 # Network/SSH package and unit check (fail closed on missing packages or
 # dangling enablement symlinks).
-for pkg in wpasupplicant openssh-server systemd systemd-sysv systemd-resolved iproute2 ca-certificates udev dosfstools util-linux sudo; do
+for pkg in apt dpkg wpasupplicant openssh-server systemd systemd-sysv systemd-resolved iproute2 ca-certificates udev dosfstools util-linux sudo; do
   st="$(chroot "$root" dpkg-query -W -f='${Status}' "$pkg" 2>/dev/null || true)"
   case "$st" in
     *"install ok installed"*) ;;
@@ -193,8 +193,11 @@ for f in usr/sbin/wpa_supplicant usr/sbin/sshd usr/lib/systemd/systemd-networkd 
          usr/lib/systemd/system/wpa_supplicant.service \
          usr/lib/systemd/system/wpa_supplicant@.service \
          etc/wpa_supplicant/wpa_supplicant-wlan0.conf \
+         etc/systemd/network/10-corbian-eth.network \
          etc/systemd/network/20-corbian-wlan0.network \
          etc/systemd/network/70-corbian-usb0.network \
+         etc/ssh/sshd_config.d/10-corbian.conf \
+         usr/lib/corbian/first-boot \
          usr/lib/corbian/usb-gadget \
          usr/lib/systemd/system/corbian-usb-gadget.service \
          usr/lib/systemd/systemd-udevd usr/bin/udevadm \
@@ -311,4 +314,8 @@ if find "$root/etc/systemd/system" "$root/usr/lib/systemd/system" \
     -maxdepth 2 -type l -name 'systemd-udev-settle.service' 2>/dev/null | grep -q .; then
   echo "rootfs-customize: systemd-udev-settle must not be enabled" >&2; exit 1
 fi
+for unit in $required_units; do
+  [ -L "$want/$unit" ] || {
+    echo "rootfs-customize: required unit not enabled: $unit" >&2; exit 1; }
+done
 echo "rootfs-customize: OK ($label, $KVER)"
