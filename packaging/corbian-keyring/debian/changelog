@@ -2,11 +2,11 @@ corbian-keyring (0.1.1) trixie; urgency=medium
 
   * Rebuild with CorBian Personal Use License 1.0 (CPUL-1.0) metadata.
 
- -- CorBian Maintainers <apt@corbian.corcor.org>  Sun, 27 Dec 2026 16:50:00 +0000
+ -- CorBian Maintainers <apt@corcor.org>  Sun, 27 Dec 2026 16:50:00 +0000
 
 corbian-keyring (0.1.0) trixie; urgency=medium
 
   * Initial release: public CorBian APT archive keyring
     (fingerprint 5ACB75AB65C257A0CBF7B8716DF9DA8B6C860E7F).
 
- -- CorBian Maintainers <apt@corbian.corcor.org>  Sun, 27 Dec 2026 13:30:00 +0000
+ -- CorBian Maintainers <apt@corcor.org>  Sun, 27 Dec 2026 13:30:00 +0000

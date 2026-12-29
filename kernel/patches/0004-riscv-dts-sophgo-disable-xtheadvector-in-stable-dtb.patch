@@ -1,4 +1,4 @@
-From: CorBian <apt@corbian.corcor.org>
+From: CorBian <apt@corcor.org>
 Subject: [PATCH] riscv: dts: sophgo: disable XTheadVector advertisement in stable DTB
 
 Stable channel only: the conservative kernel is built without

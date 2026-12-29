@@ -84,4 +84,4 @@ and [docs/GPL-SOURCES.md](docs/GPL-SOURCES.md).
 
 ## Contact
 
-Security reports and GPL source requests: `apt@corbian.corcor.org`
+Security reports and GPL source requests: `apt@corcor.org`

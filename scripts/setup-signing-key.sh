@@ -9,7 +9,7 @@
 #   <config-dir>/signing-key.fingerprint
 #
 # Parameters: RSA 4096, sign-only key, valid for 5 years,
-# Identity: CorBian APT Repository <apt@corbian.corcor.org>
+# Identity: CorBian APT Repository <apt@corcor.org>
 set -euo pipefail
 
 CONF_DIR="${CORBIAN_KEY_DIR:-$HOME/.config/corbian}"
@@ -18,7 +18,7 @@ PASSPHRASE_FILE="$CONF_DIR/signing-passphrase"
 BACKUP_DIR="$CONF_DIR/backup"
 FPR_FILE="$CONF_DIR/signing-key.fingerprint"
 NAME="CorBian APT Repository"
-EMAIL="apt@corbian.corcor.org"
+EMAIL="apt@corcor.org"
 EXPIRE="5y"
 
 umask 077

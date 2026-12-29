@@ -68,4 +68,4 @@ Source-available, kein OSI-Open-Source.
 
 ## Kontakt
 
-Sicherheitsmeldungen und GPL-Quellenanfragen: `apt@corbian.corcor.org`
+Sicherheitsmeldungen und GPL-Quellenanfragen: `apt@corcor.org`

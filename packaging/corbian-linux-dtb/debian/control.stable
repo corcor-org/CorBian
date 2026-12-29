@@ -1,6 +1,6 @@
 Package: corbian-linux-dtb-@KVER@
 Architecture: riscv64
-Maintainer: CorBian Maintainers <apt@corbian.corcor.org>
+Maintainer: CorBian Maintainers <apt@corcor.org>
 Section: kernel
 Priority: optional
 Conflicts: corbian-linux-image-7.3.10-corevo-xtheadvector-exp, corbian-linux-dtb-7.3.10-corevo-xtheadvector-exp

@@ -77,5 +77,5 @@
   root password.
 
 ## Reporting security issues
-Security reports can be sent to `apt@corbian.corcor.org`. Please do not disclose
+Security reports can be sent to `apt@corcor.org`. Please do not disclose
 security issues publicly before coordination.

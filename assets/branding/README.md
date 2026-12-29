@@ -24,4 +24,4 @@ Without prior written permission you may not:
 - use the logo to suggest endorsement, partnership or certification,
 - register or use confusingly similar names or logos.
 
-For questions or permission requests contact: apt@corbian.corcor.org.
+For questions or permission requests contact: apt@corcor.org.

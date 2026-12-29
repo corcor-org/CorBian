@@ -1,6 +1,6 @@
 Package: corbian-keyring
 Architecture: all
-Maintainer: CorBian Maintainers <apt@corbian.corcor.org>
+Maintainer: CorBian Maintainers <apt@corcor.org>
 Section: misc
 Priority: optional
 Depends: gpgv

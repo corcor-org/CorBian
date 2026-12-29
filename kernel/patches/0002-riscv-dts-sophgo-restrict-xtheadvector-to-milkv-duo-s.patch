@@ -1,4 +1,4 @@
-From: CorBian <apt@corbian.corcor.org>
+From: CorBian <apt@corcor.org>
 Subject: [PATCH] riscv: dts: sophgo: restrict XTheadVector to Milk-V Duo S
 
 Scope the CorBian XTheadVector DT change to sg2000-milkv-duo-s.dts

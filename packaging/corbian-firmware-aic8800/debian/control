@@ -1,6 +1,6 @@
 Package: corbian-firmware-aic8800
 Architecture: all
-Maintainer: CorBian Maintainers <apt@corbian.corcor.org>
+Maintainer: CorBian Maintainers <apt@corcor.org>
 Section: kernel
 Priority: optional
 Description: AIC8800 WiFi/BT firmware for the Milk-V Duo S

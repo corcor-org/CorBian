@@ -1,6 +1,6 @@
 Package: corbian-platform
 Architecture: all
-Maintainer: CorBian Maintainers <apt@corbian.corcor.org>
+Maintainer: CorBian Maintainers <apt@corcor.org>
 Section: admin
 Priority: optional
 Depends: systemd, wpasupplicant, openssh-server, kmod, passwd

@@ -60,4 +60,4 @@ APT 组件**（Pin-Priority -10，需按精确版本安装）：稳定内核/设
 
 ## 联系方式
 
-安全问题与 GPL 源码请求：`apt@corbian.corcor.org`
+安全问题与 GPL 源码请求：`apt@corcor.org`

@@ -1,6 +1,6 @@
 Package: corbian-repo
 Architecture: all
-Maintainer: CorBian Maintainers <apt@corbian.corcor.org>
+Maintainer: CorBian Maintainers <apt@corcor.org>
 Section: admin
 Priority: optional
 Depends: corbian-keyring (>= 0.1.1), apt (>= 2.3), gpgv, tar, curl

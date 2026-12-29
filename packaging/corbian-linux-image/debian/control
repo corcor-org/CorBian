@@ -1,6 +1,6 @@
 Package: corbian-linux-image-@KVER@
 Architecture: riscv64
-Maintainer: CorBian Maintainers <apt@corbian.corcor.org>
+Maintainer: CorBian Maintainers <apt@corcor.org>
 Section: kernel
 Priority: optional
 Provides: linux-image-@KVER@

@@ -1,4 +1,4 @@
-From: CorBian <apt@corbian.corcor.org>
+From: CorBian <apt@corcor.org>
 Subject: [PATCH] riscv: xtheadvector: clear full T-Head VS state on traps
 
 SR_FS_VS only covers the standard VS bits (sstatus 10:9).  On the T-Head

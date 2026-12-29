@@ -43,7 +43,7 @@ Corresponding Debian sources are available from that snapshot and from
 
 CorBian provides corresponding sources through this public repository and, on
 request, to any recipient of a distributed binary. Requests can be sent to
-`apt@corbian.corcor.org` (please include the package name and version).
+`apt@corcor.org` (please include the package name and version).
 
 **Status (2026-12-29):** CorBian kernel patches, the mailbox module and TPU
 integration sources are public in this repository. A consolidated source

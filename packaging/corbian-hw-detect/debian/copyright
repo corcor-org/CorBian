@@ -2,7 +2,7 @@ Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
 Upstream-Name: CorBian hardware detection and kernel selection tools
 
 Files: *
-Copyright: 2026 CorBian Project <apt@corbian.corcor.org>
+Copyright: 2026 CorBian Project <apt@corcor.org>
 License: CPUL-1.0
  CorBian Personal Use License 1.0 (CPUL-1.0), SPDX LicenseRef-CPUL-1.0.
  Free Personal Edition for individual natural persons for private,

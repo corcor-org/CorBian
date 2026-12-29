@@ -1,7 +1,7 @@
 CorBian Personal Use License 1.0 (CPUL-1.0)
 SPDX-License-Identifier: LicenseRef-CPUL-1.0
 
-Copyright (c) 2026 CorBian Project <apt@corbian.corcor.org>. All rights reserved.
+Copyright (c) 2026 CorBian Project <apt@corcor.org>. All rights reserved.
 
 This license is a source-available license for original CorBian works. It is
 not an Open Source Initiative approved license. Third-party and GPL components
@@ -44,7 +44,7 @@ non-profit organizations, foundations, schools, universities, public
 authorities and municipalities) and any Commercial Use requires a separate
 written license agreement ("Professional Edition") from the Licensor, subject
 to a license fee and individually agreed terms. Contact:
-apt@corbian.corcor.org.
+apt@corcor.org.
 Without such an agreement, any such use is prohibited. Resale or
 re-publication without prior written permission is prohibited.
 

@@ -1,6 +1,6 @@
 Package: corbian-linux-dtb-@KVER@
 Architecture: riscv64
-Maintainer: CorBian Maintainers <apt@corbian.corcor.org>
+Maintainer: CorBian Maintainers <apt@corcor.org>
 Section: kernel
 Priority: optional
 Depends: corbian-linux-image-@KVER@ (= ${CORBIAN_KVER_PKG_VERSION})

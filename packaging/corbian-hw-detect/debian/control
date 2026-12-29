@@ -1,6 +1,6 @@
 Package: corbian-hw-detect
 Architecture: all
-Maintainer: CorBian Maintainers <apt@corbian.corcor.org>
+Maintainer: CorBian Maintainers <apt@corcor.org>
 Section: admin
 Priority: optional
 Depends: bash (>= 5.0), coreutils

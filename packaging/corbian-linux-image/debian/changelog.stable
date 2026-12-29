@@ -4,4 +4,4 @@ corbian-linux-image (1.0.0) unstable; urgency=medium
     Conservative defaults, XTheadVector disabled, GhostWrite mitigation
     active.
 
- -- CorBian Maintainers <apt@corbian.corcor.org>  Sun, 27 Dec 2026 12:30:00 +0000
+ -- CorBian Maintainers <apt@corcor.org>  Sun, 27 Dec 2026 12:30:00 +0000

@@ -4,7 +4,7 @@ corbian-repo (0.1.7) trixie; urgency=medium
     fake-root and board read-only checks) and make boot confirmation accept
     systemd's transient starting state after reboot.
 
- -- CorBian Maintainers <apt@corbian.corcor.org>  Mon, 28 Dec 2026 12:15:00 +0000
+ -- CorBian Maintainers <apt@corcor.org>  Mon, 28 Dec 2026 12:15:00 +0000
 
 corbian-repo (0.1.6) trixie; urgency=medium
 
@@ -14,7 +14,7 @@ corbian-repo (0.1.6) trixie; urgency=medium
     restores apt/dpkg metadata and enforces dpkg --audit and apt-get check.
     Missing/corrupt backups or package versions fail explicitly.
 
- -- CorBian Maintainers <apt@corbian.corcor.org>  Mon, 28 Dec 2026 11:00:00 +0000
+ -- CorBian Maintainers <apt@corcor.org>  Mon, 28 Dec 2026 11:00:00 +0000
 
 corbian-repo (0.1.5) trixie; urgency=medium
 
@@ -22,7 +22,7 @@ corbian-repo (0.1.5) trixie; urgency=medium
     verification and restore of boot configuration, initramfs, kernel/DTB
     and FIP files in /boot (no block-device or FIP flashing).
 
- -- CorBian Maintainers <apt@corbian.corcor.org>  Mon, 28 Dec 2026 13:00:00 +0000
+ -- CorBian Maintainers <apt@corcor.org>  Mon, 28 Dec 2026 13:00:00 +0000
 
 corbian-repo (0.1.4) trixie; urgency=medium
 
@@ -33,7 +33,7 @@ corbian-repo (0.1.4) trixie; urgency=medium
     Documented exit codes 0/3/4/5 and logging; add corbian-update health.
   * Add default /etc/corbian/health-check.conf.
 
- -- CorBian Maintainers <apt@corbian.corcor.org>  Mon, 28 Dec 2026 12:00:00 +0000
+ -- CorBian Maintainers <apt@corcor.org>  Mon, 28 Dec 2026 12:00:00 +0000
 
 corbian-repo (0.1.3) trixie; urgency=medium
 
@@ -43,7 +43,7 @@ corbian-repo (0.1.3) trixie; urgency=medium
     the existing debian.sources, verifies snapshot Release reachability and
     supports status/check/enable/disable/render.
 
- -- CorBian Maintainers <apt@corbian.corcor.org>  Mon, 28 Dec 2026 10:30:00 +0000
+ -- CorBian Maintainers <apt@corcor.org>  Mon, 28 Dec 2026 10:30:00 +0000
 
 corbian-repo (0.1.2) trixie; urgency=medium
 
@@ -56,17 +56,17 @@ corbian-repo (0.1.2) trixie; urgency=medium
     apt-cache madison <package>).
   * corbian-update: bump helper version to 0.1.2.
 
- -- CorBian Maintainers <apt@corbian.corcor.org>  Sun, 27 Dec 2026 22:30:00 +0000
+ -- CorBian Maintainers <apt@corcor.org>  Sun, 27 Dec 2026 22:30:00 +0000
 
 corbian-repo (0.1.1) trixie; urgency=medium
 
   * Rebuild with CorBian Personal Use License 1.0 (CPUL-1.0) metadata.
 
- -- CorBian Maintainers <apt@corbian.corcor.org>  Sun, 27 Dec 2026 16:50:00 +0000
+ -- CorBian Maintainers <apt@corcor.org>  Sun, 27 Dec 2026 16:50:00 +0000
 
 corbian-repo (0.1.0) trixie; urgency=medium
 
   * Initial release: APT source (deb822, signed-by), APT pin preferences for
     CorBian and corbian-update helper.
 
- -- CorBian Maintainers <apt@corbian.corcor.org>  Sun, 27 Dec 2026 13:30:00 +0000
+ -- CorBian Maintainers <apt@corcor.org>  Sun, 27 Dec 2026 13:30:00 +0000
