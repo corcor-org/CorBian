@@ -266,3 +266,12 @@ Steps:
 
 Ask me before every destructive command and guide me through the physical steps. Report what succeeded and any failure honestly.
 ````
+
+## C906L RTOS heartbeat fix (APT update)
+
+If the C906L mailbox returns EIO or the CMDQU IRQ stays at 0 on an eMMC
+installation, update the bootloader package with `sudo apt update && sudo
+apt upgrade && sudo reboot`. `corbian-platform` 0.1.7 depends on
+`corbian-firmware-fip` 0.1.0, which installs the working FIP into
+`/boot/fip.bin` and both eMMC boot0 copies. See
+[C906L RTOS heartbeat fix](INSTALLATION.md#c906l-rtos-heartbeat-fix-via-apt-2026-12-29-issue-1).

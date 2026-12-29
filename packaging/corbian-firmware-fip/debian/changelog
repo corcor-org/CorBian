@@ -1,0 +1,7 @@
+corbian-firmware-fip (0.1.0) trixie; urgency=medium
+
+  * Initial package: ship the working eMMC FIP with the C906L heartbeat
+    BLCP_2ND and install it into /boot/fip.bin plus both eMMC boot0 copies
+    with SHA-256 verification. Fixes C906L mailbox EIO (issue #1).
+
+ -- CorBian Maintainers <apt@corcor.org>  Tue, 29 Dec 2026 16:00:00 +0000

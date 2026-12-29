@@ -1,3 +1,10 @@
+corbian-platform (0.1.7) trixie; urgency=medium
+
+  * Depend on corbian-firmware-fip so existing eMMC installations receive
+    the working C906L heartbeat FIP automatically via apt upgrade.
+
+ -- CorBian Maintainers <apt@corcor.org>  Tue, 29 Dec 2026 16:00:00 +0000
+
 corbian-platform (0.1.6) trixie; urgency=medium
 
   * Use the approved /etc/profile.d/corbian-motd.sh login design: large

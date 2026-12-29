@@ -1,0 +1,73 @@
+#!/bin/sh
+# SPDX-License-Identifier: LicenseRef-CPUL-1.0
+# Install the packaged eMMC FIP into /boot/fip.bin and both eMMC boot0 copies.
+set -eu
+FIP=/usr/lib/corbian/firmware/fip-duos-emmc.bin
+SUMFILE=/usr/lib/corbian/firmware/fip-duos-emmc.sha256
+BOOT0=/dev/mmcblk1boot0
+SYS=/sys/block/mmcblk1boot0
+BOOT_FIP=/boot/fip.bin
+log() { printf 'corbian-firmware-fip: %s\n' "$*"; }
+
+[ "$(id -u)" = 0 ] || { echo "corbian-firmware-fip: root required" >&2; exit 2; }
+[ -r "$FIP" ] && [ -r "$SUMFILE" ] || { echo "corbian-firmware-fip: packaged FIP missing" >&2; exit 2; }
+want=$(cut -d' ' -f1 < "$SUMFILE")
+got=$(sha256sum "$FIP" | cut -d' ' -f1)
+[ "$want" = "$got" ] || { echo "corbian-firmware-fip: packaged FIP corrupt" >&2; exit 1; }
+size=$(stat -c %s "$FIP")
+[ $((size % 512)) -eq 0 ] || { echo "corbian-firmware-fip: FIP not sector aligned" >&2; exit 1; }
+sec=$((size / 512))
+[ "$sec" -le 2048 ] || { echo "corbian-firmware-fip: FIP exceeds 1 MiB slot" >&2; exit 1; }
+
+medium=""
+[ -r /etc/corbian/image-medium ] && medium=$(tr -d '[:space:]' < /etc/corbian/image-medium)
+root_src=$(findmnt -no SOURCE / 2>/dev/null || true)
+if [ "$medium" != "emmc" ] && [ "$root_src" != "/dev/mmcblk1p2" ]; then
+    log "skipping eMMC FIP update on non-eMMC installation (medium=${medium:-unknown}, root=${root_src:-unknown})"
+    exit 0
+fi
+
+if [ -d /boot ] && [ -w /boot ]; then
+    cur=""
+    [ -f "$BOOT_FIP" ] && cur=$(sha256sum "$BOOT_FIP" | cut -d' ' -f1)
+    if [ "$cur" != "$want" ]; then
+        tmp="/boot/.fip.bin.new.$$"
+        cp "$FIP" "$tmp"
+        chmod 0644 "$tmp"
+        sync
+        mv -f "$tmp" "$BOOT_FIP"
+        sync
+        log "updated $BOOT_FIP"
+    else
+        log "$BOOT_FIP already up to date"
+    fi
+fi
+
+if [ ! -b "$BOOT0" ]; then
+    log "$BOOT0 not present; boot0 unchanged"
+    exit 0
+fi
+[ -w "$SYS/force_ro" ] || { echo "corbian-firmware-fip: $SYS/force_ro not writable" >&2; exit 1; }
+[ "$(cat "$SYS/size" 2>/dev/null || echo 0)" = "8192" ] || { echo "corbian-firmware-fip: unexpected boot0 size" >&2; exit 1; }
+
+a=$(dd if="$BOOT0" bs=512 count="$sec" 2>/dev/null | sha256sum | cut -d' ' -f1)
+b=$(dd if="$BOOT0" bs=512 skip=2048 count="$sec" 2>/dev/null | sha256sum | cut -d' ' -f1)
+if [ "$a" = "$want" ] && [ "$b" = "$want" ]; then
+    log "$BOOT0 already matches packaged FIP"
+    exit 0
+fi
+
+echo 0 > "$SYS/force_ro"
+trap 'echo 1 > "$SYS/force_ro" 2>/dev/null || true' EXIT
+dd if="$FIP" of="$BOOT0" bs=512 seek=0 conv=fsync,notrunc status=none
+dd if="$FIP" of="$BOOT0" bs=512 seek=2048 conv=fsync,notrunc status=none
+sync
+a=$(dd if="$BOOT0" bs=512 count="$sec" 2>/dev/null | sha256sum | cut -d' ' -f1)
+b=$(dd if="$BOOT0" bs=512 skip=2048 count="$sec" 2>/dev/null | sha256sum | cut -d' ' -f1)
+if [ "$a" != "$want" ] || [ "$b" != "$want" ]; then
+    echo "corbian-firmware-fip: boot0 readback mismatch" >&2
+    exit 1
+fi
+echo 1 > "$SYS/force_ro"
+trap - EXIT
+log "installed and verified $BOOT0 copies"

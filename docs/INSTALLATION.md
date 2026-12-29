@@ -216,3 +216,26 @@ experimental channel for the confirmed hardware profile with explicit opt-in,
 and the APT repository keeps experimental packages in a pinned component that
 is installed only by explicit version selection. XTheadVector is verified on
 the Milk-V Duo S in the experimental channel; it is not a stable default.
+
+## C906L RTOS heartbeat fix via APT (2026-12-29, issue #1)
+
+The 2026-12-29 eMMC FIP generated from the Armbian FSBL template does not start
+the C906L heartbeat BLCP_2ND: `/dev/cvi-rtos-cmdqu` exists, but the mailbox
+returns EIO (`ok=0`) and the CMDQU IRQ counter stays at 0. The fixed eMMC FIP
+is published in the `main` APT component as `corbian-firmware-fip` 0.1.0, and
+`corbian-platform` 0.1.7 depends on it. Existing eMMC installations receive
+the fix automatically:
+
+```
+sudo apt update
+sudo apt upgrade
+sudo reboot
+```
+
+The package verifies its payload and writes the working FIP to `/boot/fip.bin`
+and to both eMMC boot0 copies (sectors 0 and 2048); on non-eMMC installations
+it exits without touching the bootloader. Fresh images built from the next
+CorBian release include the package and the fixed FIP automatically. After the
+reboot, `/proc/interrupts` shows increasing `cvi-rtos-cmdqu` counts when the
+mailbox is used, and the C906L heartbeat at `0x9FEF0000` reports magic
+`0x54434C48`. Details and status: GitHub issue #1 in corcor-org/CorBian.

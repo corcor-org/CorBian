@@ -105,8 +105,10 @@ python3 "$ROOT/scripts/corbian-fip.py" build --template "$ROOT/assets/fip/sd-tem
   --blcp "$ROOT/assets/fip/cvirtos-heartbeat.bin" --runaddr 0x9fe00000 --out "$FIP_SD" >/dev/null
 python3 "$ROOT/scripts/corbian-fip.py" verify --file "$FIP_SD" \
   --blcp "$ROOT/assets/fip/cvirtos-heartbeat.bin" --medium sd >/dev/null
-python3 "$ROOT/scripts/corbian-fip.py" build --template "$ROOT/assets/fip/emmc-template.bin" \
-  --blcp "$ROOT/assets/fip/cvirtos-heartbeat.bin" --runaddr 0x9fe00000 --out "$FIP_EMMC" >/dev/null
+# The Armbian-template FSBL does not start BLCP_2ND; use the validated hybrid
+# eMMC FIP (vendor FSBL + Armbian U-Boot/OpenSBI + CorBian heartbeat) shipped
+# by corbian-firmware-fip (see issue #1).
+cp "$ROOT/packaging/corbian-firmware-fip/files/fip-duos-emmc.bin" "$FIP_EMMC"
 python3 "$ROOT/scripts/corbian-fip.py" verify --file "$FIP_EMMC" \
   --blcp "$ROOT/assets/fip/cvirtos-heartbeat.bin" --medium emmc >/dev/null
 

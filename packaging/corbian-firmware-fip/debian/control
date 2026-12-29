@@ -1,0 +1,10 @@
+Package: corbian-firmware-fip
+Architecture: all
+Maintainer: CorBian Maintainers <apt@corcor.org>
+Section: admin
+Priority: optional
+Description: C906L heartbeat-capable eMMC FIP bootloader for the Milk-V Duo S
+ Installs the working Milk-V Duo S eMMC FIP with the C906L FreeRTOS
+ heartbeat BLCP_2ND into /boot/fip.bin and both eMMC boot0 copies
+ (sectors 0 and 2048). This fixes the C906L RTOS mailbox returning EIO
+ when the FSBL in the Armbian FIP template does not start BLCP_2ND.

@@ -27,7 +27,11 @@ repositories:
 - Sophgo FSBL: https://github.com/sophgo/fsbl
 - Sophgo OpenSBI: https://github.com/sophgo/opensbi
 
-A from-source FIP build inside the CorBian repository is on the roadmap. The
+A from-source FIP build inside the CorBian repository is on the roadmap.
+The packaged eMMC FIP in `corbian-firmware-fip`
+(`packaging/corbian-firmware-fip/files/fip-duos-emmc.bin`) combines the
+vendor Sophgo FSBL with Armbian U-Boot/OpenSBI and the CorBian heartbeat
+payload; the same upstream source locations apply. The
 C906L RTOS heartbeat payload (`assets/fip/cvirtos-heartbeat.bin`) is built from
 the CorBian FreeRTOS task source (`hb_task.c`, CPUL-1.0) together with vendor
 headers; the consolidated source archive for it is in preparation.

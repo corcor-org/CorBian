@@ -3,7 +3,7 @@ Architecture: all
 Maintainer: CorBian Maintainers <apt@corcor.org>
 Section: admin
 Priority: optional
-Depends: systemd, wpasupplicant, openssh-server, kmod, passwd
+Depends: systemd, wpasupplicant, openssh-server, kmod, passwd, corbian-firmware-fip (>= 0.1.0)
 Description: CorBian platform defaults for the Milk-V Duo S
  Debian-native platform configuration for CorBian OS: systemd-networkd
  defaults, wpa_supplicant template, module loading for AIC8800 and C906L
