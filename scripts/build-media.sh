@@ -101,8 +101,10 @@ make_ext4() {
 }
 FIP_SD="$WORK/fip-sd.bin"
 FIP_EMMC="$WORK/fip-emmc.bin"
-python3 "$ROOT/scripts/corbian-fip.py" build --template "$ROOT/assets/fip/sd-template.bin" \
-  --blcp "$ROOT/assets/fip/cvirtos-heartbeat.bin" --runaddr 0x9fe00000 --out "$FIP_SD" >/dev/null
+# Vendor FSBL + Armbian SD U-Boot/OpenSBI + CorBian heartbeat (issue #2,
+# hardware validation pending). The Armbian-template FSBL does not start
+# BLCP_2ND; use the vendor-FSBL hybrid SD FIP asset.
+cp "$ROOT/assets/fip/fip-duos-sd-hybrid.bin" "$FIP_SD"
 python3 "$ROOT/scripts/corbian-fip.py" verify --file "$FIP_SD" \
   --blcp "$ROOT/assets/fip/cvirtos-heartbeat.bin" --medium sd >/dev/null
 # The Armbian-template FSBL does not start BLCP_2ND; use the validated hybrid
