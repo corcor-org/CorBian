@@ -1,3 +1,12 @@
+corbian-platform (0.1.2) trixie; urgency=medium
+
+  * Pin the CDC-NCM host and device MAC addresses so the USB host keeps
+    a stable network profile and DHCP lease across reboots.
+  * Widen the USB gadget DHCP pool to four addresses so a stale lease
+    from a previous host MAC does not block new leases.
+
+ -- CorBian Maintainers <apt@corbian.corcor.org>  Tue, 29 Dec 2026 09:35:00 +0000
+
 corbian-platform (0.1.1) trixie; urgency=medium
 
   * Add CPUL-licensed USB CDC-NCM configfs gadget and systemd unit.

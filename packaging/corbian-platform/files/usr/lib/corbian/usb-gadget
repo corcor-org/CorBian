@@ -41,6 +41,14 @@ echo "CDC NCM" > "$G/configs/c.1/strings/0x409/configuration"
 echo 250 > "$G/configs/c.1/MaxPower"
 
 mkdir -p "$G/functions/ncm.usb0"
+# Fixed locally administered MAC addresses: keep the USB host identity
+# and its DHCP lease stable across reboots (no random MAC per boot).
+if [ -e "$G/functions/ncm.usb0/host_addr" ]; then
+    echo "02:c0:42:00:00:01" > "$G/functions/ncm.usb0/host_addr"
+fi
+if [ -e "$G/functions/ncm.usb0/dev_addr" ]; then
+    echo "02:c0:42:00:00:02" > "$G/functions/ncm.usb0/dev_addr"
+fi
 if [ ! -e "$G/configs/c.1/ncm.usb0" ]; then
     ln -s "$G/functions/ncm.usb0" "$G/configs/c.1/ncm.usb0"
 fi

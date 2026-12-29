@@ -31,7 +31,7 @@ used in local test builds; they are **not** part of the public APT index as of
 | Package | Version | Notes |
 | --- | --- | --- |
 | `corbian-repo` | 0.1.7 | adds `corbian-boot-config` (`/boot` inventory, SHA256 backup/verify, guarded restore) and snapshot-pin configuration; board-tested 2026-12-28 (`evidence/2026-12-28-boot-chain/`) |
-| `corbian-platform` | 0.1.1 | platform integration package (network defaults, USB NCM gadget service, first-boot helpers) |
+| `corbian-platform` | 0.1.2 | platform integration package (network defaults, USB NCM gadget service with fixed host/device MACs and a 4-address DHCP pool, first-boot helpers); 0.1.1 was used in the 2026-12-29 SD test image |
 | `corbian-firmware-aic8800` | 0.1.0 | AIC8800 WLAN/Bluetooth firmware and driver payload |
 | `corbian-update` | 0.2.1 | source version with post-upgrade health checks and file/package rollback; local builds and tests only |
 | `corbian-doctor` | (in `corbian-repo` 0.1.7 source) | read-only diagnostics (human/JSON) |

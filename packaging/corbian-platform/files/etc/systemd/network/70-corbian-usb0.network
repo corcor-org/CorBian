@@ -11,6 +11,7 @@ IPv6AcceptRA=no
 
 [DHCPServer]
 PoolOffset=136
-PoolSize=1
+# a few entries tolerate stale host leases from earlier test boots
+PoolSize=4
 EmitRouter=no
 EmitDNS=no
