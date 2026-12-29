@@ -1,10 +1,10 @@
 Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
-Upstream-Name: CorBian Milk-V Duo S eMMC FIP
+Upstream-Name: CorBian Milk-V Duo S FIP bootloaders
 
-Files: usr/lib/corbian/firmware/fip-duos-emmc.bin
+Files: usr/lib/corbian/firmware/fip-duos-emmc.bin usr/lib/corbian/firmware/fip-duos-sd.bin
 Copyright: Sophgo / Milk-V / Armbian contributors and the CorBian project
 License: mixed
- The FIP bundles the vendor Sophgo FSBL and CorBian C906L heartbeat BLCP_2ND
+ The FIPs bundle the vendor Sophgo FSBL and CorBian C906L heartbeat BLCP_2ND
  (hb_task.c, CPUL-1.0; FreeRTOS MIT; vendor headers) together with Armbian
  U-Boot (GPL-2.0-or-later) and OpenSBI (BSD-2-Clause). Corresponding sources
  are listed in docs/GPL-SOURCES.md and assets/fip/README.md of the CorBian

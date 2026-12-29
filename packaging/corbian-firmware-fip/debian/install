@@ -1,3 +1,5 @@
 files/fip-duos-emmc.bin usr/lib/corbian/firmware/fip-duos-emmc.bin 644
 files/fip-duos-emmc.bin.sha256 usr/lib/corbian/firmware/fip-duos-emmc.sha256 644
+files/fip-duos-sd.bin usr/lib/corbian/firmware/fip-duos-sd.bin 644
+files/fip-duos-sd.bin.sha256 usr/lib/corbian/firmware/fip-duos-sd.sha256 644
 files/fip-install usr/lib/corbian/fip-install 755

@@ -222,7 +222,7 @@ the Milk-V Duo S in the experimental channel; it is not a stable default.
 The 2026-12-29 eMMC FIP generated from the Armbian FSBL template does not start
 the C906L heartbeat BLCP_2ND: `/dev/cvi-rtos-cmdqu` exists, but the mailbox
 returns EIO (`ok=0`) and the CMDQU IRQ counter stays at 0. The fixed eMMC FIP
-is published in the `main` APT component as `corbian-firmware-fip` 0.1.0, and
+is published in the `main` APT component as `corbian-firmware-fip` 0.1.1, and
 `corbian-platform` 0.1.10 depends on it. Existing eMMC installations receive
 the fix automatically:
 
@@ -232,9 +232,12 @@ sudo apt upgrade
 sudo reboot
 ```
 
-The package verifies its payload and writes the working FIP to `/boot/fip.bin`
-and to both eMMC boot0 copies (sectors 0 and 2048); on non-eMMC installations
-it exits without touching the bootloader. Fresh images built from the next
+The package verifies its payload and writes the medium-specific FIP to
+`/boot/fip.bin` and, on eMMC installations, to both eMMC boot0 copies
+(sectors 0 and 2048). SD installations receive the SD hybrid FIP in
+`/boot/fip.bin`; non-matching installations are skipped. eMMC is
+board-validated; the SD variant is shipped/assumed working and scheduled for
+hardware re-validation later. Fresh images built from the next
 CorBian release include the package and the fixed FIP automatically. After the
 reboot, `/proc/interrupts` shows increasing `cvi-rtos-cmdqu` counts when the
 mailbox is used, and the C906L heartbeat at `0x9FEF0000` reports magic

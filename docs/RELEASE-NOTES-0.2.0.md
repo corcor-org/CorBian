@@ -13,12 +13,12 @@ board-validated kernel channels.
 - Issue #1: the eMMC FIP generated for the 2026-12-29 images from the Armbian
   FSBL template did not start the C906L heartbeat `BLCP_2ND` (mailbox EIO,
   CMDQU IRQ 0), although the heartbeat payload was present in the FIP.
-- Published `corbian-firmware-fip` 0.1.0 in `main`: it ships the validated
-  eMMC hybrid FIP (vendor FSBL + Armbian U-Boot/OpenSBI + CorBian heartbeat)
+- Published `corbian-firmware-fip` 0.1.1 in `main` (0.1.0 superseded): it ships the validated
+  eMMC hybrid FIP and the SD hybrid FIP (vendor FSBL + Armbian U-Boot/OpenSBI + CorBian heartbeat)
   and writes it to `/boot/fip.bin` and both eMMC boot0 copies (sectors 0 and
   2048) with SHA-256 readback verification.
 - Published `corbian-platform` 0.1.10 which depends on `corbian-firmware-fip`
-  (`>= 0.1.0`), so existing eMMC installations receive the fix automatically
+  (`>= 0.1.0`; current package 0.1.1), so existing eMMC installations receive the fix automatically
   with `sudo apt update && sudo apt upgrade && sudo reboot`. 0.1.9 also
   preserves an existing `/etc/wpa_supplicant/wpa_supplicant-wlan0.conf` across
   package upgrades (preinst backup + postinst restore).
@@ -26,8 +26,9 @@ board-validated kernel channels.
   both boot0 copies at SHA-256 `740ee66c...8a78`; heartbeat magic
   `0x54434C48`, `corbian-mailbox-ping 10` -> `ok=10 bad=0 err=0`, CMDQU IRQ
   increased from 0 to 10.
-- The next CorBian image release includes the package and the fixed eMMC FIP
-  automatically; the SD-image FIP variant remains tracked in issue #2.
+- The next CorBian image release includes the package and both fixed FIPs
+  automatically; the SD-image FIP variant is included and assumed working
+  (hardware re-validation scheduled later, tracked in issue #2).
 - Update instructions: [INSTALLATION.md](INSTALLATION.md).
 
 ## Updated Release Candidate v0.2.0-rc2 (build `final-20261229c`, 2026-12-29)

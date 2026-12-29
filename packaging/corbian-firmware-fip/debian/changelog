@@ -1,3 +1,11 @@
+corbian-firmware-fip (0.1.1) trixie; urgency=medium
+
+  * Ship the SD hybrid FIP (fip-duos-sd.bin) alongside the validated eMMC FIP.
+  * fip-install: detect SD vs eMMC installations; update /boot/fip.bin with
+    the medium-specific FIP, and both eMMC boot0 copies on eMMC.
+
+ -- CorBian Maintainers <apt@corcor.org>  Tue, 29 Dec 2026 18:00:00 +0000
+
 corbian-firmware-fip (0.1.0) trixie; urgency=medium
 
   * Initial package: ship the working eMMC FIP with the C906L heartbeat

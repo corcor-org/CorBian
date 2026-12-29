@@ -15,7 +15,7 @@ superseded pre-release builds have been removed.
 | `corbian-keyring` | 0.1.1 | `main` | repository signing key |
 | `corbian-repo` | 0.1.7 | `main` | repository setup, snapshot pin, `corbian-doctor`, `corbian-boot-config`; board-tested 2026-12-28 (`evidence/2026-12-28-boot-chain/`) |
 | `corbian-platform` | 0.1.7 | `main` | network defaults, USB-NCM gadget with fixed MACs, initial SSH login policy, first-boot helpers, approved login MOTD; 0.1.9 depends on `corbian-firmware-fip` (>= 0.1.0) and preserves existing WiFi config on upgrade |
-| `corbian-firmware-fip` | 0.1.0 | `main` | validated eMMC FIP with C906L heartbeat; writes `/boot/fip.bin` and both eMMC boot0 copies (fix for issue #1); board-verified 2026-12-29 |
+| `corbian-firmware-fip` | 0.1.1 | `main` | validated eMMC FIP + SD hybrid FIP with C906L heartbeat; writes `/boot/fip.bin` per medium and both eMMC boot0 copies on eMMC; eMMC board-verified, SD assumed working (re-validation scheduled) |
 | `corbian-hw-detect` | 0.1.0 | `main` | read-only hardware profile detection |
 | `corbian-firmware-aic8800` | 0.1.0 | `main` | AIC8800 WLAN/Bluetooth firmware and driver payload |
 | `corbian-linux-image-7.3.10-corevo`, `corbian-linux-dtb-7.3.10-corevo` | 1.0.0 | `experimental` (opt-in, Pin-Priority -10) | host-validated and board-validated 2026-12-28 (PASS=38 FAIL=0 SKIP=1) |
@@ -111,3 +111,6 @@ Build details from the manifest:
   components, not packaged in APT; recovery media is planned.
 - Final eMMC package is built from the SD-validated rootfs; a separate final
   eMMC re-flash was not repeated after the last rootfs update.
+
+
+Update 2026-12-29 later: `corbian-firmware-fip` 0.1.1 published with both eMMC and SD hybrid FIP; SD image variant included and assumed working (hardware re-validation later).
