@@ -137,7 +137,7 @@ REL
 
 # Enable required systemd units offline (fail closed when a unit is missing).
 want="$root/etc/systemd/system/multi-user.target.wants"
-required_units="systemd-networkd.service systemd-networkd.socket systemd-resolved.service wpa_supplicant@wlan0.service ssh.service corbian-first-boot.service corbian-boot-confirm.service corbian-usb-gadget.service"
+required_units="systemd-networkd.service systemd-networkd.socket systemd-resolved.service systemd-timesyncd.service wpa_supplicant@wlan0.service ssh.service corbian-first-boot.service corbian-boot-confirm.service corbian-usb-gadget.service"
 for unit in $required_units; do
   case "$unit" in
     wpa_supplicant@wlan0.service)
@@ -181,7 +181,7 @@ if [ -e "$root/etc/ssh/ssh_host_ed25519_key" ]; then
 fi
 # Network/SSH package and unit check (fail closed on missing packages or
 # dangling enablement symlinks).
-for pkg in apt dpkg wpasupplicant openssh-server systemd systemd-sysv systemd-resolved iproute2 ca-certificates udev dosfstools util-linux sudo; do
+for pkg in apt dpkg wpasupplicant openssh-server systemd systemd-sysv systemd-resolved systemd-timesyncd iproute2 ca-certificates udev dosfstools util-linux sudo; do
   st="$(chroot "$root" dpkg-query -W -f='${Status}' "$pkg" 2>/dev/null || true)"
   case "$st" in
     *"install ok installed"*) ;;
@@ -200,6 +200,7 @@ for f in usr/sbin/wpa_supplicant usr/sbin/sshd usr/lib/systemd/systemd-networkd 
          usr/lib/corbian/first-boot \
          usr/lib/corbian/usb-gadget \
          usr/lib/systemd/system/corbian-usb-gadget.service \
+         usr/lib/systemd/systemd-timesyncd \
          usr/lib/systemd/systemd-udevd usr/bin/udevadm \
          usr/lib/udev/rules.d/60-persistent-storage.rules \
          usr/lib/systemd/system/systemd-udevd.service \

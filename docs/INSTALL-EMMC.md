@@ -110,6 +110,8 @@ BootROM tries SD first, so with no microSD card it boots from eMMC.
 - `apt`, `dpkg`, `sudo`, `openssh-server`, `wpa_supplicant` and systemd-networkd
   are preinstalled and enabled. Wired LAN uses DHCP; Wi-Fi needs credentials
   in `/etc/wpa_supplicant/wpa_supplicant-wlan0.conf`.
+- `systemd-timesyncd` is installed and enabled for NTP clock sync once the
+  network is up.
 - SSH password authentication is enabled for the installation phase:
   `PermitRootLogin yes`, `PasswordAuthentication yes`,
   `KbdInteractiveAuthentication no` (password method only). Use the direct

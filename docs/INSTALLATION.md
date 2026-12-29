@@ -47,6 +47,8 @@ is reachable after roughly one minute on the first boot.
   are preinstalled and enabled. Wired LAN (`eth0`) uses DHCP; Wi-Fi (`wlan0`)
   is enabled once credentials are placed in
   `/etc/wpa_supplicant/wpa_supplicant-wlan0.conf`.
+- `systemd-timesyncd` is installed and enabled and synchronizes the clock via
+  NTP once the network is up (the board has no battery-backed clock).
 - SSH password authentication is enabled **during installation only**
   (`PermitRootLogin yes`, `PasswordAuthentication yes`,
   `KbdInteractiveAuthentication no`). Use the board on a trusted local
