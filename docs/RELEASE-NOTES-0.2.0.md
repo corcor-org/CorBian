@@ -30,6 +30,22 @@ board-validated kernel channels.
   automatically; the SD-image FIP variant remains tracked in issue #2.
 - Update instructions: [INSTALLATION.md](INSTALLATION.md).
 
+## Updated Release Candidate v0.2.0-rc2 (build `final-20261229c`, 2026-12-29)
+
+- `CorBian-DuoS-riscv64-sd.img.xz` (SHA-256
+  `80a40488669444c51268706ffa259b3124a18a4743f04b586e1d08e43264021f`)
+- `CorBian-DuoS-riscv64-emmc-usb.zip` (SHA-256
+  `9c60729c346bb220f01c3c182227507f4c1b640c18b35d09f879c8d34bb9e22c`)
+- `CorBian-DuoS-riscv64-build-manifest.json` (SHA-256
+  `025e8ff01f4b6bf3f1e7f71e1286e32870ec8e9f4a5c1f56f0ff13f45460e3ba`)
+- Rootfs tar SHA-256: `0a915f492ad14d96aa1d62395a94d0e3a3f832ab1a90a0771974dacc77442c8c`.
+- Contains `corbian-platform` 0.1.10, `corbian-firmware-fip` 0.1.0 and the
+  validated eMMC FIP `740ee66c...8a78` (C906L heartbeat working). The SD
+  image uses the vendor-FSBL SD hybrid FIP `b8f1c1bf...9941` (issue #2);
+  SD hardware validation of that FIP is still pending, while the eMMC fix
+  is board-validated and available via APT for older installations.
+- Existing installations: `sudo apt update && sudo apt dist-upgrade && sudo reboot`.
+
 ## Final SD-card and eMMC images (2026-12-29)
 
 - `CorBian-DuoS-riscv64-sd.img.xz` (SHA-256
