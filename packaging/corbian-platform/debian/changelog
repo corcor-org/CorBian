@@ -4,6 +4,9 @@ corbian-platform (0.1.2) trixie; urgency=medium
     a stable network profile and DHCP lease across reboots.
   * Widen the USB gadget DHCP pool to four addresses so a stale lease
     from a previous host MAC does not block new leases.
+  * Allow initial SSH root password login (password method only) for
+    installation setup; combine with an expired root password from the image
+    build so the first login must set a new password.
 
  -- CorBian Maintainers <apt@corbian.corcor.org>  Tue, 29 Dec 2026 09:35:00 +0000
 

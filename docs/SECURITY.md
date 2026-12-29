@@ -55,6 +55,23 @@
   (tracked in `docs/RELEASE-MANIFEST.md`); use the conservative kernel for
   exposed or production workloads.
 
+## Initial login policy for install images
+
+- Install images built with a root password secret carry a short, documented
+  initial root password (`corcor` for the current release candidate) that is
+  **expired immediately** (`chage -d 0 root`); the first console or SSH login
+  must change it before a shell is available.
+- SSH password login is enabled only to allow this initial installation
+  login (`PermitRootLogin yes`, `PasswordAuthentication yes`,
+  `KbdInteractiveAuthentication no`, password method only). Use direct
+  USB-C/USB-NCM or a trusted local network for the first boot.
+- After the forced password change, key-only SSH is recommended: add a
+  public key, then set `PermitRootLogin prohibit-password` and
+  `PasswordAuthentication no` in `/etc/ssh/sshd_config.d/20-local.conf`.
+- Images built without `CORBIAN_ROOT_PASSWORD_FILE` keep root password login
+  locked; the serial console remains available for recovery with the chosen
+  root password.
+
 ## Reporting security issues
 Security reports can be sent to `apt@corbian.corcor.org`. Please do not disclose
 security issues publicly before coordination.
