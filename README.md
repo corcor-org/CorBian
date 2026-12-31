@@ -238,6 +238,56 @@ See [LICENSE](LICENSE), [NOTICE](NOTICE), [docs/LICENSES.md](docs/LICENSES.md),
 [docs/GPL-SOURCES.md](docs/GPL-SOURCES.md) and
 [assets/branding/README.md](assets/branding/README.md).
 
+## FAQ
+
+**Which hardware does CorBian support?**
+CorBian is tested and hardware-validated on the Milk-V Duo S (Sophgo SG2000,
+RISC-V 64-bit). The Duo S is the reference platform representing the wider
+Sophgo RISC-V family (CV1800B, SG2002, SG2000, CV181x; e.g. Milk-V Duo 64M,
+Duo 256M, Duo S and compatible Sophgo boards); the other family members are
+portability targets and are not hardware-validated yet. The current status per
+component is in the [Hardware matrix](docs/HARDWARE-MATRIX.md) and
+[Validation status](#validation-status).
+
+**Can I use CorBian for research, teaching or prototypes for free?**
+Yes. CPUL-1.1 includes the free Research and Prototype Use, granted
+automatically by the license text - no prior approval, registration or written
+agreement is needed. It covers natural persons and organizations (including
+universities, research institutions, schools, associations and companies) for
+non-commercial research, teaching, student work and theses, evaluation,
+testing, feasibility studies, and the development, modification and testing of
+prototypes and proof-of-concepts (including internal prototyping in companies).
+
+**When do I need the Professional Edition?**
+A separate paid written license is required once a device, image or product
+with CorBian components is sold, rented or otherwise delivered to third
+parties, when the Software or a prototype is operated productively (for example
+as a server, gateway or customer service), or for any other production or
+commercial use - see [LICENSES/CPUL-1.1.txt](LICENSES/CPUL-1.1.txt).
+
+**May I publish my fork, patches or a test image?**
+Yes - non-commercial forks, patches, modified versions and experimental or
+test builds (including reproducible test images) created under Personal Use or
+Research and Prototype Use may be published (e.g. in a public repository or for
+a thesis) provided that CorBian and the CorBian Project are clearly credited,
+the CPUL-1.1 license is included, modified files remain under CPUL-1.1 and the
+publication stays within Personal Use or Research and Prototype Use. Commercial
+resale, redistribution, or re-publication outside these free uses requires
+prior written permission.
+
+**Is CorBian open source?**
+Original CorBian works use CPUL-1.1, a source-available license (not an OSI
+open-source license). Linux kernel patches/configuration and the mailbox module
+are GPL-2.0-only, the TPU driver is GPL-2.0-or-later, and Debian, Linux,
+U-Boot, OpenSBI and other third-party components retain their original
+licenses. See [docs/LICENSES.md](docs/LICENSES.md).
+
+**Why does the GitHub release note say SD validation is pending?**
+The 0.3.0 SD image ships a new SD hybrid FIP that still needs hardware
+re-validation; the eMMC FIP is board-validated but the exact 0.3.0 eMMC USB
+package was not separately re-flashed. Status is updated only from real board
+evidence - host or emulated results never count as hardware validation.
+
 ## Contact
 
 Security reports and GPL source requests: `apt@corcor.org`
