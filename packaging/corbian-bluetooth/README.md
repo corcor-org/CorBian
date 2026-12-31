@@ -17,6 +17,9 @@ build (`scripts/corbian-snapshot-pin`), not in the CorBian APT repository.
 
 - Not yet part of `packaging/build-packages.sh` `PACKAGES`; the package
   appears in the CorBian APT pool only with the next build that adds it.
+  Offline it can already be built explicitly without touching the APT pool:
+  `CORBIAN_POOL_DIR=/tmp/pool packaging/build-packages.sh corbian-bluetooth`
+  (reproducible `.deb`, checked by `tests/test-bluetooth-packaging.sh`).
 - Not installed by the image build (`scripts/build-rootfs.sh`,
   `scripts/rootfs-customize.sh` unchanged). The image stays without BlueZ.
 - Alternative for the next image build: add `bluez` and `rfkill` to the

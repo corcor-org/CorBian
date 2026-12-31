@@ -75,4 +75,29 @@ grep -q 'corbian-bluetooth' "$ROOT/scripts/build-rootfs.sh" \
   && fail "corbian-bluetooth unexpectedly wired into build-rootfs.sh"
 pass "no release wiring yet (draft only)"
 
+# Offline build check of the meta package via explicit builder argument.
+if command -v dpkg-deb >/dev/null 2>&1; then
+  d1="$(mktemp -d)"; d2="$(mktemp -d)"
+  trap 'rm -rf "$d1" "$d2"' EXIT
+  CORBIAN_POOL_DIR="$d1" bash "$ROOT/packaging/build-packages.sh" corbian-bluetooth >/dev/null 2>&1 \
+    || fail "explicit build of corbian-bluetooth failed"
+  CORBIAN_POOL_DIR="$d2" bash "$ROOT/packaging/build-packages.sh" corbian-bluetooth >/dev/null 2>&1 \
+    || fail "second explicit build of corbian-bluetooth failed"
+  deb1="$(ls "$d1"/main/*/corbian-bluetooth/*.deb 2>/dev/null | head -n1)"
+  deb2="$(ls "$d2"/main/*/corbian-bluetooth/*.deb 2>/dev/null | head -n1)"
+  [ -n "$deb1" ] && [ -n "$deb2" ] || fail "built .deb not found"
+  h1="$(sha256sum "$deb1" | awk '{print $1}')"
+  h2="$(sha256sum "$deb2" | awk '{print $1}')"
+  [ "$h1" = "$h2" ] || fail "corbian-bluetooth .deb build is not reproducible"
+  dpkg-deb --field "$deb1" Package | grep -qx 'corbian-bluetooth' || fail "deb Package field wrong"
+  dpkg-deb --field "$deb1" Architecture | grep -qx 'all' || fail "deb Architecture wrong"
+  dpkg-deb --field "$deb1" Depends | grep -q 'bluez' || fail "deb Depends missing bluez"
+  dpkg-deb --field "$deb1" Depends | grep -q 'rfkill' || fail "deb Depends missing rfkill"
+  dpkg-deb --contents "$deb1" | grep -q 'usr/share/doc/corbian-bluetooth/README.md' \
+    || fail "deb missing README"
+  pass "explicit offline .deb build reproducible ($h1)"
+else
+  echo "SKIP: dpkg-deb not available for corbian-bluetooth build check"
+fi
+
 echo "test-bluetooth-packaging: OK"
