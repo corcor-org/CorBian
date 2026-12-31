@@ -1,0 +1,137 @@
+# CorBian Roadmap 2027
+
+Status: working programme, started 2026-12-31 after release 0.3.0 (build
+`final-20261231`, commit `01b4405`). This document is a plan, not a promise.
+Nothing in this programme changes board firmware, partitions or the boot
+chain without an explicit, coordinated maintenance window and a verified
+backup. Hardware claims require real Milk-V Duo S evidence, never host or
+emulated results.
+
+## Priorities and acceptance criteria
+
+### P0-1 - SD/eMMC parity
+
+Workstreams:
+
+1. **SD hybrid FIP re-validation** (`b8f1c1bf...9941`).
+   - Acceptance: a freshly written 0.3.0 SD image boots from a cold start on
+     the Duo S, reaches Linux, starts the C906L heartbeat, responds to the
+     mailbox check, passes `corbian-doctor`, and survives one reboot.
+     Evidence is recorded with build label, FIP and image hashes, date and
+     observed files. Until then SD remains `pending_hardware_revalidation` in
+     `docs/metadata/hardware-status.json`.
+2. **Automated hardware tests for SD and eMMC**.
+   - Acceptance: a documented, non-interactive test runner (opt-in on the
+     board) runs a read-only smoke suite (boot identity, kernel, `dpkg -V`,
+     failed units, services, network/USB gadget, C906L mailbox ping, APT
+     reachability) and writes a machine-readable JSON report plus short log.
+     No destructive or flashing action without explicit flags.
+3. **On-board Linux installer `corbian-install-emmc`** (clone running SD
+   system to the onboard eMMC, no Windows requirement).
+   - Scope: preflight (root, eMMC present, target not mounted as active root,
+     model/size/free-space check, explicit confirmation), partition layout
+     matching the CorBian image (FAT boot + ext4 root), data copy preserving
+     ownership/modes, bootloader/FIP install to eMMC boot areas, unique
+     filesystem/partition identifiers, and write-back verification.
+   - Acceptance: run from a live SD system against an eMMC of sufficient
+     size, ejects/reports cleanly on too-small or unknown devices, verifies
+     readback hashes/checksums and `fsck`, leaves SD untouched, and the
+     resulting eMMC boots without a PC. Dry-run mode and rollback plan must
+     be documented and tested before any board use.
+
+### P0-2 - TPU userspace as a Debian package
+
+Goal: ship the userspace needed to use `/dev/cvi-tpu0` as a proper package
+instead of test-board files.
+
+- Document the current components and licenses (Cvitek-derived runtime,
+  `ion_shim.so`, `tile-int8.so`, test kernels) in `docs/TPU-USERS-PACKAGE.md`.
+- Acceptance: an installable `.deb` built reproducibly from pinned sources,
+  with license/copyright review (GPL/third-party notices kept separate from
+  CPUL-1.0), a minimal Python binding and C example, device/health check and
+  at least one documented inference example that works on a fresh 0.3.0
+  board without manual copying from a home directory.
+- Out of scope for the first cut: ONNX/TFLite runtimes (follow-up after the
+  core runtime package works).
+
+### P1-1 - AIC8800 Bluetooth and overlay/pinmux CLI
+
+1. **AIC8800 Bluetooth**: inspect firmware/driver/service status on the
+   current image, add missing firmware/rfkill/service pieces, verify with
+   `hciattach`/BlueZ on hardware (powered adapter, scan or beacon check).
+   Acceptance: BT controller appears after boot, service starts, scan works,
+   packages and firmware notices are documented and reproducible.
+2. **Overlay/pinmux CLI**: a small documented CLI (e.g. `corbian-pinmux`) to
+   list available overlays and inspect/apply I2C/SPI/PWM/UART/GPIO pin
+   mappings safely. Acceptance: dry-run/list/show works without writes,
+   apply requires confirmation/reboot, conflicts are reported, reference
+   examples for two buses tested on hardware.
+
+### P1-2 - Camera / ISP / VPU port to Linux 7.3
+
+- Inventory the 7.3 kernel state for V4L2/ISP/VPU, missing patches/drivers,
+  DMA-BUF and firmware dependencies; document effort, risks and partial
+  paths in a design note. Acceptance: reproducible inventory (source/patch
+  references), a minimal V4L2 device probe or stream test if hardware allows,
+  explicit list of blockers and fallback options. No partial work is claimed
+  as working support until probed on the board.
+
+### P1-3 - ARM64 fast-track spike (user update 2026-12-31 15:28 CET)
+
+The SG2000 also contains a Cortex-A53 @1 GHz as an alternative main CPU,
+selected by the board's ARM/RISC-V slide switch (only one CPU cluster runs at
+a time). ARM64 is now a fast-track spike parallel to Bluetooth and P0, not a
+long-term-only note. No dilution of the RISC-V default path: ARM64 stays
+opt-in in the same signed repository.
+
+Facts (research 2026-12-31, to be confirmed on board):
+- Armbian builds both `milkv-duos-arm` and `milkv-duos-riscv` from the
+  Sophgo/Armbian patch set; ARM uses a prebuilt `bl31.bin` in the FIP monitor
+  slot (no ATF build), FSBL from `sophgo/fsbl`, U-Boot from
+  `sophgo/u-boot-2021.10` (ARM64 build). The FIP container format is shared,
+  the payload is not; a RISC-V FIP cannot boot the ARM64 mode.
+- Mainline Linux has arm64 DTS for SG2000 / Milk-V Duo S; the local CorBian
+  kernel tree currently only carries RISC-V patches/config.
+- Host tooling exists: `aarch64-linux-gnu-gcc` 14.2, `qemu-system-aarch64`,
+  `mmdebstrap`, Debian 13 arm64 snapshot packages.
+
+Workstreams:
+1. Feasibility note + boot-switch location/procedure (schematic, silkscreen)
+   and boot-chain inventory (ARM64 FIP: Vendor FSBL + BL31 + U-Boot arm64).
+   Acceptance: document with sources, no board writes; open questions listed
+   (BL31 provenance/license, C906L/RTOS behaviour in ARM mode, TPU runtime
+   arm64 availability).
+2. Cross-build prototype (`pretest_not_board`): Linux 7.3.10 arm64 + Sophgo
+   patches, arm64 DTB, package split (arch-specific vs. all).
+3. Host QEMU-arm64 boot smoke of a Debian 13 arm64 rootfs
+   (`mmdebstrap --arch=arm64`), labelled `pretest_not_board`.
+4. Optional later: opt-in arm64 image / APT channel in the same signed repo,
+   with Golden-Image-restorable FIP updates and explicit user approval.
+
+Acceptance: a reproducible build/plan path, honest list of blockers, and no
+claim of ARM64 board support before a coordinated hardware test with a
+documented restore path (verified golden image backup).
+
+## Working rules
+
+- Release 0.3.0 is frozen; no new release, tag or push without approval.
+- Board tests only in a coordinated window, with backup and evidence; never
+  change partition tables or flash bootloaders without explicit approval.
+- Host-only/QEMU evidence is labelled `pretest_not_board` and never counts
+  as hardware validation.
+- Use CPUL-1.0 headers for own code; document third-party licenses.
+- Every change gets tests, a short doc update and metadata consistency.
+- Helper tasks on another machine are marked as helper/pretest work and must
+  not touch the live board or website.
+
+## First task queue
+
+1. Publish this roadmap and the issue list in the project guide/TODO.
+2. Inventory SD-FIP re-validation evidence and define the exact board test
+   checklist (no board run yet).
+3. Draft `corbian-install-emmc` design and dry-run preflight scaffold with
+   unit tests on fixtures.
+4. Draft the read-only hardware smoke test runner spec and sample report.
+5. Inventory TPU userspace files/dependencies and licensing blockers.
+6. Prepare helper tasks for QEMU-riscv64 / docs / script tests
+   (`pretest_not_board`).

@@ -57,3 +57,6 @@
 
 Roadmap items are plans, not commitments; current validated, experimental and
 planned status is listed in `docs/HARDWARE-MATRIX.md`.
+
+## Programme 2027
+See [ROADMAP-2027.md](ROADMAP-2027.md) for the 2027 workstreams and acceptance criteria.

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: LicenseRef-CPUL-1.0
 """CorBian automated SEO and consistency check.
 
 Standard library only (Python 3.8+). Read-only: performs HTTP GET requests and
