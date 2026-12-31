@@ -3,7 +3,7 @@
 ## Scope and implementation
 
 - `corbian-repo` 0.1.5 adds `/usr/sbin/corbian-boot-config` (SPDX
-  `LicenseRef-CPUL-1.0`). It provides:
+  `LicenseRef-CPUL-1.1`). It provides:
   - `status`: read-only SHA256 inventory of managed files in `/boot`
     (`armbianEnv.txt`, `boot.cmd`, `boot.scr`, `uInitrd`, `initrd.img-*`,
     `fip*.bin`, `Image`, base DTB, `sophgo-storage.txt`, `config-*`).

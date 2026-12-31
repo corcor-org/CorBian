@@ -207,7 +207,7 @@ Board: Milk-V Duo S, kernel `7.3.10-corevo-xtheadvector-exp` #2, packages
   Bluetooth service/tools or AIC8800 BT firmware; probe 2026-12-28,
   NOT_TESTED/blocked). Watchdog reset behavior was observed on the board
   (2026-12-28) and RPMSG/remoteproc is inactive (CMDQU is the C906L transport).
-- Legal review is still open (CPUL-1.0 terms, GPL compatibility of the mailbox
+- Legal review is still open (CPUL-1.1 terms, GPL compatibility of the mailbox
   module, vendor firmware and driver licenses).
 - Recovery media / recovery image is planned, not delivered.
 
@@ -225,9 +225,9 @@ Board: Milk-V Duo S, kernel `7.3.10-corevo-xtheadvector-exp` #2, packages
 - Licensing: `docs/LICENSES.md`
 
 ## Licensing
-- CorBian original works are licensed under the CorBian Personal Use License 1.0
-  (CPUL-1.0), `SPDX-License-Identifier: LicenseRef-CPUL-1.0`.
+- CorBian original works are licensed under the CorBian Personal Use License 1.1
+  (CPUL-1.1), `SPDX-License-Identifier: LicenseRef-CPUL-1.1`.
 - Kernel code, the mailbox kernel module and third-party components remain under
   their original licenses, GPL-2.0-only for the kernel and mailbox module
   (GPL-2.0-or-later for third-party drivers/firmware), unchanged.
-- Details and full text: `docs/LICENSES.md` and `LICENSES/CPUL-1.0.txt`.
+- Details and full text: `docs/LICENSES.md` and `LICENSES/CPUL-1.1.txt`.

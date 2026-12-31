@@ -1,6 +1,6 @@
 corbian-tpu-userspace (0.1.0) trixie; urgency=medium
 
-  * Initial offline skeleton (CPUL-1.0 only): read-only corbian-tpu-health
+  * Initial offline skeleton (CPUL-1.1 only): read-only corbian-tpu-health
     device/runtime check, host-compilable corbian-tpu-gemm-example dlopen
     stub, pure stdlib Python module corbian_tpu (device_status,
     runtime_available, model_version).

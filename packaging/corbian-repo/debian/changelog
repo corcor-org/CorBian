@@ -66,7 +66,7 @@ corbian-repo (0.1.2) trixie; urgency=medium
 
 corbian-repo (0.1.1) trixie; urgency=medium
 
-  * Rebuild with CorBian Personal Use License 1.0 (CPUL-1.0) metadata.
+  * Rebuild with CorBian Personal Use License 1.1 (CPUL-1.1) metadata.
 
  -- CorBian Maintainers <apt@corcor.org>  Sun, 27 Dec 2026 16:50:00 +0000
 
