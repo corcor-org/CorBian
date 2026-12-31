@@ -1,0 +1,14 @@
+Linux version 7.3.10 (<host>@<host>) (aarch64-linux-gnu-gcc (Debian 14.2.0-19) 14.2.0, GNU ld (GNU Binutils for Debian) 2.44) #1 SMP PREEMPT Thu Dec 31 19:41:21 CET 2026
+Machine model: linux,dummy-virt
+psci: probing for conduit method from DT.
+psci: PSCIv1.1 detected in firmware.
+psci: Using standard PSCI v0.2 function IDs
+psci: Trusted OS migration not required
+psci: SMC Calling Convention v1.0
+Unpacking initramfs...
+Run /init as init process
+ARM64_TAG_START
+CMDLINE: console=ttyAMA0 rdinit=/init
+DEBIAN: 13.8
+ROOTFS_IMG: 13.8 SH_OK=yes
+ARM64_TAG_OK

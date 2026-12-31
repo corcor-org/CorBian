@@ -77,9 +77,18 @@ instead of test-board files.
 
 ### P1-1 - AIC8800 Bluetooth and overlay/pinmux CLI
 
-Status note: see [AIC8800-BLUETOOTH.md](AIC8800-BLUETOOTH.md) for the 2026-12-31
-board-read-only survey (BT firmware present, aic8800_btlpm built but not
-loaded, ttyS4/hciattach path), plan and open risks.
+Status note (2026-12-31): Bluetooth bring-up verified on the board by manual
+run: `aic8800_btlpm` loaded, `rfkill unblock bluetooth`, foreground
+`hciattach -s 1500000 /dev/ttyS4 any 1500000 flow nosleep` -> `hci0` UP
+RUNNING, controller 0B:3B:22:AC:88:20 (Bluetooth 5.4), BlueZ `scan on`
+starts discovery; WLAN/SSH unaffected. Evidence in
+`evidence/2026-12-31-bluetooth/`, details and open points in
+[AIC8800-BLUETOOTH.md](AIC8800-BLUETOOTH.md). Service integration
+(`corbian-btattach.service`, bluez/rfkill in the image package list,
+`corbian-bluetooth` meta package) is in the tree; boot-persistence test after
+a reboot and pairing with a remote device are still open. The earlier
+read-only survey (BT firmware present, `aic8800_btlpm` built but not loaded,
+ttyS4/hciattach path) is superseded by these results.
 
 1. **AIC8800 Bluetooth**: inspect firmware/driver/service status on the
    current image, add missing firmware/rfkill/service pieces, verify with

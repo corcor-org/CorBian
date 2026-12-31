@@ -5,6 +5,39 @@ Status: read-only board probe + plan, 2026-12-31, workstream P1-1 in
 changed; no board writes. Findings from the board are read-only observations;
 anything host-side or untested is labelled `pretest_not_board`.
 
+## Verified on board (2026-12-31, manual bring-up)
+
+Board evidence: `evidence/2026-12-31-bluetooth/` (logs + `SHA256SUMS`). Board
+running the 0.3.0-rc eMMC system, kernel `7.3.10-corevo-xtheadvector-exp`,
+boot-id `06da7b46-8393-4e44-a517-9456b0305e1f`; WLAN/SSH stayed up throughout.
+
+- `modprobe aic8800_btlpm` loads the module (`aic8800_bsp` via softdep); dmesg
+  shows `aic_bluetooth_mod_init`, `-->rfkill_bluetooth_init` and
+  `bluetooth_set_power: start_block=1` - the module registers a bluetooth
+  rfkill switch that starts soft-blocked.
+- `apt-get install -y --no-install-recommends bluez rfkill` from the pinned
+  Debian snapshot installs bluez 5.82-1.1 and rfkill 2.41.5-0+deb13u1 (the
+  same versions the image package list now uses); bluez enables
+  `bluetooth.service`.
+- `rfkill unblock bluetooth` switches the BT power on
+  (`aicbsp_set_subsys, subsys: AIC_BLUETOOTH, state to: 1`).
+- `/usr/bin/hciattach -s 1500000 /dev/ttyS4 any 1500000 flow nosleep` prints
+  `Device setup complete` and STAYS IN THE FOREGROUND. It is a long-running
+  process: killing it removes `hci0` immediately. The service therefore runs
+  hciattach as a foreground `Type=simple` process, not as a bounded one-shot.
+- Result: `/sys/class/bluetooth/hci0`, `bluetoothctl list` ->
+  `Controller 0B:3B:22:AC:88:20` (Bluetooth 5.4, manufacturer 0x0b3b),
+  `bluetoothctl show`: Powered yes, `hciconfig -a`: UP RUNNING,
+  `btmgmt info`: primary controller with powered ssp/br-edr/le/secure-conn,
+  `bluetoothctl --timeout 15 scan on` starts discovery (no remote device was
+  in range during the test).
+- Do not block the bluetooth rfkill while hciattach runs: the block
+  experiment produced `Bluetooth: hci0: Opcode 0x0c03 failed: -110`; after
+  unblock and a fresh hciattach the controller came back cleanly.
+- Still open: packaged service through a reboot (image enablement), pairing
+  and data transfer with a real remote device, ARM64 (follows the ARM64
+  kernel bring-up).
+
 ## Current state (board read-only, 2026-12-31)
 
 - Chip: AIC8800D80 (SDIO). Kernel `dmesg`: `vid 0xC8A1 did 0x0082` -> `0x0182`.
@@ -66,10 +99,23 @@ anything host-side or untested is labelled `pretest_not_board`.
    starts, scan works, packages and firmware notices are documented and
    reproducible.
 
-## Offline implementation draft (2026-12-31, tree only, not on the board)
+## Implementation (2026-12-31, revised after board verification)
 
-Status `pretest_not_board`: files and tests only. No image build, no board
-write, no service restart. Nothing in this draft is active on the board.
+Note: the first draft used a `Type=oneshot` unit that ran hciattach with a
+20 s timeout. The board run showed that hciattach stays in the foreground and
+keeps `hci0` alive only while it runs, so the implementation was revised:
+`/usr/lib/corbian/btattach` is now a one-shot prepare script (module load,
+`rfkill unblock bluetooth`, tty wait) used as `ExecStartPre`, and the unit is
+`Type=simple` with `ExecStart=/usr/bin/hciattach -s 1500000 /dev/ttyS4 any
+1500000 flow nosleep` (`Restart=on-failure`, `RestartSec=10`,
+`StartLimitBurst=5`). `corbian-bluetooth` is now in
+`packaging/build-packages.sh` `PACKAGES`, `bluez` and `rfkill` are in the
+image package list (`scripts/build-rootfs.sh`), and
+`corbian-btattach.service` is enabled offline by
+`scripts/rootfs-customize.sh`. Boot-persistence after a reboot is still to be
+tested on the board.
+
+### First draft (superseded, kept for history)
 
 Files added/changed in the repository:
 

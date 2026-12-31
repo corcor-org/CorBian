@@ -1,0 +1,115 @@
+### boot_id: 06da7b46-8393-4e44-a517-9456b0305e1f
+### uname: Linux corbian-1836cb 7.3.10-corevo-xtheadvector-exp #2 PREEMPT Sun Dec 27 19:32:54 CET 2026 riscv64 GNU/Linux
+### lsmod:
+rfcomm                 53248  2
+bnep                   20480  2
+hci_uart               49152  1
+btintel                53248  1 hci_uart
+bluetooth             606208  27 btintel,hci_uart,bnep,rfcomm
+aic8800_btlpm          12288  0
+aic8800_fdrv          634880  0
+cfg80211              950272  1 aic8800_fdrv
+aic8800_bsp           118784  2 aic8800_btlpm,aic8800_fdrv
+### modinfo aic8800_btlpm:
+filename:       /lib/modules/7.3.10-corevo-xtheadvector-exp/kernel/drivers/net/wireless/aic8800/aic8800_btlpm/aic8800_btlpm.ko.zst
+license:        GPL
+author:         Copyright(c) 2015-2020 AICSemi AICSemi
+version:        1.0
+description:    AIC BLUETOOTH
+srcversion:     27982ACC1C0561A149A74AA
+depends:        aic8800_bsp
+intree:         Y
+name:           aic8800_btlpm
+vermagic:       7.3.10-corevo-xtheadvector-exp preempt mod_unload modversions riscv
+### rfkill:
+0: phy0: Wireless LAN
+	Soft blocked: no
+	Hard blocked: no
+1: bluetooth: Bluetooth
+	Soft blocked: no
+	Hard blocked: no
+2: hci0: Bluetooth
+	Soft blocked: no
+	Hard blocked: no
+### bluetoothctl list:
+Controller <ipv6-redacted> corbian-1836cb [default]
+### bluetoothctl show:
+Controller <ipv6-redacted> (public)
+	Manufacturer: 0x0b3b (2875)
+	Version: 0x0d (13)
+	Name: corbian-1836cb
+	Alias: corbian-1836cb
+	Class: 0x00400000 (4194304)
+	Powered: yes
+	PowerState: on
+	Discoverable: no
+	DiscoverableTimeout: 0x000000b4 (180)
+	Pairable: no
+	UUID: Generic Attribute Profile (00001801-0000-1000-8000-00805f9b34fb)
+	UUID: Generic Access Profile    (00001800-0000-1000-8000-00805f9b34fb)
+	UUID: SIM Access                (0000112d-0000-1000-8000-00805f9b34fb)
+	UUID: PnP Information           (00001200-0000-1000-8000-00805f9b34fb)
+	UUID: A/V Remote Control Target (0000110c-0000-1000-8000-00805f9b34fb)
+	UUID: A/V Remote Control        (0000110e-0000-1000-8000-00805f9b34fb)
+	UUID: Device Information        (0000180a-0000-1000-8000-00805f9b34fb)
+	Modalias: usb:v1D6Bp0246d0552
+	Discovering: no
+### hciconfig:
+hci0:	Type: Primary  Bus: UART
+	BD Address: <ipv6-redacted>  ACL MTU: 1021:9  SCO MTU: 255:4
+	UP RUNNING 
+	RX bytes:1938 acl:0 sco:0 events:102 errors:0
+	TX bytes:1247 acl:0 sco:0 commands:97 errors:0
+	Features: 0xbf 0x2e 0x4d 0xfe 0xd8 0x3f 0x7b 0x87
+	Packet type: DM1 DM3 DM5 DH1 DH3 DH5 HV1 HV3 
+	Link policy: RSWITCH SNIFF 
+	Link mode: PERIPHERAL ACCEPT 
+	Name: 'corbian-1836cb'
+	Class: 0x400000
+	Service Classes: Telephony
+	Device Class: Miscellaneous, 
+	HCI Version: 5.4 (0xd)  Revision: 0xb
+### btmgmt info:
+Index list with 1 item
+hci0:	Primary controller
+	addr <ipv6-redacted> version 13 manufacturer 2875 class 0x400000
+	supported settings: powered connectable fast-connectable discoverable bondable link-security ssp br/edr le advertising secure-conn debug-keys privacy static-addr phy-configuration cis-central cis-peripheral iso-broadcaster sync-receiver 
+	current settings: powered ssp br/edr le secure-conn cis-central cis-peripheral iso-broadcaster sync-receiver 
+	name corbian-1836cb
+	short name 
+### scan 15s:
+SetDiscoveryFilter success
+hci0 type 7 discovering on
+Discovery started
+[[0;93mCHG[0m] Controller <ipv6-redacted> Discovering: yes
+hci0 type 7 discovering off
+--- devices:
+### systemctl:
+active
+enabled
+inactive
+### dmesg BT:
+[185253.765739] Bluetooth: HCI socket layer initialized
+[185253.765786] Bluetooth: L2CAP socket layer initialized
+[185253.765864] Bluetooth: SCO socket layer initialized
+[185253.890669] Bluetooth: HCI UART driver ver 2.3
+[185253.890725] Bluetooth: HCI UART protocol H4 registered
+[185253.890755] Bluetooth: HCI UART protocol BCSP registered
+[185253.890783] Bluetooth: HCI UART protocol ATH3K registered
+[185253.914936] Bluetooth: HCI UART protocol Intel registered
+[185253.914986] Bluetooth: HCI UART protocol AG6XX registered
+[185256.377926] Bluetooth: BNEP (Ethernet Emulation) ver 1.3
+[185256.377981] Bluetooth: BNEP filters: protocol multicast
+[185256.378030] Bluetooth: BNEP socket layer initialized
+[185256.446886] Bluetooth: MGMT ver 1.23
+[185256.687139] Bluetooth: RFCOMM TTY layer initialized
+[185256.687212] Bluetooth: RFCOMM socket layer initialized
+[185256.687281] Bluetooth: RFCOMM ver 1.11
+[185277.506476] bluetooth_set_power: start_block=0
+[185277.506531] aicbsp: aicbsp_set_subsys, subsys: AIC_BLUETOOTH, state to: 1
+[185277.506562] aicbsp: aicbsp_set_subsys, power state no need to change, current: 1
+[185277.506590] bluetooth_set_power: end_block=0
+### ttyS4:
+crw-rw---- 1 root dialout 4, 68 Dec 29 15:21 /dev/ttyS4
+speed 1500000 baud; rows 0; columns 0; line = 15;
+intr = ^C; quit = ^\; erase = ^?; kill = ^U; eof = ^D; eol = <undef>;
