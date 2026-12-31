@@ -34,7 +34,7 @@ grep -q 'SPDX-License-Identifier: LicenseRef-CPUL-1.1' "$UNIT" \
 grep -qx 'Type=simple' "$UNIT" || fail "unit Type=simple missing"
 grep -qx 'ExecStartPre=/usr/lib/corbian/btattach' "$UNIT" \
   || fail "unit ExecStartPre missing"
-grep -qx 'ExecStart=/usr/bin/hciattach -s 1500000 /dev/ttyS4 any 1500000 flow nosleep' "$UNIT" \
+grep -qx 'ExecStart=/usr/bin/hciattach -n -s 1500000 /dev/ttyS4 any 1500000 flow nosleep' "$UNIT" \
   || fail "unit ExecStart hciattach command missing/wrong"
 grep -qx 'After=systemd-modules-load.service bluetooth.service' "$UNIT" \
   || fail "unit After= missing services"

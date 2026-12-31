@@ -1,0 +1,93 @@
+### date_utc: 2026-12-31T19:04:01Z
+### boot_id: bce00aa5-05fc-4f36-ae4d-2ea3eefc91ae
+### uptime:  19:04:01 up 2 min,  0 users,  load average: 5.18, 2.32, 0.87
+### kernel: 7.3.10-corevo-xtheadvector-exp
+unit bluetooth: active/enabled
+unit corbian-btattach: active/enabled
+unit ssh: active/enabled
+unit systemd-networkd: active/enabled
+unit wpa_supplicant@wlan0: active/enabled
+### corbian-btattach status:
+? corbian-btattach.service - CorBian AIC8800 Bluetooth UART attach (hciattach foreground)
+     Loaded: loaded (/usr/lib/systemd/system/corbian-btattach.service; enabled; preset: enabled)
+     Active: active (running) since Thu 2026-12-31 19:02:13 UTC; 1min 54s ago
+ Invocation: 79672e160b21462d947f8c176e29493b
+    Process: 208 ExecStartPre=/usr/lib/corbian/btattach (code=exited, status=0/SUCCESS)
+   Main PID: 255 (hciattach)
+      Tasks: 1 (limit: 353)
+     Memory: 292K (peak: 2M)
+        CPU: 369ms
+     CGroup: /system.slice/corbian-btattach.service
+             ??255 /usr/bin/hciattach -n -s 1500000 /dev/ttyS4 any 1500000 flow nosleep
+
+### lsmod:
+rfcomm                 53248  2
+bnep                   20480  2
+hci_uart               49152  1
+btintel                53248  1 hci_uart
+bluetooth             606208  29 btintel,hci_uart,bnep,rfcomm
+aic8800_btlpm          12288  0
+aic8800_fdrv          634880  0
+cfg80211              950272  1 aic8800_fdrv
+aic8800_bsp           118784  2 aic8800_btlpm,aic8800_fdrv
+### rfkill:
+0: phy0: Wireless LAN
+	Soft blocked: no
+	Hard blocked: no
+1: bluetooth: Bluetooth
+	Soft blocked: no
+	Hard blocked: no
+2: hci0: Bluetooth
+	Soft blocked: no
+	Hard blocked: no
+### bluetoothctl show:
+Controller <ipv6-redacted> (public)
+	Manufacturer: 0x0b3b (2875)
+	Version: 0x0d (13)
+	Name: corbian-1836cb
+	Alias: corbian-1836cb
+	Class: 0x00400000 (4194304)
+	Powered: yes
+	PowerState: on
+	Discoverable: no
+	DiscoverableTimeout: 0x000000b4 (180)
+	Pairable: no
+	UUID: Generic Attribute Profile (00001801-0000-1000-8000-00805f9b34fb)
+### hciconfig:
+hci0:	Type: Primary  Bus: UART
+	BD Address: <ipv6-redacted>  ACL MTU: 1021:9  SCO MTU: 255:4
+	UP RUNNING INQUIRY 
+	RX bytes:2020 acl:0 sco:0 events:121 errors:0
+	TX bytes:3275 acl:0 sco:0 commands:107 errors:0
+	Features: 0xbf 0x2e 0x4d 0xfe 0xd8 0x3f 0x7b 0x87
+	Packet type: DM1 DM3 DM5 DH1 DH3 DH5 HV1 HV3 
+	Link policy: RSWITCH SNIFF 
+	Link mode: PERIPHERAL ACCEPT 
+	Name: 'corbian-1836cb'
+### scan 12s:
+SetDiscoveryFilter success
+hci0 type 7 discovering on
+Discovery started
+[[0;92mNEW[0m] [1;30mDevice <ipv6-redacted> 13-6B-7A-A2-FA-59[0m
+[[0;92mNEW[0m] [1;30mDevice <ipv6-redacted> 27-0F-93-A7-97-13[0m
+[[0;92mNEW[0m] [1;30mDevice <ipv6-redacted> 62-5E-00-0F-2A-3C[0m
+hci0 type 7 discovering off
+hci0 type 7 discovering on
+### wlan0:
+wlan0            UP             <ipv4-redacted> metric 1024 <ipv6-redacted>/64 <ipv6-redacted>/64 fe80::<ipv6-redacted>/64 
+### dmesg bt:
+[   51.812312] Bluetooth: HCI UART protocol H4 registered
+[   51.815124] Bluetooth: HCI UART protocol BCSP registered
+[   51.815178] Bluetooth: HCI UART protocol ATH3K registered
+[   51.815486] Bluetooth: HCI UART protocol Intel registered
+[   51.815530] Bluetooth: HCI UART protocol AG6XX registered
+[   54.422182] bluetooth_set_power: start_block=0
+[   54.422236] aicbsp: aicbsp_set_subsys, subsys: AIC_BLUETOOTH, state to: 1
+[   54.422295] bluetooth_set_power: end_block=0
+[   56.556206] Bluetooth: BNEP (Ethernet Emulation) ver 1.3
+[   56.566019] Bluetooth: BNEP filters: protocol multicast
+[   56.566089] Bluetooth: BNEP socket layer initialized
+[   56.731137] Bluetooth: MGMT ver 1.23
+[   56.994976] Bluetooth: RFCOMM TTY layer initialized
+[   57.001238] Bluetooth: RFCOMM socket layer initialized
+[   57.001313] Bluetooth: RFCOMM ver 1.11

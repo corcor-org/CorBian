@@ -51,3 +51,27 @@ Golden backup of eMMC + SD was verified before this session
 - `apt-install-bluez-rfkill.log` - apt transcript.
 - `final-state.log` - final state after kill/block/re-attach experiment.
 - `SHA256SUMS` - hashes of the logs.
+
+## Packaged service path + reboot test (2026-12-31 ~19:00-19:04 UTC)
+
+- Installed on the board: `corbian-platform_0.1.13_all.deb` (contains
+  `/usr/lib/corbian/btattach` prepare script, `corbian-btattach.service`,
+  modules-load and modprobe.d entries) and `corbian-bluetooth_0.1.0_all.deb`
+  (meta package with bluez/rfkill dependencies), built offline and
+  reproducible from the repo.
+- First service start failed: the unit was `Type=simple` but hciattach
+  detached by default, the main process exited 0 and systemd killed the
+  remaining cgroup processes -> `hci0` gone. Fix: `hciattach -n` (do not
+  detach from the controlling terminal) in the unit; after that
+  `corbian-btattach.service` stays `active (running)` with the hciattach
+  process as main PID and `hci0` persists.
+- Reboot test: `systemctl reboot` (coordinated, no mailbox locks held), new
+  boot-id `bce00aa5-05fc-4f36-ae4d-2ea3eefc91ae` (old:
+  `06da7b46-8393-4e44-a517-9456b0305e1f`), SSH back after ~45 s.
+- After reboot (`post-reboot.log`): `corbian-btattach` active+enabled
+  (ExecStartPre ok, main PID `hciattach -n ...`), `bluetooth` active+enabled,
+  `hci0` present, controller `0B:3B:22:AC:88:20` Powered yes, `hciconfig`
+  UP RUNNING, rfkill bluetooth unblocked, `bluetoothctl scan on` discovered
+  3 nearby devices, `wlan0` up and SSH working. All services (thermalclaw,
+  picoclaw, ssh, networkd) came up normally.
+- Still open: pairing/transfer with a remote device; ARM64.

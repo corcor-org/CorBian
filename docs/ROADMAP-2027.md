@@ -85,8 +85,10 @@ starts discovery; WLAN/SSH unaffected. Evidence in
 `evidence/2026-12-31-bluetooth/`, details and open points in
 [AIC8800-BLUETOOTH.md](AIC8800-BLUETOOTH.md). Service integration
 (`corbian-btattach.service`, bluez/rfkill in the image package list,
-`corbian-bluetooth` meta package) is in the tree; boot-persistence test after
-a reboot and pairing with a remote device are still open. The earlier
+`corbian-bluetooth` meta package) is in the tree and verified on the board
+including a reboot (new boot-id, `corbian-btattach` active, hci0 powered,
+scan discovers devices); pairing with a remote device and ARM64 Bluetooth are
+still open. The earlier
 read-only survey (BT firmware present, `aic8800_btlpm` built but not loaded,
 ttyS4/hciattach path) is superseded by these results.
 

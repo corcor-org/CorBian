@@ -34,9 +34,13 @@ boot-id `06da7b46-8393-4e44-a517-9456b0305e1f`; WLAN/SSH stayed up throughout.
 - Do not block the bluetooth rfkill while hciattach runs: the block
   experiment produced `Bluetooth: hci0: Opcode 0x0c03 failed: -110`; after
   unblock and a fresh hciattach the controller came back cleanly.
-- Still open: packaged service through a reboot (image enablement), pairing
-  and data transfer with a real remote device, ARM64 (follows the ARM64
-  kernel bring-up).
+- Packaged service path verified 2026-12-31: `corbian-platform` 0.1.13 +
+  `corbian-bluetooth` 0.1.0 installed on the board, `corbian-btattach.service`
+  enabled, reboot test passed (boot-id `bce00aa5-05fc-4f36-ae4d-2ea3eefc91ae`:
+  service active, hci0 powered, scan found 3 devices, wlan0/SSH up). The unit
+  needs `hciattach -n` so the process stays in the foreground.
+- Still open: pairing and data transfer with a real remote device, ARM64
+  (follows the ARM64 kernel bring-up).
 
 ## Current state (board read-only, 2026-12-31)
 
@@ -106,9 +110,12 @@ Note: the first draft used a `Type=oneshot` unit that ran hciattach with a
 keeps `hci0` alive only while it runs, so the implementation was revised:
 `/usr/lib/corbian/btattach` is now a one-shot prepare script (module load,
 `rfkill unblock bluetooth`, tty wait) used as `ExecStartPre`, and the unit is
-`Type=simple` with `ExecStart=/usr/bin/hciattach -s 1500000 /dev/ttyS4 any
+`Type=simple` with `ExecStart=/usr/bin/hciattach -n -s 1500000 /dev/ttyS4 any
 1500000 flow nosleep` (`Restart=on-failure`, `RestartSec=10`,
-`StartLimitBurst=5`). `corbian-bluetooth` is now in
+`StartLimitBurst=5`). The `-n` option (do not detach from the controlling
+terminal) is required under systemd: without it hciattach daemonizes, the
+unit main process exits with status 0 and systemd kills the remaining
+cgroup processes, which removes hci0 again. `corbian-bluetooth` is now in
 `packaging/build-packages.sh` `PACKAGES`, `bluez` and `rfkill` are in the
 image package list (`scripts/build-rootfs.sh`), and
 `corbian-btattach.service` is enabled offline by

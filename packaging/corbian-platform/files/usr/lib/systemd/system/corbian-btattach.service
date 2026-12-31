@@ -7,6 +7,8 @@
 # (modprobe aic8800_btlpm, rfkill unblock bluetooth, wait for /dev/ttyS4).
 # Fail-safe: no hard binding to the tty device, the UART is never removed;
 # retries are bounded by StartLimitBurst.
+# -n keeps hciattach in the foreground (without it hciattach daemonizes,
+# the unit main process exits and systemd tears down the cgroup -> hci0 gone).
 # Needs bluez for /usr/bin/hciattach. The unit runs alongside bluetooth.service
 # (bluez package, enabled by its maintainer scripts), which manages the
 # controller once hci0 appears.
@@ -21,7 +23,7 @@ StartLimitBurst=5
 [Service]
 Type=simple
 ExecStartPre=/usr/lib/corbian/btattach
-ExecStart=/usr/bin/hciattach -s 1500000 /dev/ttyS4 any 1500000 flow nosleep
+ExecStart=/usr/bin/hciattach -n -s 1500000 /dev/ttyS4 any 1500000 flow nosleep
 Restart=on-failure
 RestartSec=10
 
