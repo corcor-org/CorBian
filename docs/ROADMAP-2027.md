@@ -195,6 +195,8 @@ together, to avoid debugging two unknowns at once.
    - update hardware matrix, README and website texts with the real test
      status for RISC-V (C906), ARM64 (Cortex-A53) and Bluetooth.
 
+See [TEST-PLAN-BOARD.md](TEST-PLAN-BOARD.md) for the ordered board test queue after the verified golden backup (Bluetooth, SD/eMMC installation tests, golden restore drill, update/recovery and regression tests).
+
 ## Working rules
 
 - Release 0.3.0 is frozen; no new release, tag or push without approval.
