@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SPDX-License-Identifier: LicenseRef-CPUL-1.0
+# SPDX-License-Identifier: LicenseRef-CPUL-1.1
 # Build a deterministic minimal initramfs (busybox-static) and U-Boot uInitrd.
 # The initramfs locates the root filesystem by UUID or device from /proc/cmdline
 # and switches to /sbin/init; storage and ext4 are built into the CorBian kernel.

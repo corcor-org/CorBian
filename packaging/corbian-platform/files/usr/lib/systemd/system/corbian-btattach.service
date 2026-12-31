@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: LicenseRef-CPUL-1.0
+# SPDX-License-Identifier: LicenseRef-CPUL-1.1
 # Attach the AIC8800 Bluetooth controller via hciattach (offline draft,
 # ROADMAP-2027 P1-1). Fail-safe: no hard binding to the tty device, the UART
 # is never removed; retries are bounded by StartLimitBurst.

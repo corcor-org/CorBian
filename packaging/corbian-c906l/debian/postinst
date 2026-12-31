@@ -1,5 +1,5 @@
 #!/bin/sh
-# SPDX-License-Identifier: LicenseRef-CPUL-1.0
+# SPDX-License-Identifier: LicenseRef-CPUL-1.1
 set -e
 # Group and target-user membership (idempotent).
 getent group corbian-c906l >/dev/null || groupadd --system corbian-c906l

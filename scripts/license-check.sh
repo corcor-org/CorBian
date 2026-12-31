@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SPDX-License-Identifier: LicenseRef-CPUL-1.0
+# SPDX-License-Identifier: LicenseRef-CPUL-1.1
 # CorBian compliance check (read-only): secrets, license files, SPDX notices.
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -10,7 +10,7 @@ err() { printf 'ERROR: %s\n' "$*" >&2; fail=1; }
 
 # 1. Required license files
 for f in LICENSE NOTICE LICENSES/GPL-2.0 LICENSES/BSD-2-Clause \
-         LICENSES/CPUL-1.0.txt LICENSES/Linux-syscall-note docs/LICENSES.md; do
+         LICENSES/CPUL-1.1.txt LICENSES/CPUL-1.0.txt LICENSES/Linux-syscall-note docs/LICENSES.md; do
   [ -s "$f" ] || err "missing/empty: $f"
 done
 
@@ -27,7 +27,7 @@ fi
 
 # 4. SPDX notice in CorBian shell/Python/C/header/packaging/executable files
 #    Kernel derivatives (mailbox, patches) must be GPL-2.0-only; all original
-#    CorBian code must be LicenseRef-CPUL-1.0.
+#    CorBian code must be LicenseRef-CPUL-1.1.
 mapfile -t code_files < <({
   git ls-files '*.sh' '*.py' '*.c' '*.h' \
     'packaging/*/files/*' 'packaging/*/scripts/*' \
@@ -41,7 +41,7 @@ for f in "${code_files[@]}"; do
       # Upstream/vendor firmware blobs: provenance/license documented in
       # the package debian/copyright.
       continue ;;
-    *) expected='SPDX-License-Identifier: LicenseRef-CPUL-1.0' ;;
+    *) expected='SPDX-License-Identifier: LicenseRef-CPUL-1.1' ;;
   esac
   if ! grep -qF "$expected" "$f"; then
     err "missing/wrong SPDX notice: $f (expected $expected)"
@@ -56,7 +56,7 @@ for f in $(git ls-files 'kernel/patches/*.patch' | grep -v '^kernel/patches/base
   if ! head -n "$((first_diff - 1))" "$f" | grep -qF 'SPDX-License-Identifier: GPL-2.0-only'; then
     err "missing SPDX-License-Identifier: GPL-2.0-only in patch header: $f"
   fi
-  if grep -qF 'SPDX-License-Identifier: LicenseRef-CPUL-1.0' "$f"; then
+  if grep -qF 'SPDX-License-Identifier: LicenseRef-CPUL-1.1' "$f"; then
     err "prohibited CPUL SPDX notice in kernel patch: $f"
   fi
 done
@@ -77,7 +77,7 @@ for c in $(git ls-files 'kernel/config-*'); do
   if ! grep -qF "$hash" kernel/README.md; then
     err "kernel/README.md must document current SHA256 of $base ($hash)"
   fi
-  if grep -qF 'SPDX-License-Identifier: LicenseRef-CPUL-1.0' "$c"; then
+  if grep -qF 'SPDX-License-Identifier: LicenseRef-CPUL-1.1' "$c"; then
     err "prohibited CPUL SPDX notice in kernel config: $c"
   fi
 done
@@ -107,7 +107,7 @@ while IFS= read -r f; do
       ;;
     *)
       while IFS= read -r id; do
-        [ "$id" = 'SPDX-License-Identifier: LicenseRef-CPUL-1.0' ] ||
+        [ "$id" = 'SPDX-License-Identifier: LicenseRef-CPUL-1.1' ] ||
           err "unexpected SPDX identifier outside kernel paths: $f ($id)"
       done < <(grep -o 'SPDX-License-Identifier: [A-Za-z0-9.-]*' "$f" || true)
       ;;

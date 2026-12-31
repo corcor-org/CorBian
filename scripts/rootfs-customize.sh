@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SPDX-License-Identifier: LicenseRef-CPUL-1.0
+# SPDX-License-Identifier: LicenseRef-CPUL-1.1
 # mmdebstrap customize hook: install CorBian kernel/DTB, boot assets, network
 # test hooks (optional, internal only) and verify a Debian-native rootfs.
 set -euo pipefail

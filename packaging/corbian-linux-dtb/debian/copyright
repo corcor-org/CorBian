@@ -12,9 +12,9 @@ License: GPL-2.0-only
 
 Files: debian/*
 Copyright: 2026 CorBian Project <apt@corcor.org>
-License: CPUL-1.0
- CorBian Personal Use License 1.0 (CPUL-1.0), SPDX LicenseRef-CPUL-1.0.
+License: CPUL-1.1
+ CorBian Personal Use License 1.1 (CPUL-1.1), SPDX LicenseRef-CPUL-1.1.
  Free Personal Edition for individual natural persons for private,
  non-commercial use only. Organizations and any commercial use require a
  separate paid Professional Edition license; redistribution requires written
- permission. Full license text: LICENSES/CPUL-1.0.txt.
+ permission. Full license text: LICENSES/CPUL-1.1.txt.

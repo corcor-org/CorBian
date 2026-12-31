@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SPDX-License-Identifier: LicenseRef-CPUL-1.0
+# SPDX-License-Identifier: LicenseRef-CPUL-1.1
 # Read-only full backup of a running Milk-V Duo S (eMMC p1/p2/boot0/boot1,
 # partition-table head, /boot, modules and selected /etc configuration).
 # Uses SSH + sudo; never prints file contents. All images are zstd-compressed

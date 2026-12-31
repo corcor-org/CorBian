@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SPDX-License-Identifier: LicenseRef-CPUL-1.0
+# SPDX-License-Identifier: LicenseRef-CPUL-1.1
 # corbian-snapshot-pin - pin Debian APT sources to a fixed snapshot.debian.org
 # snapshot for the Milk-V Duo S validation image.
 set -euo pipefail

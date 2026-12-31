@@ -70,10 +70,10 @@ Neue Boards mit diesem Image/Paket brauchen diese Schritte nicht mehr.
 ## Lizenz-/Copyright-Stand (31.12.2026)
 
 Alle CorBian-eigenen C906L-Dateien tragen konsistent:
-`SPDX-License-Identifier: LicenseRef-CPUL-1.0` und
+`SPDX-License-Identifier: LicenseRef-CPUL-1.1` und
 `Copyright (c) 2026 CorBian Project <apt@corcor.org>. All rights reserved.`
 (C: `//`, Python/Shell/Unit/tmpfiles/udev: `#`, Linker/S: `/* */`).
-`debian/copyright` nennt CPUL-1.0 + Third-Party-Trennung; Firmware-Drittteile
+`debian/copyright` nennt CPUL-1.1 + Third-Party-Trennung; Firmware-Drittteile
 (FreeRTOS/Cvitek/Armbian/Linux) werden nicht umlizenziert (CorBian-`NOTICE`).
 
 ## Version 0.1.1 - ABI v1, Hilfe, Manpages (31.12.2026)
@@ -99,7 +99,7 @@ Alle CorBian-eigenen C906L-Dateien tragen konsistent:
 - c906l-ctrl source reverted to the original lock path; binary SHA remains
   `fdb0748ab231232d275b5cd2031d2df300fb2fe028b623ec700e88acc4e6c370`.
 - Broker copy for CorBian: SHA
-  `262f2dd69efe6395849bfe9ba6fa3e49286a7704bcd839ee0b24e10f99356671`
+  `ce9fc8c10a2c40ce86bc9a282e2352deedf9fc8209131e9f56732664f6433d0b`
   (private upstream copy keeps its internal names; behavior identical).
 - Package SHA256
   `0b36f20b4ed9f8c9d3dd2461f6de51a68bfd4975887a7e07d9489f0e346727a0`.

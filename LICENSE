@@ -2,19 +2,32 @@ CorBian is a Debian 13 (trixie) environment for the Milk-V Duo S.
 
 Dual licensing (unless a file states otherwise):
 
-1. Original CorBian works - CorBian Personal Use License 1.0 (CPUL-1.0)
-   SPDX-License-Identifier: LicenseRef-CPUL-1.0
+1. Original CorBian works - CorBian Personal Use License 1.1 (CPUL-1.1)
+   SPDX-License-Identifier: LicenseRef-CPUL-1.1
    Original CorBian scripts, packaging, build and board tools,
    documentation, configuration and other original components are licensed
-   under CPUL-1.0, except where a file states another license.
-   Personal Edition: free for individual natural persons for private and
-   non-commercial purposes, including private hobby projects and private
-   modifications. Any use by or on behalf of organizations (companies,
-   associations/Vereine including non-profit, foundations, schools,
-   universities, public authorities, municipalities) and any commercial use
-   requires a separate paid Professional Edition license; resale or
-   re-publication without prior written permission is prohibited.
-   Full license text: LICENSES/CPUL-1.0.txt
+   under CPUL-1.1, except where a file states another license.
+   Free use (Personal Edition and Research and Prototype Use):
+   - Personal Edition: free for individual natural persons for private and
+     non-commercial purposes, including private hobby projects and private
+     modifications.
+   - Research and Prototype Use: free and granted automatically (no prior
+     approval or written agreement needed) for natural persons and
+     organizations (including universities, research institutions, schools
+     and companies) for non-commercial research work, teaching, student work
+     and theses, evaluation, feasibility studies and the development,
+     modification and testing of prototypes and proof-of-concepts.
+   The paid Professional Edition (separate written license) becomes due once
+   a device, image or product with CorBian components is sold, rented or
+   otherwise delivered to third parties, the Software or a prototype is
+   operated productively (for example as a server, gateway or service for
+   customers), or any other Commercial Use or organizational use beyond
+   Research and Prototype Use applies. Resale or re-publication without prior
+   written permission is prohibited.
+   CPUL-1.1 keeps the free Personal Edition of CPUL-1.0 and adds the free
+   Research and Prototype Use; releases distributed before 2026-12-31 remain
+   under CPUL-1.0 for those releases.
+   Full license text: LICENSES/CPUL-1.1.txt (CPUL-1.0: LICENSES/CPUL-1.0.txt)
 
 2. Kernel-related components
    Patches and configuration applied to the Linux kernel are derived from

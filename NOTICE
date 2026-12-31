@@ -1,14 +1,22 @@
 CorBian - Debian environment for the Milk-V Duo S
 Copyright (c) 2026 CorBian Project <apt@corcor.org>. All rights reserved.
 
-Original CorBian works are licensed under the CorBian Personal Use License 1.0
-(CPUL-1.0): free Personal Edition for individual natural persons for private,
-non-commercial purposes only. Organizations (including companies, associations
-/Vereine whether non-profit or not, foundations, schools, universities, public
-authorities, municipalities) and any commercial use require a separate paid
-Professional Edition license; resale or re-publication without prior written
-permission is prohibited. This is a source-available license, not an OSI
-open-source license.
+Original CorBian works are licensed under the CorBian Personal Use License 1.1
+(CPUL-1.1): free Personal Edition for individual natural persons for private,
+non-commercial purposes, and free Research and Prototype Use for natural
+persons and organizations (including companies, universities, research
+institutions, schools, associations/Vereine, foundations and public
+authorities) for non-commercial research work, teaching, evaluation/testing
+and prototype or proof-of-concept development (granted automatically, without
+prior approval). The paid Professional Edition becomes due when a device,
+image or product with CorBian components is sold, rented or otherwise
+delivered to third parties, the Software or a prototype is operated
+productively (e.g. as a server, gateway or customer service), or any other
+production, commercial or organizational use beyond Research and Prototype
+Use applies; resale or re-publication without prior written permission is
+prohibited. This is a source-available license, not an OSI open-source license.
+Releases distributed before 2026-12-31 remain under CPUL-1.0 for those
+releases.
 
 The original CorBian mailbox kernel module (kernel/mailbox/,
 cvitek_rtos_cmdqu) is licensed under GPL-2.0-only for Linux kernel

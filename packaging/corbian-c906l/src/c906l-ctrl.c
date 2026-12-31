@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: LicenseRef-CPUL-1.0
+// SPDX-License-Identifier: LicenseRef-CPUL-1.1
 // Copyright (c) 2026 CorBian Project <apt@corcor.org>. All rights reserved.
 // c906l-ctrl - controlled userspace access to the C906L math shared memory.
 //

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SPDX-License-Identifier: LicenseRef-CPUL-1.0
+# SPDX-License-Identifier: LicenseRef-CPUL-1.1
 # Read-only CorBian OS diagnostic. Never opens /dev/watchdog* or writes files.
 set -euo pipefail
 VERSION="0.1.0"

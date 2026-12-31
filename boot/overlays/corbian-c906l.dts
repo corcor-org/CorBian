@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: LicenseRef-CPUL-1.0
+// SPDX-License-Identifier: LicenseRef-CPUL-1.1
 // CorBian C906L RTOS CMDQU overlay for Milk-V Duo S (SG2000).
 // Reserves the C906L window and exposes cvitek,rtos_cmdqu to Linux.
 /dts-v1/;

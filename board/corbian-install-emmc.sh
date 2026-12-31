@@ -1,5 +1,5 @@
 #!/bin/sh
-# SPDX-License-Identifier: LicenseRef-CPUL-1.0
+# SPDX-License-Identifier: LicenseRef-CPUL-1.1
 # CorBian onboard eMMC install: clone the running CorBian system (SD card)
 # onto the eMMC with the onboard Linux tools (no Windows/CviBurn required).
 #

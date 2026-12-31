@@ -1,5 +1,5 @@
 #!/bin/sh
-# SPDX-License-Identifier: LicenseRef-CPUL-1.0
+# SPDX-License-Identifier: LicenseRef-CPUL-1.1
 # CorBian board verification for the stable 7.3.10-corevo kernel channel.
 # Read-only hardware checks; writes only to an evidence directory under
 # /var/tmp. Run as root after boot.

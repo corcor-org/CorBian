@@ -1,5 +1,5 @@
 #!/bin/sh
-# SPDX-License-Identifier: LicenseRef-CPUL-1.0
+# SPDX-License-Identifier: LicenseRef-CPUL-1.1
 # Install the medium-specific FIP into /boot/fip.bin and eMMC boot0 copies.
 set -eu
 FIP_EMMC=/usr/lib/corbian/firmware/fip-duos-emmc.bin

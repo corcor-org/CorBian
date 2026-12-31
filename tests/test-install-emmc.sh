@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SPDX-License-Identifier: LicenseRef-CPUL-1.0
+# SPDX-License-Identifier: LicenseRef-CPUL-1.1
 # Host test for board/corbian-install-emmc.sh using image-file targets.
 # No loop devices, no root, no board access: partitions and boot0 are
 # verified purely by offsets, debugfs/mtools and sfdisk.

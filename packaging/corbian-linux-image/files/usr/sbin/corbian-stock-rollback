@@ -1,5 +1,5 @@
 #!/bin/sh
-# SPDX-License-Identifier: LicenseRef-CPUL-1.0
+# SPDX-License-Identifier: LicenseRef-CPUL-1.1
 # CorBian: restore replaced stock boot files from /boot/corbian-stock-backup/stock-original.
 # Restores the backed-up kernel image and base DTB; see docs/RECOVERY.md.
 set -e

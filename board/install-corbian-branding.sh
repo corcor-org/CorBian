@@ -1,5 +1,5 @@
 #!/bin/sh
-# SPDX-License-Identifier: LicenseRef-CPUL-1.0
+# SPDX-License-Identifier: LicenseRef-CPUL-1.1
 # Rebrand the board login experience to CorBian and show standard system stats
 # (raw 1/5/15-minute load averages instead of a percentage).
 # Run as root on the board. Backs up all modified files first.

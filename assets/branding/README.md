@@ -30,7 +30,7 @@ that:
 
 ## Restrictions
 The CorBian name and logo are brand assets of the project owner. They are not
-licensed under the CorBian Personal Use License 1.0 (CPUL-1.0) or any other
+licensed under the CorBian Personal Use License 1.1 (CPUL-1.1) or any other
 software license in this repository.
 
 Without prior written permission you may not:

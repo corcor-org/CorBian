@@ -1,5 +1,5 @@
 #!/bin/sh
-# SPDX-License-Identifier: LicenseRef-CPUL-1.0
+# SPDX-License-Identifier: LicenseRef-CPUL-1.1
 # corbian-btattach - attach the AIC8800 Bluetooth controller on /dev/ttyS4
 # with BlueZ hciattach (offline draft for ROADMAP-2027 P1-1).
 #

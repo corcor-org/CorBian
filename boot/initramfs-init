@@ -1,5 +1,5 @@
 #!/bin/busybox sh
-# SPDX-License-Identifier: LicenseRef-CPUL-1.0
+# SPDX-License-Identifier: LicenseRef-CPUL-1.1
 # Minimal CorBian initramfs init: locate the root filesystem by UUID (or explicit
 # device), mount it read-write and hand over to the real init.
 /bin/busybox mkdir -p /proc /sys /dev /newroot

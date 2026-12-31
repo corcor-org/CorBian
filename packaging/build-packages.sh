@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SPDX-License-Identifier: LicenseRef-CPUL-1.0
+# SPDX-License-Identifier: LicenseRef-CPUL-1.1
 # Build the CorBian packages (corbian-keyring, corbian-repo,
 # corbian-hw-detect, corbian-platform, corbian-firmware-aic8800,
 # corbian-firmware-fip, corbian-c906l, corbian-tpu-userspace) reproducibly

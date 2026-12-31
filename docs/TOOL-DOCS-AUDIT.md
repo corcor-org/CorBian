@@ -2,8 +2,8 @@
 
 Ziel: jedes ausgelieferte bzw. installierte Kommandozeilen-Tool hat `--help`
 bzw. usage, eine Manpage (Abschnitt 1/7/8) und eine Paket-README in
-`/usr/share/doc/<paket>/README.md`. Eigenentwicklungen: CPUL-1.0
-(`LicenseRef-CPUL-1.0` + Copyright-Zeile). Drittteile nicht umlizenziert.
+`/usr/share/doc/<paket>/README.md`. Eigenentwicklungen: CPUL-1.1
+(`LicenseRef-CPUL-1.1` + Copyright-Zeile). Drittteile nicht umlizenziert.
 
 ## CorBian-Pakete (umgesetzt, gebaut im lokalen apt-Repo)
 
@@ -22,7 +22,7 @@ bzw. usage, eine Manpage (Abschnitt 1/7/8) und eine Paket-README in
 | corbian-platform 0.1.12 | first-boot/usb-gadget Dienste | n/a (intern) | n/a | ja neu | erledigt |
 | corbian-linux-image | corbian-boot-confirm, corbian-stock-rollback (`/usr/sbin`) | intern | `corbian-boot-confirm.8`, `corbian-stock-rollback.8` in Kernel-Build-Hook | ja neu | Manpages im Build-Skript verdrahtet (naechster Kernel-Paketbau) |
 | corbian-linux-dtb | DTB-Datei (kein CLI) | n/a | n/a | ja neu | erledigt |
-| corbian-firmware-aic8800 | Firmware-Dateien (kein CLI) | n/a | n/a | README (neu im Paket) | erledigt (Firmware-Drittteil, Packaging CPUL-1.0) |
+| corbian-firmware-aic8800 | Firmware-Dateien (kein CLI) | n/a | n/a | README (neu im Paket) | erledigt (Firmware-Drittteil, Packaging CPUL-1.1) |
 
 Mechanik: `packaging/build-packages.sh` gzippt `packaging/<pkg>/man/*.[178]`
 deterministisch (`gzip -9 -n`) nach `/usr/share/man/manN/` und installiert

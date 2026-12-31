@@ -53,8 +53,10 @@ les outils de la plateforme et le firmware. Voir
 [État et manifeste de version](docs/RELEASE-MANIFEST.md) pour les versions
 publiées, construites localement et validées.
 
-L’utilisation personnelle non commerciale est gratuite sous CPUL-1.0 pour les
-composants couverts ; les composants GPL conservent leurs licences.
+L’utilisation personnelle non commerciale, la recherche et le développement de
+prototypes sont gratuits sous CPUL-1.1 pour les composants couverts (y compris
+la recherche universitaire et les prototypes en entreprise, hors production et
+usage commercial) ; les composants GPL conservent leurs licences.
 Source-available, pas open source OSI.
 
 **Langues :** [English](README.md) | [Deutsch](README.de.md) | [简体中文](README.zh.md) | [Français](README.fr.md) | [Español](README.es.md) | [Русский](README.ru.md)
@@ -74,15 +76,21 @@ Source-available, pas open source OSI.
 ## Licences
 
 Les composants originaux CorBian couverts par la licence CorBian Personal Use
-License 1.0 (CPUL-1.0) suivent un modèle de double licence. CPUL-1.0 est
+License 1.0 (CPUL-1.1) suivent un modèle de double licence. CPUL-1.1 est
 source-available et non open source OSI : elle garde CorBian ouvert pour un
 usage privé par des particuliers tout en protégeant la valeur de la
 technologie auto-développée pour les organisations et l’usage commercial.
 
 - **Édition personnelle :** gratuite pour un usage privé et non commercial par
   des particuliers.
-- **Édition professionnelle :** licence écrite séparée pour l’usage commercial
-  et organisationnel des composants couverts par CPUL.
+- **Recherche et prototypage :** gratuits pour les particuliers et les
+  organisations (y compris universités, instituts de recherche et entreprises)
+  pour la recherche non commerciale, l’enseignement, l’évaluation/les tests et
+  le développement de prototypes et de concepts (hors production et usage
+  commercial).
+- **Édition professionnelle :** licence écrite séparée pour l’usage commercial,
+  la production et l’usage organisationnel au-delà de la recherche et du
+  prototypage.
 
 Le module noyau de boîte aux lettres CorBian (`kernel/mailbox/`), les patches
 et la configuration du noyau sont sous GPL-2.0-only pour la compatibilité avec

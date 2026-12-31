@@ -1,6 +1,6 @@
 # CorBian board test tools
 
-SPDX-License-Identifier: LicenseRef-CPUL-1.0
+SPDX-License-Identifier: LicenseRef-CPUL-1.1
 
 These tools verify the Milk-V Duo S target and produce the evidence stored in
 `evidence/2026-12-27-board-validation/`, `evidence/2026-12-28-exp2-board-validation/`

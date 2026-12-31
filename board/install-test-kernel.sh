@@ -1,5 +1,5 @@
 #!/bin/sh
-# SPDX-License-Identifier: LicenseRef-CPUL-1.0
+# SPDX-License-Identifier: LicenseRef-CPUL-1.1
 # CorBian board installation of the experimental kernel package.
 # Only after explicit user approval and a successful preflight.
 # Usage on the board: sh install-test-kernel.sh --i-understand [--reboot]

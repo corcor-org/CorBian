@@ -1,5 +1,5 @@
 #!/bin/sh
-# SPDX-License-Identifier: LicenseRef-CPUL-1.0
+# SPDX-License-Identifier: LicenseRef-CPUL-1.1
 # CorBian hardware smoke test runner (schema corbian-hw-smoke/1).
 # Opt-in and read-only (non-destructive): runs diagnostic checks only, makes
 # no system changes, starts/stops no services, runs no apt update and writes

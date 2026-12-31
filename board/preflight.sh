@@ -1,5 +1,5 @@
 #!/bin/sh
-# SPDX-License-Identifier: LicenseRef-CPUL-1.0
+# SPDX-License-Identifier: LicenseRef-CPUL-1.1
 # CorBian board preflight (READ-ONLY): no writes to board files.
 # Usage: ssh "$CORBIAN_BOARD_SSH" 'sh -s' < board/preflight.sh
 set -u

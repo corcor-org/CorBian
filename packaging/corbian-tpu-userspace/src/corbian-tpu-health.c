@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: LicenseRef-CPUL-1.0
+/* SPDX-License-Identifier: LicenseRef-CPUL-1.1
  * corbian-tpu-health - read-only TPU device and runtime health check.
  * Copyright (c) 2026 CorBian Project <apt@corcor.org>.
  *

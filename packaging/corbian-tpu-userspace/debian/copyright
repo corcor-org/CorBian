@@ -2,15 +2,15 @@ Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
 Upstream-Name: CorBian TPU user-space skeleton (corbian-tpu-health, corbian_tpu)
 Files: *
 Copyright: 2026 CorBian Project <apt@corcor.org>
-License: CPUL-1.0
- CorBian Personal Use License 1.0 (CPUL-1.0), SPDX LicenseRef-CPUL-1.0.
+License: CPUL-1.1
+ CorBian Personal Use License 1.1 (CPUL-1.1), SPDX LicenseRef-CPUL-1.1.
  Free Personal Edition for individual natural persons for private,
  non-commercial use only. Organizations (companies, associations/Vereine
  including non-profit, foundations, schools, universities, public authorities,
  municipalities) and any commercial use require a separate paid Professional
  Edition license. Resale, re-publication and redistribution without written
  permission are prohibited.
- Full license text: LICENSES/CPUL-1.0.txt in the source repository.
+ Full license text: LICENSES/CPUL-1.1.txt in the source repository.
  .
  The package bundles only CorBian-owned files (src/corbian-tpu-health.c,
  src/corbian-tpu-gemm-example.c, src/python/corbian_tpu/__init__.py, README).

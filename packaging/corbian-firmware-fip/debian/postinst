@@ -1,5 +1,5 @@
 #!/bin/sh
-# SPDX-License-Identifier: LicenseRef-CPUL-1.0
+# SPDX-License-Identifier: LicenseRef-CPUL-1.1
 set -e
 if [ "$1" = configure ] && [ -x /usr/lib/corbian/fip-install ]; then
     /usr/lib/corbian/fip-install || echo "corbian-firmware-fip: warning: FIP installation reported an error" >&2

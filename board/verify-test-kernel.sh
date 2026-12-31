@@ -1,5 +1,5 @@
 #!/bin/sh
-# SPDX-License-Identifier: LicenseRef-CPUL-1.0
+# SPDX-License-Identifier: LicenseRef-CPUL-1.1
 # CorBian board verification after boot:
 # 1 minimal boot, 2 XTheadVector evidence, 3 XTheadVector correctness
 #   (xt_regress + CorBian context-preemption/signal test), 4 performance

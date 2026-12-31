@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SPDX-License-Identifier: LicenseRef-CPUL-1.0
+# SPDX-License-Identifier: LicenseRef-CPUL-1.1
 # Verify the CorBian APT repository:
 #   1) fetch of InRelease, Release.gpg, Release, Packages(.gz) (main +
 #      experimental), key, .deb (HTTPS live URL or local staging directory)

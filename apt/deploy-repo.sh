@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SPDX-License-Identifier: LicenseRef-CPUL-1.0
+# SPDX-License-Identifier: LicenseRef-CPUL-1.1
 # Generic deployment helper for a signed CorBian APT repository.
 # Site-specific connection details are supplied only through environment
 # variables; nothing host-specific is stored in this repository.

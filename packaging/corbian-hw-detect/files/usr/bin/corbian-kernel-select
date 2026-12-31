@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SPDX-License-Identifier: LicenseRef-CPUL-1.0
+# SPDX-License-Identifier: LicenseRef-CPUL-1.1
 # corbian-kernel-select - conservative kernel/DTB channel selection for CorBian.
 #
 # Default: conservative kernel channel (no GhostWrite exemption).

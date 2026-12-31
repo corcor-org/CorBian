@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SPDX-License-Identifier: LicenseRef-CPUL-1.0
+# SPDX-License-Identifier: LicenseRef-CPUL-1.1
 # corbian-hw-detect - read-only hardware profile detection for CorBian.
 #
 # Conservative whitelist: the profile "milkv-duos-sg2000-c906" is reported

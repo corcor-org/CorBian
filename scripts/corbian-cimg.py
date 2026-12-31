@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: LicenseRef-CPUL-1.0
+# SPDX-License-Identifier: LicenseRef-CPUL-1.1
 """Create and verify Sophgo/CVITEK CIMG containers for eMMC/USB flashing.
 
 CIMG layout (32-bit variant used by the vendor bootloader):

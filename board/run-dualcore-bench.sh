@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SPDX-License-Identifier: LicenseRef-CPUL-1.0
+# SPDX-License-Identifier: LicenseRef-CPUL-1.1
 # Run reproducible single-core C906 and C906L mailbox measurements on the board.
 # Usage: run-dualcore-bench.sh OUTDIR
 # Env: BENCH (default: ./corbian-dualcore-bench),

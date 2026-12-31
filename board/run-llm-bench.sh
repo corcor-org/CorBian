@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SPDX-License-Identifier: LicenseRef-CPUL-1.0
+# SPDX-License-Identifier: LicenseRef-CPUL-1.1
 # Measure a local OpenAI-compatible completion endpoint without recording
 # its internal model name or paths. Usage: run-llm-bench.sh OUTDIR
 # Env: LLM_URL (default http://127.0.0.1:18216), PROMPT, TOKENS, RUNS

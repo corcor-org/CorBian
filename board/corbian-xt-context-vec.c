@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: LicenseRef-CPUL-1.0
+// SPDX-License-Identifier: LicenseRef-CPUL-1.1
 /*
  * XTheadVector helpers for corbian-xt-context-test.
  * This translation unit MUST be compiled with -march=rv64gc_xtheadvector.

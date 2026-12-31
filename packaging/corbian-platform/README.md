@@ -1,6 +1,6 @@
 # corbian-platform
 
-<!-- SPDX-License-Identifier: LicenseRef-CPUL-1.0 -->
+<!-- SPDX-License-Identifier: LicenseRef-CPUL-1.1 -->
 <!-- Copyright (c) 2026 CorBian Project <apt@corcor.org>. All rights reserved. -->
 
 Debian-native platform defaults for the Milk-V Duo S (SG2000):

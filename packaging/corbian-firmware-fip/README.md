@@ -1,6 +1,6 @@
 # corbian-firmware-fip
 
-<!-- SPDX-License-Identifier: LicenseRef-CPUL-1.0 -->
+<!-- SPDX-License-Identifier: LicenseRef-CPUL-1.1 -->
 <!-- Copyright (c) 2026 CorBian Project <apt@corcor.org>. All rights reserved. -->
 
 Ships the validated CorBian FIP images for the Milk-V Duo S:

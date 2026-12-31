@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SPDX-License-Identifier: LicenseRef-CPUL-1.0
+# SPDX-License-Identifier: LicenseRef-CPUL-1.1
 # CorBian boot-chain inventory, backup, verification and safe restore helper.
 # It manages files under /boot only: boot configuration, initramfs, kernel
 # image/base DTB and bootloader/FIP files present there. It never writes to

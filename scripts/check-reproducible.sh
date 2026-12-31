@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SPDX-License-Identifier: LicenseRef-CPUL-1.0
+# SPDX-License-Identifier: LicenseRef-CPUL-1.1
 # Build the CorBian packages twice into separate directories and compare
 # the SHA256 hashes (proof of reproducible builds).
 set -euo pipefail

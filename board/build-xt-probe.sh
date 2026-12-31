@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SPDX-License-Identifier: LicenseRef-CPUL-1.0
+# SPDX-License-Identifier: LicenseRef-CPUL-1.1
 # Build the CorBian diagnostic helper statically for riscv64 (test tool only).
 set -euo pipefail
 cd "$(dirname "$0")"

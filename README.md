@@ -6,7 +6,7 @@
 
 [![repository-checks](https://github.com/corcor-org/CorBian/actions/workflows/repo-check.yml/badge.svg?branch=main)](https://github.com/corcor-org/CorBian/actions/workflows/repo-check.yml)
 [![GitHub release](https://img.shields.io/github/v/release/corcor-org/CorBian?include_prereleases&label=release)](https://github.com/corcor-org/CorBian/releases)
-[![License: CPUL-1.0 (source-available)](https://img.shields.io/badge/license-CPUL--1.0%20%28source--available%29-980020)](LICENSE)
+[![License: CPUL-1.1 (source-available)](https://img.shields.io/badge/license-CPUL--1.1%20%28source--available%29-980020)](LICENSE)
 
 **Debian 13 (Trixie) for the Milk-V Duo S** - a RISC-V 64-bit Linux system for
 the Sophgo SG2000 (T-Head C906 + C906L) with CorBian kernel, hardware, boot and
@@ -206,21 +206,28 @@ latest result on `main`.
 
 ## Licensing
 
-Original CorBian components covered by the CorBian Personal Use License 1.0
-(CPUL-1.0) are available under a dual licensing model. CPUL-1.0 is
-source-available, not OSI open source: it keeps CorBian open for private use by
-individuals while protecting the value of the self-developed technology for
-organizations and commercial use.
+Original CorBian components covered by the CorBian Personal Use License 1.1
+(CPUL-1.1) are available under a dual licensing model. CPUL-1.1 is
+source-available, not OSI open source: it keeps CorBian open for private
+individuals, research work and prototype development while protecting the
+value of the self-developed technology for production and commercial use.
 
 - **Personal Edition:** free for private, non-commercial use by individuals.
-- **Professional Edition:** separate written license for commercial and
-  organizational use of CPUL-covered components.
+- **Research and Prototype Use:** free and granted automatically (no prior
+  approval needed) for natural persons and organizations (including
+  universities, research institutions, schools and companies) for
+  non-commercial research, teaching, student work, evaluation and the
+  development of prototypes and proof-of-concepts.
+- **Professional Edition:** separate written license, due when devices, images
+  or products with CorBian components are sold, rented or delivered to third
+  parties, when the Software or a prototype is operated productively, or for
+  any other production or commercial use.
 
 The CorBian mailbox kernel module (`kernel/mailbox/`) and kernel patches and
 configuration are licensed under GPL-2.0-only for Linux kernel compatibility.
 The TPU driver (`cv181x_tpu`) is GPL-2.0-or-later. Debian, Linux, U-Boot,
 OpenSBI and other third-party components retain their original licenses.
-CorBian names and logos are brand assets and are not covered by CPUL-1.0.
+CorBian names and logos are brand assets and are not covered by CPUL-1.1.
 See [LICENSE](LICENSE), [NOTICE](NOTICE), [docs/LICENSES.md](docs/LICENSES.md),
 [docs/GPL-SOURCES.md](docs/GPL-SOURCES.md) and
 [assets/branding/README.md](assets/branding/README.md).

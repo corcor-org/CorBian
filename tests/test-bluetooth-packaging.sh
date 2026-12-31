@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SPDX-License-Identifier: LicenseRef-CPUL-1.0
+# SPDX-License-Identifier: LicenseRef-CPUL-1.1
 # Structure/control checks for the optional corbian-bluetooth meta package
 # skeleton and the corbian-platform Bluetooth files (no build, no board).
 set -euo pipefail
@@ -43,11 +43,11 @@ while read -r src _rest; do
 done < "$PKG/debian/install"
 pass "meta package carries no payload files"
 
-grep -q 'SPDX-License-Identifier: LicenseRef-CPUL-1.0' "$PKG/README.md" \
+grep -q 'SPDX-License-Identifier: LicenseRef-CPUL-1.1' "$PKG/README.md" \
   || fail "README.md missing SPDX notice"
 grep -qi 'next build' "$PKG/README.md" \
   || fail "README.md must state that the package needs the next build"
-grep -q 'CPUL-1.0' "$PKG/debian/copyright" || fail "copyright: CPUL-1.0 missing"
+grep -q 'CPUL-1.1' "$PKG/debian/copyright" || fail "copyright: CPUL-1.1 missing"
 pass "README/copyright notices and build-status hint"
 
 # Platform side: BT attach script/unit shipped, BT module listed.
@@ -59,9 +59,9 @@ grep -q 'usr/lib/systemd/system/corbian-btattach.service' "$PLATFORM/debian/inst
   || fail "btattach script not executable"
 head -n1 "$PLATFORM/files/usr/lib/corbian/btattach" | grep -q '^#!/bin/sh$' \
   || fail "btattach must be POSIX sh"
-grep -q 'SPDX-License-Identifier: LicenseRef-CPUL-1.0' \
+grep -q 'SPDX-License-Identifier: LicenseRef-CPUL-1.1' \
   "$PLATFORM/files/usr/lib/corbian/btattach" || fail "btattach missing SPDX"
-grep -q 'SPDX-License-Identifier: LicenseRef-CPUL-1.0' \
+grep -q 'SPDX-License-Identifier: LicenseRef-CPUL-1.1' \
   "$PLATFORM/files/usr/lib/systemd/system/corbian-btattach.service" \
   || fail "unit missing SPDX"
 grep -q '^aic8800_btlpm$' "$PLATFORM/files/etc/modules-load.d/corbian.conf" \

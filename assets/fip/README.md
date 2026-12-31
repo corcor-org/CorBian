@@ -9,9 +9,9 @@ structure, checksums and media variant.
 | --- | --- | --- |
 | `sd-template.bin` | Armbian 26.11.3 Milk-V Duo S SD FIP (sources: sophgo/u-boot-2021.10, sophgo/fsbl, sophgo/opensbi with Armbian patches) | GPL-2.0 / BSD-2-Clause upstream components; source available from Armbian build framework and Sophgo repositories |
 | `emmc-template.bin` | Armbian 26.11.3 Milk-V Duo S eMMC FIP (same upstream components, eMMC storage variant) | GPL-2.0 / BSD-2-Clause upstream components; source available from Armbian build framework and Sophgo repositories |
-| `cvirtos-heartbeat.bin` | CorBian C906L FreeRTOS heartbeat task (heartbeat at 0x9FEF0000, CMDQU/Kalman/RLS task) | FreeRTOS MIT + vendor headers; task source `hb_task.c` is CorBian-owned (CPUL-1.0) |
-| `fip-duos-sd-hybrid.bin` | SD hybrid FIP: vendor FSBL + Armbian SD U-Boot/OpenSBI + CorBian heartbeat BLCP_2ND (issue #2; hardware validation pending) | GPL-2.0-or-later / BSD-2-Clause upstream components + CPUL-1.0 heartbeat task |
-| `packaging/corbian-firmware-fip/files/fip-duos-emmc.bin` | Validated eMMC hybrid FIP (vendor FSBL + Armbian U-Boot/OpenSBI + heartbeat BLCP_2ND), shipped by `corbian-firmware-fip` 0.1.0 (fix for issue #1) | GPL-2.0-or-later / BSD-2-Clause upstream components + CPUL-1.0 heartbeat task |
+| `cvirtos-heartbeat.bin` | CorBian C906L FreeRTOS heartbeat task (heartbeat at 0x9FEF0000, CMDQU/Kalman/RLS task) | FreeRTOS MIT + vendor headers; task source `hb_task.c` is CorBian-owned (CPUL-1.1) |
+| `fip-duos-sd-hybrid.bin` | SD hybrid FIP: vendor FSBL + Armbian SD U-Boot/OpenSBI + CorBian heartbeat BLCP_2ND (issue #2; hardware validation pending) | GPL-2.0-or-later / BSD-2-Clause upstream components + CPUL-1.1 heartbeat task |
+| `packaging/corbian-firmware-fip/files/fip-duos-emmc.bin` | Validated eMMC hybrid FIP (vendor FSBL + Armbian U-Boot/OpenSBI + heartbeat BLCP_2ND), shipped by `corbian-firmware-fip` 0.1.0 (fix for issue #1) | GPL-2.0-or-later / BSD-2-Clause upstream components + CPUL-1.1 heartbeat task |
 
 Known SHA256:
 

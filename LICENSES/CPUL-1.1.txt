@@ -1,0 +1,138 @@
+CorBian Personal Use License 1.1 (CPUL-1.1)
+SPDX-License-Identifier: LicenseRef-CPUL-1.1
+
+Copyright (c) 2026 CorBian Project <apt@corcor.org>. All rights reserved.
+
+This license is a source-available license for original CorBian works. It is
+not an Open Source Initiative approved license. Third-party and GPL components
+remain under their respective licenses; see Section 5.
+
+Version note: CPUL-1.1 (2026-12-31) keeps the free Personal Edition of
+CPUL-1.0 and adds a free Research and Prototype Use for research work and
+prototype development, including by organizations. Releases distributed
+before this date remain under CPUL-1.0 for those releases.
+
+1. Definitions
+"Licensor" means the copyright holder(s) of the Software.
+"Software" means the original CorBian works made available under this license
+(including scripts, packaging, tools, documentation and configuration, but
+excluding components stated to be under another license such as the
+GPL-2.0-only mailbox kernel module).
+"Personal Use" means use by an individual natural person solely for that
+person's own private, non-commercial purposes, including personal hobby
+projects and private modifications of the source code, without any commercial
+or organizational purpose.
+"Research and Prototype Use" means non-commercial research work, academic
+research and teaching, evaluation, testing, benchmarking, and the development,
+modification and testing of prototypes, proof-of-concepts and experimental
+builds of the Software or of hardware/software based on it. Research and
+Prototype Use is available to natural persons and Organizations alike,
+including universities, research institutions, schools and companies, as long
+as it is not Commercial Use and does not exceed the limits of Section 2.3.
+"Organization" means any legal entity or organized group other than an
+individual natural person, including companies, commercial enterprises,
+associations (Vereine, registered or unregistered, whether non-profit or not),
+foundations, cooperatives, non-governmental organizations, schools,
+universities, research institutions, public authorities, municipalities and
+other organizations.
+"Commercial Use" means any use for or in connection with a commercial purpose,
+including production or business use by companies, commercial services, paid
+products or services, internal business use in production, or use intended
+for commercial advantage, but excluding Research and Prototype Use.
+
+2. Free use
+
+2.1 Personal Edition - free license for natural persons
+Subject to these terms, the Licensor grants each natural person a free,
+non-exclusive, non-transferable and revocable license to use, copy and modify
+the Software solely for Personal Use.
+Private modifications are allowed for Personal Use only, must be marked as
+modified and remain under this license.
+
+2.2 Research and Prototype Use - free for research and prototype development
+Subject to these terms, the Licensor grants natural persons and Organizations
+a free, non-exclusive, non-transferable and revocable license to use, copy and
+modify the Software solely for Research and Prototype Use. This includes in
+particular:
+- scientific, academic and industrial research, teaching, student work,
+  theses and coursework;
+- evaluation, testing, benchmarking and feasibility studies of the Software
+  and of hardware or software based on it;
+- development, modification and testing of prototypes, proof-of-concepts and
+  experimental builds, including internal prototyping within an Organization
+  and within companies;
+- publishing research results (papers, reports, measurements and findings)
+  obtained with the Software.
+This permission is granted automatically by this license. No separate written
+agreement, registration or prior approval is required for Personal Use or
+Research and Prototype Use.
+Sharing copies of the Software, modified versions and prototypes with project
+collaborators within the same Organization or within a research cooperation
+is permitted for Research and Prototype Use, provided this license is passed
+on and the copies remain limited to Research and Prototype Use.
+
+2.3 Limits of the free licenses
+Personal Use and Research and Prototype Use do not include:
+- any Commercial Use, in particular production use, use in or for commercial
+  products or paid services, or use in business operations;
+- selling, renting, licensing or otherwise delivering a device, image or
+  product containing the Software or CorBian components to third parties;
+- productive business operation of the Software or a prototype - for example
+  as a server, gateway or service for customers - or operation in daily
+  production service of an Organization;
+- making a prototype or the Software available to third parties beyond
+  project collaborators for Research and Prototype Use;
+- redistribution, publication or disclosure of the Software source code to
+  third parties.
+The Professional Edition under Section 3 becomes due as soon as one of these
+uses applies (for example when a prototype moves to series production or a
+commercial product or service).
+
+3. Professional Edition - separate written license
+Any use that is not Personal Use or Research and Prototype Use, in particular
+any use by or on behalf of an Organization beyond Research and Prototype Use
+and any Commercial Use (including associations/Vereine, non-profit
+organizations, foundations, schools, universities, public authorities and
+municipalities in production service), requires a separate written license
+agreement ("Professional Edition") from the Licensor, subject to a license fee
+and individually agreed terms. Contact: apt@corcor.org.
+Without such an agreement, any such use is prohibited. Resale or
+re-publication without prior written permission is prohibited.
+
+4. Conditions
+- You must keep the copyright, license notices and this license text with all
+  copies of the Software.
+- Modifications must be marked with date and a short description and remain
+  under this license.
+- You must not remove or alter any copyright or license notices.
+- You may not sublicense, assign or transfer any rights granted under this
+  license.
+- All rights not expressly granted are reserved by the Licensor.
+
+5. Third-party and GPL components
+This license applies only to original CorBian works. Linux kernel patches and
+kernel configuration derived from Linux remain under GPL-2.0-only (with the
+Linux syscall note where applicable); third-party components remain under their
+original licenses. Nothing in this license limits rights granted under those
+licenses; when distributing packages or images, all applicable GPL and
+third-party obligations must be met.
+
+6. No warranty and limitation of liability
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+7. Termination
+Any breach of this license terminates all rights granted under it. Upon
+termination you must stop using the Software and destroy all copies.
+
+8. General
+Mandatory statutory rights remain unaffected. This license is governed by the
+laws of the Federal Republic of Germany, excluding its conflict of law rules
+and the UN Convention on Contracts for the International Sale of Goods. The
+place of jurisdiction, to the extent permitted by law, is the Licensor's
+registered office.

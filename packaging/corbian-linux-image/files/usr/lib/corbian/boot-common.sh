@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: LicenseRef-CPUL-1.0
+# SPDX-License-Identifier: LicenseRef-CPUL-1.1
 # CorBian shared boot-file backup/restore helpers (sourced by maintainer scripts).
 # Fail-closed: only a validated Milk-V Duo S with /boot and / on the same eMMC
 # (or SD) device is modified. All backup files are saved before the first change.

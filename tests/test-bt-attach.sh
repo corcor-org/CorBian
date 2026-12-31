@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SPDX-License-Identifier: LicenseRef-CPUL-1.0
+# SPDX-License-Identifier: LicenseRef-CPUL-1.1
 # Host test for /usr/lib/corbian/btattach and corbian-btattach.service with
 # PATH stubs (no board, no root, no real UART).
 set -euo pipefail

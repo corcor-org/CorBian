@@ -52,8 +52,10 @@ lokal gebaute und validierte Versionen stehen in
 [Release-Status und Manifest](docs/RELEASE-MANIFEST.md).
 
 Die private, nicht-kommerzielle Nutzung ist für abgedeckte Komponenten unter
-CPUL-1.0 kostenlos; GPL-Komponenten behalten ihre Lizenzen.
-Source-available, kein OSI-Open-Source.
+CPUL-1.1 kostenlos; dasselbe gilt für Forschungsarbeiten und die Entwicklung
+von Prototypen (auch durch Hochschulen, Forschungseinrichtungen und
+Unternehmen, solange keine Produktion oder kommerzielle Nutzung erfolgt).
+GPL-Komponenten behalten ihre Lizenzen. Source-available, kein OSI-Open-Source.
 
 **Sprachen:** [English](README.md) · [Deutsch](README.de.md) · [简体中文](README.zh.md) · [Français](README.fr.md) · [Español](README.es.md) · [Русский](README.ru.md)
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SPDX-License-Identifier: LicenseRef-CPUL-1.0
+# SPDX-License-Identifier: LicenseRef-CPUL-1.1
 # Restore a backup created by scripts/board-backup.sh to eMMC block devices
 # (or to regular-file test fixtures with --allow-file).
 #

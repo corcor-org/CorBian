@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: LicenseRef-CPUL-1.0
+/* SPDX-License-Identifier: LicenseRef-CPUL-1.1
  * corbian-tpu-gemm-example - skeleton C example for the SG2000 TPU runtime.
  * Copyright (c) 2026 CorBian Project <apt@corcor.org>.
  *

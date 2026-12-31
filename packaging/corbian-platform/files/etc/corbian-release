@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: LicenseRef-CPUL-1.0
+# SPDX-License-Identifier: LicenseRef-CPUL-1.1
 CORBIAN_VERSION="0.3.0"
 CORBIAN_BASE="Debian 13 (trixie)"
 CORBIAN_TARGET="Milk-V Duo S (Sophgo SG2000, RISC-V 64-bit)"

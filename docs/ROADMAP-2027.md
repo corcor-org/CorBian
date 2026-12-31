@@ -69,7 +69,7 @@ instead of test-board files.
   `ion_shim.so`, `tile-int8.so`, test kernels) in `docs/TPU-USERS-PACKAGE.md`.
 - Acceptance: an installable `.deb` built reproducibly from pinned sources,
   with license/copyright review (GPL/third-party notices kept separate from
-  CPUL-1.0), a minimal Python binding and C example, device/health check and
+  CPUL-1.1), a minimal Python binding and C example, device/health check and
   at least one documented inference example that works on a fresh 0.3.0
   board without manual copying from a home directory.
 - Out of scope for the first cut: ONNX/TFLite runtimes (follow-up after the
@@ -140,6 +140,61 @@ Acceptance: a reproducible build/plan path, honest list of blockers, and no
 claim of ARM64 board support before a coordinated hardware test with a
 documented restore path (verified golden image backup).
 
+## Sequencing note: ARM64 first, then Bluetooth for both architectures (user, 2026-12-31)
+
+Recorded for later execution (no new work started beyond the existing spike
+notes). User guidance: bring ARM64 up on the existing Linux 7.3.10 kernel
+stand first, then add Bluetooth for both architectures (riscv64 and arm64)
+together, to avoid debugging two unknowns at once.
+
+1. Analysis and hardware check (no file changes yet):
+   - AIC8800 wiring on the Duo S: check the CorBian device trees and the
+     vendor `duo-buildroot-sdk-v2` (`linux_5.10/drivers/net/wireless/aic8800`
+     and its board DTS): is Bluetooth a sub-function on the same SDIO bus
+     (aic_load_fw / aic8800_fdrv / aic8800_btlpm) or a separate UART with its
+     own GPIOs (BT_RST, BT_WAKE)? List the exact modules, firmware files
+     (fw_patch_table, fw_adid, ...) and compare them with the current
+     `corbian-firmware-aic8800` inventory and the 2026-12-31 survey in
+     AIC8800-BLUETOOTH.md.
+   - ARM64 readiness: scan own drivers (cvitek_rtos_cmdqu, cv181x_tpu,
+     AIC8800) and build scripts for hard RISC-V dependencies (CONFIG_RISCV,
+     riscv64 paths, XThead calls); list what builds as-is and what needs
+     changes.
+2. ARM64 kernel, device tree and FIP pipeline:
+   - arm64 defconfig derived from the conservative riscv64 config with
+     cv181x_tpu (DMA-BUF/CMA), cvitek_rtos_cmdqu and AIC8800 enabled and
+     RISC-V/XThead options excluded.
+   - arm64 Milk-V Duo S device tree with the same hardware nodes (mailbox,
+     TPU, AIC8800, eMMC/SD).
+   - package kernel and corbian-firmware-fip for arm64 (ARM Trusted Firmware
+     bl31.bin instead of OpenSBI) and integrate into the existing Deb822 APT
+     repository (suite trixie, arch arm64 alongside riscv64).
+   - architecture-independent tools (corbian-hw-detect, corbian-kernel-select,
+     corbian-update, corbian-stock-rollback) detect riscv64 vs arm64 via
+     uname -m and hide the XTheadVector channel on arm64.
+   - test build with ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- and fix
+     warnings/errors.
+3. AIC8800 Bluetooth on Linux 7.3.10 for both architectures:
+   - integrate the Bluetooth driver path decided in step 1 (SDIO-BT or
+     UART-HCI) from the 5.10 SDK / Armbian patches; port old kernel APIs
+     (timers, hci_dev, skb handling, wake_lock/PM) to 7.3.10 without build
+     errors or MODPOST warnings.
+   - add Bluetooth nodes and GPIO pins (BT_RST, BT_WAKE) to the riscv64 and
+     arm64 device trees; add missing BT firmware under
+     /lib/firmware/aic8800/ in corbian-firmware-aic8800.
+   - load modules in the right order at boot and make hci0 visible to BlueZ
+     (bluetoothctl list / hciconfig -a); test-compile the modules for both
+     riscv64 and arm64.
+4. Shared validation and release preparation:
+   - extend the board validation suite (24 checks today): architecture
+     detection (riscv64 vs arm64), C906L mailbox round trips in arm64 mode,
+     AIC8800 Bluetooth (hci0 present, firmware loaded, bluetooth.service
+     active, scan test), SD hybrid FIP (issue #2) and eMMC boot integrity.
+   - verify the APT repository is signed for both architectures without
+     version conflicts between image build and repository.
+   - update hardware matrix, README and website texts with the real test
+     status for RISC-V (C906), ARM64 (Cortex-A53) and Bluetooth.
+
 ## Working rules
 
 - Release 0.3.0 is frozen; no new release, tag or push without approval.
@@ -147,7 +202,7 @@ documented restore path (verified golden image backup).
   change partition tables or flash bootloaders without explicit approval.
 - Host-only/QEMU evidence is labelled `pretest_not_board` and never counts
   as hardware validation.
-- Use CPUL-1.0 headers for own code; document third-party licenses.
+- Use CPUL-1.1 headers for own code; document third-party licenses.
 - Every change gets tests, a short doc update and metadata consistency.
 - Helper tasks on another machine are marked as helper/pretest work and must
   not touch the live board or website.

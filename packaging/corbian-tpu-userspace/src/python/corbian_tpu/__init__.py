@@ -1,5 +1,5 @@
-# SPDX-License-Identifier: LicenseRef-CPUL-1.0
-"""CorBian TPU user-space binding (skeleton, CPUL-1.0 only).
+# SPDX-License-Identifier: LicenseRef-CPUL-1.1
+"""CorBian TPU user-space binding (skeleton, CPUL-1.1 only).
 
 Pure standard-library wrapper for the SG2000 TPU node (/dev/cvi-tpu0).
 No binaries are vendored; the Cvitek runtime package

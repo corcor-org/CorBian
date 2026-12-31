@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SPDX-License-Identifier: LicenseRef-CPUL-1.0
+# SPDX-License-Identifier: LicenseRef-CPUL-1.1
 # Documentation/manpage contract for CorBian packages (host only).
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -7,14 +7,14 @@ fail() { echo "test-docs-man: $*" >&2; exit 1; }
 # Every package source has README.md
 for p in "$ROOT"/packaging/corbian-*; do
   [ -f "$p/README.md" ] || fail "missing README.md in $(basename "$p")"
-  grep -q 'LicenseRef-CPUL-1.0' "$p/README.md" || fail "README lacks SPDX in $(basename "$p")"
+  grep -q 'LicenseRef-CPUL-1.1' "$p/README.md" || fail "README lacks SPDX in $(basename "$p")"
 done
 # CLI -> man page mapping (section file exists and has SPDX header)
 check_man() {
   local pkg="$1" man="$2" tool="$3"
   local f="$ROOT/packaging/$pkg/man/$man"
   [ -s "$f" ] || fail "missing man page $man in $pkg"
-  grep -q 'LicenseRef-CPUL-1.0' "$f" || fail "man $man lacks SPDX"
+  grep -q 'LicenseRef-CPUL-1.1' "$f" || fail "man $man lacks SPDX"
   grep -q "$tool" "$f" || fail "man $man does not name $tool"
 }
 check_man corbian-repo corbian-update.1 corbian-update

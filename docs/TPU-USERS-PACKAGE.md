@@ -13,7 +13,7 @@ as blockers.
 | Item | Status |
 |---|---|
 | Driver patch | [0064-drivers-soc-sophgo-add-CV181x-SG200x-TPU-driver.patch](../kernel/patches/base/0064-drivers-soc-sophgo-add-CV181x-SG200x-TPU-driver.patch) |
-| Origin and licence | Inherited mainline port of the Cvitek vendor driver, **GPL-2.0-or-later** (header `GPL-2.0-or-later WITH Linux-syscall-note`); not a CorBian original, not covered by CPUL-1.0 (see [LICENSES.md](LICENSES.md), [GPL-SOURCES.md](GPL-SOURCES.md)) |
+| Origin and licence | Inherited mainline port of the Cvitek vendor driver, **GPL-2.0-or-later** (header `GPL-2.0-or-later WITH Linux-syscall-note`); not a CorBian original, not covered by CPUL-1.1 (see [LICENSES.md](LICENSES.md), [GPL-SOURCES.md](GPL-SOURCES.md)) |
 | Separate CorBian module | The C906L mailbox `cvitek_rtos_cmdqu` stays separate (`kernel/mailbox/`, GPL-2.0-only); it is not part of this driver |
 | Buffers | Android ION is replaced by dma-buf/CMA (no IOMMU on the TPU); buffers come from `/dev/dma_heap/default_cma_region` |
 | Ioctls | Includes `CVITPU_GET_DMABUF_PADDR` (`0x0E`) and `CVITPU_RELEASE_DMABUF` (`0x0F`) so the runtime can obtain the physical address of a registered dma-buf |
@@ -68,8 +68,8 @@ Board runner and evidence:
 
 | Package | Content | Licence | Condition |
 |---|---|---|---|
-| `corbian-tpu-userspace` | CorBian-original parts only: `corbian-tpu-health` CLI, C example, Python module, docs/notices | CPUL-1.0 (`LicenseRef-CPUL-1.0`) | can be written now, but is useless without the runtime package |
-| `corbian-tpu-runtime-cvitek` | Third-party binaries and headers (`libcvikernel.so`, `libcviruntime.so`, headers) plus `THIRD_PARTY_NOTICES` | Original Cvitek terms, kept separate from CPUL-1.0 | **do not publish or ship** until source and licence questions 1 and 2 are answered |
+| `corbian-tpu-userspace` | CorBian-original parts only: `corbian-tpu-health` CLI, C example, Python module, docs/notices | CPUL-1.1 (`LicenseRef-CPUL-1.1`) | can be written now, but is useless without the runtime package |
+| `corbian-tpu-runtime-cvitek` | Third-party binaries and headers (`libcvikernel.so`, `libcviruntime.so`, headers) plus `THIRD_PARTY_NOTICES` | Original Cvitek terms, kept separate from CPUL-1.1 | **do not publish or ship** until source and licence questions 1 and 2 are answered |
 | `corbian-tpu-tiles` (optional) | `tile-int8.so`, `tile-attn.so`, `toam-native`, `toam-cal.bin`, sources | Placeholder only | only after licence clarification (question 3) |
 
 Proposed install paths:
@@ -89,11 +89,11 @@ An offline skeleton exists in
 [packaging/corbian-tpu-userspace](../packaging/corbian-tpu-userspace/README.md)
 (package name `corbian-tpu-userspace`, version 0.1.0, `Architecture: riscv64`,
 `Depends: libc6, python3`). It contains only CorBian-original code under
-`LicenseRef-CPUL-1.0` and embeds no third-party binaries, models, tile
+`LicenseRef-CPUL-1.1` and embeds no third-party binaries, models, tile
 kernels or calibration data.
 
 - `debian/control`, `debian/changelog`, `debian/copyright` (own parts
-  CPUL-1.0, third-party matrix entries marked "pending clarification"),
+  CPUL-1.1, third-party matrix entries marked "pending clarification"),
   `debian/install`, `debian/build` (cross build with
   `riscv64-linux-gnu-gcc`, fixed flags).
 - `src/corbian-tpu-health.c` -> `/usr/bin/corbian-tpu-health`: read-only
@@ -143,7 +143,7 @@ Host side (no board needed, reproducible):
    test of `corbian_tpu` without a device, and the CorLlama `tpu_runtime`
    host tests as an external check (not in this repo).
 5. Add a repo test that pins hashes and verifies the notices split
-   (CPUL-1.0 for CorBian files, third-party notices unchanged).
+   (CPUL-1.1 for CorBian files, third-party notices unchanged).
 
 Board acceptance (later, separate window and explicit approval):
 

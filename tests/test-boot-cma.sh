@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SPDX-License-Identifier: LicenseRef-CPUL-1.0
+# SPDX-License-Identifier: LicenseRef-CPUL-1.1
 # CMA boot-memory contract (no board/root): cma=192M is anchored in the CorBian
 # source of truth (env template + boot.cmd default) and enforced by the image
 # scripts (rootfs-customize + build-media).

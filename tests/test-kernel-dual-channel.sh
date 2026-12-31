@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SPDX-License-Identifier: LicenseRef-CPUL-1.0
+# SPDX-License-Identifier: LicenseRef-CPUL-1.1
 # Host-side checks for both kernel channels: package identity, metadata,
 # explicit channel conflict, dpkg conflict enforcement and kernel-select mapping.
 # Uses dummy artifacts in isolated temp directories; no real root/board writes.

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SPDX-License-Identifier: LicenseRef-CPUL-1.0
+# SPDX-License-Identifier: LicenseRef-CPUL-1.1
 # CorBian repository pre-commit/CI gate: license notice, English-only text,
 # forbidden-reference, local link and shell syntax checks.
 set -euo pipefail

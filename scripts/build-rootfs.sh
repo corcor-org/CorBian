@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SPDX-License-Identifier: LicenseRef-CPUL-1.0
+# SPDX-License-Identifier: LicenseRef-CPUL-1.1
 # Build a reproducible Debian 13 (trixie) riscv64 CorBian rootfs from the
 # pinned snapshot.debian.org archive plus local CorBian packages.
 set -euo pipefail

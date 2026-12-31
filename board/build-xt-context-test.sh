@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SPDX-License-Identifier: LicenseRef-CPUL-1.0
+# SPDX-License-Identifier: LicenseRef-CPUL-1.1
 # Build the CorBian XTheadVector context preservation test statically.
 set -euo pipefail
 cd "$(dirname "$0")"

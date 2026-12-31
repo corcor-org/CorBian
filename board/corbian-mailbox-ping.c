@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: LicenseRef-CPUL-1.0
+// SPDX-License-Identifier: LicenseRef-CPUL-1.1
 /*
  * corbian-mailbox-ping - SG2000 Linux <-> C906L CMDQU mailbox round-trip test.
  *

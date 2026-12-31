@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: LicenseRef-CPUL-1.0
+# SPDX-License-Identifier: LicenseRef-CPUL-1.1
 # CorBian default WiFi interface configuration (credentials in wpa_supplicant).
 [Match]
 Name=wlan0

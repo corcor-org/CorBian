@@ -1,6 +1,6 @@
 # CorBian - GPL and Third-Party Corresponding Sources
 
-CorBian combines CorBian-original components (CPUL-1.0) with GPL-2.0-only
+CorBian combines CorBian-original components (CPUL-1.1) with GPL-2.0-only
 kernel-related components and other third-party components that retain their
 own licenses (see `docs/LICENSES.md` and `NOTICE`). This page lists where the
 corresponding sources for distributed binaries can be obtained.
@@ -33,7 +33,7 @@ The packaged eMMC FIP in `corbian-firmware-fip`
 vendor Sophgo FSBL with Armbian U-Boot/OpenSBI and the CorBian heartbeat
 payload; the same upstream source locations apply. The
 C906L RTOS heartbeat payload (`assets/fip/cvirtos-heartbeat.bin`) is built from
-the CorBian FreeRTOS task source (`hb_task.c`, CPUL-1.0) together with vendor
+the CorBian FreeRTOS task source (`hb_task.c`, CPUL-1.1) together with vendor
 headers; the consolidated source archive for it is in preparation.
 
 ## Debian packages

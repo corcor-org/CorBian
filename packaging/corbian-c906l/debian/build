@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SPDX-License-Identifier: LicenseRef-CPUL-1.0
+# SPDX-License-Identifier: LicenseRef-CPUL-1.1
 # Build hook (run by packaging/build-packages.sh): compile c906l-ctrl from the
 # vendored source with fixed flags so the SHA-256 matches the broker pin.
 set -euo pipefail

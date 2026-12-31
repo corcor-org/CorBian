@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: LicenseRef-CPUL-1.0
+// SPDX-License-Identifier: LicenseRef-CPUL-1.1
 /*
  * corbian-xt-context-test - XTheadVector kernel context preservation test.
  *

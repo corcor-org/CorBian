@@ -1,5 +1,5 @@
 #!/bin/sh
-# SPDX-License-Identifier: LicenseRef-CPUL-1.0
+# SPDX-License-Identifier: LicenseRef-CPUL-1.1
 # CorBian board rollback: restore replaced stock files from
 # /boot/corbian-stock-backup/stock-original.
 # Usage: sh rollback-stock.sh --i-understand [--reboot]

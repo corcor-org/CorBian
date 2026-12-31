@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SPDX-License-Identifier: LicenseRef-CPUL-1.0
+# SPDX-License-Identifier: LicenseRef-CPUL-1.1
 # Real dpkg/dpkg-deb test of corbian-update package rollback in an isolated root.
 set -euo pipefail
 export PATH="/usr/sbin:/sbin:$PATH"

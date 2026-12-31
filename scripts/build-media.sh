@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SPDX-License-Identifier: LicenseRef-CPUL-1.0
+# SPDX-License-Identifier: LicenseRef-CPUL-1.1
 # Build the two CorBian installation media from one shared rootfs:
 #   SD direct boot image (xz) and USB->eMMC CIMG package (zip).
 # Media-specific root UUIDs, boot files, FIPs and containers are assigned only

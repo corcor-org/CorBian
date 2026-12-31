@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SPDX-License-Identifier: LicenseRef-CPUL-1.0
+# SPDX-License-Identifier: LicenseRef-CPUL-1.1
 # Test corbian-update update detection with mocked apt tools.
 # Mocks intentionally return localized labels when LC_ALL is not C
 # (regression test for the locale bug: corbian-update must force LC_ALL=C).

@@ -5,11 +5,11 @@ Files: usr/lib/corbian/firmware/fip-duos-emmc.bin usr/lib/corbian/firmware/fip-d
 Copyright: Sophgo / Milk-V / Armbian contributors and the CorBian project
 License: mixed
  The FIPs bundle the vendor Sophgo FSBL and CorBian C906L heartbeat BLCP_2ND
- (hb_task.c, CPUL-1.0; FreeRTOS MIT; vendor headers) together with Armbian
+ (hb_task.c, CPUL-1.1; FreeRTOS MIT; vendor headers) together with Armbian
  U-Boot (GPL-2.0-or-later) and OpenSBI (BSD-2-Clause). Corresponding sources
  are listed in docs/GPL-SOURCES.md and assets/fip/README.md of the CorBian
  repository. Source requests: apt@corcor.org.
 
 Files: usr/lib/corbian/fip-install
 Copyright: CorBian project
-License: CPUL-1.0
+License: CPUL-1.1

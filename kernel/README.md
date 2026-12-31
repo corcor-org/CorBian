@@ -101,7 +101,7 @@ Origin and license:
   message line before the first `diff --git`; all diff hunks are unchanged.
 - The inherited TPU base reference patch in `patches/base/` and the TPU driver
   it adds are third-party GPL-2.0-or-later code (Cvitek copyright); they are
-  not CorBian originals and are not covered by CPUL-1.0. The reference patch
+  not CorBian originals and are not covered by CPUL-1.1. The reference patch
   keeps its original in-file notices.
 - The kernel configurations deliberately have no in-file SPDX comment: they
   are intentionally byte-identical to the build and package state and must

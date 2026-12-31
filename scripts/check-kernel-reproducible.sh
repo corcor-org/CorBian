@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SPDX-License-Identifier: LicenseRef-CPUL-1.0
+# SPDX-License-Identifier: LicenseRef-CPUL-1.1
 # Rebuild the experimental kernel/DTB packages twice from the same artifacts
 # and compare package hashes. Requires CORBIAN_KERNEL_ARTIFACTS/MODULES.
 set -euo pipefail

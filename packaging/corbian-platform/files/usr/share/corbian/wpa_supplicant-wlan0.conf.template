@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: LicenseRef-CPUL-1.0
+# SPDX-License-Identifier: LicenseRef-CPUL-1.1
 # CorBian WiFi configuration for wlan0.
 # Provision credentials here or replace this file with a site configuration.
 ctrl_interface=/run/wpa_supplicant

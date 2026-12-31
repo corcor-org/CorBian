@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SPDX-License-Identifier: LicenseRef-CPUL-1.0
+# SPDX-License-Identifier: LicenseRef-CPUL-1.1
 # TPU user-space package skeleton contract (host only, no board/root):
 # CPUL-only sources, no third-party blobs, host-compiled C tools with
 # fixture env overrides, pure stdlib Python module and reproducible .deb
@@ -19,7 +19,7 @@ done
 bash -n "$PKG/debian/build" || fail "debian/build syntax"
 for f in debian/build src/corbian-tpu-health.c src/corbian-tpu-gemm-example.c \
          src/python/corbian_tpu/__init__.py; do
-  grep -q 'SPDX-License-Identifier: LicenseRef-CPUL-1.0' "$PKG/$f" || fail "SPDX missing: $f"
+  grep -q 'SPDX-License-Identifier: LicenseRef-CPUL-1.1' "$PKG/$f" || fail "SPDX missing: $f"
 done
 grep -q 'Architecture: riscv64' "$PKG/debian/control" || fail "control architecture"
 grep -q '0.1.0' "$PKG/debian/changelog" || fail "changelog version"

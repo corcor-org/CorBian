@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: LicenseRef-CPUL-1.0
+// SPDX-License-Identifier: LicenseRef-CPUL-1.1
 // CorBian diagnostic: reports riscv_hwprobe vendor key 11 (T-Head) and XTheadVector bit.
 #include <errno.h>
 #include <stdint.h>

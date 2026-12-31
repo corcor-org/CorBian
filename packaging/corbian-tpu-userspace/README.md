@@ -1,10 +1,10 @@
 # corbian-tpu-userspace
 
-<!-- SPDX-License-Identifier: LicenseRef-CPUL-1.0 -->
+<!-- SPDX-License-Identifier: LicenseRef-CPUL-1.1 -->
 <!-- Copyright (c) 2026 CorBian Project <apt@corcor.org>. All rights reserved. -->
 
 Status: **skeleton, offline only (0.1.0, 2026-12-31)**. This package contains
-only CorBian-original code under CPUL-1.0 (`LicenseRef-CPUL-1.0`). It is the
+only CorBian-original code under CPUL-1.1 (`LicenseRef-CPUL-1.1`). It is the
 foundation for roadmap workstream P0-2 (TPU user-space as a Debian package)
 and is not yet usable for inference without the separate third-party runtime
 package, which is pending licence clarification.
@@ -36,7 +36,7 @@ package, which is pending licence clarification.
 
 | Part | Included here? | Licence |
 |---|---|---|
-| `corbian-tpu-health.c`, `corbian-tpu-gemm-example.c`, Python module, docs | yes | CPUL-1.0 (`LicenseRef-CPUL-1.0`) |
+| `corbian-tpu-health.c`, `corbian-tpu-gemm-example.c`, Python module, docs | yes | CPUL-1.1 (`LicenseRef-CPUL-1.1`) |
 | Cvitek-derived `libcvikernel.so`, `libcviruntime.so`, headers | no | pending clarification; planned package `corbian-tpu-runtime-cvitek` |
 | `tile-int8.so`, `tile-attn.so`, `toam-native` (`tile.c`, `toam_*.c`) | no | pending clarification; optional `corbian-tpu-tiles` placeholder |
 | `toam-cal.bin` calibration data | no | pending clarification |

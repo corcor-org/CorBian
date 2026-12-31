@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SPDX-License-Identifier: LicenseRef-CPUL-1.0
+# SPDX-License-Identifier: LicenseRef-CPUL-1.1
 # Build the kernel/DTB test packages from an existing kernel build.
 # Reproducible package build (SOURCE_DATE_EPOCH, umask 022, --root-owner-group);
 # The package content matches the provided build artifacts exactly (hashes

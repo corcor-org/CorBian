@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: LicenseRef-CPUL-1.0
+// SPDX-License-Identifier: LicenseRef-CPUL-1.1
 /*
  * corbian-dualcore-bench - measurements for the two SG2000 cores.
  *

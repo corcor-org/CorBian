@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: LicenseRef-CPUL-1.0
+# SPDX-License-Identifier: LicenseRef-CPUL-1.1
 # CorBian Milk-V Duo S boot script (U-Boot legacy image, compiled with mkimage).
 setenv load_addr "0x82300000"
 setenv overlay_error "false"

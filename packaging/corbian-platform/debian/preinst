@@ -1,5 +1,5 @@
 #!/bin/sh
-# SPDX-License-Identifier: LicenseRef-CPUL-1.0
+# SPDX-License-Identifier: LicenseRef-CPUL-1.1
 set -e
 if [ "$1" = upgrade ] && [ -s /etc/wpa_supplicant/wpa_supplicant-wlan0.conf ]; then
     if grep -q '^[[:space:]]*network=' /etc/wpa_supplicant/wpa_supplicant-wlan0.conf 2>/dev/null; then

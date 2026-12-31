@@ -1,5 +1,5 @@
 #!/bin/sh
-# SPDX-License-Identifier: LicenseRef-CPUL-1.0
+# SPDX-License-Identifier: LicenseRef-CPUL-1.1
 set -eu
 ROOT="$(git rev-parse --show-toplevel)"
 cd "$ROOT"

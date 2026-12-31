@@ -1,5 +1,5 @@
 #!/bin/sh
-# SPDX-License-Identifier: LicenseRef-CPUL-1.0
+# SPDX-License-Identifier: LicenseRef-CPUL-1.1
 # CorBian APT bootstrap for the board (only after approval):
 # downloads corbian-keyring/corbian-repo 0.1.1 via HTTPS, verifies pinned
 # SHA256 values and installs them; then runs apt-get update against the signed repo.

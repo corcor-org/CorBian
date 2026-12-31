@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SPDX-License-Identifier: LicenseRef-CPUL-1.0
+# SPDX-License-Identifier: LicenseRef-CPUL-1.1
 # Test package build + maintainer scripts (backup/install/upgrade/rollback) for
 # both kernel channels with dummy artifacts in isolated test roots (no real
 # root/board changes).

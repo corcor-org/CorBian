@@ -2,7 +2,7 @@
 
 Status: decision sheet, offline. No third-party binary is packaged or
 redistributed until the relevant question is answered. Own code is released
-under CPUL-1.0 (`LICENSES/CPUL-1.0.txt`); third-party parts keep their own
+under CPUL-1.1 (`LICENSES/CPUL-1.1.txt`); third-party parts keep their own
 licences and are only shipped with a notice if redistribution is allowed.
 See `TPU-USERS-PACKAGE.md` (P0-2) and `ARM64-FEASIBILITY.md` (P1-3).
 
@@ -19,7 +19,7 @@ See `TPU-USERS-PACKAGE.md` (P0-2) and `ARM64-FEASIBILITY.md` (P1-3).
    - Default: pin by SHA-256 of the binaries and record origin; no sources.
 3. **Tile kernels** (`tile.c` / `toam_*.c`): ownership and licence for
    shipping `tile-int8.so`, `tile-attn.so`, `toam-native`.
-   - Default: treat as private OPT12 work, CPUL-1.0, only after confirmation.
+   - Default: treat as private OPT12 work, CPUL-1.1, only after confirmation.
 4. **Calibration data** `toam-cal.bin`: origin and redistribution right?
    - Default: keep out of the package until confirmed.
 5. **Test model** `bf16/mm768_1280_cv181x_bf16.cvimodel` and

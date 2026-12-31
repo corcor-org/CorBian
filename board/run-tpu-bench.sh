@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SPDX-License-Identifier: LicenseRef-CPUL-1.0
+# SPDX-License-Identifier: LicenseRef-CPUL-1.1
 # Reproducible micro-measurements for the bundled BF16 GEMM cvimodel.
 # Usage: run-tpu-bench.sh OUTDIR
 # Env: MODEL (default /opt/corbian/tests/model_tpu_bf16.cvimodel),

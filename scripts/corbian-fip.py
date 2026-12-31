@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: LicenseRef-CPUL-1.0
+# SPDX-License-Identifier: LicenseRef-CPUL-1.1
 """Build and verify CorBian Sophgo/CVITEK FIP images with C906L BLCP_2ND.
 
 Container layout (derived from the Qualcomm/Sophgo CVBL01/CVLD02 boot image

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SPDX-License-Identifier: LicenseRef-CPUL-1.0
+# SPDX-License-Identifier: LicenseRef-CPUL-1.1
 # corbian-update - update helper for CorBian (Milk-V Duo S, riscv64)
 #
 # Phase 1: signature check (InRelease), update package lists, show available

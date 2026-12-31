@@ -80,7 +80,7 @@ Files added/changed in the repository:
   `/etc/modprobe.d/corbian-aic8800.conf`). Installed as a dpkg conffile, so an
   upgrade of `corbian-platform` replaces the file if it was not edited locally.
 - `packaging/corbian-platform/files/usr/lib/corbian/btattach`: POSIX sh,
-  SPDX `LicenseRef-CPUL-1.0`; optional `modprobe aic8800_btlpm` (softdep loads
+  SPDX `LicenseRef-CPUL-1.1`; optional `modprobe aic8800_btlpm` (softdep loads
   `aic8800_bsp` first, a modprobe failure is only a note), waits up to 5 s for
   `/dev/ttyS4`, runs
   `hciattach -s 1500000 /dev/ttyS4 any 1500000 flow nosleep` (20 s timeout per
