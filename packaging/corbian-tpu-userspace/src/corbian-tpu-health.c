@@ -7,7 +7,7 @@
  * it never writes, maps memory or calls runtime functions. The Cvitek
  * runtime package (corbian-tpu-runtime-cvitek) is not packaged yet.
  *
- * Environment overrides (for host tests and fixtures):
+ * Environment overrides (test/fixture only, ignored when running as root):
  *   CORBIAN_TPU_DEV           default /dev/cvi-tpu0
  *   CORBIAN_TPU_DMA           default /dev/dma_heap/default_cma_region
  *   CORBIAN_TPU_DMA_HEAP      default /dev/dma_heap
@@ -20,6 +20,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/stat.h>
+#include <unistd.h>
 
 #define TPU_HEALTH_VERSION "0.1.0"
 #define DEFAULT_TPU_DEV "/dev/cvi-tpu0"
@@ -39,7 +40,15 @@ struct runtime_probe {
 static const char *env_or(const char *name, const char *fallback)
 {
     const char *v = getenv(name);
-    return (v != NULL && v[0] != '\0') ? v : fallback;
+    if (v == NULL || v[0] == '\0')
+        return fallback;
+    if (geteuid() == 0) {
+        fprintf(stderr, "corbian-tpu-health: ignoring %s "
+                        "(environment overrides are test/fixture only, not allowed as root)\n",
+                name);
+        return fallback;
+    }
+    return v;
 }
 
 static int path_exists(const char *path)
@@ -92,8 +101,9 @@ static void usage(void)
            "Checks %s, %s and %s, and probes %s via dlopen.\n"
            "No writes, no memory mapping, no runtime calls.\n"
            "Exit codes: 0 device present, 1 device missing, 2 usage error.\n"
-           "Env overrides: CORBIAN_TPU_DEV, CORBIAN_TPU_DMA, "
-           "CORBIAN_TPU_DMA_HEAP, CORBIAN_TPU_RUNTIME_LIB.\n",
+           "Env overrides (test/fixture only, ignored as root): "
+           "CORBIAN_TPU_DEV, CORBIAN_TPU_DMA, CORBIAN_TPU_DMA_HEAP, "
+           "CORBIAN_TPU_RUNTIME_LIB.\n",
            TPU_HEALTH_VERSION, DEFAULT_TPU_DEV, DEFAULT_TPU_DMA,
            DEFAULT_TPU_DMA_HEAP, DEFAULT_TPU_RUNTIME_LIB);
 }

@@ -16,9 +16,10 @@ package, which is pending licence clarification.
   optionally probes `libcviruntime.so` via `dlopen` and reports
   `runtime library not installed (corbian-tpu-runtime-cvitek not packaged yet)`
   when absent. Exit 0 if the TPU device node exists, 1 otherwise, 2 on usage
-  error. Options: `--help`, `--json`. Env overrides for fixture tests:
+  error. Options: `--help`, `--json`. Env overrides
   `CORBIAN_TPU_DEV`, `CORBIAN_TPU_DMA`, `CORBIAN_TPU_DMA_HEAP`,
-  `CORBIAN_TPU_RUNTIME_LIB`. No writes, no memory mapping, no runtime calls.
+  `CORBIAN_TPU_RUNTIME_LIB` are test/fixture only and are ignored when
+  running as root (uid 0). No writes, no memory mapping, no runtime calls.
 - `/usr/bin/corbian-tpu-gemm-example` - host-compilable C example stub. It
   probes the runtime library via `dlopen` and checks for the
   `CVI_NN_GetModelVersion` symbol only (presence, not called). It documents
@@ -26,7 +27,9 @@ package, which is pending licence clarification.
 - `/usr/lib/python3/dist-packages/corbian_tpu/__init__.py` - pure stdlib
   Python module (`__version__ = "0.1.0"`) with `device_status()`,
   `runtime_available()`, `runtime_library()` and `model_version()` (returns
-  `None` until the runtime prototype is audited).
+  `None` without loading the library until the runtime prototype is
+  audited). `CORBIAN_TPU_*` env overrides are test/fixture only and are
+  ignored when running as root (uid 0).
 - `/usr/share/doc/corbian-tpu-userspace/README.md` - this file.
 
 ## License matrix
@@ -60,6 +63,8 @@ embedded or copied by this package. The full list of open questions is in
 # build all CorBian packages including this one (needs riscv64-linux-gnu-gcc)
 packaging/build-packages.sh
 # output: apt/pool/main/c/corbian-tpu-userspace/corbian-tpu-userspace_0.1.0_riscv64.deb
+# if the cross compiler is missing, build-packages.sh skips this package with
+# a SKIP note; set STRICT=1 to fail the build instead
 ```
 
 On a riscv64 board with the CorBian repository configured:

@@ -16,7 +16,8 @@
  *   4. invoke the GEMM kernel and verify the result on hardware.
  * None of these steps is implemented here; no API names are invented.
  *
- * Environment override: CORBIAN_TPU_RUNTIME_LIB (default libcviruntime.so).
+ * Environment override: CORBIAN_TPU_RUNTIME_LIB (default libcviruntime.so;
+ * test/fixture only, ignored when running as root).
  * Exit codes: 0 runtime + symbol present, 1 runtime or symbol missing,
  * 2 usage error (--help returns 0).
  */
@@ -24,6 +25,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <unistd.h>
 
 #define TPU_GEMM_EXAMPLE_VERSION "0.1.0"
 #define DEFAULT_TPU_RUNTIME_LIB "libcviruntime.so"
@@ -37,14 +39,30 @@ static void usage(void)
            "Probes %s via dlopen and checks symbol %s.\n"
            "No model or kernel is loaded; inference needs the pending\n"
            "corbian-tpu-runtime-cvitek package and audited headers.\n"
-           "Env override: CORBIAN_TPU_RUNTIME_LIB.\n"
+           "Env override (test/fixture only, ignored as root): "
+           "CORBIAN_TPU_RUNTIME_LIB.\n"
            "Exit codes: 0 runtime + symbol present, 1 missing, 2 usage error.\n",
            TPU_GEMM_EXAMPLE_VERSION, DEFAULT_TPU_RUNTIME_LIB, RUNTIME_SYMBOL);
+}
+
+static const char *runtime_lib(void)
+{
+    const char *v = getenv("CORBIAN_TPU_RUNTIME_LIB");
+
+    if (v == NULL || v[0] == '\0')
+        return DEFAULT_TPU_RUNTIME_LIB;
+    if (geteuid() == 0) {
+        fprintf(stderr, "corbian-tpu-gemm-example: ignoring CORBIAN_TPU_RUNTIME_LIB "
+                        "(test/fixture only, not allowed as root)\n");
+        return DEFAULT_TPU_RUNTIME_LIB;
+    }
+    return v;
 }
 
 int main(int argc, char **argv)
 {
     const char *lib;
+    const char *dl_err;
     void *handle;
     int i;
 
@@ -58,13 +76,14 @@ int main(int argc, char **argv)
         return 2;
     }
 
-    lib = getenv("CORBIAN_TPU_RUNTIME_LIB");
-    if (lib == NULL || lib[0] == '\0')
-        lib = DEFAULT_TPU_RUNTIME_LIB;
+    lib = runtime_lib();
 
     handle = dlopen(lib, RTLD_NOW | RTLD_LOCAL);
     if (handle == NULL) {
+        dl_err = dlerror();
         fprintf(stderr, "corbian-tpu-gemm-example: %s\n", RUNTIME_MISSING_MSG);
+        if (dl_err != NULL)
+            fprintf(stderr, "corbian-tpu-gemm-example: dlopen: %s\n", dl_err);
         fprintf(stderr, "corbian-tpu-gemm-example: looked for %s; "
                         "kernel loading is disabled in this skeleton\n", lib);
         return 1;

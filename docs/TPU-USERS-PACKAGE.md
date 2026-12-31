@@ -102,7 +102,8 @@ kernels or calibration data.
   message `runtime library not installed (corbian-tpu-runtime-cvitek not
   packaged yet)`; `--help`, `--json`; exit 0 if the device exists, 1
   otherwise, 2 on usage error; env overrides `CORBIAN_TPU_DEV`,
-  `CORBIAN_TPU_DMA`, `CORBIAN_TPU_DMA_HEAP`, `CORBIAN_TPU_RUNTIME_LIB`.
+  `CORBIAN_TPU_DMA`, `CORBIAN_TPU_DMA_HEAP`, `CORBIAN_TPU_RUNTIME_LIB`
+  are test/fixture only and ignored when running as root (uid 0).
 - `src/corbian-tpu-gemm-example.c` -> `/usr/bin/corbian-tpu-gemm-example`:
   host-compilable `dlopen` stub that checks the presence of
   `CVI_NN_GetModelVersion` only (not called, prototype not audited) and
@@ -110,8 +111,9 @@ kernels or calibration data.
 - `src/python/corbian_tpu/__init__.py` ->
   `/usr/lib/python3/dist-packages/corbian_tpu/`: pure stdlib module (0.1.0)
   with `device_status()`, `runtime_available()`, `runtime_library()` and
-  `model_version()` (returns `None` until the runtime prototype is
-  audited).
+  `model_version()` (does not load the library and returns `None` until the
+  runtime prototype is audited). `CORBIAN_TPU_*` env overrides are
+  test/fixture only and ignored when running as root (uid 0).
 - `tests/test-tpu-userspace.sh` (in `tests/run-all.sh`): host compile with
   `cc`, fixture env overrides, Python import test and a full
   `packaging/build-packages.sh` build checked with `dpkg-deb --info` and

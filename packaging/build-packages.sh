@@ -1,7 +1,14 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: LicenseRef-CPUL-1.0
-# Build the CorBian packages (corbian-keyring, corbian-repo) reproducibly
+# Build the CorBian packages (corbian-keyring, corbian-repo,
+# corbian-hw-detect, corbian-platform, corbian-firmware-aic8800,
+# corbian-firmware-fip, corbian-c906l, corbian-tpu-userspace) reproducibly
 # with dpkg-deb and place them in apt/pool/main/<initial>/<package>/.
+# Optional arguments restrict the build to the named packages.
+#
+# corbian-tpu-userspace needs the RISC-V cross compiler (RISCV_CC, default
+# riscv64-linux-gnu-gcc). If it is missing, the package is skipped with a
+# SKIP message; set STRICT=1 to fail the build instead.
 #
 # Reproducibility: SOURCE_DATE_EPOCH (environment, else packaging/SOURCE_DATE_EPOCH,
 # else last git commit), fixed file modes, --root-owner-group, xz compression.
@@ -11,6 +18,9 @@ umask 022
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 POOL="${CORBIAN_POOL_DIR:-$ROOT/apt/pool}"
 PACKAGES=("corbian-keyring" "corbian-repo" "corbian-hw-detect" "corbian-platform" "corbian-firmware-aic8800" "corbian-firmware-fip" "corbian-c906l" "corbian-tpu-userspace")
+if [ "$#" -gt 0 ]; then
+  PACKAGES=("$@")
+fi
 
 if [ -z "${SOURCE_DATE_EPOCH:-}" ]; then
   if [ -s "$ROOT/packaging/SOURCE_DATE_EPOCH" ]; then
@@ -33,6 +43,17 @@ pkg_arch() {
 }
 
 for pkg in "${PACKAGES[@]}"; do
+  if [ "$pkg" = "corbian-tpu-userspace" ]; then
+    tpu_cc="${RISCV_CC:-riscv64-linux-gnu-gcc}"
+    if ! command -v "$tpu_cc" >/dev/null 2>&1; then
+      if [ "${STRICT:-0}" = "1" ]; then
+        echo "corbian-tpu-userspace: missing cross compiler $tpu_cc (STRICT=1)" >&2
+        exit 1
+      fi
+      log "SKIP corbian-tpu-userspace: missing $tpu_cc (set STRICT=1 to fail instead)"
+      continue
+    fi
+  fi
   srcdir="$ROOT/packaging/$pkg"
   ver="$(pkg_version "$srcdir")"
   arch="$(pkg_arch "$srcdir")"
