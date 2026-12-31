@@ -56,6 +56,10 @@ instead of test-board files.
 
 ### P1-1 - AIC8800 Bluetooth and overlay/pinmux CLI
 
+Status note: see [AIC8800-BLUETOOTH.md](AIC8800-BLUETOOTH.md) for the 2026-12-31
+board-read-only survey (BT firmware present, aic8800_btlpm built but not
+loaded, ttyS4/hciattach path), plan and open risks.
+
 1. **AIC8800 Bluetooth**: inspect firmware/driver/service status on the
    current image, add missing firmware/rfkill/service pieces, verify with
    `hciattach`/BlueZ on hardware (powered adapter, scan or beacon check).
@@ -77,6 +81,9 @@ instead of test-board files.
   as working support until probed on the board.
 
 ### P1-3 - ARM64 fast-track spike (user update 2026-12-31 15:28 CET)
+
+Status note: see [ARM64-FEASIBILITY.md](ARM64-FEASIBILITY.md) for the
+feasibility note, boot-chain findings, plan, risks and exit criteria.
 
 The SG2000 also contains a Cortex-A53 @1 GHz as an alternative main CPU,
 selected by the board's ARM/RISC-V slide switch (only one CPU cluster runs at

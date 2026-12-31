@@ -41,7 +41,12 @@ printf 'status=pending\n' > "$src/var/lib/corbian/boot-pending"
 printf 'logline\n' > "$src/var/log/dummy.log"
 printf 'tmpline\n' > "$src/tmp/dummy"
 printf 'keep\n' > "$src/home/corbian/keep.txt"
+chmod 600 "$src/home/corbian/keep.txt"
 printf '#!/bin/sh\necho hi\n' > "$src/usr/bin/hello"
+chmod 755 "$src/usr/bin/hello"
+ln -s keep.txt "$src/home/corbian/link"
+mkdir -p "$src/proc"
+printf 'virtual\n' > "$src/proc/never.txt"
 printf 'cmd\n' > "$src/boot/boot.cmd"
 printf 'script\n' > "$src/boot/boot.scr"
 printf 'Image\n' > "$src/boot/Image"
@@ -158,6 +163,10 @@ dir_names() {
 [ -z "$(dir_names "$ext4" /var/log)" ] || fail "/var/log not empty"
 [ -z "$(dir_names "$ext4" /tmp)" ] || fail "/tmp not empty"
 [ "$(debugfs -R 'cat /home/corbian/keep.txt' "$ext4" 2>/dev/null)" = keep ] || fail "home file not cloned"
+debugfs -R 'stat /home/corbian/link' "$ext4" 2>&1 | grep -q 'Type: symlink' || fail "symlink not cloned"
+if ! debugfs -R 'stat /proc/never.txt' "$ext4" 2>&1 | grep -q 'File not found'; then
+  fail "excluded /proc content was cloned"
+fi
 
 mcopy -i "$fat" ::/corbian.env "$tmp/corbian.env" >/dev/null
 grep -q "^rootdev=UUID=$root_uuid\$" "$tmp/corbian.env" || fail "corbian.env rootdev mismatch"
@@ -198,5 +207,150 @@ run_expect 4 "${common[@]}" --target "$target" --verify-only
 dd if="$tmp/byte.bak" of="$target" bs=1 seek="$off" count=1 conv=notrunc status=none
 
 run_expect 0 "${common[@]}" --target "$target" --verify-only
+
+# 6) Fallback run without rsync, mcopy/mdir and uuidgen in PATH.
+#    PATH has only required/core tools plus mount/umount stubs that emulate
+#    mount -t vfat -o loop via host mtools (kernel loop mount is not tested).
+rbin="$tmp/rbin"
+mkdir -p "$rbin" "$tmp/mntstub"
+link_tool() {
+  local t=$1 p
+  p="$(command -v "$t" || true)"
+  [ -n "$p" ] || fail "host tool missing for restricted PATH: $t"
+  ln -sf "$p" "$rbin/$t"
+}
+for t in sh awk basename blkid cat chmod cp cut date dd debugfs du e2fsck \
+         find findmnt fsck.vfat grep head id mkdir mkfifo mke2fs mkfs.vfat \
+         mktemp od readlink rm sed sha256sum sfdisk sort stat sync tar tr \
+         truncate wc; do
+  link_tool "$t"
+done
+real_mcopy="$(command -v mcopy || true)"
+[ -n "$real_mcopy" ] || fail "host mcopy required for mount stub test"
+cat > "$rbin/mount" <<'STUB'
+#!/bin/sh
+img=""; mnt=""; opts=""
+while [ $# -gt 0 ]; do
+  case "$1" in
+    -o) opts=$2; shift 2 ;;
+    -t) shift 2 ;;
+    -*) shift ;;
+    *) if [ -z "$img" ]; then img=$1; else mnt=$1; fi; shift ;;
+  esac
+done
+[ -n "$img" ] && [ -n "$mnt" ] || { echo "mount stub: bad args" >&2; exit 1; }
+mkdir -p "$mnt" "$MOUNT_STUB_STATE" || exit 1
+printf '%s\n%s\n%s\n' "$img" "$mnt" "$opts" > "$MOUNT_STUB_STATE/active"
+"$MOUNT_STUB_MCOPY" -s -m -o -i "$img" '::/*' "$mnt/" >/dev/null 2>&1 || true
+exit 0
+STUB
+cat > "$rbin/umount" <<'STUB'
+#!/bin/sh
+state="$MOUNT_STUB_STATE/active"
+[ -f "$state" ] || { echo "umount stub: not mounted" >&2; exit 1; }
+img=$(sed -n 1p "$state")
+smnt=$(sed -n 2p "$state")
+opts=$(sed -n 3p "$state")
+if ! printf ',%s,' "$opts" | grep -q ',ro,'; then
+  for e in "$smnt"/*; do
+    [ -e "$e" ] || continue
+    n=$(basename "$e")
+    ( cd "$smnt" && "$MOUNT_STUB_MCOPY" -s -m -o -i "$img" "$n" ::/ ) >/dev/null || exit 1
+  done
+fi
+rm -f "$state"
+exit 0
+STUB
+chmod 755 "$rbin/mount" "$rbin/umount"
+
+run_stub_expect() {
+  local want=$1; shift
+  local rc=0
+  env PATH="$rbin" CORBIAN_EMMC_ALLOW_MOUNT=1 \
+    MOUNT_STUB_STATE="$tmp/mntstub" MOUNT_STUB_MCOPY="$real_mcopy" \
+    /bin/sh "$SCRIPT" "$@" >"$tmp/last.log" 2>&1 || rc=$?
+  if [ "$rc" -ne "$want" ]; then
+    printf 'FAIL: restricted PATH expected exit %s, got %s: %s\n' "$want" "$rc" "$*" >&2
+    sed 's/^/  /' "$tmp/last.log" >&2
+    exit 1
+  fi
+}
+
+# Without mtools and without the explicit mount permission an image target fails.
+rc=0
+env PATH="$rbin" /bin/sh "$SCRIPT" "${common[@]}" --target "$target" >"$tmp/last.log" 2>&1 || rc=$?
+[ "$rc" -eq 2 ] || fail "missing mtools in image mode must exit 2 (got $rc)"
+grep -q 'mtools' "$tmp/last.log" || fail "missing mtools error lacks package hint"
+
+target2="$tmp/target2.img"
+truncate -s $((3149824 * 512)) "$target2"
+run_stub_expect 0 "${common[@]}" --target "$target2" --yes
+grep -q 'staging root filesystem with tar pipeline' "$tmp/last.log" || fail "tar fallback not used"
+grep -q 'populating FAT via temporary mount' "$tmp/last.log" || fail "mount fallback not used"
+
+sfdisk -d "$target2" > "$tmp/target2.sfdisk"
+grep -q 'label-id: 0x43423032' "$tmp/target2.sfdisk" || fail "fallback disk id mismatch"
+grep -Eq 'start= *2048, size= *524288, type=c, bootable' "$tmp/target2.sfdisk" || fail "fallback p1 layout mismatch"
+grep -Eq 'start= *526336, size= *2623488, type=83' "$tmp/target2.sfdisk" || fail "fallback p2 layout mismatch"
+
+fat2="$tmp/boot2.fat"
+ext4_2="$tmp/root2.ext4"
+dd if="$target2" of="$fat2" bs=1M skip=1 count=256 conv=sparse status=none
+dd if="$target2" of="$ext4_2" bs=1M skip=257 count=1281 conv=sparse status=none
+fsck.vfat -n "$fat2" >/dev/null
+e2fsck -fn "$ext4_2" >/dev/null
+
+root_uuid2="$(blkid -p -o value -s UUID "$ext4_2")"
+fat_uuid2="$(blkid -p -o value -s UUID "$fat2")"
+printf '%s\n' "$root_uuid2" | grep -Eq '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' || fail "fallback UUID format invalid: $root_uuid2"
+[ "$root_uuid2" != "$root_uuid" ] || fail "fallback UUID reused previous run"
+for old in c0b1a001-0000-4000-8000-000000000001 c0b1a002-0000-4000-8000-000000000002; do
+  [ "$root_uuid2" != "$old" ] || fail "fallback root UUID reused: $old"
+done
+[ "$fat_uuid2" != "$fat_uuid" ] || fail "fallback FAT id reused previous run"
+
+im_got2="$(debugfs -R 'cat /etc/corbian/image-medium' "$ext4_2" 2>/dev/null)"
+im_expected2="$(printf 'medium=emmc\nroot_uuid=%s\nboot_fat_uuid=%s\nfip_medium=emmc' "$root_uuid2" "$fat_uuid2")"
+[ "$im_got2" = "$im_expected2" ] || fail "fallback image-medium mismatch: $im_got2"
+debugfs -R 'cat /etc/fstab' "$ext4_2" 2>/dev/null | grep -qF "UUID=$root_uuid2 / ext4 defaults,noatime 0 1" || fail "fallback fstab root mismatch"
+debugfs -R 'cat /etc/fstab' "$ext4_2" 2>/dev/null | grep -qF "UUID=$fat_uuid2 /boot vfat defaults,umask=0077 0 2" || fail "fallback fstab boot mismatch"
+
+mcopy -i "$fat2" ::/corbian.env "$tmp/corbian2.env" >/dev/null
+grep -q "^rootdev=UUID=$root_uuid2\$" "$tmp/corbian2.env" || fail "fallback corbian.env mismatch"
+mcopy -i "$fat2" ::/fip.bin "$tmp/fat2-fip.bin" >/dev/null
+cmp -s "$fip" "$tmp/fat2-fip.bin" || fail "fallback FAT fip.bin mismatch"
+mdir -i "$fat2" ::/dtb/sophgo/sg2000-milkv-duo-s.dtb >/dev/null || fail "fallback boot FAT dtb missing"
+dd if="$target2.boot0" of="$tmp/b0-2a" bs=512 count=$fip_sec status=none
+dd if="$target2.boot0" of="$tmp/b0-2b" bs=512 skip=2048 count=$fip_sec status=none
+cmp -s "$fip" "$tmp/b0-2a" || fail "fallback FIP mismatch at boot0 sector 0"
+cmp -s "$fip" "$tmp/b0-2b" || fail "fallback FIP mismatch at boot0 sector 2048"
+
+octval() {
+  local m="$1"
+  m="$(printf '%s' "$m" | sed 's/^0*//')"
+  [ -n "$m" ] || m=0
+  echo $((8#$m))
+}
+mode_of() {
+  debugfs -R "stat $2" "$1" 2>/dev/null | sed -n '1s/.*Mode: *\([0-7]*\).*/\1/p'
+}
+owner_of() {
+  debugfs -R "stat $2" "$1" 2>/dev/null | awk '/^User:/{print $2":"$4}'
+}
+for rel in /home/corbian/keep.txt /usr/bin/hello; do
+  srcf="$src$rel"
+  [ "$(octval "$(mode_of "$ext4_2" "$rel")")" = "$(octval "$(stat -c %a "$srcf")")" ] ||
+    fail "fallback mode not preserved for $rel"
+  [ "$(owner_of "$ext4_2" "$rel")" = "$(stat -c '%u:%g' "$srcf")" ] ||
+    fail "fallback owner not preserved for $rel"
+done
+debugfs -R 'stat /home/corbian/link' "$ext4_2" 2>&1 | grep -q 'Type: symlink' || fail "fallback symlink not preserved"
+if ! debugfs -R 'stat /proc/never.txt' "$ext4_2" 2>&1 | grep -q 'File not found'; then
+  fail "fallback cloned excluded /proc content"
+fi
+
+# Standalone verify-only also works through the mount fallback.
+run_stub_expect 0 "${common[@]}" --target "$target2" --verify-only
+grep -q 'verified target' "$tmp/last.log" || fail "fallback verify message missing"
 
 echo "test-install-emmc: OK"

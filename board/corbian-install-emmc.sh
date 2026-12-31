@@ -12,6 +12,15 @@
 #
 # Exit codes: 0 ok, 2 preflight/config error, 3 write error, 4 verify error.
 #
+# Requires (mandatory, must be in PATH):
+#   mkfs.vfat, fsck.vfat (dosfstools), mke2fs, e2fsck, debugfs (e2fsprogs),
+#   sfdisk, findmnt, blkid (util-linux), dd (coreutils), tar (tar).
+# Optional fallbacks:
+#   rsync (if missing: tar --numeric-owner pipeline, xattrs via --xattrs),
+#   mcopy/mdir (if missing: mount -t vfat -o loop plus tar/cp; block device
+#   runs only, or image mode with CORBIAN_EMMC_ALLOW_MOUNT=1),
+#   uuidgen (if missing: /proc/sys/kernel/random/uuid, then /dev/urandom).
+#
 # Product and host test path:
 #   The partition layout, filesystem images, configuration files and the FIP
 #   offsets (boot0 sectors 0 and 2048 = 0 and 1048576 bytes) are identical for
@@ -38,6 +47,17 @@ VERIFY_ONLY=0
 work=""
 vwork=""
 FORCE_RO_PATH=""
+MOUNT_POINT=""
+UMOUNT=""
+MOUNT=""
+MCOPY=""
+MDIR=""
+RSYNC=""
+UUIDGEN=""
+TAR=""
+TAR_XATTRS=""
+TAR_ACLS=""
+FAT_MODE=""
 
 P1_START=2048
 P1_SECT=524288
@@ -48,6 +68,10 @@ RESERVE_BYTES=67108864
 DISK_ID=0x43423032
 
 cleanup() {
+  if [ -n "${MOUNT_POINT:-}" ]; then
+    [ -n "${UMOUNT:-}" ] && "$UMOUNT" "$MOUNT_POINT" 2>/dev/null || true
+    MOUNT_POINT=""
+  fi
   if [ -n "${FORCE_RO_PATH:-}" ]; then
     echo 1 > "$FORCE_RO_PATH" 2>/dev/null || true
     FORCE_RO_PATH=""
@@ -73,6 +97,12 @@ Usage: $PROG --target DEV_OR_IMG [options]
   --dry-run           preflight only (default without --yes)
   --verify-only       verify existing target, no writes
   --yes               allow writes
+
+Requires: mkfs.vfat, fsck.vfat (dosfstools); mke2fs, e2fsck, debugfs
+(e2fsprogs); sfdisk, findmnt, blkid (util-linux); dd (coreutils); tar.
+Optional: rsync (else tar pipeline), mcopy/mdir (else mount -t vfat for
+block device targets or CORBIAN_EMMC_ALLOW_MOUNT=1), uuidgen (else kernel
+random UUID, else /dev/urandom).
 EOF
 }
 
@@ -97,11 +127,18 @@ done
 [ "$VERIFY_ONLY" = 1 ] && [ "$DO_WRITE" = 1 ] && die 2 "--verify-only and --yes are mutually exclusive"
 
 find_tool() {
+  p=$(command -v "$1" 2>/dev/null || true)
+  if [ -n "$p" ] && [ -x "$p" ]; then printf '%s\n' "$p"; return 0; fi
+  return 1
+}
+
+# Mandatory tools: PATH first, then standard sbin/bin fallback locations.
+find_required() {
+  p=$(find_tool "$1" || true)
+  if [ -n "$p" ]; then printf '%s\n' "$p"; return 0; fi
   for d in /usr/sbin /sbin /usr/bin /bin; do
     if [ -x "$d/$1" ]; then printf '%s\n' "$d/$1"; return 0; fi
   done
-  p=$(command -v "$1" 2>/dev/null || true)
-  if [ -n "$p" ] && [ -x "$p" ]; then printf '%s\n' "$p"; return 0; fi
   return 1
 }
 
@@ -149,49 +186,73 @@ if [ "$IS_BLOCK" = 1 ]; then
   [ "$(id -u)" = 0 ] || die 2 "root required for block device target $TARGET"
 fi
 
-# Never touch a mounted/active device.
-if command -v findmnt >/dev/null 2>&1; then
-  mounted=$(findmnt -rn -o SOURCE 2>/dev/null || true)
-  for msrc in $mounted; do
-    [ -n "$msrc" ] || continue
-    mcanon=$(readlink -f "$msrc" 2>/dev/null || printf '%s' "$msrc")
-    [ "$t_canon" = "$mcanon" ] && die 2 "target is a mounted/active device: $TARGET"
-  done
+# Required host/board tools (mandatory; clear package name on failure).
+SFDISK=$(find_required sfdisk) || die 2 "required tool missing: sfdisk (install package: util-linux)"
+MKFS_VFAT=$(find_required mkfs.vfat) || die 2 "required tool missing: mkfs.vfat (install package: dosfstools)"
+FSCK_VFAT=$(find_required fsck.vfat || find_required fsck.fat) || die 2 "required tool missing: fsck.vfat (install package: dosfstools)"
+MKE2FS=$(find_required mke2fs) || die 2 "required tool missing: mke2fs (install package: e2fsprogs)"
+E2FSCK=$(find_required e2fsck) || die 2 "required tool missing: e2fsck (install package: e2fsprogs)"
+DEBUGFS=$(find_required debugfs) || die 2 "required tool missing: debugfs (install package: e2fsprogs)"
+FINDMNT=$(find_required findmnt) || die 2 "required tool missing: findmnt (install package: util-linux)"
+BLKID=$(find_required blkid) || die 2 "required tool missing: blkid (install package: util-linux)"
+DD=$(find_required dd) || die 2 "required tool missing: dd (install package: coreutils)"
+TAR=$(find_required tar) || die 2 "required tool missing: tar (install package: tar)"
+SHA256SUM=$(find_required sha256sum) || die 2 "required tool missing: sha256sum (install package: coreutils)"
+
+# Optional tools and fallbacks (PATH only so tests can hide them).
+MCOPY=$(find_tool mcopy || true)
+MDIR=$(find_tool mdir || true)
+MOUNT=$(find_required mount || true)
+UMOUNT=$(find_required umount || true)
+RSYNC=$(find_tool rsync || true)
+UUIDGEN=$(find_tool uuidgen || true)
+ALLOW_MOUNT=${CORBIAN_EMMC_ALLOW_MOUNT:-0}
+if [ -n "$MCOPY" ] && [ -n "$MDIR" ]; then
+  FAT_MODE=mtools
+elif [ -n "$MOUNT" ] && [ -n "$UMOUNT" ] && { [ "$IS_BLOCK" = 1 ] || [ "$ALLOW_MOUNT" = 1 ]; }; then
+  FAT_MODE=mount
+elif [ "$IS_BLOCK" = 1 ]; then
+  die 2 "required tool missing: mcopy/mdir (install package: mtools) or mount/umount (install package: util-linux)"
+else
+  die 2 "required tool missing: mcopy/mdir (install package: mtools); mount fallback needs a block device target or CORBIAN_EMMC_ALLOW_MOUNT=1"
 fi
+
+# Probe optional tar features once.
+if "$TAR" --xattrs -cf /dev/null --files-from /dev/null 2>/dev/null; then
+  TAR_XATTRS=--xattrs
+else
+  log "WARNING: tar does not support --xattrs; xattrs will not be preserved"
+fi
+if "$TAR" --acls -cf /dev/null --files-from /dev/null 2>/dev/null; then
+  TAR_ACLS=--acls
+else
+  log "WARNING: tar does not support --acls; ACLs will not be preserved"
+fi
+
+# Never touch a mounted/active device.
+mounted=$("$FINDMNT" -rn -o SOURCE 2>/dev/null || true)
+for msrc in $mounted; do
+  [ -n "$msrc" ] || continue
+  mcanon=$(readlink -f "$msrc" 2>/dev/null || printf '%s' "$msrc")
+  [ "$t_canon" = "$mcanon" ] && die 2 "target is a mounted/active device: $TARGET"
+done
 for mp in / /boot; do
-  if command -v findmnt >/dev/null 2>&1; then
-    mdev=$(findmnt -no SOURCE "$mp" 2>/dev/null || true)
-    if [ -n "$mdev" ]; then
-      mcanon=$(readlink -f "$mdev" 2>/dev/null || printf '%s' "$mdev")
-      [ "$t_canon" = "$mcanon" ] && die 2 "target is active $mp device: $TARGET"
-    fi
+  mdev=$("$FINDMNT" -no SOURCE "$mp" 2>/dev/null || true)
+  if [ -n "$mdev" ]; then
+    mcanon=$(readlink -f "$mdev" 2>/dev/null || printf '%s' "$mdev")
+    [ "$t_canon" = "$mcanon" ] && die 2 "target is active $mp device: $TARGET"
   fi
 done
 
 # Source filesystem type checks (live system only).
 if [ "$SOURCE" = / ]; then
-  command -v findmnt >/dev/null 2>&1 || die 2 "findmnt is required on a live system"
-  root_type=$(findmnt -no FSTYPE / 2>/dev/null || true)
-  boot_type=$(findmnt -no FSTYPE /boot 2>/dev/null || true)
+  root_type=$("$FINDMNT" -no FSTYPE / 2>/dev/null || true)
+  boot_type=$("$FINDMNT" -no FSTYPE /boot 2>/dev/null || true)
   [ "$root_type" = ext4 ] || die 2 "source / is not ext4 (found: ${root_type:-none})"
   [ "$boot_type" = vfat ] || die 2 "source /boot is not vfat (found: ${boot_type:-none})"
 else
   log "source fixture tree: $SOURCE (mount fstype checks skipped)"
 fi
-
-# Required host/board tools.
-SFDISK=$(find_tool sfdisk) || die 2 "required tool missing: sfdisk"
-MKFS_VFAT=$(find_tool mkfs.vfat) || die 2 "required tool missing: mkfs.vfat"
-MKFS_EXT4=$(find_tool mkfs.ext4) || die 2 "required tool missing: mkfs.ext4"
-MCOPY=$(find_tool mcopy) || die 2 "required tool missing: mcopy"
-MDIR=$(find_tool mdir) || die 2 "required tool missing: mdir"
-FSCK_VFAT=$(find_tool fsck.vfat) || die 2 "required tool missing: fsck.vfat"
-E2FSCK=$(find_tool e2fsck) || die 2 "required tool missing: e2fsck"
-DEBUGFS=$(find_tool debugfs) || die 2 "required tool missing: debugfs"
-BLKID=$(find_tool blkid) || die 2 "required tool missing: blkid"
-RSYNC=$(find_tool rsync) || die 2 "required tool missing: rsync"
-SHA256SUM=$(find_tool sha256sum) || die 2 "required tool missing: sha256sum"
-DD=$(find_tool dd) || die 2 "required tool missing: dd"
 
 # Required boot payload on the source.
 for f in boot.cmd boot.scr corbian.env Image uInitrd \
@@ -277,15 +338,37 @@ fi
 new_uuid() {
   n=0
   while [ "$n" -lt 20 ]; do
-    if [ -r /proc/sys/kernel/random/uuid ]; then
-      u=$(cat /proc/sys/kernel/random/uuid)
-    else
-      u=$(uuidgen) || die 2 "no UUID generator available"
+    u=""
+    if [ -n "$UUIDGEN" ]; then
+      u=$("$UUIDGEN" 2>/dev/null || true)
     fi
-    case " $reserved_uuids " in
-      *" $u "*) ;;
-      *) printf '%s\n' "$u"; return 0 ;;
+    if [ -z "$u" ] && [ -r /proc/sys/kernel/random/uuid ]; then
+      u=$(cat /proc/sys/kernel/random/uuid 2>/dev/null || true)
+    fi
+    if [ -z "$u" ]; then
+      # Fallback: 16 random bytes as RFC 4122 version 4 UUID.
+      u=$(od -An -N16 -tu1 /dev/urandom | awk '{
+        for (i=1; i<=16; i++) b[i]=$i;
+        b[7]=(b[7]%16)+64;
+        b[9]=(b[9]%64)+128;
+        s="";
+        for (i=1; i<=16; i++) {
+          s=s sprintf("%02x", b[i]);
+          if (i==4 || i==6 || i==8 || i==10) s=s "-";
+        }
+        print s;
+      }')
+    fi
+    case "$u" in
+      ????????-????-????-????-????????????) ;;
+      *) u="" ;;
     esac
+    if [ -n "$u" ]; then
+      case " $reserved_uuids " in
+        *" $u "*) ;;
+        *) printf '%s\n' "$u"; return 0 ;;
+      esac
+    fi
     n=$((n + 1))
   done
   die 2 "could not generate a unique root UUID"
@@ -317,6 +400,92 @@ dir_names() {
   "$DEBUGFS" -R "ls -p $2" "$1" 2>/dev/null |
     awk -F/ '{for (i=NF; i>=1; i--) if ($i!="") {print $i; break}}' |
     grep -Ev '^(\.|\.\.)$' || true
+}
+
+# Mount fallback for FAT boot images (mtools missing).
+mount_fat_image() {
+  img=$1 mnt=$2 ro=$3
+  if [ "$ro" = 1 ]; then opts="loop,ro,umask=0000"; else opts="loop,umask=0000"; fi
+  "$MOUNT" -t vfat -o "$opts" "$img" "$mnt" || return 1
+  MOUNT_POINT=$mnt
+  return 0
+}
+
+umount_fat_image() {
+  mnt=$MOUNT_POINT
+  [ -n "$mnt" ] || return 0
+  MOUNT_POINT=""
+  [ -n "$UMOUNT" ] || return 1
+  "$UMOUNT" "$mnt" || return 1
+  return 0
+}
+
+# Root staging without rsync: tar pipeline through a FIFO (checks both sides).
+tar_copy_root() {
+  fifo="$work/root.tar.fifo"
+  rm -f "$fifo" "$work/tar.failed"
+  mkfifo "$fifo" || die 3 "mkfifo failed for tar staging"
+  (
+    if "$TAR" -C "$SOURCE" --numeric-owner $TAR_XATTRS $TAR_ACLS \
+      --exclude=./proc --exclude='./proc/*' \
+      --exclude=./sys --exclude='./sys/*' \
+      --exclude=./dev --exclude='./dev/*' \
+      --exclude=./run --exclude='./run/*' \
+      --exclude=./tmp --exclude='./tmp/*' \
+      --exclude=./mnt --exclude='./mnt/*' \
+      --exclude=./media --exclude='./media/*' \
+      --exclude=./lost+found --exclude='./lost+found/*' \
+      -cf "$fifo" .; then
+      :
+    else
+      printf 'failed\n' > "$work/tar.failed"
+    fi
+  ) &
+  tpid=$!
+  if "$TAR" -C "$stage" --numeric-owner $TAR_XATTRS $TAR_ACLS -xpf "$fifo"; then
+    :
+  else
+    kill "$tpid" 2>/dev/null || true
+    wait "$tpid" 2>/dev/null || true
+    rm -f "$fifo"
+    die 3 "tar staging extraction failed"
+  fi
+  wait "$tpid" 2>/dev/null || true
+  if [ -e "$work/tar.failed" ]; then
+    rm -f "$fifo"
+    die 3 "tar staging creation failed"
+  fi
+  rm -f "$fifo"
+}
+
+# Copy a small directory tree (boot payload) without mtools.
+tar_copy_small() {
+  src=$1 dst=$2
+  fifo="$work/small.tar.fifo"
+  rm -f "$fifo" "$work/tar.failed"
+  mkfifo "$fifo" || die 3 "mkfifo failed for FAT copy"
+  (
+    if "$TAR" -C "$src" -cf "$fifo" .; then
+      :
+    else
+      printf 'failed\n' > "$work/tar.failed"
+    fi
+  ) &
+  tpid=$!
+  if "$TAR" -C "$dst" --no-same-owner --no-same-permissions -xf "$fifo"; then
+    :
+  else
+    kill "$tpid" 2>/dev/null || true
+    wait "$tpid" 2>/dev/null || true
+    rm -f "$fifo"
+    die 3 "tar copy to FAT image failed"
+  fi
+  wait "$tpid" 2>/dev/null || true
+  if [ -e "$work/tar.failed" ]; then
+    rm -f "$fifo"
+    die 3 "tar creation for FAT image failed"
+  fi
+  rm -f "$fifo"
 }
 
 verify_target() {
@@ -375,19 +544,35 @@ verify_target() {
   [ -z "$(dir_names "$ext4_check" /var/log)" ] || die 4 "/var/log is not empty"
   [ -z "$(dir_names "$ext4_check" /tmp)" ] || die 4 "/tmp is not empty"
 
-  envf="$vwork/corbian.env"
-  "$MCOPY" -i "$fat_check" ::/corbian.env "$envf" >/dev/null 2>&1 || die 4 "corbian.env missing on boot FAT"
-  grep -q "^rootdev=UUID=$v_root\$" "$envf" || die 4 "corbian.env rootdev mismatch"
-  stf="$vwork/sophgo-storage.txt"
-  "$MCOPY" -i "$fat_check" ::/sophgo-storage.txt "$stf" >/dev/null 2>&1 || die 4 "sophgo-storage.txt missing on boot FAT"
-  [ "$(tr -d '\r\n' < "$stf")" = emmc ] || die 4 "sophgo-storage.txt is not emmc"
-  for f in boot.cmd boot.scr corbian.env Image uInitrd fip.bin sophgo-storage.txt \
-           dtb/sophgo/sg2000-milkv-duo-s.dtb overlay-user/corbian-c906l.dtbo; do
-    "$MDIR" -i "$fat_check" "::/$f" >/dev/null 2>&1 || die 4 "boot FAT missing file: /$f"
-  done
-  fatfip="$vwork/fat-fip.bin"
-  "$MCOPY" -i "$fat_check" ::/fip.bin "$fatfip" >/dev/null 2>&1 || die 4 "boot FAT fip.bin missing"
-  [ "$(sha256sum "$fatfip" | cut -d' ' -f1)" = "$fip_got" ] || die 4 "boot FAT fip.bin SHA mismatch"
+  if [ "$FAT_MODE" = mtools ]; then
+    envf="$vwork/corbian.env"
+    "$MCOPY" -i "$fat_check" ::/corbian.env "$envf" >/dev/null 2>&1 || die 4 "corbian.env missing on boot FAT"
+    grep -q "^rootdev=UUID=$v_root\$" "$envf" || die 4 "corbian.env rootdev mismatch"
+    stf="$vwork/sophgo-storage.txt"
+    "$MCOPY" -i "$fat_check" ::/sophgo-storage.txt "$stf" >/dev/null 2>&1 || die 4 "sophgo-storage.txt missing on boot FAT"
+    [ "$(tr -d '\r\n' < "$stf")" = emmc ] || die 4 "sophgo-storage.txt is not emmc"
+    for f in boot.cmd boot.scr corbian.env Image uInitrd fip.bin sophgo-storage.txt \
+             dtb/sophgo/sg2000-milkv-duo-s.dtb overlay-user/corbian-c906l.dtbo; do
+      "$MDIR" -i "$fat_check" "::/$f" >/dev/null 2>&1 || die 4 "boot FAT missing file: /$f"
+    done
+    fatfip="$vwork/fat-fip.bin"
+    "$MCOPY" -i "$fat_check" ::/fip.bin "$fatfip" >/dev/null 2>&1 || die 4 "boot FAT fip.bin missing"
+    [ "$(sha256sum "$fatfip" | cut -d' ' -f1)" = "$fip_got" ] || die 4 "boot FAT fip.bin SHA mismatch"
+  else
+    fmnt="$vwork/fat-mnt"
+    mkdir -p "$fmnt" || die 4 "cannot create FAT mount point"
+    mount_fat_image "$fat_check" "$fmnt" 1 || die 4 "mount -t vfat failed for boot FAT verification"
+    [ -f "$fmnt/corbian.env" ] || die 4 "corbian.env missing on boot FAT"
+    grep -q "^rootdev=UUID=$v_root\$" "$fmnt/corbian.env" || die 4 "corbian.env rootdev mismatch"
+    [ -f "$fmnt/sophgo-storage.txt" ] || die 4 "sophgo-storage.txt missing on boot FAT"
+    [ "$(tr -d '\r\n' < "$fmnt/sophgo-storage.txt")" = emmc ] || die 4 "sophgo-storage.txt is not emmc"
+    for f in boot.cmd boot.scr corbian.env Image uInitrd fip.bin sophgo-storage.txt \
+             dtb/sophgo/sg2000-milkv-duo-s.dtb overlay-user/corbian-c906l.dtbo; do
+      [ -f "$fmnt/$f" ] || die 4 "boot FAT missing file: /$f"
+    done
+    [ "$(sha256sum "$fmnt/fip.bin" | cut -d' ' -f1)" = "$fip_got" ] || die 4 "boot FAT fip.bin SHA mismatch"
+    umount_fat_image || die 4 "umount failed for boot FAT verification"
+  fi
 
   if [ "$IS_BLOCK" = 1 ]; then
     b0="${t_canon}boot0"
@@ -477,13 +662,18 @@ ext4_img="$work/root.ext4"
 mkdir -p "$stage" "$fatdir" || die 3 "cannot create work directories"
 
 # Copy the source root filesystem into a staging tree (excludes virtual dirs).
-src_for_rsync="$SOURCE"
-[ "$src_for_rsync" = / ] || src_for_rsync="$SOURCE/"
-log "staging root filesystem with rsync"
-"$RSYNC" -aHAX --numeric-ids --one-file-system \
-  --exclude=/proc --exclude=/sys --exclude=/dev --exclude=/run \
-  --exclude=/tmp --exclude=/mnt --exclude=/media --exclude=/lost+found \
-  "$src_for_rsync" "$stage/" || die 3 "rsync staging failed"
+if [ -n "$RSYNC" ]; then
+  src_for_rsync="$SOURCE"
+  [ "$src_for_rsync" = / ] || src_for_rsync="$SOURCE/"
+  log "staging root filesystem with rsync"
+  "$RSYNC" -aHAX --numeric-ids --one-file-system \
+    --exclude=/proc --exclude=/sys --exclude=/dev --exclude=/run \
+    --exclude=/tmp --exclude=/mnt --exclude=/media --exclude=/lost+found \
+    "$src_for_rsync" "$stage/" || die 3 "rsync staging failed"
+else
+  log "rsync missing; staging root filesystem with tar pipeline"
+  tar_copy_root
+fi
 
 # First-boot reset identical to the image build, plus clone specifics.
 mkdir -p "$stage/etc/ssh" "$stage/etc/corbian" "$stage/var/lib/corbian" "$stage/var/log" "$stage/tmp" || die 3 "mkdir failed"
@@ -544,18 +734,28 @@ fi
 log "creating FAT16 boot image"
 truncate -s $((P1_SECT * 512)) "$fat_img" || die 3 "cannot create FAT image"
 "$MKFS_VFAT" -F 16 -n CORBIANBOOT -i "$FAT_ID" "$fat_img" >/dev/null || die 3 "mkfs.vfat failed"
-( cd "$fatdir" || exit 1
-  "$MCOPY" -s -m -i "$fat_img" boot.cmd boot.scr corbian.env Image uInitrd \
-    fip.bin sophgo-storage.txt dtb overlay-user ::/ ) || die 3 "mcopy failed"
+if [ "$FAT_MODE" = mtools ]; then
+  ( cd "$fatdir" || exit 1
+    "$MCOPY" -s -m -i "$fat_img" boot.cmd boot.scr corbian.env Image uInitrd \
+      fip.bin sophgo-storage.txt dtb overlay-user ::/ ) || die 3 "mcopy failed"
+else
+  log "mtools missing; populating FAT via temporary mount"
+  fmnt="$work/fat-mnt"
+  mkdir -p "$fmnt" || die 3 "cannot create FAT mount point"
+  mount_fat_image "$fat_img" "$fmnt" 0 || die 3 "mount -t vfat -o loop failed for boot image"
+  tar_copy_small "$fatdir" "$fmnt"
+  sync
+  umount_fat_image || die 3 "umount failed for boot image"
+fi
 got_fat=$("$BLKID" -p -o value -s UUID "$fat_img" 2>/dev/null || true)
 [ "$got_fat" = "$FAT_FMT" ] || die 3 "new FAT UUID mismatch: got '$got_fat' expected '$FAT_FMT'"
 "$FSCK_VFAT" -n "$fat_img" >/dev/null 2>&1 || die 3 "fsck.vfat failed on new boot image"
 
 log "creating ext4 root image ($((p2_sect * 512)) bytes)"
 truncate -s $((p2_sect * 512)) "$ext4_img" || die 3 "cannot create ext4 image"
-"$MKFS_EXT4" -q -t ext4 -b 4096 -m 0 -I 256 -U "$ROOT_UUID" \
+"$MKE2FS" -q -t ext4 -b 4096 -m 0 -I 256 -U "$ROOT_UUID" \
   -E "hash_seed=$ROOT_UUID,lazy_itable_init=0,lazy_journal_init=0,nodiscard" \
-  -d "$stage" -F "$ext4_img" >/dev/null || die 3 "mkfs.ext4 failed"
+  -d "$stage" -F "$ext4_img" >/dev/null || die 3 "mke2fs failed"
 "$E2FSCK" -fn "$ext4_img" >/dev/null 2>&1 || die 3 "e2fsck failed on new root image"
 
 log "writing partition table"
