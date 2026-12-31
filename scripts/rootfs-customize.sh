@@ -38,9 +38,9 @@ chroot "$root" /usr/bin/env -i PATH=/usr/sbin:/usr/bin:/sbin:/bin \
   "cd /boot/corbian-debs && dpkg -i './$imgdeb' './$dtbdeb'" >/dev/null
 test -x "$root/usr/sbin/c906l-ctrl" || {
   echo "rootfs-customize: corbian-c906l package missing /usr/sbin/c906l-ctrl" >&2; exit 1; }
-test -f "$root/usr/local/lib/ecoevo-admin/c906l_broker.py" || {
+test -f "$root/usr/lib/corbian/c906l_broker.py" || {
   echo "rootfs-customize: corbian-c906l package missing broker" >&2; exit 1; }
-test -f "$root/etc/tmpfiles.d/ecoevo-c906l.conf" || {
+test -f "$root/etc/tmpfiles.d/corbian-c906l.conf" || {
   echo "rootfs-customize: corbian-c906l package missing tmpfiles config" >&2; exit 1; }
 rm -rf "$root/boot/corbian-debs"
 # Normalize time-dependent package artifacts to SOURCE_DATE_EPOCH.
