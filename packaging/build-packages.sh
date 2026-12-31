@@ -10,7 +10,7 @@ umask 022
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 POOL="${CORBIAN_POOL_DIR:-$ROOT/apt/pool}"
-PACKAGES=("corbian-keyring" "corbian-repo" "corbian-hw-detect" "corbian-platform" "corbian-firmware-aic8800" "corbian-firmware-fip" "corbian-c906l")
+PACKAGES=("corbian-keyring" "corbian-repo" "corbian-hw-detect" "corbian-platform" "corbian-firmware-aic8800" "corbian-firmware-fip" "corbian-c906l" "corbian-tpu-userspace")
 
 if [ -z "${SOURCE_DATE_EPOCH:-}" ]; then
   if [ -s "$ROOT/packaging/SOURCE_DATE_EPOCH" ]; then

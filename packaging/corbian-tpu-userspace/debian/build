@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: LicenseRef-CPUL-1.0
+# Build hook (run by packaging/build-packages.sh): compile the CorBian TPU
+# user-space tools from the vendored sources with fixed flags.
+set -euo pipefail
+stage="$1"; srcdir="$2"
+cc="${RISCV_CC:-riscv64-linux-gnu-gcc}"
+command -v "$cc" >/dev/null || { echo "corbian-tpu-userspace: missing cross compiler $cc" >&2; exit 1; }
+install -d -m 0755 "$stage/usr/bin"
+"$cc" -O2 -Wall -Wextra -o "$stage/usr/bin/corbian-tpu-health" "$srcdir/src/corbian-tpu-health.c" -ldl
+"$cc" -O2 -Wall -Wextra -o "$stage/usr/bin/corbian-tpu-gemm-example" "$srcdir/src/corbian-tpu-gemm-example.c" -ldl
+chmod 0755 "$stage/usr/bin/corbian-tpu-health" "$stage/usr/bin/corbian-tpu-gemm-example"

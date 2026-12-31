@@ -1,0 +1,14 @@
+Package: corbian-tpu-userspace
+Architecture: riscv64
+Maintainer: CorBian Maintainers <apt@corcor.org>
+Section: admin
+Priority: optional
+Depends: libc6, python3
+Description: CorBian TPU user-space skeleton (health check, C example, Python module)
+ CorBian-original user-space helpers for the SG2000 TPU node
+ (/dev/cvi-tpu0): the read-only corbian-tpu-health device/runtime check,
+ the host-compilable corbian-tpu-gemm-example dlopen stub and the pure
+ stdlib Python module corbian_tpu. Contains only CPUL-1.0 code; no
+ Cvitek binaries, no tile kernels and no calibration data are embedded.
+ The third-party runtime package (corbian-tpu-runtime-cvitek) is pending
+ licence clarification and not built yet.

@@ -1,0 +1,38 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: CorBian TPU user-space skeleton (corbian-tpu-health, corbian_tpu)
+Files: *
+Copyright: 2026 CorBian Project <apt@corcor.org>
+License: CPUL-1.0
+ CorBian Personal Use License 1.0 (CPUL-1.0), SPDX LicenseRef-CPUL-1.0.
+ Free Personal Edition for individual natural persons for private,
+ non-commercial use only. Organizations (companies, associations/Vereine
+ including non-profit, foundations, schools, universities, public authorities,
+ municipalities) and any commercial use require a separate paid Professional
+ Edition license. Resale, re-publication and redistribution without written
+ permission are prohibited.
+ Full license text: LICENSES/CPUL-1.0.txt in the source repository.
+ .
+ The package bundles only CorBian-owned files (src/corbian-tpu-health.c,
+ src/corbian-tpu-gemm-example.c, src/python/corbian_tpu/__init__.py, README).
+ Runtime dependencies (libc6, python3) are separate Debian packages under
+ their own licenses; no third-party code is relicensed here.
+
+License: pending-clarification
+ Third-party components referenced by the TPU plan are NOT included in this
+ package and are listed here only as a license matrix placeholder:
+ .
+ - Cvitek-derived libcvikernel.so and libcviruntime.so (headers included):
+   included: no; license/provenance pending clarification (open questions
+   1 and 2 in docs/TPU-USERS-PACKAGE.md); planned package name
+   corbian-tpu-runtime-cvitek, do not ship before clarification.
+ - tile-int8.so, tile-attn.so, toam-native (sources tile.c, toam_*.c have
+   no license header): included: no; license pending clarification (open
+   question 3 in docs/TPU-USERS-PACKAGE.md).
+ - toam-cal.bin calibration data: included: no; origin and redistribution
+   rights pending clarification (open question 4).
+ - bf16/mm768_1280_cv181x_bf16.cvimodel and tests/model_tpu_bf16.cvimodel
+   test models: included: no; origin and redistribution rights pending
+   clarification (open question 5).
+ .
+ This skeleton only probes for the runtime library at run time via dlopen
+ and never bundles or copies any of the files above.

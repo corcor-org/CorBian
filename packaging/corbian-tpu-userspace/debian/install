@@ -1,0 +1,4 @@
+# Source (relative to packaging/corbian-tpu-userspace) | Target in package | Mode
+# usr/bin/corbian-tpu-health and usr/bin/corbian-tpu-gemm-example are produced
+# by debian/build into the staging dir.
+src/python/corbian_tpu/__init__.py usr/lib/python3/dist-packages/corbian_tpu/__init__.py 644

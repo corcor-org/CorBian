@@ -83,6 +83,50 @@ Proposed install paths:
 - `/usr/bin/corbian-tpu-health` - device/health check (`/dev/cvi-tpu0`,
   dma-heap, runtime version, optional model probe).
 
+## Skeleton implemented (offline, 2026-12-31)
+
+An offline skeleton exists in
+[packaging/corbian-tpu-userspace](../packaging/corbian-tpu-userspace/README.md)
+(package name `corbian-tpu-userspace`, version 0.1.0, `Architecture: riscv64`,
+`Depends: libc6, python3`). It contains only CorBian-original code under
+`LicenseRef-CPUL-1.0` and embeds no third-party binaries, models, tile
+kernels or calibration data.
+
+- `debian/control`, `debian/changelog`, `debian/copyright` (own parts
+  CPUL-1.0, third-party matrix entries marked "pending clarification"),
+  `debian/install`, `debian/build` (cross build with
+  `riscv64-linux-gnu-gcc`, fixed flags).
+- `src/corbian-tpu-health.c` -> `/usr/bin/corbian-tpu-health`: read-only
+  check of `/dev/cvi-tpu0`, `/dev/dma_heap/default_cma_region` and
+  `/dev/dma_heap`; optional `dlopen` probe of `libcviruntime.so` with the
+  message `runtime library not installed (corbian-tpu-runtime-cvitek not
+  packaged yet)`; `--help`, `--json`; exit 0 if the device exists, 1
+  otherwise, 2 on usage error; env overrides `CORBIAN_TPU_DEV`,
+  `CORBIAN_TPU_DMA`, `CORBIAN_TPU_DMA_HEAP`, `CORBIAN_TPU_RUNTIME_LIB`.
+- `src/corbian-tpu-gemm-example.c` -> `/usr/bin/corbian-tpu-gemm-example`:
+  host-compilable `dlopen` stub that checks the presence of
+  `CVI_NN_GetModelVersion` only (not called, prototype not audited) and
+  documents the missing kernel-loading steps without inventing API names.
+- `src/python/corbian_tpu/__init__.py` ->
+  `/usr/lib/python3/dist-packages/corbian_tpu/`: pure stdlib module (0.1.0)
+  with `device_status()`, `runtime_available()`, `runtime_library()` and
+  `model_version()` (returns `None` until the runtime prototype is
+  audited).
+- `tests/test-tpu-userspace.sh` (in `tests/run-all.sh`): host compile with
+  `cc`, fixture env overrides, Python import test and a full
+  `packaging/build-packages.sh` build checked with `dpkg-deb --info` and
+  `--contents`; wired into `packaging/build-packages.sh`.
+- [README.md](../packaging/corbian-tpu-userspace/README.md) in the package
+  directory: status, license matrix, build/install on riscv64, missing
+  pieces.
+
+Still missing (all blocked on the six open questions above or on a
+separate board window): `corbian-tpu-runtime-cvitek` with the Cvitek
+binaries/headers and licence terms, audited runtime API prototypes, tile
+kernels (`tile-int8.so`, `tile-attn.so`) and `toam-cal.bin`, a cleared test
+model, and any board acceptance result (no board access was performed for
+this skeleton).
+
 ## Build and test plan
 
 Host side (no board needed, reproducible):
