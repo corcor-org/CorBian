@@ -1,0 +1,20 @@
+### pre-state 2026-12-31T19:24:42Z boot_id=bce00aa5-05fc-4f36-ae4d-2ea3eefc91ae
+apt-daily-upgrade.service apt-daily.service dpkg-db-backup.service e2scrub_all.service <evsvc>-evolution.service <evsvc>-fip-guard-periodic.service <evsvc>-knowledge-sync.service <evsvc>-p012-learning-ingest.service fake-hwclock-save.service fstrim.service systemd-tmpfiles-clean.service 
+systemd-1      /mnt/<evsvc>-sd autofs
+/dev/mmcblk0p1 /mnt/<evsvc>-sd ext4
+stopped <evsvc>-p012-learning-ingest.timer
+stopped <evsvc>-knowledge-sync.timer
+stopped <evsvc>-fip-guard.timer
+stopped <evsvc>-evolution.timer
+stopped <evsvc>-coragent-backend
+stopped <evsvc>-local-llm
+stopped <evsvc>-readiness
+stopped <evsvc>-toam-backend
+stopped picoclaw
+stopped thermalclaw
+umount: /mnt/<evsvc>-sd: not mounted.
+umount_rc=32
+--- remaining mounts on mmcblk0:
+none
+--- fuser:
+sh: 11: fuser: not found

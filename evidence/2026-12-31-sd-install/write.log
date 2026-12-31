@@ -1,0 +1,12 @@
+384+1 records in
+384+1 records out
+1611661312 bytes (1.6 GB, 1.5 GiB) copied, 183.214 s, 8.8 MB/s
+DD_RC=0
+label: dos
+label-id: 0x43423031
+device: /dev/mmcblk0
+unit: sectors
+sector-size: 512
+
+/dev/mmcblk0p1 : start=        2048, size=      524288, type=c, bootable
+/dev/mmcblk0p2 : start=      526336, size=     2621440, type=83

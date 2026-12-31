@@ -1,0 +1,18 @@
+emmc-mmcblk1boot0.bin: OK
+emmc-mmcblk1boot1.bin: OK
+emmc-mmcblk1.img.gz: OK
+sd-<evsvc>-data-ro.tar.gz: OK
+sd-mmcblk0p1.qcow2: OK
+sd-mmcblk0.img.gz: OK
+sd-mmcblk0.status: OK
+verify-sd-raw.log: OK
+restore.sh: OK
+pre-state.txt: OK
+post-stop-state.txt: OK
+post-start-state.txt: OK
+device-sizes.txt: OK
+verify-emmc.log: OK
+verify-sd-e2image.log: OK
+manifest.json: OK
+RESTORE.md: OK
+EXIT=0
