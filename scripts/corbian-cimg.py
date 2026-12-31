@@ -88,7 +88,10 @@ class _DirectWriter:
         self.direct = False
         self.buf = None
         self.view = None
+        use_direct = os.environ.get("CORBIAN_CIMG_DIRECT", "0") == "1"
         try:
+            if not use_direct:
+                raise OSError("direct disabled")
             self.fd = os.open(self.path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC | os.O_DIRECT, 0o644)
             self.buf = mmap.mmap(-1, block)
             self.view = memoryview(self.buf)
@@ -166,8 +169,12 @@ def _iter_file(path, chunk=CHUNK_DATA):
     if size <= 0:
         return
     off = 0
-    direct = True
-    it = _iter_direct(path, size) if size > 0 else None
+    direct = os.environ.get("CORBIAN_CIMG_DIRECT", "0") == "1"
+    if not direct:
+        for data in _iter_buffered(path, 0, chunk):
+            yield data
+        return
+    it = _iter_direct(path, size)
     try:
         while off < size:
             if direct:

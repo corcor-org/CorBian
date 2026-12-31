@@ -4,9 +4,9 @@ Maintainer: CorBian Maintainers <apt@corcor.org>
 Section: admin
 Priority: optional
 Depends: python3, systemd, passwd, udev, corbian-platform (>= 0.1.10)
-Description: CorBian/EcoEVO C906L user-space stack (broker, ctrl, socket, udev)
+Description: CorBian C906L user-space stack (broker, ctrl, socket, udev)
  Versioned package for the bounded C906L shared-memory access path: the
  pinned c906l-ctrl helper built from source at package build time, the
  socket-activated Python broker, systemd socket/service units, tmpfiles and
- udev rules, and postinst provisioning of the ecoevo-c906l group and corcor
+ udev rules, and postinst provisioning of the corbian-c906l group and corcor
  membership. Replaces the manual Golden-restore follow-up for the C906L stack.

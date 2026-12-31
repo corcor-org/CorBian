@@ -21,7 +21,7 @@ done
 [ -d /etc/apt/sources.list.d ] && cp -a /etc/apt/sources.list.d/. "$BK/apt-sources/" 2>/dev/null || true
 
 cat > /etc/corbian-release <<'EOF'
-CORBIAN_VERSION="0.2.0-rc"
+CORBIAN_VERSION="0.3.0"
 CORBIAN_BASE="Debian 13 (trixie)"
 CORBIAN_TARGET="Milk-V Duo S (Sophgo SG2000, RISC-V 64-bit)"
 EOF
@@ -32,7 +32,7 @@ cat > /etc/update-motd.d/50-corbian <<'EOS'
 #!/bin/sh
 # CorBian dynamic login message.
 [ -r /etc/corbian-release ] && . /etc/corbian-release
-: "${CORBIAN_VERSION:=0.2.0-rc}"
+: "${CORBIAN_VERSION:=0.3.0}"
 C_RED='\033[38;2;152;0;32m'
 C_BOLD='\033[1m'
 C_GREEN='\033[0;92m'
@@ -128,7 +128,7 @@ fi
 # Identity files
 DVER="$(cat /etc/debian_version 2>/dev/null || echo 13.8)"
 cat > /etc/os-release <<EOF
-PRETTY_NAME="CorBian 0.2.0-rc (Debian 13 trixie)"
+PRETTY_NAME="CorBian 0.3.0 (Debian 13 trixie)"
 NAME="CorBian"
 VERSION_ID="13"
 VERSION="13 (trixie)"
@@ -142,9 +142,9 @@ BUG_REPORT_URL="https://github.com/corcor-org/CorBian/issues"
 EOF
 chmod 0644 /etc/os-release
 cat > /etc/issue <<'EOF'
-CorBian 0.2.0-rc (Debian 13 trixie) \l
+CorBian 0.3.0 (Debian 13 trixie) \l
 EOF
-printf 'CorBian 0.2.0-rc (Debian 13 trixie)\n' > /etc/issue.net
+printf 'CorBian 0.3.0 (Debian 13 trixie)\n' > /etc/issue.net
 chmod 0644 /etc/issue /etc/issue.net
 
 # Disable Armbian package repositories on the CorBian board (backed up above).

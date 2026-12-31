@@ -1,7 +1,7 @@
 # Source relative to packaging/corbian-c906l | Target | Mode
 # usr/sbin/c906l-ctrl is produced by debian/build into the staging dir.
-files/usr/local/lib/ecoevo-admin/c906l_broker.py usr/local/lib/ecoevo-admin/c906l_broker.py 644
-files/usr/lib/systemd/system/ecoevo-c906l.socket usr/lib/systemd/system/ecoevo-c906l.socket 644
-files/usr/lib/systemd/system/ecoevo-c906l.service usr/lib/systemd/system/ecoevo-c906l.service 644
-files/etc/tmpfiles.d/ecoevo-c906l.conf etc/tmpfiles.d/ecoevo-c906l.conf 644
-files/etc/udev/rules.d/99-ecoevo-c906l.rules etc/udev/rules.d/99-ecoevo-c906l.rules 644
+files/usr/lib/corbian/c906l_broker.py usr/lib/corbian/c906l_broker.py 644
+files/usr/lib/systemd/system/corbian-c906l.socket usr/lib/systemd/system/corbian-c906l.socket 644
+files/usr/lib/systemd/system/corbian-c906l.service usr/lib/systemd/system/corbian-c906l.service 644
+files/etc/tmpfiles.d/corbian-c906l.conf etc/tmpfiles.d/corbian-c906l.conf 644
+files/etc/udev/rules.d/99-corbian-c906l.rules etc/udev/rules.d/99-corbian-c906l.rules 644

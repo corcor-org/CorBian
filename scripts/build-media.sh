@@ -7,9 +7,9 @@
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 # Rootfs ownership and device nodes are metadata-preserved through fakeroot
-# (tar --numeric-owner + mke2fs -d); all large file I/O uses O_DIRECT and
-# is independently verified. Host page-cache corruption was the earlier
-# artifact-corruption cause (see evidence/2026-12-28-p1-media/).
+# (tar --numeric-owner + mke2fs -d); large file I/O is independently
+# verified and retried because the build host has shown sporadic single-byte
+# read/write corruption. O_DIRECT is opt-in via CORBIAN_CIMG_DIRECT=1.
 if [ "${CORBIAN_MEDIA_UNDER_FAKEROOT:-0}" != "1" ] && command -v fakeroot >/dev/null 2>&1; then
   exec env CORBIAN_MEDIA_UNDER_FAKEROOT=1 fakeroot -- bash "$0" "$@"
 fi
@@ -254,22 +254,28 @@ done
 # eMMC deliverable: USB package for CviUsbDownload/CviBurn with eMMC FIP.
 EM_CIMG="$WORK/emmc/armbian.emmc"
 sync "$EM_RAW" 2>/dev/null || sync
-python3 "$ROOT/scripts/corbian-cimg.py" pack --input "$EM_RAW" --output "$EM_CIMG" \
-  --label ROOTFS --offset 0 >/dev/null
 cimg_ok=0
-for attempt in 1 2 3; do
-  rm -f "$WORK/emmc/extracted.img"
-  drop_cache "$EM_CIMG"
-  if python3 "$ROOT/scripts/corbian-cimg.py" verify --file "$EM_CIMG" --label ROOTFS \
-      --raw-out "$WORK/emmc/extracted.img" >/dev/null; then
-    cimg_ok=1
-    break
+attempt=1
+while [ "$attempt" -le 5 ]; do
+  sync
+  if python3 "$ROOT/scripts/corbian-cimg.py" pack --input "$EM_RAW" \
+      --output "$EM_CIMG" --label ROOTFS --offset 0 \
+      >"$WORK/cimg_pack.out" 2>"$WORK/cimg_pack.err"; then
+    if python3 "$ROOT/scripts/corbian-cimg.py" verify --file "$EM_CIMG" \
+        --label ROOTFS >"$WORK/cimg_verify.json" 2>"$WORK/cimg_verify.err"; then
+      vsha=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["image_sha256"])' "$WORK/cimg_verify.json")
+      rsha=$(sha_file "$EM_RAW")
+      if [ "$vsha" = "$rsha" ]; then
+        cimg_ok=1
+        break
+      fi
+    fi
   fi
-  echo "CIMG verify failed (attempt $attempt), retrying" >&2
+  echo "CIMG pack/verify/round-trip failed (attempt $attempt), retrying" >&2
+  attempt=$((attempt + 1))
+  sleep 1
 done
-[ "$cimg_ok" = 1 ] || { echo "CIMG verification failed after 3 attempts" >&2; exit 1; }
-[ "$(sha_file "$EM_RAW")" = "$(sha_file "$WORK/emmc/extracted.img")" ] || {
-  echo "CIMG raw round-trip mismatch" >&2; exit 1; }
+[ "$cimg_ok" = 1 ] || { echo "CIMG verification failed after 5 attempts" >&2; exit 1; }
 mkdir -p "$WORK/zip"
 cp "$FIP_EMMC" "$WORK/zip/fip.bin"
 cp "$EM_CIMG" "$WORK/zip/armbian.emmc"

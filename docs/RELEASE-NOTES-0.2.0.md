@@ -1,7 +1,9 @@
 # CorBian 0.2.0 - Release Notes (Release Candidate, 2026-12-29)
 
 Status: release candidate. These notes describe the 2026-12-29 release of the
-signed APT repository, the validated SD-card and eMMC images, and the
+signed APT repository, the SD-card and eMMC images (see validation status in
+RELEASE-MANIFEST.md: SD end-to-end validation applies to rc1 `final-20261229b`;
+rc2 SD FIP is assumed working, hardware re-validation pending), and the
 board-validated kernel channels.
 
 > Current separation of published APT versions, validated images, locally
@@ -66,7 +68,7 @@ board-validated kernel channels.
   `corcor`, expired and forced to change), no `corbian` user, no test Wi-Fi
   or SSH credentials, `systemd-timesyncd` enabled and the approved login MOTD.
 - Downloads, `SHA256SUMS` and the build manifest are published in the
-  [GitHub release](https://github.com/corcor-org/CorBian/releases/latest).
+  [GitHub release](https://github.com/corcor-org/CorBian/releases).
   Install guides: [SD card](INSTALL-SD.md), [eMMC](INSTALL-EMMC.md),
   [existing Debian 13](INSTALL-DEBIAN.md), [AI prompts](AI-INSTALL-PROMPTS.md).
 

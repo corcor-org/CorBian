@@ -1,43 +1,22 @@
 Package: corbian-c906l
 Architecture: riscv64
-Version: 0.1.0
+Version: 0.1.2
 Priority: optional
 Section: admin
 Maintainer: CorBian Maintainers <apt@corcor.org>
-Installed-Size: 116
+Installed-Size: 132
 Depends: python3, systemd, passwd, udev, corbian-platform (>= 0.1.10)
-Filename: pool/main/c/corbian-c906l/corbian-c906l_0.1.0_riscv64.deb
-Size: 10620
-MD5sum: 94c0f96f4896806271974b8f33cbf34d
-SHA1: 1278eb610c293363ce4c252b3fedd0aa28d2d0d1
-SHA256: 73c85c6145b5fcef9503d13fe4652d7bdf10acc82f6e9ab81ee05f2658c1ce0e
-SHA512: 49127bef089cb4e0c942ee0c657288ebcc78a56061e7924cc98bf718959d7e535d13a1aaf84044dcd02d4cd331703e27d836f231fa33502d093c296d596ebcda
-Description: CorBian/EcoEVO C906L user-space stack (broker, ctrl, socket, udev)
+Filename: pool/main/c/corbian-c906l/corbian-c906l_0.1.2_riscv64.deb
+Size: 15392
+MD5sum: 45336b67f21efd1d245e1e570d49ca35
+SHA1: d8e4d8cb3325f8351b90bf3174b0da41adfabe9f
+SHA256: 0b36f20b4ed9f8c9d3dd2461f6de51a68bfd4975887a7e07d9489f0e346727a0
+SHA512: 3aed2731ab444105b5b6118682fb031ae52ffea2221830d1974f4da978c0fa73565f60d8cafde4df0fd4a48440520398d79bf397cee7f7b4c05aaf1f73dd9143
+Description: CorBian C906L user-space stack (broker, ctrl, socket, udev)
  Versioned package for the bounded C906L shared-memory access path: the
  pinned c906l-ctrl helper built from source at package build time, the
  socket-activated Python broker, systemd socket/service units, tmpfiles and
- udev rules, and postinst provisioning of the ecoevo-c906l group and corcor
- membership. Replaces the manual Golden-restore follow-up for the C906L stack.
-
-Package: corbian-c906l
-Architecture: riscv64
-Version: 0.1.1
-Priority: optional
-Section: admin
-Maintainer: CorBian Maintainers <apt@corcor.org>
-Installed-Size: 140
-Depends: python3, systemd, passwd, udev, corbian-platform (>= 0.1.10)
-Filename: pool/main/c/corbian-c906l/corbian-c906l_0.1.1_riscv64.deb
-Size: 15428
-MD5sum: d3dd17f87de36a441b8fa10d2fb7ca87
-SHA1: 2b99d6216054172275f7ba98f7e13e2fea2cdb46
-SHA256: ac0b5f150723486258eae6e24c74e5b5b32af2cbf759f1c7c287840ca56c378a
-SHA512: 84e269cce6d79d02075d1afae6b5925fddc495c23a81e303c8ce3b03db48890d60b532311206276b1c2278f9e69e9dc4c20448bb2fee96c97f8d81559b8fb654
-Description: CorBian/EcoEVO C906L user-space stack (broker, ctrl, socket, udev)
- Versioned package for the bounded C906L shared-memory access path: the
- pinned c906l-ctrl helper built from source at package build time, the
- socket-activated Python broker, systemd socket/service units, tmpfiles and
- udev rules, and postinst provisioning of the ecoevo-c906l group and corcor
+ udev rules, and postinst provisioning of the corbian-c906l group and corcor
  membership. Replaces the manual Golden-restore follow-up for the C906L stack.
 
 Package: corbian-firmware-aic8800
@@ -59,26 +38,6 @@ Description: AIC8800 WiFi/BT firmware for the Milk-V Duo S
 
 Package: corbian-firmware-fip
 Architecture: all
-Version: 0.1.1
-Priority: optional
-Section: admin
-Maintainer: CorBian Maintainers <apt@corcor.org>
-Installed-Size: 1036
-Filename: pool/main/c/corbian-firmware-fip/corbian-firmware-fip_0.1.1_all.deb
-Size: 593160
-MD5sum: 547a1b2566968dce9486503e908560d2
-SHA1: e5beb8a5f65f2f8404df5b08c73571760f49c410
-SHA256: c74bc7ab0b9489b801323cb0048a7a72e672968f51b933ce99d32f375c7fccdd
-SHA512: eb8da75700adbeb98f5bb5cfef2794d595302906d87635595ab2ecf648e6c1a30258566d6e40ddce5a4069ae63e6f06c164b1e0ee83816cf03bab8c7e0ece565
-Description: C906L heartbeat-capable FIP bootloaders for the Milk-V Duo S
- Ships the validated eMMC FIP and the SD hybrid FIP with the C906L FreeRTOS
- heartbeat BLCP_2ND. On eMMC installations it updates /boot/fip.bin and both
- eMMC boot0 copies (sectors 0 and 2048); on SD installations it updates
- /boot/fip.bin on the SD boot partition. Fixes the C906L RTOS mailbox EIO
- when the FSBL in the Armbian FIP template does not start BLCP_2ND.
-
-Package: corbian-firmware-fip
-Architecture: all
 Version: 0.1.2
 Priority: optional
 Section: admin
@@ -96,27 +55,6 @@ Description: C906L heartbeat-capable FIP bootloaders for the Milk-V Duo S
  eMMC boot0 copies (sectors 0 and 2048); on SD installations it updates
  /boot/fip.bin on the SD boot partition. Fixes the C906L RTOS mailbox EIO
  when the FSBL in the Armbian FIP template does not start BLCP_2ND.
-
-Package: corbian-hw-detect
-Architecture: all
-Version: 0.1.0
-Priority: optional
-Section: admin
-Maintainer: CorBian Maintainers <apt@corcor.org>
-Installed-Size: 64
-Depends: bash (>= 5.0), coreutils
-Filename: pool/main/c/corbian-hw-detect/corbian-hw-detect_0.1.0_all.deb
-Size: 8084
-MD5sum: 0fb5104acdd3ab344d171784ebdc5200
-SHA1: ffd075a1b13f43e463b6816d0e40783cb1d54b9b
-SHA256: dd08f50a545f4bff40ad4410b68fb85f3e1c9f302ea434b7b64911daa66504ca
-SHA512: 163e1e13feb758355fd011c8408df491bd5ae9d24ea1cfa997cce7dc03dabc9fcd7135aae66513d58c56617c17b11eccdabbe7021958b19787ecb0872b7a2b2d
-Description: Read-only hardware detection and kernel channel selection
- Provides corbian-hw-detect, a conservative read-only hardware profile
- detector for the Milk-V Duo S (Sophgo SG2000, T-Head C906), and
- corbian-kernel-select, which selects the conservative kernel channel
- by default and the experimental XTheadVector channel only when the
- hardware profile is confirmed and explicit opt-in is enabled.
 
 Package: corbian-hw-detect
 Architecture: all
@@ -141,26 +79,6 @@ Description: Read-only hardware detection and kernel channel selection
 
 Package: corbian-keyring
 Architecture: all
-Version: 0.1.1
-Multi-Arch: foreign
-Priority: optional
-Section: misc
-Maintainer: CorBian Maintainers <apt@corcor.org>
-Installed-Size: 36
-Depends: gpgv
-Filename: pool/main/c/corbian-keyring/corbian-keyring_0.1.1_all.deb
-Size: 3064
-MD5sum: e8152ae298bfba208a71c51ce7d99714
-SHA1: 594f3f085bf08f50cb84bdeab0148f66bbec67e6
-SHA256: 193530ce97ca5db15c30634c24cdcfba909e0375fd8eea5b86aa8da04df4c528
-SHA512: 07fe674366b25f7d7cd5309e0e3a3f12fb50d37d18f83570062ca7ab9c24b2b3f7d23a4c26e1586c92b5b8bd06a19a96b9aa00fa017295b401175dabe154d7b2
-Description: GnuPG archive key for the CorBian APT repository
- Contains the public signing key of the CorBian APT repository for the
- Milk-V Duo S (riscv64), installed to
- /usr/share/keyrings/corbian-archive-keyring.gpg.
-
-Package: corbian-keyring
-Architecture: all
 Version: 0.1.2
 Multi-Arch: foreign
 Priority: optional
@@ -181,64 +99,23 @@ Description: GnuPG archive key for the CorBian APT repository
 
 Package: corbian-platform
 Architecture: all
-Version: 0.1.10
-Priority: optional
-Section: admin
-Maintainer: CorBian Maintainers <apt@corcor.org>
-Installed-Size: 164
-Depends: systemd, wpasupplicant, openssh-server, kmod, passwd, corbian-firmware-fip (>= 0.1.0)
-Filename: pool/main/c/corbian-platform/corbian-platform_0.1.10_all.deb
-Size: 8668
-MD5sum: 9fbf8541d82fffafa10639efb4f34b65
-SHA1: 3a548b8c33f687e156b9a21a64c11e6643cf06c0
-SHA256: 384e7a9ab25baa992dfa2dc83010bb1fa0920b8e7a729b2d4a2cdc1b62c82eac
-SHA512: b8cfd42aa82fdcb68ec1405b426d77008133140d4649f8c2ee6275e0866cc8b762c87dbcf0c3e1717e328f6ab87987d75e714de76ef28ed677d5a39d3d941bd7
-Description: CorBian platform defaults for the Milk-V Duo S
- Debian-native platform configuration for CorBian OS: systemd-networkd
- defaults, wpa_supplicant template, module loading for AIC8800 and C906L
- CMDQU, device permissions, first-boot machine identity and SSH host key
- provisioning, and SSH hardening defaults.
-
-Package: corbian-platform
-Architecture: all
-Version: 0.1.11
+Version: 0.1.12
 Priority: optional
 Section: admin
 Maintainer: CorBian Maintainers <apt@corcor.org>
 Installed-Size: 168
 Depends: systemd, wpasupplicant, openssh-server, kmod, passwd, corbian-firmware-fip (>= 0.1.0)
-Filename: pool/main/c/corbian-platform/corbian-platform_0.1.11_all.deb
-Size: 9132
-MD5sum: 12324e0dd7a3f622d23f608300d891d5
-SHA1: 06ced4b4c406182c0a32f20e648c1644490018da
-SHA256: e8d05d4caac93deb12644f357d5fa8f9548fe53acae5306339438148aca52280
-SHA512: ce1f9e38a6157f25896ef35bf10dcb090945136aa5544deccaaaa92e1c331eb583381a442e497f2a763149f54a56771ec4d38fb32d35c48ac3545073a56fd2dd
+Filename: pool/main/c/corbian-platform/corbian-platform_0.1.12_all.deb
+Size: 9172
+MD5sum: a30c29d9d299016718afe31a8d740e5d
+SHA1: ebf19126a429fd7b622ca8406961225bb2c4da73
+SHA256: 89d72acda90df6fd858fb12dd45e0cbab2c1b2a907ecbafe3bc232c8d10f990b
+SHA512: 3ec65c4881c1ca9ccfa96c5619066fe41f8aacb6c006ae29075981e0abe67c56e8ca1b8497bd64d17006adedd5936365e202c3587e54a72772704f42cce7381c
 Description: CorBian platform defaults for the Milk-V Duo S
  Debian-native platform configuration for CorBian OS: systemd-networkd
  defaults, wpa_supplicant template, module loading for AIC8800 and C906L
  CMDQU, device permissions, first-boot machine identity and SSH host key
  provisioning, and SSH hardening defaults.
-
-Package: corbian-repo
-Architecture: all
-Version: 0.1.7
-Priority: optional
-Section: admin
-Maintainer: CorBian Maintainers <apt@corcor.org>
-Installed-Size: 112
-Depends: corbian-keyring (>= 0.1.1), apt (>= 2.3), gpgv, tar, curl
-Filename: pool/main/c/corbian-repo/corbian-repo_0.1.7_all.deb
-Size: 13272
-MD5sum: 9ce4fc69ce31a2ceb77932b134e219ae
-SHA1: 26402d3794aa17e9796f96eced5f327a3e48bccc
-SHA256: 08b0f688486ad22d51406cc482fc69e8dda60f9604cc68187df2aa4748ba4f84
-SHA512: b178e02760a521036a7e1836ff71e702d5104ba0d6248bbcbd5869e1f39d6f76fe815de2375bfbf8fc1524e777a0b1666eb74dcc31771856c7aebf08c49bc772
-Description: CorBian APT repository configuration and update helper
- Configures the CorBian APT repository with signed-by on
- /etc/apt/sources.list.d/corbian.sources, sets APT pin preferences so
- kernel and boot packages come only from CorBian, and installs the
- corbian-update, corbian-snapshot-pin and corbian-boot-config helpers
- for the Milk-V Duo S (riscv64).
 
 Package: corbian-repo
 Architecture: all

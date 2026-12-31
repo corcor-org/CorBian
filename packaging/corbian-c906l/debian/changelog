@@ -1,3 +1,11 @@
+corbian-c906l (0.1.2) trixie; urgency=medium
+
+  * Public naming: corbian-c906l units/broker/tmpfiles/udev, group
+    corbian-c906l, broker under /usr/lib/corbian, socket under
+    /run/corbian-c906l; c906l-ctrl pin unchanged (ABI v1.0).
+
+ -- CorBian Maintainers <apt@corcor.org>  Thu, 31 Dec 2026 13:40:00 +0000
+
 corbian-c906l (0.1.1) trixie; urgency=medium
 
   * C906L shared-memory ABI v1 (c906l_abi.h): versioned heartbeat/command/
@@ -15,7 +23,7 @@ corbian-c906l (0.1.1) trixie; urgency=medium
 corbian-c906l (0.1.0) trixie; urgency=medium
 
   * Initial package: c906l-ctrl built from source (pinned), c906l_broker.py,
-    ecoevo-c906l socket/service, tmpfiles, udev rule, group/postinst.
+    corbian-c906l socket/service, tmpfiles, udev rule, group/postinst.
   * Broker pin C906L_CTRL_SHA256 = 9ab3145b14944dcea6e28792653b738eb146016059cfa464c40be9a80f44be7b.
 
  -- CorBian Maintainers <apt@corcor.org>  Thu, 31 Dec 2026 12:10:00 +0000

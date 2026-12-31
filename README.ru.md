@@ -2,6 +2,8 @@
   <img src="assets/branding/corbian-logo.png?v=20261229" alt="Логотип CorBian" width="560">
 </p>
 
+> **Note (2026-12-31):** current release is `v0.3.0` (build `final-20261231`); canonical details are in [README.md](README.md) and [docs/RELEASE-NOTES-0.3.0.md](docs/RELEASE-NOTES-0.3.0.md).
+
 # CorBian
 
 **Раскройте потенциал вашей Milk-V Duo S.**
@@ -29,7 +31,7 @@ CorBian объединяет экосистему Debian 13 (Trixie) с выде
 
 ## Начало работы
 
-- [Скачать установочные образы и контрольные суммы (релиз GitHub)](https://github.com/corcor-org/CorBian/releases/latest)
+- [Скачать установочные образы и контрольные суммы (релиз GitHub)](https://github.com/corcor-org/CorBian/releases)
 - [Обзор установки](docs/INSTALLATION.md)
 - Руководства по установке (на английском): [карта SD](docs/INSTALL-SD.md) | [eMMC](docs/INSTALL-EMMC.md) | [из Debian 13](docs/INSTALL-DEBIAN.md)
 - Промпты установки для ИИ-ассистентов: [SD / eMMC / Debian](docs/AI-INSTALL-PROMPTS.md)
@@ -39,7 +41,7 @@ CorBian объединяет экосистему Debian 13 (Trixie) с выде
 - [Веб-сайт](https://corbian.corcor.org/ru/) | [APT-репозиторий](https://corbian.corcor.org/apt/)
 
 Установите CorBian на Milk-V Duo S из проверенного образа SD или eMMC
-([загрузки и контрольные суммы](https://github.com/corcor-org/CorBian/releases/latest)),
+([загрузки и контрольные суммы](https://github.com/corcor-org/CorBian/releases)),
 либо добавьте CorBian в существующую систему Debian 13 (Trixie) `riscv64`.
 
 **Release candidate (проект v0.2.0).** Оба канала ядра сейчас доступны

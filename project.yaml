@@ -1,7 +1,7 @@
 id: CorBian
 name: CorBian
 description: Debian 13 (trixie) environment tailored to the Milk-V Duo S (SG2000/C906, riscv64), extended with CorBian hardware and boot packages
-version: 0.2.0
+version: 0.3.0
 status: ACTIVE
 git:
   provider: github

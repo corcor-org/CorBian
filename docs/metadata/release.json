@@ -1,0 +1,251 @@
+{
+  "schema_version": "1.0",
+  "document": "release",
+  "as_of": "2026-12-31T12:44:21Z",
+  "project": {
+    "name": "CorBian",
+    "repository": "https://github.com/corcor-org/CorBian",
+    "website": "https://corbian.corcor.org/",
+    "apt_url": "https://corbian.corcor.org/apt/"
+  },
+  "current": {
+    "tag": "v0.3.0",
+    "project_version": "0.3.0",
+    "release_name": "CorBian 0.3.0 - Debian 13 images (C906L package, ABI v1, documentation)",
+    "release_kind": "stable",
+    "prerelease": false,
+    "draft": false,
+    "published_at": "2026-12-31T12:44:21Z",
+    "github_updated_at": "2026-12-31T12:44:21Z",
+    "html_url": "https://github.com/corcor-org/CorBian/releases/tag/v0.3.0",
+    "build_label": "final-20261231",
+    "build_date": "2026-12-31",
+    "source_date_epoch": 1798374600,
+    "kernel": "7.3.10-corevo-xtheadvector-exp",
+    "kernel_channel": "experimental",
+    "kernel_package_version": "1.0.0~exp2",
+    "rootfs_tar_sha256": "966590a04cc0e89cb6b5a5d226aa8f03b7ee707d6b6501b31d7550c2a86f5ba6",
+    "latest_stable_release": "v0.3.0",
+    "latest_endpoint": {
+      "url": "https://api.github.com/repos/corcor-org/CorBian/releases/latest",
+      "status": 200,
+      "reason": "Stable release v0.3.0 is published and returned by /releases/latest."
+    }
+  },
+  "assets": {
+    "sd_image": {
+      "filename": "CorBian-DuoS-riscv64-sd.img.xz",
+      "size_bytes": 109624908,
+      "sha256": "3280b5f5c5f172531ba1fc696928b7471b5b4886b206fa1eddbd4c2eeb4babfe",
+      "download_url": "https://github.com/corcor-org/CorBian/releases/download/v0.3.0/CorBian-DuoS-riscv64-sd.img.xz",
+      "raw_sha256": "368fecdb4a5db0bcaa422d7f61f5b5d725ae60f79466907fed9f61d39f922a74",
+      "raw_size_bytes": 1611661312,
+      "root_uuid": "c0b1a001-0000-4000-8000-000000000001",
+      "boot_fat_uuid": "4342-3031",
+      "fip_medium": "sd",
+      "fip_sha256": "b8f1c1bfe479b3d88b625d73b37dd361fcd58b892df404b348f5052854e09941"
+    },
+    "emmc_usb_image": {
+      "filename": "CorBian-DuoS-riscv64-emmc-usb.zip",
+      "size_bytes": 146513879,
+      "sha256": "affe0a83803bcb0a52eb76ebf38d543b86a0dbbbb05e37161176034b6dd68db0",
+      "download_url": "https://github.com/corcor-org/CorBian/releases/download/v0.3.0/CorBian-DuoS-riscv64-emmc-usb.zip",
+      "raw_sha256": "3d0c4d10a150b1d3536f0f01a86ba59d9ed52cc80f7f846a8e6e7450aaa04cf5",
+      "raw_size_bytes": 1611661312,
+      "root_uuid": "c0b1a002-0000-4000-8000-000000000002",
+      "boot_fat_uuid": "4342-3032",
+      "fip_medium": "emmc",
+      "fip_sha256": "740ee66ce188cd6ba9bb10e9d3633f9e4fdad067aa8d94dfd5ed279de92e8a78",
+      "cimg_sha256": "dfaa93ae9e612d94236b63355cc9e3a86e6c43d3dde831be5dce780412423cc3",
+      "cimg_chunks": 97,
+      "cimg_label": "ROOTFS",
+      "payload_name": "armbian.emmc",
+      "partition_xml_sha256": "a0a03063638eeb76c46578677580165baa10d891cfdb5a182716d99a21599a6e"
+    },
+    "build_manifest": {
+      "filename": "CorBian-DuoS-riscv64-build-manifest.json",
+      "size_bytes": 1870,
+      "sha256": "ca1b66a97fa80635365abdcce0f6bafde23823fac6593c7bb0e150b2715f8a6e",
+      "download_url": "https://github.com/corcor-org/CorBian/releases/download/v0.3.0/CorBian-DuoS-riscv64-build-manifest.json"
+    },
+    "sha256sums": {
+      "filename": "SHA256SUMS",
+      "size_bytes": 304,
+      "sha256": "a69504a22c2ebc461083a7697845931eeb0e4fc56fa3c8ca041fabc45704f62c",
+      "download_url": "https://github.com/corcor-org/CorBian/releases/download/v0.3.0/SHA256SUMS"
+    }
+  },
+  "firmware": {
+    "emmc_fip": {
+      "filename": "fip-duos-emmc.bin",
+      "sha256": "740ee66ce188cd6ba9bb10e9d3633f9e4fdad067aa8d94dfd5ed279de92e8a78",
+      "size_bytes": 500736,
+      "included_in_current_image": true,
+      "apt_package_versions": [
+        "0.1.1",
+        "0.1.2"
+      ],
+      "hardware_validation": "validated",
+      "note": "Same binary in corbian-firmware-fip 0.1.1 and 0.1.2 and in the v0.3.0 eMMC image. C906L heartbeat/mailbox path board-validated (issue #1)."
+    },
+    "sd_fip": {
+      "filename": "fip-duos-sd.bin",
+      "sha256": "b8f1c1bfe479b3d88b625d73b37dd361fcd58b892df404b348f5052854e09941",
+      "size_bytes": 500736,
+      "included_in_current_image": true,
+      "apt_package_versions": [
+        "0.1.1",
+        "0.1.2"
+      ],
+      "hardware_validation": "pending_hardware_revalidation",
+      "note": "Same binary in corbian-firmware-fip 0.1.1 and 0.1.2, in the public SD image final-20261229c, and in the staged final-20261231 package set. Shipped as assumed working by decision in issue #2; physical SD hardware re-validation remains outstanding."
+    }
+  },
+  "validation": {
+    "overall": "partial",
+    "details_ref": "https://corbian.corcor.org/hardware-status.json",
+    "summary": "The eMMC FIP 740ee66c...8a78 and the eMMC heartbeat/mailbox path are board-validated and shipped in corbian-firmware-fip 0.1.2 and the v0.3.0 eMMC image; the exact v0.3.0 eMMC USB package has not been separately re-flashed. The v0.3.0 SD image (final-20261231) uses SD FIP b8f1c1bf...9941, whose hardware re-validation is still pending. No hardware validation has been run for the exact v0.3.0 images."
+  },
+  "apt": {
+    "public": {
+      "url": "https://corbian.corcor.org/apt/",
+      "suite": "trixie",
+      "components": [
+        "main",
+        "experimental"
+      ],
+      "architectures": [
+        "riscv64"
+      ],
+      "signing": "GPG-signed (InRelease, Release.gpg)",
+      "observed_at": "2026-12-31T11:48:08Z",
+      "deployed_at": "2026-12-29T17:28:51Z",
+      "release_file_date": "2026-12-27T12:30:00Z",
+      "experimental_pin_priority": -10,
+      "packages": {
+        "main": {
+          "corbian-keyring": "0.1.1",
+          "corbian-repo": "0.1.7",
+          "corbian-platform": "0.1.10",
+          "corbian-hw-detect": "0.1.0",
+          "corbian-firmware-aic8800": "0.1.0",
+          "corbian-firmware-fip": "0.1.1"
+        },
+        "experimental": {
+          "corbian-linux-image-7.3.10-corevo": "1.0.0",
+          "corbian-linux-dtb-7.3.10-corevo": "1.0.0",
+          "corbian-linux-image-7.3.10-corevo-xtheadvector-exp": "1.0.0~exp2",
+          "corbian-linux-dtb-7.3.10-corevo-xtheadvector-exp": "1.0.0~exp2"
+        }
+      },
+      "packages_index_sha256": {
+        "main": "c400c9afd8724360c7e2f08e5b5cd2c21a5ef5396afb155e3875039d8528e535",
+        "experimental": "33d0d98205a8205ef48f9dc77495ee640f6183216c7ef32eb77c2fb99e551167"
+      },
+      "packages_index_urls": {
+        "main": "https://corbian.corcor.org/apt/dists/trixie/main/binary-riscv64/Packages",
+        "experimental": "https://corbian.corcor.org/apt/dists/trixie/experimental/binary-riscv64/Packages"
+      }
+    },
+    "staged_local": {
+      "published": false,
+      "observed_at": "2026-12-31T12:44:21Z",
+      "repo_snapshot_mtime": "2026-12-31T12:44:21Z",
+      "repo_path": "apt/repo",
+      "project_version": "0.3.0",
+      "planned_build_label": "final-20261231",
+      "packages": {
+        "main": {
+          "corbian-c906l": [
+            "0.1.2"
+          ],
+          "corbian-firmware-aic8800": [
+            "0.1.0"
+          ],
+          "corbian-firmware-fip": [
+            "0.1.2"
+          ],
+          "corbian-hw-detect": [
+            "0.1.1"
+          ],
+          "corbian-keyring": [
+            "0.1.2"
+          ],
+          "corbian-platform": [
+            "0.1.12"
+          ],
+          "corbian-repo": [
+            "0.1.8"
+          ]
+        },
+        "experimental": {
+          "corbian-linux-image-7.3.10-corevo": [
+            "1.0.0"
+          ],
+          "corbian-linux-dtb-7.3.10-corevo": [
+            "1.0.0"
+          ],
+          "corbian-linux-image-7.3.10-corevo-xtheadvector-exp": [
+            "1.0.0~exp2"
+          ],
+          "corbian-linux-dtb-7.3.10-corevo-xtheadvector-exp": [
+            "1.0.0~exp2"
+          ]
+        }
+      },
+      "candidate_versions": {
+        "main": {
+          "corbian-keyring": "0.1.2",
+          "corbian-repo": "0.1.8",
+          "corbian-platform": "0.1.12",
+          "corbian-hw-detect": "0.1.1",
+          "corbian-firmware-aic8800": "0.1.0",
+          "corbian-firmware-fip": "0.1.2",
+          "corbian-c906l": "0.1.2"
+        },
+        "experimental": {}
+      },
+      "packages_index_sha256": {
+        "main": "194d9dcd541b96a73cd7ed56728a3be8e6e5efad3adad56310416b140f7c5177",
+        "experimental": "33d0d98205a8205ef48f9dc77495ee640f6183216c7ef32eb77c2fb99e551167"
+      },
+      "note": "Local repository for 0.3.0 is rebuilt and signed; deployment to the public APT host is pending because CORBIAN_DEPLOY_HOST/CORBIAN_DEPLOY_DIR are not configured."
+    }
+  },
+  "sources": [
+    {
+      "id": "github-release-rc2",
+      "url": "https://api.github.com/repos/corcor-org/CorBian/releases/tags/v0.2.0-rc2",
+      "observed_at": "2026-12-31T11:48:08Z",
+      "note": "Release flags, assets, body; evidence snapshot github-final-snapshot.json"
+    },
+    {
+      "id": "github-build-manifest-rc2",
+      "url": "https://github.com/corcor-org/CorBian/releases/download/v0.2.0-rc2/CorBian-DuoS-riscv64-build-manifest.json",
+      "sha256": "025e8ff01f4b6bf3f1e7f71e1286e32870ec8e9f4a5c1f56f0ff13f45460e3ba",
+      "note": "Build label, FIP hashes, raw image hashes"
+    },
+    {
+      "id": "public-apt",
+      "url": "https://corbian.corcor.org/apt/dists/trixie/InRelease",
+      "observed_at": "2026-12-31T11:48:08Z",
+      "note": "Signed public APT repository; versions taken from main and experimental Packages"
+    },
+    {
+      "id": "local-staged-apt",
+      "path": "apt/repo",
+      "observed_at": "2026-12-31T11:48:08Z",
+      "note": "Unpublished working-tree APT repo; Packages sha256 recorded above"
+    },
+    {
+      "id": "release-evidence-final-images",
+      "path": "evidence/2026-12-29-final-images/",
+      "note": "Validation evidence for final-20261229b; final-images-c contains only manifest and SHA256SUMS"
+    },
+    {
+      "id": "hardware-status",
+      "url": "https://corbian.corcor.org/hardware-status.json",
+      "note": "Canonical per-build and per-component validation status"
+    }
+  ]
+}

@@ -107,7 +107,7 @@ printf 'corbian-duos\n' > "$root/etc/hostname"
 # CorBian branding for login MOTD / os-release.
 dver="$(cat "$root/etc/debian_version" 2>/dev/null || echo 13.8)"
 cat > "$root/etc/os-release" <<EOF
-PRETTY_NAME="CorBian 0.2.0-rc (Debian 13 trixie)"
+PRETTY_NAME="CorBian 0.3.0 (Debian 13 trixie)"
 NAME="CorBian"
 VERSION_ID="13"
 VERSION="13 (trixie)"
@@ -120,8 +120,8 @@ SUPPORT_URL="https://github.com/corcor-org/CorBian/issues"
 BUG_REPORT_URL="https://github.com/corcor-org/CorBian/issues"
 EOF
 chmod 0644 "$root/etc/os-release"
-printf 'CorBian 0.2.0-rc (Debian 13 trixie) \\l\n' > "$root/etc/issue"
-printf 'CorBian 0.2.0-rc (Debian 13 trixie)\n' > "$root/etc/issue.net"
+printf 'CorBian 0.3.0 (Debian 13 trixie) \\l\n' > "$root/etc/issue"
+printf 'CorBian 0.3.0 (Debian 13 trixie)\n' > "$root/etc/issue.net"
 chmod 0644 "$root/etc/issue" "$root/etc/issue.net"
 # Only the CorBian dynamic MOTD fragment; no default Debian MOTD text.
 find "$root/etc/update-motd.d" -mindepth 1 -maxdepth 1 -delete 2>/dev/null || true

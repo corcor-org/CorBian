@@ -5,13 +5,15 @@ package. The eMMC is written through the vendor USB download tool; no
 microSD card is used during flashing.
 
 Status: the USB BootROM/CviBurn flash path was validated on a Milk-V Duo S on
-2026-12-29 (`USB download complete`, boot from the on-board eMMC). The final
-SD image uses the same rootfs and passed the full end-to-end validation (boot,
-forced first-login password change, NTP clock sync, `apt-get update`, upgrade
-and dist-upgrade); the final eMMC package is rebuilt from that rootfs. Download
+2026-12-29 (`USB download complete`, boot from the on-board eMMC). The
+CviBurn USB BootROM flash path was validated on 2026-12-29; the eMMC FIP
+`740ee66c...8a78` is board-verified (C906L heartbeat/mailbox ping). The final
+eMMC package was not separately re-flashed after the rebuild, and the 0.3.0
+images (build `final-20261231`) are pending hardware validation. Download
 `CorBian-DuoS-riscv64-emmc-usb.zip` and `SHA256SUMS` from the
-[GitHub release](https://github.com/corcor-org/CorBian/releases/latest); exact
-artifact hashes and validation status are tracked in
+[GitHub release](https://github.com/corcor-org/CorBian/releases); per-release
+SHA256 hashes are listed in the `SHA256SUMS` asset of the exact release
+tag; the status matrix is tracked in
 [RELEASE-MANIFEST.md](RELEASE-MANIFEST.md).
 
 The package `CorBian-DuoS-riscv64-emmc-usb.zip` contains:
@@ -202,7 +204,8 @@ findmnt -no SOURCE,FSTYPE,UUID / /boot
 systemctl --failed
 ```
 
-Expected for the current images (see [RELEASE-MANIFEST.md](RELEASE-MANIFEST.md)):
+Expected for the current images (see the `SHA256SUMS` asset of the exact
+release tag and [RELEASE-MANIFEST.md](RELEASE-MANIFEST.md)):
 
 - kernel `7.3.10-corevo-xtheadvector-exp` (`1.0.0~exp2`, opt-in XTheadVector
   test channel shipped by the install images),

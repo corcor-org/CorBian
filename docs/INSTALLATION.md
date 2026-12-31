@@ -3,10 +3,13 @@
 CorBian is built on Debian 13 (trixie). Installation is performed on a
 Milk-V Duo S running Debian Trixie (riscv64).
 
-Status (2026-12-29): final SD-card and eMMC images are available from the
-[GitHub release](https://github.com/corcor-org/CorBian/releases/latest) and
-validated on the Milk-V Duo S; see [RELEASE-MANIFEST.md](RELEASE-MANIFEST.md)
-and `evidence/2026-12-29-final-images/`.
+Status (2026-12-31): release candidates. The SD end-to-end validation from
+2026-12-29 applies to the rc1 SD image (build `final-20261229b`); the rc2 SD
+image (build `final-20261229c`) ships a new SD hybrid FIP that is "assumed
+working" with hardware re-validation pending. The 0.3.0 images (build
+`final-20261231`) are rebuilt and pending hardware validation. Per-release
+SHA256 hashes are in the `SHA256SUMS` asset of the exact release tag; see
+[RELEASE-MANIFEST.md](RELEASE-MANIFEST.md) for the status matrix.
 
 ## Installation paths
 

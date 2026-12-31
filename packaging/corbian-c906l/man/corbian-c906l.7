@@ -9,13 +9,13 @@ The package
 provides the bounded C906L shared-memory path:
 .IR /usr/sbin/c906l-ctrl ,
 the socket-activated broker
-.I /usr/local/lib/ecoevo-admin/c906l_broker.py
+.I /usr/lib/corbian/c906l_broker.py
 and the systemd units
-.BR ecoevo-c906l.socket " / " ecoevo-c906l.service
+.BR corbian-c906l.socket " / " corbian-c906l.service
 on
-.IR /run/ecoevo-c906l/broker.sock .
+.IR /run/corbian-c906l/broker.sock .
 Access is restricted to group
-.B ecoevo-c906l
+.B corbian-c906l
 (socket mode 0660).
 .SS Shared memory ABI v1
 Window 0x9FEF0000, 16 words per block: heartbeat +0x00, command +0x40,
@@ -35,14 +35,14 @@ Unsupported commands return a clear error listing the supported commands.
 .I /usr/sbin/c906l-ctrl
 pinned helper (see package changelog)
 .TP
-.I /usr/local/lib/ecoevo-admin/c906l_broker.py
+.I /usr/lib/corbian/c906l_broker.py
 socket-activated broker
 .TP
-.I /etc/tmpfiles.d/ecoevo-c906l.conf
-runtime directory /run/ecoevo-c906l (0750 root:ecoevo-c906l)
+.I /etc/tmpfiles.d/corbian-c906l.conf
+runtime directory /run/corbian-c906l (0750 root:corbian-c906l)
 .TP
-.I /etc/udev/rules.d/99-ecoevo-c906l.rules
-device permissions /dev/cvi-rtos-cmdqu root:ecoevo-c906l 0660
+.I /etc/udev/rules.d/99-corbian-c906l.rules
+device permissions /dev/cvi-rtos-cmdqu root:corbian-c906l 0660
 .SH SEE ALSO
 .BR c906l-ctrl (8),
 .I /usr/share/doc/corbian-c906l/README.md

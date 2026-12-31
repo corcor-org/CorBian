@@ -1,4 +1,4 @@
-# Boot-Memory-Policy (CMA) — Source of Truth
+# Boot-Memory-Policy (CMA) - Source of Truth
 
 Stand 31.12.2026. Dieses Dokument ist die dauerhafte Verankerung der Boot- und
 Speicherparameter fuer CorBian (keine Einmal-Aenderung nur auf dem Board).
@@ -24,7 +24,7 @@ fsck.repair=yes net.ifnames=0` stammen aus dem Build und sind unveraendert.
 ## Regeln fuer Aenderungen
 
 1. Jede Aenderung an CMA/Bootargs wird in CorBian (Template **und** `boot.cmd`,
-   Skript-Checks, Test, Doku, Commit) gemacht — nie nur auf dem Board.
+   Skript-Checks, Test, Doku, Commit) gemacht - nie nur auf dem Board.
 2. Kein unkoordinierter Reboot: Board-Reboot nur mit Mailbox-Lock
    (`opencode-mailbox lock acquire corllama-board ... --project CorLlama`),
    UART-Request (`.json` via Relay, `.ready` abwarten) und Boot-ID-Nachweis
@@ -52,7 +52,7 @@ fsck.repair=yes net.ifnames=0` stammen aus dem Build und sind unveraendert.
 - **Weitere Puffer-Reduktionen**: nur solche, die Ladezeit und Qualitaet nicht
   verschlechtern (z. B. KV-/Scratch-Puffer, Head-XV), jeweils mit Messung
   (CmaFree, RSS, TTFT) und Test.
-- **Konfig-Optionen**: nur mit Doku/Test/Commit in CorBian/EcoEVO, keine
+- **Konfig-Optionen**: nur mit Doku/Test/Commit in CorBian/CorBian, keine
   Ad-hoc-Envs.
 
 ## Kernel-Regel

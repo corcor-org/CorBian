@@ -1,13 +1,13 @@
 # SPDX-License-Identifier: LicenseRef-CPUL-1.0
 # Copyright (c) 2026 CorBian Project <apt@corcor.org>. All rights reserved.
 [Unit]
-Description=EcoEVO bounded C906L broker socket
-Documentation=file:///usr/local/lib/ecoevo-admin/c906l_broker.py
+Description=CorBian bounded C906L broker socket
+Documentation=file:///usr/lib/corbian/c906l_broker.py
 
 [Socket]
-ListenStream=/run/ecoevo-c906l/broker.sock
+ListenStream=/run/corbian-c906l/broker.sock
 SocketUser=root
-SocketGroup=ecoevo-c906l
+SocketGroup=corbian-c906l
 SocketMode=0660
 DirectoryMode=0750
 RemoveOnStop=yes

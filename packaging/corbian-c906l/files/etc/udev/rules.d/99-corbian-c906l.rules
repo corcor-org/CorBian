@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: LicenseRef-CPUL-1.0
 # Copyright (c) 2026 CorBian Project <apt@corcor.org>. All rights reserved.
-# EcoEVO P0.9 OPT v5 - C906L cmdqu device access (restricted group, no world bits)
-# Managed by ecoevo_admin.py; changes require explicit approval.
+# CorBian C906L cmdqu device access (restricted group, no world bits)
+# Managed by corbian_admin.py; changes require explicit approval.
 # The cvitek_rtos_cmdqu driver enforces exclusive open and restricts commands
 # to IP_SYSTEM diagnostics; c906l-ctrl itself uses /dev/mem via the broker.
-SUBSYSTEM=="misc", KERNEL=="cvi-rtos-cmdqu", OWNER="root", GROUP="ecoevo-c906l", MODE="0660"
+SUBSYSTEM=="misc", KERNEL=="cvi-rtos-cmdqu", OWNER="root", GROUP="corbian-c906l", MODE="0660"

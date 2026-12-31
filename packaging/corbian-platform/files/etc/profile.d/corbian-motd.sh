@@ -19,7 +19,7 @@ GRAY="${ESC}[90m"
 LOGO_COR="${ESC}[1;38;2;240;240;240m"
 LOGO_BIAN="${ESC}[1;38;2;205;20;55m"
 
-CORBIAN_VERSION="0.2.0-rc"
+CORBIAN_VERSION="0.3.0"
 [ -r /etc/corbian-release ] && . /etc/corbian-release
 
 HOST="$(uname -n 2>/dev/null || echo corbian)"

@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LicenseRef-CPUL-1.0
 # Copyright (c) 2026 CorBian Project <apt@corcor.org>. All rights reserved.
-"""EcoEVO P0.9 OPT v5 - bounded C906L broker (socket-activated by systemd).
+"""CorBian bounded C906L broker (socket-activated by systemd).
 
-Runs as root in ecoevo-c906l.service with a single fixed ExecStart. It accepts
+Runs as root in corbian-c906l.service with a single fixed ExecStart. It accepts
 one JSON request line per connection on the systemd socket, verifies the peer
-uid is corcor (socket mode 0660 root:ecoevo-c906l), maps the request to a fixed
+uid is corcor (socket mode 0660 root:corbian-c906l), maps the request to a fixed
 argv for the existing /usr/sbin/c906l-ctrl binary and executes it without a
 shell. No arbitrary arguments, no /dev/mem access from Python, no free shell.
 
@@ -30,7 +30,7 @@ from pathlib import Path
 
 C906L_CTRL = "/usr/sbin/c906l-ctrl"
 C906L_CTRL_SHA256 = "fdb0748ab231232d275b5cd2031d2df300fb2fe028b623ec700e88acc4e6c370"
-LOCK_DIR = Path("/run/thermalclaw")
+LOCK_DIR = Path("/run/corbian-c906l")
 TARGET_USER = "corcor"
 MAX_REQUEST = 4096
 MAX_RESPONSE = 65536
@@ -161,7 +161,7 @@ def verify_ctrl():
 
 
 def ensure_lock_dir():
-    """Ensure /run/thermalclaw exists as a root-only real directory."""
+    """Ensure /run/corbian-c906l exists as a root-only real directory."""
     try:
         st = LOCK_DIR.lstat()
     except FileNotFoundError:
@@ -171,7 +171,7 @@ def ensure_lock_dir():
     if (stat.S_ISLNK(st.st_mode) or not stat.S_ISDIR(st.st_mode)
             or st.st_uid != 0 or st.st_gid != 0
             or stat.S_IMODE(st.st_mode) & 0o022):
-        raise RuntimeError("unsafe /run/thermalclaw")
+        raise RuntimeError("unsafe /run/corbian-c906l")
 
 
 def execute_request(raw):

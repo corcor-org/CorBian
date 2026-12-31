@@ -1,4 +1,4 @@
-# corbian-c906l — C906L user-space stack (ABI v1)
+# corbian-c906l - C906L user-space stack (ABI v1)
 
 <!-- SPDX-License-Identifier: LicenseRef-CPUL-1.0 -->
 <!-- Copyright (c) 2026 CorBian Project <apt@corcor.org>. All rights reserved. -->
@@ -25,12 +25,12 @@ Arguments are finite numbers with |arg| <= 1e6.
 
 ## Files and permissions
 
-- `/usr/sbin/c906l-ctrl` — pinned helper (SHA in package changelog).
-- `/usr/local/lib/ecoevo-admin/c906l_broker.py` — socket-activated broker,
-  runs as root via `ecoevo-c906l.service`, only accepts a fixed argv mapping.
-- `/run/ecoevo-c906l/broker.sock` — socket root:ecoevo-c906l 0660.
-- Group `ecoevo-c906l`; `corcor` is added by postinst if present.
-- `/dev/cvi-rtos-cmdqu` root:ecoevo-c906l 0660 via 99-ecoevo-c906l.rules.
+- `/usr/sbin/c906l-ctrl` - pinned helper (SHA in package changelog).
+- `/usr/lib/corbian/c906l_broker.py` - socket-activated broker,
+  runs as root via `corbian-c906l.service`, only accepts a fixed argv mapping.
+- `/run/corbian-c906l/broker.sock` - socket root:corbian-c906l 0660.
+- Group `corbian-c906l`; `corcor` is added by postinst if present.
+- `/dev/cvi-rtos-cmdqu` root:corbian-c906l 0660 via 99-corbian-c906l.rules.
 
 ## Usage (examples)
 
@@ -48,11 +48,11 @@ c906l-ctrl rls 1.0 0.0 0.5              # p0 p1 y
 Broker over the systemd socket (one JSON line per connection):
 
 ```sh
-echo '{"cmd":"status"}'    | socat - UNIX-CONNECT:/run/ecoevo-c906l/broker.sock
-echo '{"cmd":"heartbeat"}' | socat - UNIX-CONNECT:/run/ecoevo-c906l/broker.sock
-echo '{"cmd":"ticks"}'     | socat - UNIX-CONNECT:/run/ecoevo-c906l/broker.sock
-echo '{"cmd":"kalman","args":[1.2,0.5,0.1]}' | socat - UNIX-CONNECT:/run/ecoevo-c906l/broker.sock
-echo '{"cmd":"rls","args":[1.0,0.0,0.5]}'    | socat - UNIX-CONNECT:/run/ecoevo-c906l/broker.sock
+echo '{"cmd":"status"}'    | socat - UNIX-CONNECT:/run/corbian-c906l/broker.sock
+echo '{"cmd":"heartbeat"}' | socat - UNIX-CONNECT:/run/corbian-c906l/broker.sock
+echo '{"cmd":"ticks"}'     | socat - UNIX-CONNECT:/run/corbian-c906l/broker.sock
+echo '{"cmd":"kalman","args":[1.2,0.5,0.1]}' | socat - UNIX-CONNECT:/run/corbian-c906l/broker.sock
+echo '{"cmd":"rls","args":[1.0,0.0,0.5]}'    | socat - UNIX-CONNECT:/run/corbian-c906l/broker.sock
 ```
 
 ## Errors
@@ -74,11 +74,11 @@ offsets requires a new major version.
 
 ## Troubleshooting
 
-- `systemctl status ecoevo-c906l.socket ecoevo-c906l.service`
-- `journalctl -u ecoevo-c906l.service`
-- `systemd-tmpfiles --create /etc/tmpfiles.d/ecoevo-c906l.conf`
+- `systemctl status corbian-c906l.socket corbian-c906l.service`
+- `journalctl -u corbian-c906l.service`
+- `systemd-tmpfiles --create /etc/tmpfiles.d/corbian-c906l.conf`
 - check group membership: `id -nG corcor`
-- permissions: `ls -l /run/ecoevo-c906l /dev/cvi-rtos-cmdqu`
+- permissions: `ls -l /run/corbian-c906l /dev/cvi-rtos-cmdqu`
 - `c906l-ctrl status` as root distinguishes firmware/ABI problems from
   permission problems.
 
@@ -87,4 +87,4 @@ offsets requires a new major version.
 The helper never maps memory outside the fixed window, never resets the C906L
 core, never loads firmware, and never executes arbitrary arguments. The broker
 never invokes a shell. Write actions in plant control are out of scope
-(`plant_write=BLOCKED`, `executed=0` semantics in EcoEVO/coragent stay).
+(`plant_write=BLOCKED`, `executed=0` semantics in CorBian/coragent stay).

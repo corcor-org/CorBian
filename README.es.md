@@ -2,6 +2,8 @@
   <img src="assets/branding/corbian-logo.png?v=20261229" alt="Logo de CorBian" width="560">
 </p>
 
+> **Note (2026-12-31):** current release is `v0.3.0` (build `final-20261231`); canonical details are in [README.md](README.md) and [docs/RELEASE-NOTES-0.3.0.md](docs/RELEASE-NOTES-0.3.0.md).
+
 # CorBian
 
 **Desbloquea el potencial de tu Milk-V Duo S.**
@@ -29,7 +31,7 @@ hardware dedicada para el Milk-V Duo S y su SoC Sophgo SG2000.
 
 ## Primeros pasos
 
-- [Descargar imágenes de instalación y sumas de verificación (release de GitHub)](https://github.com/corcor-org/CorBian/releases/latest)
+- [Descargar imágenes de instalación y sumas de verificación (release de GitHub)](https://github.com/corcor-org/CorBian/releases)
 - [Descripción general de la instalación](docs/INSTALLATION.md)
 - Guías de instalación (en inglés): [tarjeta SD](docs/INSTALL-SD.md) | [eMMC](docs/INSTALL-EMMC.md) | [desde Debian 13](docs/INSTALL-DEBIAN.md)
 - Prompts de instalación para asistentes de IA: [SD / eMMC / Debian](docs/AI-INSTALL-PROMPTS.md)
@@ -39,7 +41,7 @@ hardware dedicada para el Milk-V Duo S y su SoC Sophgo SG2000.
 - [Sitio web](https://corbian.corcor.org/es/) | [Repositorio APT](https://corbian.corcor.org/apt/)
 
 Instala CorBian en un Milk-V Duo S desde la imagen SD o eMMC validada
-([descargas y sumas de verificación](https://github.com/corcor-org/CorBian/releases/latest)),
+([descargas y sumas de verificación](https://github.com/corcor-org/CorBian/releases)),
 o añade CorBian a un sistema Debian 13 (Trixie) `riscv64` existente.
 
 **Release candidate (proyecto v0.2.0).** Ambos canales de kernel están

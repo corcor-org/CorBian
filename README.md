@@ -1,78 +1,199 @@
 <p align="center">
-  <img src="assets/branding/corbian-logo.png?v=20261229" alt="CorBian logo" width="560">
+  <img src="assets/branding/corbian-logo.png?v=20261231" alt="CorBian logo" width="520">
 </p>
 
-# CorBian
+# CorBian - Debian 13 Linux for Milk-V Duo S
 
-**Unlock the potential of your Milk-V Duo S.**
+[![repository-checks](https://github.com/corcor-org/CorBian/actions/workflows/repo-check.yml/badge.svg?branch=main)](https://github.com/corcor-org/CorBian/actions/workflows/repo-check.yml)
+[![GitHub release](https://img.shields.io/github/v/release/corcor-org/CorBian?include_prereleases&label=release)](https://github.com/corcor-org/CorBian/releases)
+[![License: CPUL-1.0 (source-available)](https://img.shields.io/badge/license-CPUL--1.0%20%28source--available%29-980020)](LICENSE)
 
-Debian 13. RISC-V 64-bit. Dual-core operation. Hardware acceleration.
+**Debian 13 (Trixie) for the Milk-V Duo S** - a RISC-V 64-bit Linux system for
+the Sophgo SG2000 (T-Head C906 + C906L) with CorBian kernel, hardware, boot and
+update packages, SD-card and eMMC install images, and a GPG-signed APT
+repository.
 
-CorBian combines the Debian 13 (Trixie) ecosystem with dedicated hardware
-integration for the Milk-V Duo S and its Sophgo SG2000 SoC.
+[Website](https://corbian.corcor.org/) - [APT repository](https://corbian.corcor.org/apt/) - [Releases](https://github.com/corcor-org/CorBian/releases) - [Installation](docs/INSTALLATION.md) - [Hardware support](docs/HARDWARE-MATRIX.md)
 
-- **Debian 13 Trixie userland** - built from pinned official Debian snapshots;
-  CorBian adds only Duo S-specific kernel, device tree, initramfs, boot and
-  recovery components (no preinstalled apps or vendor services).
-- **Dual-core operation on Linux 7.3.10** - C906 Linux and C906L RTOS run
-  simultaneously; the CMDQU mailbox is verified with 1000/1000 round trips
-  (0 errors) and 5000/5000 replies under load.
-- **Hardware acceleration** - TPU kernel integration (`cv181x_tpu`,
-  DMA-BUF/CMA) and the experimental opt-in XTheadVector kernel channel
-  (VLEN 128; 24/24 board checks, 32/32 benchmarks).
-- **Signed packages, diagnostics and recovery** - GPG-signed APT repository,
-  reproducible base packages, `corbian-doctor`, `corbian-update` with
-  pre-update backup and file/package rollback, `corbian-stock-rollback`, and
-  `corbian-boot-config` for `/boot` inventory, backup/verify and restore.
+> [!IMPORTANT]
+> **Current GitHub release: [`v0.3.0`](https://github.com/corcor-org/CorBian/releases/tag/v0.3.0) - stable (2026-12-31, build `final-20261231`).**
+> v0.3.0 adds the `corbian-c906l` package (C906L control tool, broker, ABI v1.0), documentation and man pages.
+>
+> **SD-card image:** the v0.3.0 SD image uses the SD hybrid FIP
+> (SHA-256 `b8f1c1bf...9941`) that is **shipped as assumed working; hardware validation on the Duo S is still pending** for this image and this FIP.
+> **eMMC image:** the eMMC FIP (`740ee66c...8a78`) and the C906L heartbeat/mailbox path are board-validated; the exact v0.3.0 eMMC USB package has not been separately re-flashed.
+> See [Validation status](#validation-status).
 
-## Get started
+## Highlights
 
-- [Download install images and checksums (GitHub release)](https://github.com/corcor-org/CorBian/releases/latest)
-- [Installation overview](docs/INSTALLATION.md)
-- Install guides: [SD card](docs/INSTALL-SD.md) | [eMMC](docs/INSTALL-EMMC.md) | [From Debian 13](docs/INSTALL-DEBIAN.md)
-- AI assistant install prompts: [SD card / eMMC / Debian](docs/AI-INSTALL-PROMPTS.md)
-- [Hardware support](docs/HARDWARE-MATRIX.md)
-- [Release notes](docs/RELEASE-NOTES-0.2.0.md)
-- [Release status and manifest](docs/RELEASE-MANIFEST.md)
-- [Website](https://corbian.corcor.org/) | [APT repository](https://corbian.corcor.org/apt/)
+- **Debian 13 Trixie userland (riscv64)** built from pinned official Debian
+  snapshots. CorBian adds only Duo S-specific components - kernel and device
+  tree packages, minimal initramfs, boot script, FIP handling, hardware
+  packages, update/recovery tooling and the signed APT repository - no
+  preinstalled applications or vendor services.
+- **Dual-core operation: C906 Linux + C906L RTOS.** The CMDQU mailbox is
+  board-verified on eMMC: 1000/1000 round trips with 0 errors (avg 51.5 ?s) and
+  5000/5000 replies while the C906 Linux core was loaded (2026-12-28). See the
+  [Hardware compatibility matrix](docs/HARDWARE-MATRIX.md) for scope and limits.
+- **Two opt-in kernel channels** in the `experimental` APT component
+  (Pin-Priority -10, install by exact version; neither is promoted to `main`):
+  - `7.3.10-corevo-xtheadvector-exp` `1.0.0~exp2` - experimental XTheadVector
+    test channel (VLEN 128); board-validated 2026-12-27 and 2026-12-28
+    (24/24 checks, 32/32 benchmarks). Shipped in the install images.
+  - `7.3.10-corevo` `1.0.0` - stable-channel kernel; host-validated and
+    board-validated 2026-12-28 (PASS=38 FAIL=0 SKIP=1).
+- **TPU kernel integration** - `cv181x_tpu` (GPL-2.0-or-later, DMA-BUF/CMA,
+  `/dev/cvi-tpu0`) with a single BF16 GEMM test model. The userland TPU
+  runtime, LLM server and kernels are test-board components, not packaged in
+  APT; no general performance or model-zoo claim is made.
+- **Signed packages, diagnostics and recovery** - GPG-signed APT repository
+  (`main`, `experimental`), reproducible base-package builds (verified for
+  keyring, repo, hw-detect), `corbian-doctor`, `corbian-update` (signature
+  check, pre-update backup, health check, rollback of `/boot`, modules and
+  dpkg status), `corbian-stock-rollback`, `corbian-boot-config` (`/boot`
+  inventory, backup/verify and restore) and `corbian-hw-detect`.
 
-Install CorBian on a Milk-V Duo S from the validated SD-card or eMMC image
-([downloads and checksums](https://github.com/corcor-org/CorBian/releases/latest)),
-or add CorBian to an existing Debian 13 (Trixie) `riscv64` system.
+## Download
 
-**Release candidate (project v0.2.0).** Both kernel channels are currently
-**opt-in in the `experimental` APT component** (Pin-Priority -10, install by
-exact version): the stable-channel kernel/device tree `7.3.10-corevo` `1.0.0`
-and the XTheadVector test channel `7.3.10-corevo-xtheadvector-exp`
-`1.0.0~exp2`. The `main` component carries repository, platform and firmware
-packages. See
-[Release status and manifest](docs/RELEASE-MANIFEST.md) for the exact
-published, locally built and validated versions.
+All published releases are on the [Releases page](https://github.com/corcor-org/CorBian/releases).
+The current release is **[v0.3.0](https://github.com/corcor-org/CorBian/releases/tag/v0.3.0)** (2026-12-31, build `final-20261231`):
 
-Personal, non-commercial use is free under CPUL-1.0 for covered components;
-GPL components retain their licenses. Source-available, not OSI open source.
+| Asset | Size | SHA-256 |
+| --- | ---: | --- |
+| [`CorBian-DuoS-riscv64-sd.img.xz`](https://github.com/corcor-org/CorBian/releases/download/v0.3.0/CorBian-DuoS-riscv64-sd.img.xz) | 109,624,908 B | `3280b5f5c5f172531ba1fc696928b7471b5b4886b206fa1eddbd4c2eeb4babfe` |
+| [`CorBian-DuoS-riscv64-emmc-usb.zip`](https://github.com/corcor-org/CorBian/releases/download/v0.3.0/CorBian-DuoS-riscv64-emmc-usb.zip) | 146,513,879 B | `affe0a83803bcb0a52eb76ebf38d543b86a0dbbbb05e37161176034b6dd68db0` |
+| [`CorBian-DuoS-riscv64-build-manifest.json`](https://github.com/corcor-org/CorBian/releases/download/v0.3.0/CorBian-DuoS-riscv64-build-manifest.json) | 1,870 B | `ca1b66a97fa80635365abdcce0f6bafde23823fac6593c7bb0e150b2715f8a6e` |
+| [`SHA256SUMS`](https://github.com/corcor-org/CorBian/releases/download/v0.3.0/SHA256SUMS) | 304 B | covers the three files above |
 
-**Languages:** [English](README.md) | [Deutsch](README.de.md) | [Chinese](README.zh.md) | [French](README.fr.md) | [Spanish](README.es.md) | [Russian](README.ru.md)
+Per-release checksums are always in the `SHA256SUMS` asset of the exact tag.
+Download only from the official release and verify the checksums before
+writing anything:
+
+- Linux/macOS: `sha256sum -c SHA256SUMS --ignore-missing`
+- Windows: `certutil -hashfile <file> SHA256` and compare with `SHA256SUMS`.
+
+`v0.2.0-rc1` is superseded: its eMMC image contains the eMMC FIP that did not
+start the C906L heartbeat (issue [#1](https://github.com/corcor-org/CorBian/issues/1)),
+and its SD image predates the SD FIP change.
+
+## Installation
+
+**SD card (quick start)** - full guide: [docs/INSTALL-SD.md](docs/INSTALL-SD.md)
+
+1. Download `CorBian-DuoS-riscv64-sd.img.xz` and `SHA256SUMS` from the same release and verify the checksum.
+2. Write the raw image to the whole microSD card, not to a partition:
+
+   ```sh
+   xz -dc CorBian-DuoS-riscv64-sd.img.xz | sudo dd of=/dev/sdX bs=4M conv=fsync status=progress
+   ```
+
+   On Windows use balenaEtcher or Raspberry Pi Imager. Replace `/dev/sdX` with the whole-card device (for example `/dev/sdb`, never `/dev/sdb1`); writing erases the card.
+3. Insert the card, connect USB-C power (or the USB-C data cable to the host). The BootROM tries the SD card first.
+4. First login: `ssh root@192.168.42.1` (USB-C CDC-NCM gadget), the serial console on `ttyS0` (115200 8N1, 3.3 V on header J3 - never J4), or wired `eth0` via DHCP if available.
+   Initial credentials are `root` / `corcor`; the password is expired and **must be changed on first login**.
+5. After the first login, switch SSH to key-only authentication and disable root password login over SSH (see [docs/INSTALL-SD.md](docs/INSTALL-SD.md), section 6).
+
+**eMMC (USB BootROM / CviBurn)** - full guide: [docs/INSTALL-EMMC.md](docs/INSTALL-EMMC.md)
+
+Flash `CorBian-DuoS-riscv64-emmc-usb.zip` with the vendor CviBurn/CviUsbDownload
+tool (not bundled by CorBian; link in the guide). The flash path was validated
+on 2026-12-29 with media build `final-20261229`; the exact v0.3.0 eMMC USB package was
+not separately re-flashed. Flashing overwrites the complete eMMC.
+
+**Existing Debian 13 (Trixie) system** - full guide: [docs/INSTALL-DEBIAN.md](docs/INSTALL-DEBIAN.md)
+
+Add the signed APT repository (key: `https://corbian.corcor.org/apt/corbian-archive-keyring.gpg`,
+suite `trixie`, component `main`, architecture `riscv64`) and install
+`corbian-keyring corbian-repo corbian-hw-detect`. Kernel packages remain opt-in
+in `experimental`.
+
+**AI-assisted installation:** copy-paste prompts for AI assistants are in
+[docs/AI-INSTALL-PROMPTS.md](docs/AI-INSTALL-PROMPTS.md).
+
+## Validation status
+
+As of 2026-12-31.
+exact package versions, artifact hashes and open items are tracked in
+[docs/RELEASE-MANIFEST.md](docs/RELEASE-MANIFEST.md), feature scope in
+[docs/HARDWARE-MATRIX.md](docs/HARDWARE-MATRIX.md).
+
+| Scope | Status |
+| --- | --- |
+| **v0.3.0 SD image** (`final-20261231`, SD hybrid FIP `b8f1c1bf?9941`, image SHA-256 `3280b5f5?abfe`) | **Hardware validation pending.** No hardware run exists for this exact image; the SD FIP is still pending re-validation. |
+| **v0.3.0 eMMC image** (`final-20261231`, eMMC FIP `740ee66c?8a78`, image SHA-256 `affe0a83?8db0`) | eMMC FIP and C906L heartbeat/mailbox path board-validated (earlier builds); the exact v0.3.0 USB package was not separately re-flashed. Overall status: partial. |
+| **rc2 SD image** (`final-20261229c`, SD hybrid FIP `b8f1c1bf?9941`, image SHA-256 `80a40488?021f`) | **Hardware validation pending.** The new SD FIP is shipped as *assumed working*; it has not yet been re-tested on the Duo S. The 2026-12-29 SD validation does not cover this image. |
+| **rc2 eMMC image** (`final-20261229c`, eMMC FIP `740ee66c?8a78`) | eMMC FIP board-verified (C906L heartbeat, mailbox ping) and CviBurn USB BootROM flash path validated 2026-12-29 with build `final-20261229`; the final rc2 package was not separately re-flashed. |
+| rc1 SD image (`final-20261229b`, image SHA-256 `48b55efa?b3ec`) | Validated end-to-end 2026-12-29: written card read back with matching SHA-256, booted from SD, forced first-login password change, NTP clock sync, `apt-get update`/`upgrade`/`dist-upgrade` (exit 0), 0 failed systemd units. Shipped with the older SD FIP, which did not start the C906L heartbeat. Superseded by rc2. |
+| rc1 eMMC image | Superseded - its eMMC FIP did not start the C906L heartbeat (issue [#1](https://github.com/corcor-org/CorBian/issues/1)); fixed in rc2 and via `corbian-firmware-fip` from APT for existing eMMC installations. |
+| C906L RTOS / CMDQU mailbox | Board-verified on eMMC: 1000/1000 round trips, 0 errors; 5000/5000 replies under CPU load (2026-12-28). Heartbeat fix verified on eMMC 2026-12-29. |
+| XTheadVector kernel channel (`1.0.0~exp2`) | Experimental, opt-in: board-validated 2026-12-27/28 (PASS=24 FAIL=0 SKIP=0; 32/32 benchmarks; results are load-dependent, no general speedup claim). |
+| Stable kernel channel `7.3.10-corevo` (`1.0.0`) | Experimental, opt-in: host- and board-validated 2026-12-28 (PASS=38 FAIL=0 SKIP=1). Not promoted to `main`. |
+| TPU (`cv181x_tpu`) | Driver and a single BF16 GEMM test model verified; userland runtime/LLM stack is a test-board component, not in APT; no performance claim. |
+| WLAN (AIC8800) | WLAN verified; Bluetooth is not available in the current stack. |
+| Signed APT repository | GPG-signed; `main` and `experimental`; kernel packages opt-in (Pin-Priority -10). |
+
+**Open items:** hardware re-validation of the rc2 SD FIP; boot-level fallback
+after a failed update/reboot; independent security review of the experimental
+GhostWrite exemption; consolidated GPL/FIP source archive; legal review of
+licenses; TPU userland not packaged in APT; recovery media planned.
+
+## Hardware compatibility
+
+CorBian targets the **Milk-V Duo S** (Sophgo SG2000, 512 MB RAM, T-Head C906
+Linux core + C906L RTOS, riscv64) only. `corbian-hw-detect` and the kernel
+packages fail closed on other boards.
+
+| Component | Status (per [Hardware matrix](docs/HARDWARE-MATRIX.md)) |
+| --- | --- |
+| Platform / SoC, Debian 13 base | Verified |
+| C906 Linux core | Supported |
+| C906L RTOS + CMDQU mailbox | Verified (eMMC; SD heartbeat validation pending for the rc2 FIP) |
+| TPU `cv181x_tpu` | Verified (driver + BF16 GEMM test model; see limits) |
+| WLAN AIC8800 | Verified for WLAN; Bluetooth blocked / not available |
+| eMMC | Verified (USB flash path 2026-12-29) |
+| SD card | See [Validation status](#validation-status) - rc2 SD FIP validation pending |
+| XTheadVector kernel support | Verified on the experimental, opt-in test channel |
+| Watchdog | Verified (reset observed); not integrated into automatic recovery |
+| USB-NCM gadget, serial console | Supported (USB-NCM gadget `192.168.42.1/24`; serial console on `ttyS0`) |
+| Thermal, PMIC, GPIO, I2C, SPI, UART | Partially supported |
+| USB host/device | Planned / partially supported |
+| Audio, Ethernet | Planned; availability depends on board variant |
+| Boot chain / recovery | Partially supported - `/boot` inventory, backup/verify and restore; no automatic boot fallback |
+| Hardware profile detection | Supported |
+
+See [docs/HARDWARE-MATRIX.md](docs/HARDWARE-MATRIX.md) for exact test scope,
+measurement limits and evidence links.
 
 ## Documentation
 
-- [Architecture](docs/ARCHITECTURE.md)
-- [Installation](docs/INSTALLATION.md)
-- [Hardware support and compatibility matrix](docs/HARDWARE-MATRIX.md)
-- [Release status and manifest](docs/RELEASE-MANIFEST.md)
-- [Update policy](docs/UPDATE-POLICY.md)
-- [Recovery](docs/RECOVERY.md)
-- [Security](docs/SECURITY.md)
-- [Roadmap](docs/ROADMAP.md)
-- [Licensing](docs/LICENSES.md) | [GPL and third-party sources](docs/GPL-SOURCES.md)
+| Document | Content |
+| --- | --- |
+| [Installation overview](docs/INSTALLATION.md) | First boot, connection paths, APT setup, C906L heartbeat fix via APT |
+| Install guides | [SD card](docs/INSTALL-SD.md) - [eMMC](docs/INSTALL-EMMC.md) - [Existing Debian 13](docs/INSTALL-DEBIAN.md) - [AI assistant prompts](docs/AI-INSTALL-PROMPTS.md) |
+| [Hardware compatibility matrix](docs/HARDWARE-MATRIX.md) | Verified / supported / experimental / planned components, measurement limits |
+| [Release status and manifest](docs/RELEASE-MANIFEST.md) | Published APT versions, built images, validation evidence, open items |
+| [Release notes 0.3.0](docs/RELEASE-NOTES-0.3.0.md) | Contents of `v0.3.0` (2026-12-31) |
+| [Release notes 0.2.0](docs/RELEASE-NOTES-0.2.0.md) | Contents of `v0.2.0-rc1` / `v0.2.0-rc2` and the 2026-12-29 fixes |
+| [Architecture](docs/ARCHITECTURE.md) | System components, packaging and boot chain |
+| [Update policy](docs/UPDATE-POLICY.md) - [Recovery](docs/RECOVERY.md) | Updates, rollback, stock restore and recovery |
+| [Security](docs/SECURITY.md) | Repository signing, login policy, GhostWrite exception, reporting |
+| [Roadmap](docs/ROADMAP.md) | Planned work |
+| [Licensing](docs/LICENSES.md) - [GPL and third-party sources](docs/GPL-SOURCES.md) - [Branding](assets/branding/README.md) | Licenses, source offer and logo terms |
+
+## Continuous integration
+
+The [`repository-checks`](.github/workflows/repo-check.yml) workflow runs on
+every push and pull request: repository and license checks, mandatory shell
+test suites and the reproducible base-package check. The badge above shows the
+latest result on `main`.
 
 ## Licensing
 
 Original CorBian components covered by the CorBian Personal Use License 1.0
 (CPUL-1.0) are available under a dual licensing model. CPUL-1.0 is
-source-available, not OSI open source: it keeps CorBian open for private use
-by individuals while protecting the value of the self-developed technology
-for organizations and commercial use.
+source-available, not OSI open source: it keeps CorBian open for private use by
+individuals while protecting the value of the self-developed technology for
+organizations and commercial use.
 
 - **Personal Edition:** free for private, non-commercial use by individuals.
 - **Professional Edition:** separate written license for commercial and
@@ -82,9 +203,13 @@ The CorBian mailbox kernel module (`kernel/mailbox/`) and kernel patches and
 configuration are licensed under GPL-2.0-only for Linux kernel compatibility.
 The TPU driver (`cv181x_tpu`) is GPL-2.0-or-later. Debian, Linux, U-Boot,
 OpenSBI and other third-party components retain their original licenses.
-See [LICENSE](LICENSE), [NOTICE](NOTICE), [docs/LICENSES.md](docs/LICENSES.md)
-and [docs/GPL-SOURCES.md](docs/GPL-SOURCES.md).
+CorBian names and logos are brand assets and are not covered by CPUL-1.0.
+See [LICENSE](LICENSE), [NOTICE](NOTICE), [docs/LICENSES.md](docs/LICENSES.md),
+[docs/GPL-SOURCES.md](docs/GPL-SOURCES.md) and
+[assets/branding/README.md](assets/branding/README.md).
 
 ## Contact
 
 Security reports and GPL source requests: `apt@corcor.org`
+
+**Languages:** [English](README.md) | [Deutsch](README.de.md) | [Chinese](README.zh.md) | [French](README.fr.md) | [Spanish](README.es.md) | [Russian](README.ru.md)

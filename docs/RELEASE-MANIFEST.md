@@ -1,116 +1,105 @@
 # CorBian - Release Status and Manifest
 
-As of 2026-12-29. This page separates **what is published in the public APT
-repository**, **what is available as validated install images**, **what is
-validated on hardware**, and **what remains open**.
+As of 2026-12-31 (release 0.3.0, build label `final-20261231`). This page
+separates **what is published in the public APT repository**, **what is
+published as GitHub release assets**, **what is validated on hardware**, and
+**what remains open**.
 
-## 1. Published in the public APT repository
+## 1. Public APT repository
 
 Repository: `https://corbian.corcor.org/apt/` (suite `trixie`, architecture
-`riscv64`, GPG-signed). The public pool contains the current versions below;
-superseded pre-release builds have been removed.
+`riscv64`, GPG-signed).
 
-| Package | Version | Component | Validation / notes |
-| --- | --- | --- | --- |
-| `corbian-keyring` | 0.1.1 | `main` | repository signing key |
-| `corbian-repo` | 0.1.7 | `main` | repository setup, snapshot pin, `corbian-doctor`, `corbian-boot-config`; board-tested 2026-12-28 (`evidence/2026-12-28-boot-chain/`) |
-| `corbian-platform` | 0.1.7 | `main` | network defaults, USB-NCM gadget with fixed MACs, initial SSH login policy, first-boot helpers, approved login MOTD; 0.1.9 depends on `corbian-firmware-fip` (>= 0.1.0) and preserves existing WiFi config on upgrade |
-| `corbian-firmware-fip` | 0.1.1 | `main` | validated eMMC FIP + SD hybrid FIP with C906L heartbeat; writes `/boot/fip.bin` per medium and both eMMC boot0 copies on eMMC; eMMC board-verified, SD assumed working (re-validation scheduled) |
-| `corbian-hw-detect` | 0.1.0 | `main` | read-only hardware profile detection |
-| `corbian-firmware-aic8800` | 0.1.0 | `main` | AIC8800 WLAN/Bluetooth firmware and driver payload |
-| `corbian-linux-image-7.3.10-corevo`, `corbian-linux-dtb-7.3.10-corevo` | 1.0.0 | `experimental` (opt-in, Pin-Priority -10) | host-validated and board-validated 2026-12-28 (PASS=38 FAIL=0 SKIP=1) |
-| `corbian-linux-image-7.3.10-corevo-xtheadvector-exp`, `corbian-linux-dtb-7.3.10-corevo-xtheadvector-exp` | 1.0.0~exp2 | `experimental` (opt-in, Pin-Priority -10) | board-validated 2026-12-27 and 2026-12-28 (24/24 checks, 32/32 benchmarks) |
+The **local** 0.3.0 repository is rebuilt and signed from this tree with:
 
-Both kernel channels are **opt-in in the `experimental` APT component**. The
-stable-channel kernel (`7.3.10-corevo`) is a kernel channel, not an APT
-component; it stays in `experimental` until promotion to `main`.
+| Package | Version | Component |
+| --- | --- | --- |
+| `corbian-keyring` | 0.1.2 | `main` |
+| `corbian-repo` | 0.1.8 | `main` |
+| `corbian-hw-detect` | 0.1.1 | `main` |
+| `corbian-platform` | 0.1.12 | `main` |
+| `corbian-firmware-aic8800` | 0.1.0 | `main` |
+| `corbian-firmware-fip` | 0.1.2 | `main` |
+| `corbian-c906l` | 0.1.2 | `main` |
+| `corbian-linux-image/dtb-7.3.10-corevo` | 1.0.0 | `experimental` (opt-in, Pin-Priority -10) |
+| `corbian-linux-image/dtb-7.3.10-corevo-xtheadvector-exp` | 1.0.0~exp2 | `experimental` (opt-in) |
 
-## 2. Final install images (build label `final-20261229b`)
+**Deployment state:** `CORBIAN_DEPLOY_HOST` / `CORBIAN_DEPLOY_DIR` are not
+configured on the build host, so the public APT host still serves the previous
+snapshot (2026-12-29). Until deployment, the public APT does not yet contain
+`corbian-c906l` or `corbian-platform` 0.1.12. Machine-readable state:
+`docs/metadata/release.json`, `version.json`, `hardware-status.json`.
 
-Built from the pinned Debian snapshot with `corbian-platform` 0.1.6 (the later `corbian-platform` 0.1.10 + `corbian-firmware-fip` 0.1.0 fix is delivered via APT and is included in the next image release),
-`corbian-repo` 0.1.7, `corbian-firmware-aic8800` 0.1.0 and the XTheadVector
-kernel packages `1.0.0~exp2`. Only the `root` login account is present (initial
-password `corcor`, expired; forced password change on first login); there is
-no `corbian` user. `systemd-timesyncd` is installed and enabled. Test Wi-Fi
-credentials and SSH keys are not part of the images.
+## 2. GitHub release 0.3.0 images (build label `final-20261231`)
+
+Built from rootfs tarball SHA-256
+`966590a04cc0e89cb6b5a5d226aa8f03b7ee707d6b6501b31d7550c2a86f5ba6`
+(346,211,840 bytes) with kernel `7.3.10-corevo-xtheadvector-exp` `1.0.0~exp2`,
+source date epoch `1798374600`, `cma=192M`, and the pinned packages above
+including `corbian-c906l` 0.1.2. Only the `root` login account is present
+(initial password `corcor`, expired, forced change on first login); no Wi-Fi
+credentials or SSH keys are in the images.
 
 | Artifact | Size | SHA-256 |
 | --- | ---: | --- |
-| `CorBian-DuoS-riscv64-sd.img.xz` | 99,691,900 bytes | `48b55efaa69cec30a2f73f5ad3973ccf8559b69f1bce89aa2de4719d18a2b3ec` |
-| `CorBian-DuoS-riscv64-emmc-usb.zip` | 133,926,464 bytes | `249b8ea7a8b9bf8cb37ce082febc799c4d2da02877eac68ddc18c8d40cc9181f` |
-| `CorBian-DuoS-riscv64-build-manifest.json` | 1,870 bytes | `38251a5b0fef766068f912fb2e562694fffc7ba97284d084d3a54b4c2ddc141d` |
+| `CorBian-DuoS-riscv64-sd.img.xz` | 109,624,908 B | `3280b5f5c5f172531ba1fc696928b7471b5b4886b206fa1eddbd4c2eeb4babfe` |
+| `CorBian-DuoS-riscv64-emmc-usb.zip` | 146,513,879 B | `affe0a83803bcb0a52eb76ebf38d543b86a0dbbbb05e37161176034b6dd68db0` |
+| `CorBian-DuoS-riscv64-build-manifest.json` | 1,870 B | `ca1b66a97fa80635365abdcce0f6bafde23823fac6593c7bb0e150b2715f8a6e` |
+| `SHA256SUMS` | 304 B | `a69504a22c2ebc461083a7697845931eeb0e4fc56fa3c8ca041fabc45704f62c` |
 
-Build details from the manifest:
+Raw image details from the build manifest:
 
-- SD raw image SHA-256:
-  `8d38e78cba88158d5289b5cf8dea41ea26b40af5bdb38add967a2777bc5a8ce5`
-  (raw size 1,611,661,312 bytes; root UUID
-  `c0b1a001-0000-4000-8000-000000000001`; `/boot` FAT UUID `4342-3031`).
-- eMMC raw disk SHA-256:
-  `86e4bd77073fb3d4f3ae58266d63cd728f6c3ee1a591ab8134e0757eb456b0c0`
-  (raw size 1,611,661,312 bytes; root UUID
-  `c0b1a002-0000-4000-8000-000000000002`; `/boot` FAT UUID `4342-3032`);
+- SD: raw SHA-256 `368fecdb4a5db0bcaa422d7f61f5b5d725ae60f79466907fed9f61d39f922a74`,
+  raw size 1,611,661,312 B, root UUID `c0b1a001-0000-4000-8000-000000000001`,
+  `/boot` FAT UUID `4342-3031`, SD hybrid FIP
+  `b8f1c1bfe479b3d88b625d73b37dd361fcd58b892df404b348f5052854e09941`.
+- eMMC: raw SHA-256 `3d0c4d10a150b1d3536f0f01a86ba59d9ed52cc80f7f846a8e6e7450aaa04cf5`,
+  raw size 1,611,661,312 B, root UUID `c0b1a002-0000-4000-8000-000000000002`,
+  `/boot` FAT UUID `4342-3032`, eMMC FIP
+  `740ee66ce188cd6ba9bb10e9d3633f9e4fdad067aa8d94dfd5ed279de92e8a78`,
   CIMG container SHA-256
-  `d6fbb1a91a4ca302e2f7fd5d1d428a36401f92755cd910ee53aa21db0f44c533`.
-- Rootfs tarball SHA-256:
-  `f8040b631702f62da8583442b6c4601d8c40fe11236392d621d34587eee7a6f1`.
-- Kernel: `7.3.10-corevo-xtheadvector-exp`, package version `1.0.0~exp2`.
-- Source date epoch: `1798374600` (2026-12-27T23:10:00Z).
+  `dfaa93ae9e612d94236b63355cc9e3a86e6c43d3dde831be5dce780412423cc3`
+  (97 chunks, label `ROOTFS`, payload `armbian.emmc`).
 
-### Validation on hardware (2026-12-29)
+## 3. Validation on hardware (honest status)
 
-- **SD card (final SD image):** written to a 64 GB microSD card from the
-  eMMC-hosted test system for the test only; the 1,537 MiB read-back matched
-  the raw SHA-256 from the manifest; the board booted from the SD card
-  (`mmcblk0p2` root, `mmcblk0p1` `/boot`); first SSH login with `root` /
-  `corcor` forced a new password; only `root` exists as login user (no
-  `corbian`, no `corcor`); `systemd-timesyncd` synchronized the clock via NTP;
-  `apt-get update`, `apt-get upgrade` and `apt-get dist-upgrade` completed
-  with exit code 0; experimental kernel packages stayed unpulled by the
-  Pin-Priority -10 pin; `systemctl --failed` reported 0 units; the new login
-  MOTD was displayed; the temporary test Wi-Fi configuration was removed and
-  the package's clean template restored.
-- **eMMC:** the CviBurn USB BootROM flash path was validated on the Milk-V
-  Duo S on 2026-12-29 with the `final-20261229` media build (`USB download
-  complete`, boot from eMMC, `mmcblk1p2` root). The final `final-20261229b`
-  eMMC package is rebuilt from the same media pipeline with the final rootfs
-  (same SD-validated rootfs content); it was not separately re-flashed after
-  the last rootfs update.
-- Evidence: `evidence/2026-12-29-final-images/`.
+| Scope | Status |
+| --- | --- |
+| **v0.3.0 SD image** (`final-20261231`, FIP `b8f1c1bf...9941`) | **Pending.** No hardware run for this exact image; SD hybrid FIP `b8f1c1bf...9941` is still pending re-validation (issue #2). |
+| **v0.3.0 eMMC image** (`final-20261231`, FIP `740ee66c...8a78`) | **Partial.** eMMC FIP and C906L heartbeat/mailbox path board-validated on earlier builds (issue #1); the exact v0.3.0 USB package was not separately re-flashed. |
+| v0.2.0-rc2 SD image (`final-20261229c`, FIP `b8f1c1bf...9941`) | Pending hardware re-validation (shipped as assumed working). |
+| v0.2.0-rc2 eMMC image (`final-20261229c`, FIP `740ee66c...8a78`) | Partial: eMMC FIP/heartbeat validated; exact package not separately re-flashed. |
+| v0.2.0-rc1 SD image (`final-20261229b`, FIP `6b8c9a36...22b6`) | Validated end-to-end 2026-12-29 (written card SHA read-back, boot from SD, forced password change, NTP sync, apt update/upgrade/dist-upgrade exit 0, 0 failed units). Older FIP did not start C906L heartbeat; superseded. |
+| C906L RTOS / CMDQU mailbox | Board-verified on eMMC (1000/1000 round trips; 5000/5000 replies under load; heartbeat fix verified 2026-12-29). |
+| XTheadVector kernel channel (`1.0.0~exp2`) | Experimental, opt-in; board-validated 2026-12-27/28 (24/24 checks, 32/32 benchmarks; load-dependent, no general speed claim). |
+| Kernel `7.3.10-corevo` (`1.0.0`) | Board-validated 2026-12-28 (PASS=38 FAIL=0 SKIP=1). |
 
-## 3. Reproducible builds
+Evidence: `evidence/2026-12-29-final-images/`,
+`evidence/2026-12-27-board-validation/`,
+`evidence/2026-12-28-exp2-board-validation/`,
+`evidence/2026-12-28-stable-board-validation/`; detailed matrix in
+`docs/metadata/hardware-status.json` and `docs/HARDWARE-MATRIX.md`.
 
-- Root filesystem builds from the pinned Debian snapshot
-  `20261130T210532Z` are reproducible (bit-identical builds verified).
-- SD-card and eMMC install images (CorBian boot script, minimal initramfs,
-  media-specific FIP, `udev` present) are built by the P1 image pipeline from
-  the deterministic rootfs tarball; the build manifest records all artifact
-  and raw-image hashes.
-- Kernel/DTB package rebuilds from fixed artifacts were verified identical
-  for the 2026-12-28 validation build; general package reproducibility across
-  all packages is being extended.
+## 4. Reproducible builds and checks
 
-## 4. Validation evidence
-
-- Final images and SD-card validation 2026-12-29:
-  `evidence/2026-12-29-final-images/`
-- Board validation: `evidence/2026-12-27-board-validation/`,
-  `evidence/2026-12-28-exp2-board-validation/`,
-  `evidence/2026-12-28-stable-board-validation/`
-- Dual-core, mailbox, TPU and update/recovery evidence: see `evidence/`.
-- Hardware compatibility matrix: `docs/HARDWARE-MATRIX.md`
+- Rootfs builds from pinned Debian snapshot `20261130T210532Z` are
+  reproducible (bit-identical).
+- Package rebuilds were checked identical (`tests/check-reproducible.sh`).
+- Tests: `repo-check`, `license-check`, `tests/run-all.sh`,
+  `tests/test-corbian-c906l.sh`, `tests/test-docs-man.sh`,
+  `tests/test-boot-cma.sh`, `tests/test-seo-check.sh`,
+  `apt/verify-repo.sh "$PWD/apt/repo"`.
 
 ## 5. Open items
 
-- Boot-level fallback after a failed update/reboot.
-- Independent security review of the experimental GhostWrite exemption (see
-  `docs/SECURITY.md`).
-- Consolidated GPL/FIP source archive (see `docs/GPL-SOURCES.md`).
-- Legal review of licenses; Bluetooth is not available in the current
-  AIC8800 stack; TPU userspace runtime and LLM kernels are test-board
-  components, not packaged in APT; recovery media is planned.
-- Final eMMC package is built from the SD-validated rootfs; a separate final
-  eMMC re-flash was not repeated after the last rootfs update.
-
-
-Update 2026-12-29 later: `corbian-firmware-fip` 0.1.1 published with both eMMC and SD hybrid FIP; SD image variant included and assumed working (hardware re-validation later).
+- Deploy the local 0.3.0 APT repository to the public APT host (needs
+  `CORBIAN_DEPLOY_HOST` / `CORBIAN_DEPLOY_DIR`).
+- SD hybrid FIP `b8f1c1bf...9941` hardware re-validation on a physical
+  Duo S (cold boot + C906L heartbeat) before calling any SD image validated.
+- eMMC re-flash of the exact v0.3.0 USB package (CviBurn path was validated
+  on `final-20261229`).
+- Boot-level fallback after a failed update/reboot; independent security
+  review of the experimental GhostWrite exemption (`docs/SECURITY.md`);
+  consolidated GPL/FIP source archive (`docs/GPL-SOURCES.md`); legal review of
+  licenses; Bluetooth not available in the current AIC8800 stack; TPU/LMM
+  runtime not packaged in APT; recovery media planned.
