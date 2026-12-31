@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: LicenseRef-CPUL-1.1
 # Build the CorBian packages (corbian-keyring, corbian-repo,
-# corbian-hw-detect, corbian-platform, corbian-firmware-aic8800,
-# corbian-firmware-fip, corbian-c906l, corbian-tpu-userspace) reproducibly
+# corbian-hw-detect, corbian-platform, corbian-bluetooth,
+# corbian-firmware-aic8800, corbian-firmware-fip, corbian-c906l,
+# corbian-tpu-userspace) reproducibly
 # with dpkg-deb and place them in apt/pool/main/<initial>/<package>/.
 # Optional arguments restrict the build to the named packages.
 #
@@ -17,7 +18,7 @@ umask 022
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 POOL="${CORBIAN_POOL_DIR:-$ROOT/apt/pool}"
-PACKAGES=("corbian-keyring" "corbian-repo" "corbian-hw-detect" "corbian-platform" "corbian-firmware-aic8800" "corbian-firmware-fip" "corbian-c906l" "corbian-tpu-userspace")
+PACKAGES=("corbian-keyring" "corbian-repo" "corbian-hw-detect" "corbian-platform" "corbian-bluetooth" "corbian-firmware-aic8800" "corbian-firmware-fip" "corbian-c906l" "corbian-tpu-userspace")
 if [ "$#" -gt 0 ]; then
   PACKAGES=("$@")
 fi

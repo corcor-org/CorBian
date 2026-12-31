@@ -3,35 +3,62 @@
 <!-- SPDX-License-Identifier: LicenseRef-CPUL-1.1 -->
 <!-- Copyright (c) 2026 CorBian Project <apt@corcor.org>. All rights reserved. -->
 
-Offline draft (ROADMAP-2027 P1-1) for an optional Bluetooth userspace meta
-package. It has **no payload files** and only declares dependencies:
+The Bluetooth userspace meta package for the AIC8800 bring-up. It has
+**no payload files** and only declares dependencies:
 
 - `bluez (>= 5.82-1.1)` - provides `hciattach`, `bluetoothctl` and
-  `bluetoothd` (Debian trixie snapshot package 5.82-1.1).
-- `rfkill (>= 2.41.5)` - provides `rfkill` (Debian trixie snapshot 2.41.5).
+  `bluetoothd` (Debian trixie snapshot package 5.82-1.1, board-verified).
+- `rfkill (>= 2.41.5)` - provides `rfkill` (Debian trixie snapshot
+  2.41.5-0+deb13u1, board-verified).
 
-Both packages currently exist only in the Debian snapshot used by the image
-build (`scripts/corbian-snapshot-pin`), not in the CorBian APT repository.
+Both packages come from the Debian snapshot used by the image build
+(`scripts/corbian-snapshot-pin`).
 
 ## Status
 
-- Not yet part of `packaging/build-packages.sh` `PACKAGES`; the package
-  appears in the CorBian APT pool only with the next build that adds it.
-  Offline it can already be built explicitly without touching the APT pool:
+- Listed in `packaging/build-packages.sh` `PACKAGES` (after
+  `corbian-platform`), so it is built and published into the CorBian APT pool
+  with the next package build. Offline it can be built explicitly without
+  touching the APT pool:
   `CORBIAN_POOL_DIR=/tmp/pool packaging/build-packages.sh corbian-bluetooth`
   (reproducible `.deb`, checked by `tests/test-bluetooth-packaging.sh`).
-- Not installed by the image build (`scripts/build-rootfs.sh`,
-  `scripts/rootfs-customize.sh` unchanged). The image stays without BlueZ.
-- Alternative for the next image build: add `bluez` and `rfkill` to the
-  rootfs package list instead of (or in addition to) this meta package.
+- The image build now also installs `bluez` and `rfkill` directly via
+  `pkg_list` in `scripts/build-rootfs.sh` (board-verified versions bluez
+  5.82-1.1, rfkill 2.41.5-0+deb13u1 from the Debian snapshot), so Bluetooth
+  works out of the box without installing this meta package. The
+  `corbian-btattach.service` unit is enabled offline by
+  `scripts/rootfs-customize.sh` (`required_units`; the unit lives usr-merged
+  under `/lib/systemd/system`).
+- `apt install corbian-bluetooth` remains an optional convenience on the
+  board from the CorBian APT repository (pulls/keeps `bluez` and `rfkill`).
+- `bluetooth.service` (bluez package) is enabled and active on the board
+  because of the bluez postinst; `rootfs-customize.sh` does not enforce a
+  symlink for it.
+- Board verification 2026-12-31 (Milk-V Duo S, kernel
+  7.3.10-corevo-xtheadvector-exp): `modprobe aic8800_btlpm`,
+  `rfkill unblock bluetooth` (needed because the module registers rfkill
+  soft-blocked), then `hciattach -s 1500000 /dev/ttyS4 any 1500000 flow
+  nosleep` run in the foreground -> "Device setup complete", hci0 appears
+  (Controller 0B:3B:22:AC:88:20, Version 0xd, Manufacturer 0x0b3b, Powered
+  yes), `btmgmt info` ok, `bluetoothctl --timeout 15 scan on` starts
+  discovery (no devices in range), wlan0/SSH unaffected. hci0 disappears as
+  soon as the hciattach process exits, hence `corbian-btattach.service` uses
+  `Type=simple` with `ExecStartPre=/usr/lib/corbian/btattach` and hciattach
+  as `ExecStart`.
 
-## Build and install (once enabled)
+## Build and install
 
 ```
-packaging/build-packages.sh                 # after adding corbian-bluetooth to PACKAGES
-apt install corbian-bluetooth              # on the board, from the CorBian APT repo
-systemctl enable --now corbian-btattach.service
+packaging/build-packages.sh                 # builds corbian-bluetooth with the other packages
+apt install corbian-bluetooth              # optional on the board, from the CorBian APT repo
+systemctl status corbian-btattach.service  # enabled in the image (multi-user.target)
 ```
 
-Checks: `tests/test-bluetooth-packaging.sh` (structure/control fields) and
-`tests/test-bt-attach.sh` (attach logic with PATH stubs).
+`corbian-btattach.service` runs only when `/usr/bin/hciattach` exists
+(`ConditionPathExists`), starts `bluetooth.service` as a weak dependency
+(`Wants=`), and restarts `hciattach` on failure with bounded retries
+(`Restart=on-failure`, `RestartSec=10`, `StartLimitBurst=5`).
+
+Checks: `tests/test-bluetooth-packaging.sh` (wiring, control fields, offline
+packaging build) and `tests/test-bt-attach.sh` (prepare script with PATH
+stubs, unit shape, `systemd-analyze verify`).

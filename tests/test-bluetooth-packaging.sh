@@ -1,11 +1,15 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: LicenseRef-CPUL-1.1
-# Structure/control checks for the optional corbian-bluetooth meta package
-# skeleton and the corbian-platform Bluetooth files (no build, no board).
+# Structure/control checks and offline packaging build checks for
+# corbian-bluetooth (meta package) and the corbian-platform Bluetooth files
+# (no board, no network).
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 PKG="$ROOT/packaging/corbian-bluetooth"
 PLATFORM="$ROOT/packaging/corbian-platform"
+
+tmp="$(mktemp -d "${TMPDIR:-/tmp}/corbian-bluetooth-test.XXXXXX")"
+trap 'rm -rf "$tmp"' EXIT
 
 fail() { printf 'FAIL: %s\n' "$*" >&2; exit 1; }
 pass() { printf 'OK: %s\n' "$*"; }
@@ -45,10 +49,12 @@ pass "meta package carries no payload files"
 
 grep -q 'SPDX-License-Identifier: LicenseRef-CPUL-1.1' "$PKG/README.md" \
   || fail "README.md missing SPDX notice"
-grep -qi 'next build' "$PKG/README.md" \
-  || fail "README.md must state that the package needs the next build"
+grep -q 'PACKAGES' "$PKG/README.md" \
+  || fail "README.md must document that the package is in PACKAGES"
+grep -q '2026-12-31' "$PKG/README.md" \
+  || fail "README.md must document the 2026-12-31 board verification"
 grep -q 'CPUL-1.1' "$PKG/debian/copyright" || fail "copyright: CPUL-1.1 missing"
-pass "README/copyright notices and build-status hint"
+pass "README/copyright notices and board verification note"
 
 # Platform side: BT attach script/unit shipped, BT module listed.
 grep -q 'usr/lib/corbian/btattach' "$PLATFORM/debian/install" \
@@ -68,17 +74,23 @@ grep -q '^aic8800_btlpm$' "$PLATFORM/files/etc/modules-load.d/corbian.conf" \
   || fail "platform modules-load missing aic8800_btlpm"
 pass "platform package ships btattach script, unit and module"
 
-# Offline draft must not be wired into the build/image yet (feature freeze).
-grep -q '"corbian-bluetooth"' "$ROOT/packaging/build-packages.sh" \
-  && fail "corbian-bluetooth unexpectedly added to build-packages.sh"
-grep -q 'corbian-bluetooth' "$ROOT/scripts/build-rootfs.sh" \
-  && fail "corbian-bluetooth unexpectedly wired into build-rootfs.sh"
-pass "no release wiring yet (draft only)"
+# Release wiring must be present (build, image packages, required units).
+grep '^PACKAGES=' "$ROOT/packaging/build-packages.sh" \
+  | grep -q '"corbian-platform" "corbian-bluetooth"' \
+  || fail "corbian-bluetooth not in build-packages.sh PACKAGES after corbian-platform"
+grep '^pkg_list=' "$ROOT/scripts/build-rootfs.sh" | grep -q 'bluez' \
+  || fail "bluez missing in build-rootfs.sh pkg_list"
+grep '^pkg_list=' "$ROOT/scripts/build-rootfs.sh" | grep -q 'rfkill' \
+  || fail "rfkill missing in build-rootfs.sh pkg_list"
+grep '^required_units=' "$ROOT/scripts/rootfs-customize.sh" \
+  | grep -q 'corbian-btattach.service' \
+  || fail "corbian-btattach.service missing in rootfs-customize.sh required_units"
+pass "release wiring present (build, pkg_list, required_units)"
 
-# Offline build check of the meta package via explicit builder argument.
 if command -v dpkg-deb >/dev/null 2>&1; then
-  d1="$(mktemp -d)"; d2="$(mktemp -d)"
-  trap 'rm -rf "$d1" "$d2"' EXIT
+  # Offline build check of the meta package via explicit builder argument.
+  d1="$tmp/pool1"; d2="$tmp/pool2"
+  mkdir -p "$d1" "$d2"
   CORBIAN_POOL_DIR="$d1" bash "$ROOT/packaging/build-packages.sh" corbian-bluetooth >/dev/null 2>&1 \
     || fail "explicit build of corbian-bluetooth failed"
   CORBIAN_POOL_DIR="$d2" bash "$ROOT/packaging/build-packages.sh" corbian-bluetooth >/dev/null 2>&1 \
@@ -96,8 +108,34 @@ if command -v dpkg-deb >/dev/null 2>&1; then
   dpkg-deb --contents "$deb1" | grep -q 'usr/share/doc/corbian-bluetooth/README.md' \
     || fail "deb missing README"
   pass "explicit offline .deb build reproducible ($h1)"
+
+  # Offline build check of corbian-platform: BT prepare script (executable),
+  # unit, modules-load and modprobe.d must be packaged, without secrets.
+  pdir="$tmp/platform-pool"
+  mkdir -p "$pdir"
+  CORBIAN_POOL_DIR="$pdir" bash "$ROOT/packaging/build-packages.sh" corbian-platform >/dev/null 2>&1 \
+    || fail "explicit build of corbian-platform failed"
+  pdeb="$(ls "$pdir"/main/*/corbian-platform/*.deb 2>/dev/null | head -n1)"
+  [ -n "$pdeb" ] || fail "built corbian-platform .deb not found"
+  pext="$tmp/platform-ext"
+  dpkg-deb -x "$pdeb" "$pext"
+  for f in usr/lib/corbian/btattach \
+           usr/lib/systemd/system/corbian-btattach.service \
+           etc/modules-load.d/corbian.conf \
+           etc/modprobe.d/corbian-aic8800.conf; do
+    [ -f "$pext/$f" ] || fail "corbian-platform deb missing $f"
+  done
+  [ -x "$pext/usr/lib/corbian/btattach" ] \
+    || fail "corbian-platform deb btattach not executable"
+  if find "$pext" -type f \( -name '*.key' -o -name '*.pem' \) | grep -q .; then
+    fail "corbian-platform deb contains key files"
+  fi
+  if grep -rIq 'PRIVATE KEY' "$pext"; then
+    fail "corbian-platform deb payload contains a private key marker"
+  fi
+  pass "corbian-platform .deb contains BT files and no secrets"
 else
-  echo "SKIP: dpkg-deb not available for corbian-bluetooth build check"
+  echo "SKIP: dpkg-deb not available for package build checks"
 fi
 
 echo "test-bluetooth-packaging: OK"

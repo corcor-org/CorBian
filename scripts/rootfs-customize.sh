@@ -143,7 +143,7 @@ REL
 
 # Enable required systemd units offline (fail closed when a unit is missing).
 want="$root/etc/systemd/system/multi-user.target.wants"
-required_units="systemd-networkd.service systemd-networkd.socket systemd-resolved.service systemd-timesyncd.service wpa_supplicant@wlan0.service ssh.service corbian-first-boot.service corbian-boot-confirm.service corbian-usb-gadget.service"
+required_units="systemd-networkd.service systemd-networkd.socket systemd-resolved.service systemd-timesyncd.service wpa_supplicant@wlan0.service ssh.service corbian-first-boot.service corbian-boot-confirm.service corbian-usb-gadget.service corbian-btattach.service"
 for unit in $required_units; do
   case "$unit" in
     wpa_supplicant@wlan0.service)

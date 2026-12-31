@@ -1,25 +1,29 @@
 # SPDX-License-Identifier: LicenseRef-CPUL-1.1
-# Attach the AIC8800 Bluetooth controller via hciattach (offline draft,
-# ROADMAP-2027 P1-1). Fail-safe: no hard binding to the tty device, the UART
-# is never removed; retries are bounded by StartLimitBurst.
-# Needs bluez for /usr/bin/hciattach. This unit only attaches the UART and
-# does not start bluetooth.service; install bluez and enable BlueZ separately:
-#   systemctl enable --now bluetooth
-# (or later via image activation).
+# Attach the AIC8800 Bluetooth controller via hciattach (ROADMAP-2027 P1-1).
+# Board-verified design (Milk-V Duo S, 2026-12-31): hciattach does not
+# daemonize; it prints "Device setup complete" and must keep running in the
+# foreground so hci0 stays available (hci0 disappears as soon as the process
+# exits). Hence Type=simple with a one-shot prepare script in ExecStartPre
+# (modprobe aic8800_btlpm, rfkill unblock bluetooth, wait for /dev/ttyS4).
+# Fail-safe: no hard binding to the tty device, the UART is never removed;
+# retries are bounded by StartLimitBurst.
+# Needs bluez for /usr/bin/hciattach. The unit runs alongside bluetooth.service
+# (bluez package, enabled by its maintainer scripts), which manages the
+# controller once hci0 appears.
 [Unit]
-Description=CorBian AIC8800 Bluetooth UART attach (hciattach)
-After=systemd-modules-load.service
-Wants=systemd-modules-load.service
+Description=CorBian AIC8800 Bluetooth UART attach (hciattach foreground)
+After=systemd-modules-load.service bluetooth.service
+Wants=systemd-modules-load.service bluetooth.service
 ConditionPathExists=/usr/bin/hciattach
 StartLimitIntervalSec=300
-StartLimitBurst=3
+StartLimitBurst=5
 
 [Service]
-Type=oneshot
-ExecStart=/usr/lib/corbian/btattach
-TimeoutStartSec=90
+Type=simple
+ExecStartPre=/usr/lib/corbian/btattach
+ExecStart=/usr/bin/hciattach -s 1500000 /dev/ttyS4 any 1500000 flow nosleep
 Restart=on-failure
-RestartSec=15
+RestartSec=10
 
 [Install]
 WantedBy=multi-user.target

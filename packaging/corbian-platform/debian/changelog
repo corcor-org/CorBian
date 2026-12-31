@@ -1,11 +1,14 @@
 corbian-platform (0.1.13) trixie; urgency=medium
 
-  * AIC8800 Bluetooth offline draft (ROADMAP-2027 P1-1): load aic8800_btlpm
-    at boot via modules-load.d/corbian.conf, ship corbian-btattach.service
-    and /usr/lib/corbian/btattach (hciattach on /dev/ttyS4, bounded retries,
-    disabled by default, needs bluez userspace).
+  * AIC8800 Bluetooth board-verified bring-up (ROADMAP-2027 P1-1):
+    /usr/lib/corbian/btattach is now a one-shot prepare script (modprobe
+    aic8800_btlpm, rfkill unblock bluetooth, wait for /dev/ttyS4) and
+    corbian-btattach.service runs hciattach on /dev/ttyS4 in the foreground
+    (Type=simple, Restart=on-failure); hci0 stays available only while the
+    hciattach process runs (verified on Milk-V Duo S 2026-12-31). The unit
+    ships in the rootfs image and runs when bluez is installed.
 
- -- CorBian Maintainers <apt@corcor.org>  Thu, 31 Dec 2026 21:30:00 +0000
+ -- CorBian Maintainers <apt@corcor.org>  Thu, 31 Dec 2026 22:50:00 +0000
 
 corbian-platform (0.1.12) trixie; urgency=medium
 
