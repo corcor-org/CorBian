@@ -1,0 +1,12 @@
+." SPDX-License-Identifier: LicenseRef-CPUL-1.0
+." Copyright (c) 2026 CorBian Project <apt@corcor.org>. All rights reserved.
+.TH FIP-INSTALL 8 "2026-12-31" "CorBian" "CorBian System Administration"
+.SH NAME
+fip-install \- install the medium-specific CorBian FIP
+.SH SYNOPSIS
+.B fip-install
+.SH DESCRIPTION
+Installs the appropriate CorBian FIP image (SD vs eMMC medium) into /boot/fip.bin and the eMMC boot0 copies. Internal helper invoked by corbian-firmware-fip postinst; preserves backups per the package scripts.
+.SH SEE ALSO
+.BR corbian-update (1),
+.I /usr/share/doc/corbian-firmware-fip/README.md

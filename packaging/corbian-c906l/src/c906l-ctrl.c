@@ -27,11 +27,13 @@
 #include <time.h>
 #include <unistd.h>
 
-#define SHM_BASE   0x9FEF0000UL
-#define SHM_SIZE   0x1000UL
-#define HB_MAGIC   0x54434C48u   /* "TCLH" */
-#define CMD_MAGIC  0x434D4421u   /* "CMD!" */
-#define RES_MAGIC  0x52455321u   /* "RES!" */
+#include "c906l_abi.h"
+
+#define SHM_BASE   C906L_SHM_BASE
+#define SHM_SIZE   C906L_SHM_SIZE
+#define HB_MAGIC   C906L_HB_MAGIC
+#define CMD_MAGIC  C906L_CMD_MAGIC
+#define RES_MAGIC  C906L_RES_MAGIC
 #define LOCK_FILE  "/run/thermalclaw/c906l.lock"
 #define TIMEOUT_MS 500
 
@@ -98,16 +100,58 @@ static int wait_result(uint32_t seq, uint32_t *out)
 	return -1;
 }
 
+static const char *status_name(uint32_t st)
+{
+	switch (st) {
+	case C906L_STATUS_OK: return "ok";
+	case C906L_STATUS_UNSUPPORTED_OP: return "unsupported_op";
+	case C906L_STATUS_INVALID_ARGUMENT: return "invalid_argument";
+	case C906L_STATUS_BUSY: return "busy";
+	case C906L_STATUS_INTERNAL: return "internal";
+	default: return "unknown";
+	}
+}
+
+static void fmt_abi(uint32_t abi, char *buf, size_t n, int *compat)
+{
+	if (abi == 0) {
+		snprintf(buf, n, "legacy-unversioned");
+		*compat = 1;
+	} else if (C906L_ABI_VERSION_MAJOR_OF(abi) == C906L_ABI_VERSION_MAJOR) {
+		snprintf(buf, n, "%u.%u", C906L_ABI_VERSION_MAJOR_OF(abi),
+			 C906L_ABI_VERSION_MINOR_OF(abi));
+		*compat = 1;
+	} else {
+		snprintf(buf, n, "unknown-0x%08x", abi);
+		*compat = 0;
+	}
+}
+
+static void result_status(uint32_t op, uint32_t st)
+{
+	if (st == C906L_STATUS_OK)
+		return;
+	char msg[160];
+	snprintf(msg, sizeof(msg),
+		 "firmware rejected op %u (status=%u %s)",
+		 op, st, status_name(st));
+	fail(msg);
+}
+
 static int run_op(uint32_t op, float a, float b, float c, uint32_t *res)
 {
 	uint32_t seq = next_seq();
 
-	shm[0x40 / 4] = CMD_MAGIC;
-	shm[0x44 / 4] = seq;
-	shm[0x48 / 4] = op;
-	shm[0x4c / 4] = f2u(a);
-	shm[0x50 / 4] = f2u(b);
-	shm[0x54 / 4] = f2u(c);
+	if (!C906L_OP_IS_DEFINED(op))
+		return -2;
+	shm[C906L_CMD_MAGIC_W] = CMD_MAGIC;
+	shm[C906L_CMD_SEQ_W] = seq;
+	shm[C906L_CMD_OP_W] = op;
+	shm[C906L_CMD_ARG0_W] = f2u(a);
+	shm[C906L_CMD_ARG1_W] = f2u(b);
+	shm[C906L_CMD_ARG2_W] = f2u(c);
+	for (uint32_t w = 6; w < C906L_BLOCK_WORDS; w++)
+		shm[C906L_CMD_OFFSET / 4 + w] = 0; /* reserved words zero */
 	__sync_synchronize();
 	return wait_result(seq, res);
 }
@@ -127,23 +171,53 @@ static int parse_float(const char *s, float *out)
 	return 0;
 }
 
+static void usage(FILE *out)
+{
+	fprintf(out,
+	    "usage: c906l-ctrl <command> [args]\n"
+	    "commands:\n"
+	    "  status                         heartbeat, ticks, ABIs and state\n"
+	    "  heartbeat                      C906L heartbeat area\n"
+	    "  ticks                          C906L tick counters\n"
+	    "  kalman <z> <q> <r>             run Kalman step (op 1)\n"
+	    "  rls <p0> <p1> <y>              run RLS step (op 2)\n"
+	    "  -h, --help                     show this help (no /dev/mem access)\n"
+	    "ABI v%d.%d; args are finite numbers, |arg| <= %.0f; output is one JSON object.\n",
+	    C906L_ABI_VERSION_MAJOR, C906L_ABI_VERSION_MINOR, (double)C906L_ARG_MAX_ABS);
+}
+
 int main(int argc, char **argv)
 {
 	uint32_t res[8];
 
+	if (argc >= 2 && (!strcmp(argv[1], "-h") || !strcmp(argv[1], "--help"))) {
+		usage(stdout);
+		return 0;
+	}
 	if (argc < 2)
 		fail("usage: c906l-ctrl status|heartbeat|ticks|kalman z q r|rls p0 p1 y");
+
+	if (strcmp(argv[1], "status") && strcmp(argv[1], "heartbeat") &&
+	    strcmp(argv[1], "ticks") && strcmp(argv[1], "kalman") &&
+	    strcmp(argv[1], "rls"))
+		fail("unknown command (supported: status, heartbeat, ticks, kalman, rls; ABI v1)");
 
 	open_shm();
 
 	if (!strcmp(argv[1], "status")) {
 		if (shm[0] != HB_MAGIC)
 			fail("heartbeat magic missing");
+		uint32_t abi = shm[C906L_HB_OFFSET / 4 + C906L_HB_ABI_VER_W];
+		char abibuf[48];
+		int abi_compat;
+		fmt_abi(abi, abibuf, sizeof(abibuf), &abi_compat);
 		printf("{\"status\":\"ok\",\"magic\":\"TCLH\",\"seq\":%u,\"ticks\":%u,"
 		       "\"running\":%u,\"kalman_x\":%.6f,\"rls_theta0\":%.6f,"
-		       "\"rls_theta1\":%.6f,\"kalman_p\":%.6f,\"last_cmd\":%u}\n",
+		       "\"rls_theta1\":%.6f,\"kalman_p\":%.6f,\"last_cmd\":%u,"
+		       "\"abi_version\":\"%s\",\"abi_raw\":%u,"
+		       "\"abi_compatible\":%s}\n",
 		       shm[1], shm[2], shm[3], u2f(shm[4]), u2f(shm[5]), u2f(shm[6]),
-		       u2f(shm[8]), shm[7]);
+		       u2f(shm[8]), shm[7], abibuf, abi, abi_compat ? "true" : "false");
 		return 0;
 	}
 
@@ -160,8 +234,12 @@ int main(int argc, char **argv)
 	}
 
 	if (!strcmp(argv[1], "ticks")) {
-		if (run_op(3, 0, 0, 0, res))
+		int _rc = run_op(3, 0, 0, 0, res);
+		if (_rc == -2)
+			fail("unsupported op");
+		else if (_rc)
 			fail("timeout waiting for ticks");
+		result_status(3, res[C906L_RES_STATUS_W]);
 		printf("{\"status\":\"ok\",\"op\":3,\"seq\":%u,\"ticks\":%.0f,"
 		       "\"fw_ticks\":%u}\n", res[1], u2f(res[3]), res[7]);
 		return 0;
@@ -174,8 +252,12 @@ int main(int argc, char **argv)
 			fail("kalman needs numeric z q r");
 		if (r <= 0)
 			fail("r must be > 0");
-		if (run_op(1, z, q, r, res))
+		int _rc = run_op(1, z, q, r, res);
+		if (_rc == -2)
+			fail("unsupported op");
+		else if (_rc)
 			fail("timeout waiting for kalman");
+		result_status(1, res[C906L_RES_STATUS_W]);
 		printf("{\"status\":\"ok\",\"op\":1,\"seq\":%u,\"filter_status\":%u,"
 		       "\"x\":%.6f,\"p\":%.6f}\n", res[1], res[2], u2f(res[3]), u2f(res[4]));
 		return 0;
@@ -186,8 +268,12 @@ int main(int argc, char **argv)
 		if (argc != 5 || parse_float(argv[2], &p0) || parse_float(argv[3], &p1) ||
 		    parse_float(argv[4], &y))
 			fail("rls needs numeric p0 p1 y");
-		if (run_op(2, p0, p1, y, res))
+		int _rc = run_op(2, p0, p1, y, res);
+		if (_rc == -2)
+			fail("unsupported op");
+		else if (_rc)
 			fail("timeout waiting for rls");
+		result_status(2, res[C906L_RES_STATUS_W]);
 		printf("{\"status\":\"ok\",\"op\":2,\"seq\":%u,\"filter_status\":%u,"
 		       "\"theta0\":%.6f,\"theta1\":%.6f,\"ticks\":%u}\n",
 		       res[1], res[2], u2f(res[3]), u2f(res[4]), res[7]);

@@ -1,0 +1,9 @@
+." SPDX-License-Identifier: LicenseRef-CPUL-1.0
+." Copyright (c) 2026 CorBian Project <apt@corcor.org>. All rights reserved.
+.TH CORBIAN-BOOT-CONFIRM 8 "2026-12-31" "CorBian" "CorBian System Administration"
+.SH NAME
+corbian-boot-confirm \- confirm a pending CorBian boot and cancel automatic rollback
+.SH SYNOPSIS
+.B corbian-boot-confirm
+.SH DESCRIPTION
+Called by corbian-boot-confirm.service after boot. Confirms a pending CorBian kernel/boot-chain switch only after a new boot ID and a verified target have been observed; otherwise the automatic stock rollback stays armed. Internal boot helper; see corbian-boot-config(8).

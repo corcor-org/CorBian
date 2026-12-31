@@ -1,0 +1,15 @@
+." SPDX-License-Identifier: LicenseRef-CPUL-1.0
+." Copyright (c) 2026 CorBian Project <apt@corcor.org>. All rights reserved.
+.TH CORBIAN-UPDATE 1 "2026-12-31" "CorBian" "CorBian User Commands"
+.SH NAME
+corbian-update \- update helper for CorBian (update, upgrade, health)
+.SH SYNOPSIS
+.B corbian-update [check|update|upgrade|health|version] [--yes] [-h|--help]
+.SH DESCRIPTION
+Checks the signed CorBian APT repository, updates package lists and performs upgrades with pre-update backups, post-upgrade health checks and automatic rollback on failure. Commands: check (default; verify repo signature, update lists, show available updates), update (apt-get update only), upgrade (backup /boot, /lib/modules and dpkg status, upgrade, health check, rollback on failure), health (post-upgrade health checks only), version (show version and configuration). Options: --yes skips the upgrade confirmation; -h, --help prints usage.
+.SH EXIT STATUS
+0 ok; 3 health check failed and rollback completed; 4 rollback failed (manual recovery); 5 upgrade failed (rollback attempted); 2 usage.
+.SH SEE ALSO
+.BR apt (8),
+.BR corbian-snapshot-pin (1),
+.BR corbian-doctor (1)

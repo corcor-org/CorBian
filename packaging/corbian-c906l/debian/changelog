@@ -1,3 +1,17 @@
+corbian-c906l (0.1.1) trixie; urgency=medium
+
+  * C906L shared-memory ABI v1 (c906l_abi.h): versioned heartbeat/command/
+    result layout, reserved opcode ranges, status codes, compatibility rules.
+  * c906l-ctrl: ABI version in status (legacy fallback), reserved words zeroed,
+    unknown command before /dev/mem, clear unsupported-op/rejected errors,
+    -h/--help without side effects; new SHA-256
+    fdb0748ab231232d275b5cd2031d2df300fb2fe028b623ec700e88acc4e6c370.
+  * Broker: ABI v1 error listing supported commands, pin updated to new ctrl
+    SHA; broker SHA 0ff30b671ed2c75f042b75bb44bbf7f53655a10f696d4597424594c08b600375.
+  * Ship README.md and manpages c906l-ctrl(8), corbian-c906l(7).
+
+ -- CorBian Maintainers <apt@corcor.org>  Thu, 31 Dec 2026 12:58:00 +0000
+
 corbian-c906l (0.1.0) trixie; urgency=medium
 
   * Initial package: c906l-ctrl built from source (pinned), c906l_broker.py,

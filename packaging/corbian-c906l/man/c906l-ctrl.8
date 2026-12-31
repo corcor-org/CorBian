@@ -1,0 +1,61 @@
+.\" SPDX-License-Identifier: LicenseRef-CPUL-1.0
+.\" Copyright (c) 2026 CorBian Project <apt@corcor.org>. All rights reserved.
+.TH C906L-CTRL 8 "2026-12-31" "CorBian 0.1.1" "CorBian System Administration"
+.SH NAME
+c906l-ctrl \- controlled user-space access to the C906L shared memory ABI v1
+.SH SYNOPSIS
+.B c906l-ctrl
+.I command
+.RI [ args ]
+.br
+.B c906l-ctrl
+.BR -h | --help
+.SH DESCRIPTION
+.B c906l-ctrl
+is the only user-space program that maps the C906L shared-memory window at
+0x9FEF0000 (heartbeat at +0x00, command at +0x40, result at +0x80, 16 words
+each).  It serialises accesses with
+.BR flock (2)
+and reads/writes the fixed ABI v1 layout defined in
+.IR c906l_abi.h .
+Each invocation prints one JSON object on stdout.
+.SH COMMANDS
+.TP
+.B status
+Show heartbeat magic, sequence, ticks, running state, last command, ABI
+version fields
+.I abi_version ,
+.I abi_raw ,
+.I abi_compatible
+(legacy firmware reports
+.IR legacy-unversioned ')
+and current value state.
+.TP
+.B heartbeat
+Show the C906L heartbeat words.
+.TP
+.B ticks
+Query the C906L tick counters (opcode 3).
+.TP
+.BI kalman " z q r"
+Run one Kalman step (opcode 1); all arguments finite, |arg| <= 1e6.
+.TP
+.BI rls " p0 p1 y"
+Run one RLS step (opcode 2); all arguments finite, |arg| <= 1e6.
+.TP
+.BR \-h ", " \-\-help
+Print usage and ABI version to stdout, exit 0, no /dev/mem access.
+.SH EXIT STATUS
+0 on success, 1 on error (JSON with
+.B status=error
+and an
+.B error
+message).
+Unknown commands and undefined opcodes are rejected before any shared-memory
+access.
+.SH SECURITY
+Runs as root (or the broker via the systemd socket); never touches other
+physical memory, never resets the C906L core, never loads firmware.
+.SEE ALSO
+.BR corbian-c906l (7),
+.I /usr/share/doc/corbian-c906l/README.md

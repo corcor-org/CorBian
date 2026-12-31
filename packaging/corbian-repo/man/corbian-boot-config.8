@@ -1,0 +1,12 @@
+." SPDX-License-Identifier: LicenseRef-CPUL-1.0
+." Copyright (c) 2026 CorBian Project <apt@corcor.org>. All rights reserved.
+.TH CORBIAN-BOOT-CONFIG 8 "2026-12-31" "CorBian" "CorBian System Administration"
+.SH NAME
+corbian-boot-config \- boot-chain inventory, backup, verification and restore helper
+.SH SYNOPSIS
+.B corbian-boot-config [--root DIR] [--apply] [--force] [--dry-run] COMMAND [ARG]
+.SH DESCRIPTION
+Inventories the CorBian managed boot files (boot.cmd/boot.scr, environment, initrd, kernel, DTB, FIP files), backs them up with a SHA-256 manifest, verifies and restores them. Commands: status (read-only inventory with SHA-256), backup DEST (copy with manifest.sha256), verify BACKUP (verify root against manifest), restore BACKUP (verify and restore), help. Options: --root DIR inspect another root (default /); --apply required for restore when --root is /; --force replace existing backup; --dry-run print actions without writing. A live restore without --apply is refused.
+.SH SEE ALSO
+.BR corbian-doctor (1),
+.BR corbian-update (1)

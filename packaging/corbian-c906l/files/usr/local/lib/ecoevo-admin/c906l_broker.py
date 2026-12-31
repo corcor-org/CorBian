@@ -10,8 +10,8 @@ argv for the existing /usr/sbin/c906l-ctrl binary and executes it without a
 shell. No arbitrary arguments, no /dev/mem access from Python, no free shell.
 
 Pinned binary: /usr/sbin/c906l-ctrl
-SHA-256: 9ab3145b14944dcea6e28792653b738eb146016059cfa464c40be9a80f44be7b
-(from docs/evidence/p09-opt-v2/board-inventory.txt)
+SHA-256: fdb0748ab231232d275b5cd2031d2df300fb2fe028b623ec700e88acc4e6c370
+(from CorBian packaging/corbian-c906l (ABI v1, headers added 31.12.2026))
 """
 from __future__ import annotations
 
@@ -29,7 +29,7 @@ import time
 from pathlib import Path
 
 C906L_CTRL = "/usr/sbin/c906l-ctrl"
-C906L_CTRL_SHA256 = "9ab3145b14944dcea6e28792653b738eb146016059cfa464c40be9a80f44be7b"
+C906L_CTRL_SHA256 = "fdb0748ab231232d275b5cd2031d2df300fb2fe028b623ec700e88acc4e6c370"
 LOCK_DIR = Path("/run/thermalclaw")
 TARGET_USER = "corcor"
 MAX_REQUEST = 4096
@@ -87,7 +87,7 @@ def build_argv(request):
         p1 = validate_number(request["p1"])
         y = validate_number(request["y"])
         return [C906L_CTRL, "rls", p0, p1, y]
-    raise ValueError("unsupported command")
+    raise ValueError("unsupported command (supported: status, heartbeat, ticks, kalman, rls; ABI v1)")
 
 
 def _reject_constant(text):

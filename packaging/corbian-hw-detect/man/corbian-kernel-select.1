@@ -1,0 +1,12 @@
+." SPDX-License-Identifier: LicenseRef-CPUL-1.0
+." Copyright (c) 2026 CorBian Project <apt@corcor.org>. All rights reserved.
+.TH CORBIAN-KERNEL-SELECT 1 "2026-12-31" "CorBian" "CorBian User Commands"
+.SH NAME
+corbian-kernel-select \- conservative kernel/DTB channel selection
+.SH SYNOPSIS
+.B corbian-kernel-select [--root PATH] [--config FILE] [--format human|json] [--json] [--version] [-h|--help]
+.SH DESCRIPTION
+Selects the CorBian kernel channel and packages for this system (read-only, fail-closed). The experimental XTheadVector channel is only chosen when the hardware profile is confirmed as milkv-duos-sg2000-c906 AND opt-in is active (environment CORBIAN_EXPERIMENTAL_KERNEL=1 or config experimental_kernel=1 at <root>/etc/corbian/kernel-select.conf); otherwise the conservative channel is selected. Exit 0 when a selection is emitted (including conservative fallback), 2 usage error.
+.SH SEE ALSO
+.BR corbian-hw-detect (1),
+.BR corbian-doctor (1)

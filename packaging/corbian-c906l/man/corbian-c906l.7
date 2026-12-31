@@ -1,0 +1,48 @@
+.\" SPDX-License-Identifier: LicenseRef-CPUL-1.0
+.\" Copyright (c) 2026 CorBian Project <apt@corcor.org>. All rights reserved.
+.TH CORBIAN-C906L 7 "2026-12-31" "CorBian 0.1.1" "CorBian Overview"
+.SH NAME
+corbian-c906l \- CorBian C906L user-space stack (ABI v1)
+.SH DESCRIPTION
+The package
+.B corbian-c906l
+provides the bounded C906L shared-memory path:
+.IR /usr/sbin/c906l-ctrl ,
+the socket-activated broker
+.I /usr/local/lib/ecoevo-admin/c906l_broker.py
+and the systemd units
+.BR ecoevo-c906l.socket " / " ecoevo-c906l.service
+on
+.IR /run/ecoevo-c906l/broker.sock .
+Access is restricted to group
+.B ecoevo-c906l
+(socket mode 0660).
+.SS Shared memory ABI v1
+Window 0x9FEF0000, 16 words per block: heartbeat +0x00, command +0x40,
+result +0x80.  Heartbeat word 15 carries the ABI version (0 = legacy
+unversioned firmware, compatible fallback).  Opcodes: 1 Kalman, 2 RLS,
+3 ticks; 0 and other ranges reserved; unknown opcodes are rejected with
+status UNSUPPORTED_OP or a clear client error.
+.SS Broker protocol
+One JSON line per connection, e.g.
+.BR status ", " heartbeat ", " ticks ", "
+.BR "kalman z q r"
+or
+.BR "rls p0 p1 y" .
+Unsupported commands return a clear error listing the supported commands.
+.SH FILES
+.TP
+.I /usr/sbin/c906l-ctrl
+pinned helper (see package changelog)
+.TP
+.I /usr/local/lib/ecoevo-admin/c906l_broker.py
+socket-activated broker
+.TP
+.I /etc/tmpfiles.d/ecoevo-c906l.conf
+runtime directory /run/ecoevo-c906l (0750 root:ecoevo-c906l)
+.TP
+.I /etc/udev/rules.d/99-ecoevo-c906l.rules
+device permissions /dev/cvi-rtos-cmdqu root:ecoevo-c906l 0660
+.SH SEE ALSO
+.BR c906l-ctrl (8),
+.I /usr/share/doc/corbian-c906l/README.md

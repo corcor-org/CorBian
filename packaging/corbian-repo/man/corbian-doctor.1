@@ -1,0 +1,12 @@
+." SPDX-License-Identifier: LicenseRef-CPUL-1.0
+." Copyright (c) 2026 CorBian Project <apt@corcor.org>. All rights reserved.
+.TH CORBIAN-DOCTOR 1 "2026-12-31" "CorBian" "CorBian User Commands"
+.SH NAME
+corbian-doctor \- read-only CorBian OS diagnostics
+.SH SYNOPSIS
+.B corbian-doctor [--root DIR] [--json]
+.SH DESCRIPTION
+Read-only diagnostics of the CorBian OS installation (host or fake root). Never opens /dev/watchdog* and never writes files. Reports system, boot-chain, package, repository and health checks in human or JSON form. Options: --root DIR inspect a different root; --json machine-readable output. Exit status 0 ok, 1 failed check, 2 usage error.
+.SH SEE ALSO
+.BR corbian-update (1),
+.BR corbian-boot-config (8)

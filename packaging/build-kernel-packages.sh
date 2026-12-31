@@ -107,6 +107,10 @@ install -m 0755 "$ROOT/packaging/corbian-linux-image/files/usr/sbin/corbian-stoc
   "$stage/usr/sbin/corbian-stock-rollback"
 install -m 0755 "$ROOT/packaging/corbian-linux-image/files/usr/sbin/corbian-boot-confirm" \
   "$stage/usr/sbin/corbian-boot-confirm"
+install -d -m 0755 "$stage/usr/share/man/man8"
+gzip -9 -n -c "$ROOT/packaging/corbian-linux-image/man/corbian-boot-confirm.8" > "$stage/usr/share/man/man8/corbian-boot-confirm.8.gz"
+gzip -9 -n -c "$ROOT/packaging/corbian-linux-image/man/corbian-stock-rollback.8" > "$stage/usr/share/man/man8/corbian-stock-rollback.8.gz"
+chmod 0644 "$stage/usr/share/man/man8/corbian-boot-confirm.8.gz" "$stage/usr/share/man/man8/corbian-stock-rollback.8.gz"
 install -m 0644 "$ROOT/packaging/corbian-linux-image/files/usr/lib/systemd/system/corbian-boot-confirm.service" \
   "$stage/usr/lib/systemd/system/corbian-boot-confirm.service"
 # Copy modules without build/source references to the build host

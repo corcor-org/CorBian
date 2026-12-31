@@ -46,6 +46,22 @@ for pkg in "${PACKAGES[@]}"; do
   mkdir -p "$stage/DEBIAN"
   chmod 0755 "$stage"
 
+  # Generic documentation/manpage support: $srcdir/man/*.N -> gzip man page,
+  # $srcdir/README.md -> /usr/share/doc/<pkg>/README.md (unless installed explicitly).
+  if [ -d "$srcdir/man" ]; then
+    for m in "$srcdir"/man/*; do
+      [ -f "$m" ] || continue
+      sec="${m##*.}"
+      install -d -m 0755 "$stage/usr/share/man/man$sec"
+      gzip -9 -n -c "$m" > "$stage/usr/share/man/man$sec/$(basename "$m").gz"
+      chmod 0644 "$stage/usr/share/man/man$sec/$(basename "$m").gz"
+    done
+  fi
+  if [ -f "$srcdir/README.md" ] && ! grep -q 'README.md' "$srcdir/debian/install" 2>/dev/null; then
+    install -d -m 0755 "$stage/usr/share/doc/$pkg"
+    install -m 0644 "$srcdir/README.md" "$stage/usr/share/doc/$pkg/README.md"
+  fi
+
   # Optional package-specific build hook (writes artefacts into $stage).
   if [ -f "$srcdir/debian/build" ]; then
     bash "$srcdir/debian/build" "$stage" "$srcdir"

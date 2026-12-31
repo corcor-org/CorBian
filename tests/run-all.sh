@@ -21,6 +21,7 @@ required=(
   test-initramfs.sh
   test-media-pipeline.sh
   test-corbian-c906l.sh
+  test-docs-man.sh
 )
 for t in "${required[@]}"; do
   if [ ! -f "$ROOT/tests/$t" ]; then

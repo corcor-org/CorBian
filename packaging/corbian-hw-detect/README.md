@@ -1,5 +1,8 @@
 # corbian-hw-detect
 
+<!-- SPDX-License-Identifier: LicenseRef-CPUL-1.0 -->
+<!-- Copyright (c) 2026 CorBian Project <apt@corcor.org>. All rights reserved. -->
+
 Package `corbian-hw-detect` (version 0.1.0) provides two read-only tools:
 
 - `/usr/bin/corbian-hw-detect` - strict whitelist hardware profile detection.

@@ -1,0 +1,12 @@
+." SPDX-License-Identifier: LicenseRef-CPUL-1.0
+." Copyright (c) 2026 CorBian Project <apt@corcor.org>. All rights reserved.
+.TH CORBIAN-HW-DETECT 1 "2026-12-31" "CorBian" "CorBian User Commands"
+.SH NAME
+corbian-hw-detect \- read-only hardware profile detection
+.SH SYNOPSIS
+.B corbian-hw-detect [--root PATH] [--format human|json|profile] [--json] [--version] [-h|--help]
+.SH DESCRIPTION
+Reads hardware data (device tree, sysfs) and reports the CorBian hardware profile. Read-only and fail-closed: exit 0 when a supported profile is detected, 1 for unsupported or incomplete hardware data, 2 usage error. Output: human (default), json, or profile (single identifier or "unsupported"). CORBIAN_DETECT_ROOT sets the default for --root.
+.SH SEE ALSO
+.BR corbian-kernel-select (1),
+.BR corbian-doctor (1)

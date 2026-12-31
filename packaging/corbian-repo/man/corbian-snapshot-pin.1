@@ -1,0 +1,12 @@
+." SPDX-License-Identifier: LicenseRef-CPUL-1.0
+." Copyright (c) 2026 CorBian Project <apt@corcor.org>. All rights reserved.
+.TH CORBIAN-SNAPSHOT-PIN 1 "2026-12-31" "CorBian" "CorBian User Commands"
+.SH NAME
+corbian-snapshot-pin \- pin Debian APT sources to snapshot.debian.org
+.SH SYNOPSIS
+.B corbian-snapshot-pin <command>
+.SH DESCRIPTION
+Manages versioned Debian APT source pinning to a fixed snapshot.debian.org snapshot. Commands: status (show pin state), check (verify snapshot Release files are reachable), enable (back up current Debian sources and write pinned sources), disable (restore backed-up sources), render (print the snapshot sources file to stdout). Environment overrides (testing): CORBIAN_SNAPSHOT_ID, CORBIAN_SNAPSHOT_SOURCES_FILE, CORBIAN_SNAPSHOT_BACKUP_DIR.
+.SH SEE ALSO
+.BR corbian-update (1),
+.BR apt (8)
