@@ -24,7 +24,7 @@ are licensed under the **CorBian Personal Use License 1.1 (CPUL-1.1)**,
   cooperation. Not included: production use, selling/renting/delivering
   devices, images or products with CorBian components to third parties,
   productive business operation (e.g. as server, gateway or customer service),
-  and redistribution of the source code to third parties.
+  and commercial redistribution, resale or re-publication.
 - **Professional Edition (paid, separate written license):** becomes due when
   a device, image or product with CorBian components is sold, rented or
   otherwise delivered to third parties, the Software or a prototype is
@@ -32,8 +32,15 @@ are licensed under the **CorBian Personal Use License 1.1 (CPUL-1.1)**,
   beyond Research and Prototype Use applies (including companies, associations
   /Vereine including non-profit, foundations, schools, universities, public
   authorities, municipalities).
-- Resale, re-publication and redistribution without prior written permission
-  are prohibited.
+- **Publishing forks and test builds:** non-commercial forks, patches,
+  modified versions and experimental or test builds (including reproducible
+  test images) created under Personal Use or Research and Prototype Use may be
+  published - for example in a public repository or for a thesis - provided
+  that CorBian and the CorBian Project are clearly credited, this license is
+  included, modified files remain under CPUL-1.1 and the publication stays
+  within Personal Use or Research and Prototype Use.
+- Commercial resale, redistribution, or re-publication outside Personal or
+  Research and Prototype Use without prior written permission is prohibited.
 
 Full text: `LICENSES/CPUL-1.1.txt` (the earlier CPUL-1.0 text is kept in
 `LICENSES/CPUL-1.0.txt`; releases distributed before 2026-12-31 remain under
@@ -42,7 +49,7 @@ CPUL-1.0 for those releases).
 ### Why source-available?
 CPUL-1.1 keeps CorBian open for private individuals, research work and
 prototype development to use, study and modify, while production and
-commercial use, resale and redistribution remain protected. This safeguards
+commercial use, resale and commercial redistribution remain protected. This safeguards
 the value of the self-developed technology behind CorBian - an operating
 system that, together with other programs, turns low-budget hardware into an
 AI-optimized platform that can continue to evolve locally on its own. GPL and

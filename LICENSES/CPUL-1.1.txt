@@ -70,6 +70,13 @@ Sharing copies of the Software, modified versions and prototypes with project
 collaborators within the same Organization or within a research cooperation
 is permitted for Research and Prototype Use, provided this license is passed
 on and the copies remain limited to Research and Prototype Use.
+Publishing non-commercial forks, modified versions, patches and experimental
+or test builds (including reproducible test images) created under Personal
+Use or Research and Prototype Use is permitted - for example in a public
+repository or for a thesis - provided that CorBian and the CorBian Project
+are clearly credited, this license is included and the modified files remain
+under this license, and the publication stays within Personal Use or Research
+and Prototype Use.
 
 2.3 Limits of the free licenses
 Personal Use and Research and Prototype Use do not include:
@@ -80,10 +87,11 @@ Personal Use and Research and Prototype Use do not include:
 - productive business operation of the Software or a prototype - for example
   as a server, gateway or service for customers - or operation in daily
   production service of an Organization;
-- making a prototype or the Software available to third parties beyond
-  project collaborators for Research and Prototype Use;
-- redistribution, publication or disclosure of the Software source code to
-  third parties.
+- commercial redistribution, resale or re-publication, or any distribution,
+  publication or disclosure outside Personal Use or Research and Prototype
+  Use (non-commercial forks, patches and test builds with attribution are
+  permitted under Section 2.2);
+- removing or altering copyright, license or attribution notices.
 The Professional Edition under Section 3 becomes due as soon as one of these
 uses applies (for example when a prototype moves to series production or a
 commercial product or service).
@@ -96,8 +104,9 @@ organizations, foundations, schools, universities, public authorities and
 municipalities in production service), requires a separate written license
 agreement ("Professional Edition") from the Licensor, subject to a license fee
 and individually agreed terms. Contact: apt@corcor.org.
-Without such an agreement, any such use is prohibited. Resale or
-re-publication without prior written permission is prohibited.
+Without such an agreement, any such use is prohibited. Commercial resale,
+redistribution, or re-publication outside Personal or Research and Prototype
+Use without prior written permission is prohibited.
 
 4. Conditions
 - You must keep the copyright, license notices and this license text with all

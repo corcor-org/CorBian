@@ -13,8 +13,11 @@ image or product with CorBian components is sold, rented or otherwise
 delivered to third parties, the Software or a prototype is operated
 productively (e.g. as a server, gateway or customer service), or any other
 production, commercial or organizational use beyond Research and Prototype
-Use applies; resale or re-publication without prior written permission is
-prohibited. This is a source-available license, not an OSI open-source license.
+Use applies; commercial resale, redistribution, or re-publication outside
+Personal or Research and Prototype Use without prior written permission is
+prohibited. Non-commercial forks, patches and test builds may be published
+under CPUL-1.1 with clear credit to CorBian and this license included. This
+is a source-available license, not an OSI open-source license.
 Releases distributed before 2026-12-31 remain under CPUL-1.0 for those
 releases.
 

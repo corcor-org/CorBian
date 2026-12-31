@@ -22,8 +22,11 @@ Dual licensing (unless a file states otherwise):
    otherwise delivered to third parties, the Software or a prototype is
    operated productively (for example as a server, gateway or service for
    customers), or any other Commercial Use or organizational use beyond
-   Research and Prototype Use applies. Resale or re-publication without prior
-   written permission is prohibited.
+   Research and Prototype Use applies. Non-commercial forks, patches and test
+   builds created under Personal Use or Research and Prototype Use may be
+   published under this license with clear credit to CorBian. Commercial
+   resale, redistribution, or re-publication outside Personal or Research and
+   Prototype Use without prior written permission is prohibited.
    CPUL-1.1 keeps the free Personal Edition of CPUL-1.0 and adds the free
    Research and Prototype Use; releases distributed before 2026-12-31 remain
    under CPUL-1.0 for those releases.

@@ -223,6 +223,12 @@ value of the self-developed technology for production and commercial use.
   parties, when the Software or a prototype is operated productively, or for
   any other production or commercial use.
 
+Non-commercial forks, patches and test builds created under Personal Use or
+Research and Prototype Use may be published (e.g. on GitHub or for a thesis)
+with clear credit to CorBian, this license included and modifications marked.
+Commercial resale, redistribution, or re-publication outside Personal or
+Research and Prototype Use requires prior written permission.
+
 The CorBian mailbox kernel module (`kernel/mailbox/`) and kernel patches and
 configuration are licensed under GPL-2.0-only for Linux kernel compatibility.
 The TPU driver (`cv181x_tpu`) is GPL-2.0-or-later. Debian, Linux, U-Boot,
