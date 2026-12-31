@@ -66,6 +66,104 @@ anything host-side or untested is labelled `pretest_not_board`.
    starts, scan works, packages and firmware notices are documented and
    reproducible.
 
+## Offline implementation draft (2026-12-31, tree only, not on the board)
+
+Status `pretest_not_board`: files and tests only. No image build, no board
+write, no service restart. Nothing in this draft is active on the board.
+
+Files added/changed in the repository:
+
+- `packaging/corbian-platform/files/etc/modules-load.d/corbian.conf`: adds
+  `aic8800_btlpm` after `aic8800_bsp`/`aic8800_fdrv` (plus a comment that
+  `modules-load.d(5)` processes the list top to bottom and modprobe resolves
+  `softdep aic8800_btlpm pre: aic8800_bsp` from
+  `/etc/modprobe.d/corbian-aic8800.conf`). Installed as a dpkg conffile, so an
+  upgrade of `corbian-platform` replaces the file if it was not edited locally.
+- `packaging/corbian-platform/files/usr/lib/corbian/btattach`: POSIX sh,
+  SPDX `LicenseRef-CPUL-1.0`; optional `modprobe aic8800_btlpm` (softdep loads
+  `aic8800_bsp` first, a modprobe failure is only a note), waits up to 5 s for
+  `/dev/ttyS4`, runs
+  `hciattach -s 1500000 /dev/ttyS4 any 1500000 flow nosleep` (20 s timeout per
+  attempt) and polls `/sys/class/bluetooth/hci0` for 2 s; up to 5 attempts with
+  3 s delay. Exit codes: 0 = `hci0` present or `hciattach` missing (nothing to
+  do), 1 = all attempts failed, 2 = invalid numeric override, 3 = serial device
+  node absent. Never removes/resets the UART, never touches WLAN.
+- `packaging/corbian-platform/files/usr/lib/systemd/system/corbian-btattach.service`:
+  `Type=oneshot`, `After=`/`Wants=systemd-modules-load.service`,
+  `ConditionPathExists=/usr/bin/hciattach`, `ExecStart=/usr/lib/corbian/btattach`,
+  `TimeoutStartSec=90`, `Restart=on-failure`, `RestartSec=15`,
+  `StartLimitBurst=3`/`StartLimitIntervalSec=300` (bounded restarts, no busy
+  loop), `WantedBy=multi-user.target`. No `BindsTo`/`Requires` on the tty and
+  no `/dev/ttyS4` condition (the script waits for the node itself). The unit is
+  shipped but **not enabled** by the image build (`scripts/rootfs-customize.sh`
+  is unchanged).
+- `packaging/corbian-bluetooth/`: optional meta package skeleton
+  (`Architecture: all`, `Depends: bluez (>= 5.82-1.1), rfkill (>= 2.41.5)`,
+  no payload files, README, changelog, copyright). Not yet in
+  `packaging/build-packages.sh` `PACKAGES` and not installed by
+  `scripts/build-rootfs.sh`; the package appears in the CorBian APT pool only
+  with the next build that enables it. Alternative for that build: add `bluez`
+  and `rfkill` to the rootfs package list instead of the meta package.
+- `packaging/corbian-platform/debian/changelog`: version 0.1.13 entry;
+  `docs/RELEASE-MANIFEST.md` and the version metadata still name 0.1.12 and
+  are updated with the next package build.
+- Tests: `tests/test-bt-attach.sh` (PATH stubs for `modprobe`/`hciattach`,
+  fixture sysfs, exit codes 0/1/2/3, retry count, exact hciattach arguments),
+  `tests/test-bluetooth-packaging.sh` (meta package structure/control fields,
+  platform install list, no release wiring), both registered in
+  `tests/run-all.sh`.
+
+Optional udev rule (documented, not shipped): a rule on the serial device such
+as `SUBSYSTEM=="tty", KERNEL=="ttyS4", TAG+="systemd", ENV{SYSTEMD_WANTS}+="corbian-btattach.service"`
+would start the attach when the node appears; it is unnecessary while the
+node exists from boot and adds a retrigger risk, so the oneshot unit at boot is
+used instead.
+
+Board test commands (after a package upgrade that ships this draft, and only
+in a coordinated window with a verified boot backup):
+
+```
+systemctl status corbian-btattach.service --no-pager
+journalctl -u corbian-btattach.service -b --no-pager
+ls -l /sys/class/bluetooth/            # expect hci0
+rfkill list                            # expect a bluetooth entry next to phy0
+hciconfig -a                           # or: bluetoothctl list
+systemctl start bluetooth.service      # bluez only; not enabled by this draft
+bluetoothctl show
+bluetoothctl scan on                   # short scan, then: scan off
+dmesg | tail -n 40
+ip link show wlan0                     # WLAN/SSH must stay unaffected
+```
+
+If the unit is not enabled, run it once manually (`systemctl start
+corbian-btattach.service`) and, for boot persistence, `systemctl enable
+corbian-btattach.service`.
+
+Rollback (fail-safe, no image flash needed):
+
+1. Remove the `aic8800_btlpm` line from `/etc/modules-load.d/corbian.conf`
+   (or restore the packaged 0.1.12 file) and optionally
+   `modprobe -r aic8800_btlpm`.
+2. `systemctl disable --now corbian-btattach.service`; the unit does not own
+   the tty and does not delete `hci0` or the UART device.
+3. If BlueZ was installed: `systemctl disable --now bluetooth.service` and
+   `apt remove bluez rfkill` (or `apt remove corbian-bluetooth` first when the
+   meta package was used); `apt remove` does not touch `wlan0`.
+
+Open board tests (not yet verified, in order):
+
+- `aic8800_btlpm` loads on boot together with `aic8800_bsp`/`aic8800_fdrv`
+  and does not disturb WLAN (`wlan0`, SSH).
+- `hciattach` creates `hci0` with the documented parameters; record the
+  actual exit code and the firmware version line in `dmesg`.
+- Power/reset GPIO and pinmux ownership of the BT part on `ttyS4` (RTS/CTS)
+  are still unverified.
+- BlueZ `bluetoothd` behaviour on the `hciattach` device (power on, rfkill
+  state, `bluetoothctl scan on` result) and no `bluetoothd` conflict with
+  `corbian-btattach.service` on a later boot (hci0 already present -> exit 0).
+- No getty/console conflict on `ttyS4`; `hciattach` timeout path (20 s) on a
+  non-responding controller.
+
 ## Test criteria
 
 - `hci0` appears after boot (and after the `hciattach` unit ran).

@@ -1,0 +1,2 @@
+# Source (relative to packaging/corbian-bluetooth) | Target in package | Mode
+# Meta package: no payload files, dependency-only.

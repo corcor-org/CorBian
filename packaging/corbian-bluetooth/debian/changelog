@@ -1,0 +1,6 @@
+corbian-bluetooth (0.1.0) trixie; urgency=medium
+
+  * Initial meta package draft: depends on bluez and rfkill (Debian
+    snapshot) for the AIC8800 Bluetooth offline bring-up.
+
+ -- CorBian Maintainers <apt@corcor.org>  Thu, 31 Dec 2026 21:30:00 +0000

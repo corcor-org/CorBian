@@ -1,0 +1,119 @@
+#!/bin/sh
+# SPDX-License-Identifier: LicenseRef-CPUL-1.0
+# corbian-btattach - attach the AIC8800 Bluetooth controller on /dev/ttyS4
+# with BlueZ hciattach (offline draft for ROADMAP-2027 P1-1).
+#
+# Fail-safe behaviour:
+#  - never removes, reconfigures or resets the UART; no tty deletion
+#  - never touches WLAN (aic8800_bsp/aic8800_fdrv) or existing hci devices
+#  - idempotent: exits 0 when hci0 already exists
+#  - missing hciattach (bluez not installed) is not an error: exit 0 + note
+#  - bounded work only: fixed attempt count, no unbounded loop
+#
+# Exit codes:
+#   0  hci0 present, or nothing to do (hciattach not installed)
+#   1  hciattach attach failed after all retries
+#   2  invalid configuration (non-numeric override)
+#   3  serial device node (default /dev/ttyS4) not present
+set -u
+
+PROG=corbian-btattach
+log() { printf '%s: %s\n' "$PROG" "$*" >&2; }
+
+DEV="${CORBIAN_BT_DEV:-/dev/ttyS4}"
+HCIATTACH="${CORBIAN_BT_HCIATTACH:-/usr/bin/hciattach}"
+MODPROBE="${CORBIAN_BT_MODPROBE:-/sbin/modprobe}"
+BT_SYSFS="${CORBIAN_BT_SYSFS:-/sys/class/bluetooth}"
+HCI_NAME="${CORBIAN_BT_HCI_NAME:-hci0}"
+FW_DIR="${CORBIAN_BT_FW_DIR:-/lib/firmware/aic8800/SDIO/aic8800D80}"
+MAX_TRIES="${CORBIAN_BT_MAX_TRIES:-5}"
+RETRY_DELAY="${CORBIAN_BT_RETRY_DELAY:-3}"
+ATTACH_WAIT="${CORBIAN_BT_ATTACH_WAIT:-2}"
+ATTACH_TIMEOUT="${CORBIAN_BT_ATTACH_TIMEOUT:-20}"
+DEV_WAIT="${CORBIAN_BT_DEV_WAIT:-5}"
+BAUD="${CORBIAN_BT_BAUD:-1500000}"
+
+for v in "$MAX_TRIES" "$RETRY_DELAY" "$ATTACH_WAIT" "$ATTACH_TIMEOUT" \
+         "$DEV_WAIT" "$BAUD"; do
+  case "$v" in
+    ''|*[!0-9]*) log "invalid numeric parameter: $v"; exit 2 ;;
+  esac
+done
+[ "$MAX_TRIES" -ge 1 ] || { log "max tries must be >= 1"; exit 2; }
+
+hci_present() { [ -e "$BT_SYSFS/$HCI_NAME" ]; }
+
+# wait_hci SECONDS: poll for the HCI device at most SECONDS times (1s steps).
+wait_hci() {
+  s="$1"
+  hci_present && return 0
+  i=0
+  while [ "$i" -lt "$s" ]; do
+    sleep 1
+    hci_present && return 0
+    i=$((i + 1))
+  done
+  return 1
+}
+
+if [ ! -x "$HCIATTACH" ]; then
+  log "hciattach not installed at $HCIATTACH; install bluez; nothing to do"
+  exit 0
+fi
+
+if hci_present; then
+  log "$HCI_NAME already present; nothing to do"
+  exit 0
+fi
+
+if [ -x "$MODPROBE" ]; then
+  if "$MODPROBE" aic8800_btlpm >/dev/null 2>&1; then
+    log "module aic8800_btlpm loaded (aic8800_bsp via softdep)"
+  else
+    log "note: modprobe aic8800_btlpm failed; continuing with loaded modules"
+  fi
+else
+  log "note: modprobe not available; continuing with loaded modules"
+fi
+
+[ -d "$FW_DIR" ] || log "note: firmware directory $FW_DIR not present"
+
+if [ ! -e "$DEV" ] && [ "$DEV_WAIT" -gt 0 ]; then
+  i=0
+  while [ "$i" -lt "$DEV_WAIT" ] && [ ! -e "$DEV" ]; do
+    sleep 1
+    i=$((i + 1))
+  done
+fi
+if [ ! -e "$DEV" ]; then
+  log "serial device $DEV not present; cannot attach AIC8800 Bluetooth"
+  exit 3
+fi
+
+run_hciattach() {
+  if command -v timeout >/dev/null 2>&1 && [ "$ATTACH_TIMEOUT" -gt 0 ]; then
+    timeout "$ATTACH_TIMEOUT" "$HCIATTACH" -s "$BAUD" "$DEV" any "$BAUD" \
+      flow nosleep
+  else
+    "$HCIATTACH" -s "$BAUD" "$DEV" any "$BAUD" flow nosleep
+  fi
+}
+
+attempt=1
+while [ "$attempt" -le "$MAX_TRIES" ]; do
+  log "attempt $attempt/$MAX_TRIES: hciattach -s $BAUD $DEV any $BAUD flow nosleep"
+  run_hciattach
+  rc=$?
+  if wait_hci "$ATTACH_WAIT"; then
+    log "$HCI_NAME attached after attempt $attempt"
+    exit 0
+  fi
+  [ "$rc" -eq 0 ] || log "hciattach exited with status $rc"
+  if [ "$attempt" -lt "$MAX_TRIES" ]; then
+    [ "$RETRY_DELAY" -gt 0 ] && sleep "$RETRY_DELAY"
+  fi
+  attempt=$((attempt + 1))
+done
+
+log "attach failed after $MAX_TRIES attempts; $HCI_NAME missing"
+exit 1

@@ -1,0 +1,12 @@
+Package: corbian-bluetooth
+Architecture: all
+Maintainer: CorBian Maintainers <apt@corcor.org>
+Section: admin
+Priority: optional
+Depends: bluez (>= 5.82-1.1), rfkill (>= 2.41.5)
+Description: CorBian Bluetooth userspace meta package (AIC8800 bring-up)
+ Empty meta package that pulls the Debian snapshot packages bluez and
+ rfkill for the AIC8800 Bluetooth UART bring-up (corbian-btattach.service
+ in corbian-platform). It ships no files of its own and is not installed
+ by the CorBian image build; install it explicitly on the board once the
+ package is published in the CorBian APT repository.

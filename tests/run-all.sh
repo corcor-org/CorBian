@@ -21,10 +21,13 @@ required=(
   test-initramfs.sh
   test-media-pipeline.sh
   test-corbian-c906l.sh
+  test-tpu-userspace.sh
   test-docs-man.sh
   test-seo-check.sh
   test-hw-smoke.sh
   test-install-emmc.sh
+  test-bt-attach.sh
+  test-bluetooth-packaging.sh
 )
 for t in "${required[@]}"; do
   if [ ! -f "$ROOT/tests/$t" ]; then

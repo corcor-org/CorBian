@@ -1,3 +1,12 @@
+corbian-platform (0.1.13) trixie; urgency=medium
+
+  * AIC8800 Bluetooth offline draft (ROADMAP-2027 P1-1): load aic8800_btlpm
+    at boot via modules-load.d/corbian.conf, ship corbian-btattach.service
+    and /usr/lib/corbian/btattach (hciattach on /dev/ttyS4, bounded retries,
+    disabled by default, needs bluez userspace).
+
+ -- CorBian Maintainers <apt@corcor.org>  Thu, 31 Dec 2026 21:30:00 +0000
+
 corbian-platform (0.1.12) trixie; urgency=medium
 
   * Set CorBian version 0.3.0 (os-release, motd, release file).
