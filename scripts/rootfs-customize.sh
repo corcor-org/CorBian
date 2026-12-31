@@ -36,6 +36,12 @@ chroot "$root" /usr/bin/env -i PATH=/usr/sbin:/usr/bin:/sbin:/bin \
   DEBIAN_FRONTEND=noninteractive CORBIAN_SKIP_HW_CHECK=1 CORBIAN_IMAGE_BUILD=1 \
   CORBIAN_RUN_DEPMOD=1 SOURCE_DATE_EPOCH="$SDE" /bin/sh -c \
   "cd /boot/corbian-debs && dpkg -i './$imgdeb' './$dtbdeb'" >/dev/null
+test -x "$root/usr/sbin/c906l-ctrl" || {
+  echo "rootfs-customize: corbian-c906l package missing /usr/sbin/c906l-ctrl" >&2; exit 1; }
+test -f "$root/usr/local/lib/ecoevo-admin/c906l_broker.py" || {
+  echo "rootfs-customize: corbian-c906l package missing broker" >&2; exit 1; }
+test -f "$root/etc/tmpfiles.d/ecoevo-c906l.conf" || {
+  echo "rootfs-customize: corbian-c906l package missing tmpfiles config" >&2; exit 1; }
 rm -rf "$root/boot/corbian-debs"
 # Normalize time-dependent package artifacts to SOURCE_DATE_EPOCH.
 if [ -e "$root/etc/fake-hwclock.data" ]; then
@@ -264,6 +270,8 @@ grep -q '^Address=192\.168\.42\.1/24$' "$root/etc/systemd/network/70-corbian-usb
   echo "rootfs-customize: usb0 network address is not 192.168.42.1/24" >&2; exit 1; }
 grep -q '^overlays=.*usb-device' "$root/boot/corbian.env" || {
   echo "rootfs-customize: usb-device overlay not enabled in corbian.env" >&2; exit 1; }
+grep -q '^extraargs=cma=192M$' "$root/boot/corbian.env" || {
+  echo "rootfs-customize: CMA boot argument (extraargs=cma=192M) missing in corbian.env" >&2; exit 1; }
 check_unit_link() {
   local link="$root/$1" target
   if [ ! -L "$link" ]; then echo "rootfs-customize: missing unit symlink: $1" >&2; return 1; fi

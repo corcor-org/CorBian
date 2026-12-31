@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: LicenseRef-CPUL-1.0
+# Build hook (run by packaging/build-packages.sh): compile c906l-ctrl from the
+# vendored source with fixed flags so the SHA-256 matches the broker pin.
+set -euo pipefail
+stage="$1"; srcdir="$2"
+cc="${RISCV_CC:-riscv64-linux-gnu-gcc}"
+command -v "$cc" >/dev/null || { echo "corbian-c906l: missing cross compiler $cc" >&2; exit 1; }
+install -d -m 0755 "$stage/usr/sbin"
+"$cc" -O2 -Wall -Wextra -o "$stage/usr/sbin/c906l-ctrl" "$srcdir/src/c906l-ctrl.c"
+chmod 0755 "$stage/usr/sbin/c906l-ctrl"

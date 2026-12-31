@@ -1,0 +1,20 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: CorBian C906L user-space stack (c906l-ctrl, c906l broker)
+Files: *
+Copyright: 2026 CorBian Project <apt@corcor.org>
+License: CPUL-1.0
+ CorBian Personal Use License 1.0 (CPUL-1.0), SPDX LicenseRef-CPUL-1.0.
+ Free Personal Edition for individual natural persons for private,
+ non-commercial use only. Organizations (companies, associations/Vereine
+ including non-profit, foundations, schools, universities, public authorities,
+ municipalities) and any commercial use require a separate paid Professional
+ Edition license. Resale, re-publication and redistribution without written
+ permission are prohibited.
+ Full license text: LICENSES/CPUL-1.0.txt in the source repository.
+ .
+ The package bundles only CorBian-owned files (c906l-ctrl built from
+ packaging/corbian-c906l/src/c906l-ctrl.c, broker, units, tmpfiles, udev rule).
+ Runtime dependencies (python3, systemd, udev, passwd, corbian-platform) are
+ separate Debian/CorBian packages under their own licenses; no third-party
+ code is relicensed here. FreeRTOS/Cvitek firmware components are built
+ separately and keep their own licenses (see NOTICE).

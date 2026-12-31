@@ -10,6 +10,7 @@ required=(
   test-kernel-packages.sh
   test-kernel-dual-channel.sh
   test-boot-config.sh
+  test-boot-cma.sh
   test-snapshot-pin.sh
   test-hardware-profile.sh
   test-boot-set.sh
@@ -19,6 +20,7 @@ required=(
   test-fip-cimg.sh
   test-initramfs.sh
   test-media-pipeline.sh
+  test-corbian-c906l.sh
 )
 for t in "${required[@]}"; do
   if [ ! -f "$ROOT/tests/$t" ]; then

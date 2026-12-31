@@ -33,6 +33,7 @@ REPO_DEB="$(find_deb 'corbian-repo_*_all.deb')"
 PLATFORM_DEB="$(find_deb 'corbian-platform_*_all.deb')"
 FW_DEB="$(find_deb 'corbian-firmware-aic8800_*_all.deb')"
 FIP_DEB="$(find_deb 'corbian-firmware-fip_*_all.deb')"
+C906L_DEB="$(find_deb 'corbian-c906l_*_riscv64.deb')"
 export CORBIAN_KERNEL_IMAGE_DEB="$(find_deb "corbian-linux-image-${KVER}_${PKGVER}_riscv64.deb")"
 export CORBIAN_KERNEL_DTB_DEB="$(find_deb "corbian-linux-dtb-${KVER}_${PKGVER}_riscv64.deb")"
 
@@ -46,7 +47,7 @@ raw="$work/rootfs.tar"
 # mmdebstrap user namespace and its chroot can read/copy them safely.
 mkdir -p "$stage/debs" "$stage/repo/boot/overlays" "$stage/repo/scripts" "$stage/repo/boot/initramfs" "$stage/secrets"
 chmod 0755 "$stage" "$stage/debs" "$stage/repo" "$stage/repo/boot" "$stage/repo/boot/overlays" "$stage/repo/scripts" "$stage/secrets"
-for deb in "$KEYRING_DEB" "$REPO_DEB" "$PLATFORM_DEB" "$FW_DEB" "$FIP_DEB" "$CORBIAN_KERNEL_IMAGE_DEB" "$CORBIAN_KERNEL_DTB_DEB"; do
+for deb in "$KEYRING_DEB" "$REPO_DEB" "$PLATFORM_DEB" "$FW_DEB" "$FIP_DEB" "$C906L_DEB" "$CORBIAN_KERNEL_IMAGE_DEB" "$CORBIAN_KERNEL_DTB_DEB"; do
   cp "$deb" "$stage/debs/"; chmod 0644 "$stage/debs/$(basename "$deb")"
 done
 cp "$ROOT/scripts/rootfs-customize.sh" "$stage/customize.sh"; chmod 0755 "$stage/customize.sh"
@@ -59,6 +60,7 @@ REPO_DEB="$stage/debs/$(basename "$REPO_DEB")"
 PLATFORM_DEB="$stage/debs/$(basename "$PLATFORM_DEB")"
 FW_DEB="$stage/debs/$(basename "$FW_DEB")"
 FIP_DEB="$stage/debs/$(basename "$FIP_DEB")"
+C906L_DEB="$stage/debs/$(basename "$C906L_DEB")"
 stage_img_deb="$stage/debs/$(basename "$CORBIAN_KERNEL_IMAGE_DEB")"
 stage_dtb_deb="$stage/debs/$(basename "$CORBIAN_KERNEL_DTB_DEB")"
 export CORBIAN_KERNEL_IMAGE_DEB="$stage_img_deb" CORBIAN_KERNEL_DTB_DEB="$stage_dtb_deb"
@@ -84,7 +86,7 @@ mmdebstrap \
   --components=main \
   --hook-dir=/usr/share/mmdebstrap/hooks/file-mirror-automount \
   --include="$pkg_list" \
-  --include="$KEYRING_DEB" --include="$REPO_DEB" --include="$PLATFORM_DEB" --include="$FW_DEB" --include="$FIP_DEB" \
+  --include="$KEYRING_DEB" --include="$REPO_DEB" --include="$PLATFORM_DEB" --include="$FW_DEB" --include="$FIP_DEB" --include="$C906L_DEB" \
   --customize-hook="$stage/customize.sh" \
   trixie "$raw" http://snapshot.debian.org/archive/debian/20261130T210532Z/
 

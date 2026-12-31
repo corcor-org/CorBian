@@ -136,6 +136,7 @@ build_medium() {
   sed -i "s|^rootdev=.*|rootdev=UUID=$root_uuid|" "$r/boot/corbian.env"
   grep -q '^overlays=.*corbian-c906l' "$r/boot/corbian.env"
   grep -q '^overlays=.*usb-device' "$r/boot/corbian.env"
+  grep -q '^extraargs=cma=192M$' "$r/boot/corbian.env"
   local fat_fmt
   fat_fmt="$(printf '%04X-%04X' $((fat_id >> 16)) $((fat_id & 0xffff)))"
   cat > "$r/etc/fstab" <<FSTAB

@@ -1,0 +1,27 @@
+#!/bin/sh
+# SPDX-License-Identifier: LicenseRef-CPUL-1.0
+set -e
+# Group and target-user membership (idempotent).
+getent group ecoevo-c906l >/dev/null || groupadd --system ecoevo-c906l
+if id -u corcor >/dev/null 2>&1; then
+    if ! id -nG corcor | tr ' ' '\n' | grep -qx ecoevo-c906l; then
+        gpasswd -a corcor ecoevo-c906l >/dev/null
+    fi
+fi
+# Runtime directory (tmpfiles), udev rule and systemd units.
+if [ -x /usr/bin/systemd-tmpfiles ]; then
+    systemd-tmpfiles --create /etc/tmpfiles.d/ecoevo-c906l.conf || true
+fi
+if command -v systemctl >/dev/null 2>&1; then
+    # Offline (image build/chroot) enable creates the wants symlink without a bus.
+    systemctl enable ecoevo-c906l.socket >/dev/null 2>&1 || true
+fi
+if [ -d /run/systemd/system ]; then
+    systemctl daemon-reload >/dev/null 2>&1 || true
+    systemctl restart ecoevo-c906l.socket >/dev/null 2>&1 || true
+fi
+if command -v udevadm >/dev/null 2>&1 && [ -d /run/systemd/system ]; then
+    udevadm control --reload-rules >/dev/null 2>&1 || true
+    udevadm trigger --subsystem-match=misc --sysname-match=cvi-rtos-cmdqu >/dev/null 2>&1 || true
+fi
+exit 0

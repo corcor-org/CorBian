@@ -1,0 +1,26 @@
+# SPDX-License-Identifier: LicenseRef-CPUL-1.0
+# Copyright (c) 2026 CorBian Project <apt@corcor.org>. All rights reserved.
+[Unit]
+Description=EcoEVO bounded C906L c906l-ctrl broker
+Documentation=file:///usr/local/lib/ecoevo-admin/c906l_broker.py
+Requires=ecoevo-c906l.socket
+After=ecoevo-c906l.socket
+ConditionPathExists=/usr/sbin/c906l-ctrl
+ConditionPathExists=/usr/local/lib/ecoevo-admin/c906l_broker.py
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 -I -S -B /usr/local/lib/ecoevo-admin/c906l_broker.py
+User=root
+Group=root
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectHome=yes
+ProtectSystem=full
+ProtectControlGroups=yes
+ProtectKernelModules=yes
+RestrictRealtime=yes
+LockPersonality=yes
+Restart=on-failure
+RestartSec=2
+TimeoutStopSec=5
