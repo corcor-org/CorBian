@@ -11,6 +11,7 @@ SCHEMA="corbian-hw-smoke/1"
 SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 BOOTDIR="${CORBIAN_BOOT_DIR:-/boot}"
 MEDIUM_FILE="${CORBIAN_IMAGE_MEDIUM_FILE:-/etc/corbian/image-medium}"
+FIPFW_DIR="${CORBIAN_FIP_FIRMWARE_DIR:-/usr/lib/corbian/firmware}"
 
 ALL_CHECKS='boot.id system.uname pkg.verify system.failed_units services.core net.usb_gadget apt.reach boot.contents medium.layout hw.c906l_mailbox hw.tpu'
 
@@ -28,7 +29,21 @@ JSON report (and the optional text log).
   --log <path>      write the human-readable lines to this file
   -h, --help        show this help
 
-Exit status: 0 no FAIL (WARN/SKIP allowed), 1 FAIL, 2 usage/opt-in error.
+Environment:
+  CORBIAN_HW_SMOKE=1                opt-in without --run
+  CORBIAN_HW_SMOKE_TIMEOUT=<sec>    default per-command timeout (10)
+  CORBIAN_HW_SMOKE_PKG_TIMEOUT=<s>  dpkg -V timeout in seconds (60)
+  CORBIAN_HW_SMOKE_DIR=<dir>        default report directory (/var/log/corbian)
+  CORBIAN_BOOT_DIR=<dir>            boot directory (default /boot)
+  CORBIAN_IMAGE_MEDIUM_FILE=<path>  image-medium file
+  CORBIAN_FIP_FIRMWARE_DIR=<dir>    fip hash directory (/usr/lib/corbian/firmware)
+
+Timeout handling: a command that exits 124 (timeout) is reported as WARN with
+"timeout" in the detail. If the timeout binary itself is missing, all
+command-based checks are reported as SKIP (boot.id and hw.tpu still run).
+
+Exit status: 0 no FAIL (WARN/SKIP allowed), 1 FAIL, 2 usage/opt-in error,
+3 report write error (a log write error is only a warning).
 EOF
 }
 
@@ -45,8 +60,8 @@ list_checks() {
   printf '%-20s %s\n' 'services.core' 'sshd/ssh and systemd-networkd active state'
   printf '%-20s %s\n' 'net.usb_gadget' 'usb0 interface and IPv4 address'
   printf '%-20s %s\n' 'apt.reach' 'HEAD request against the CorBian apt InRelease'
-  printf '%-20s %s\n' 'boot.contents' 'expected /boot files and fip.bin sha256'
-  printf '%-20s %s\n' 'medium.layout' 'image medium value and mount layout'
+  printf '%-20s %s\n' 'boot.contents' 'non-empty /boot files plus fip.bin hash check'
+  printf '%-20s %s\n' 'medium.layout' 'image-medium keys vs mounts, env and storage'
   printf '%-20s %s\n' 'hw.c906l_mailbox' 'optional c906l mailbox ping tool'
   printf '%-20s %s\n' 'hw.tpu' 'optional /dev/cvi-tpu0 device node'
 }
@@ -97,35 +112,101 @@ TO=""
 if command -v timeout >/dev/null 2>&1; then
   TO=1
 fi
+sanitize_timeout() {
+  case "$1" in
+    ''|*[!0-9]*|0) printf '%s' "$2" ;;
+    *) printf '%s' "$1" ;;
+  esac
+}
+TMO_DEFAULT=$(sanitize_timeout "${CORBIAN_HW_SMOKE_TIMEOUT:-}" 10)
+TMO_PKG=$(sanitize_timeout "${CORBIAN_HW_SMOKE_PKG_TIMEOUT:-}" 60)
+check_timeout() {
+  case "$1" in
+    pkg.verify) printf '%s' "$TMO_PKG" ;;
+    *) printf '%s' "$TMO_DEFAULT" ;;
+  esac
+}
 to_run() {
+  tr_tmo=$1
+  shift
   if [ -n "$TO" ]; then
-    timeout 10 "$@"
+    timeout "$tr_tmo" "$@"
   else
     "$@"
   fi
 }
 
-parse_medium() {
-  mf=$1
-  mv="unknown"
-  if [ -r "$mf" ]; then
-    raw=$(sed -n 's/^[[:space:]]*medium[[:space:]]*=[[:space:]]*//p' "$mf" 2>/dev/null | head -n 1 | tr -d '"\r' | sed 's/[[:space:]]*$//') || raw=""
-    case "$raw" in
-      sd|emmc) mv=$raw ;;
+# Parse /etc/corbian/image-medium (medium, root_uuid, boot_fat_uuid,
+# fip_medium) into im_* globals. Missing/unreadable file sets im_ok=0.
+im_ok=0
+im_medium="unknown"
+im_root=""
+im_fat=""
+im_fip=""
+parse_image_medium() {
+  im_ok=0
+  im_medium="unknown"
+  im_root=""
+  im_fat=""
+  im_fip=""
+  [ -r "$MEDIUM_FILE" ] || return 0
+  im_ok=1
+  while IFS= read -r line || [ -n "$line" ]; do
+    line=$(printf '%s' "$line" | tr -d '"\r')
+    key=$(printf '%s' "${line%%=*}" | sed 's/^[[:space:]]*//; s/[[:space:]]*$//')
+    val=$(printf '%s' "${line#*=}" | sed 's/^[[:space:]]*//; s/[[:space:]]*$//')
+    case "$key" in
+      medium) im_medium=$val ;;
+      root_uuid) im_root=$val ;;
+      boot_fat_uuid) im_fat=$val ;;
+      fip_medium) im_fip=$val ;;
     esac
-  fi
-  printf '%s' "$mv"
+  done < "$MEDIUM_FILE"
+  case "$im_medium" in
+    sd|emmc) ;;
+    *) im_medium="unknown" ;;
+  esac
 }
 
 host_boot_id=""
 if [ -r /proc/sys/kernel/random/boot_id ]; then
   host_boot_id=$(tr -d ' \n\r' < /proc/sys/kernel/random/boot_id 2>/dev/null) || host_boot_id=""
 fi
-host_uname=$(to_run uname -srm 2>/dev/null) || host_uname="unknown"
-host_medium=$(parse_medium "$MEDIUM_FILE")
+if [ -n "$TO" ]; then
+  host_uname=$(to_run "$TMO_DEFAULT" uname -srm 2>/dev/null) || host_uname="unknown"
+else
+  host_uname="unknown"
+fi
+parse_image_medium
+host_medium=$im_medium
 
+# Deterministic JSON string escaper (POSIX awk, byte-wise): escapes backslash,
+# double quote, TAB/CR/LF and control bytes < 0x20 / 0x7f as \uXXXX.
 je() {
-  printf '%s' "$1" | tr -d '\000-\010\013\014\016-\037' | awk '{ gsub(/\\/, "\\\\"); gsub(/"/, "\\\""); printf "%s", $0 }'
+  printf '%s' "$1" | LC_ALL=C awk '
+    BEGIN {
+      for (i = 1; i <= 255; i++) ord[sprintf("%c", i)] = i
+      out = ""
+      first = 1
+    }
+    {
+      if (!first) out = out "\\n"
+      first = 0
+      line = $0
+      n = length(line)
+      for (i = 1; i <= n; i++) {
+        c = substr(line, i, 1)
+        o = ord[c]
+        if (c == "\\") out = out "\\\\"
+        else if (c == "\"") out = out "\\\""
+        else if (o == 9) out = out "\\t"
+        else if (o == 13) out = out "\\r"
+        else if (o != "" && (o < 32 || o == 127)) out = out sprintf("\\u%04x", o)
+        else out = out c
+      }
+    }
+    END { printf "%s", out }
+  '
 }
 
 nl='
@@ -159,6 +240,15 @@ run_check() {
   cid=$1
   st=skip
   dt=""
+  cto=$(check_timeout "$cid")
+  case "$cid" in
+    boot.id|hw.tpu) ;;
+    *)
+      if [ -z "$TO" ]; then
+        record "$cid" "skip" "timeout binary not found; check not run"
+        return 0
+      fi ;;
+  esac
   case "$cid" in
     boot.id)
       if [ -n "$host_boot_id" ]; then
@@ -172,8 +262,8 @@ run_check() {
       fi
       record "$cid" "$st" "$dt" ;;
     system.uname)
-      rel=$(to_run uname -r 2>/dev/null) || rel=""
-      mach=$(to_run uname -m 2>/dev/null) || mach=""
+      rel=$(to_run "$cto" uname -r 2>/dev/null) || rel=""
+      mach=$(to_run "$cto" uname -m 2>/dev/null) || mach=""
       if [ "$mach" = "riscv64" ]; then
         st=pass
         dt="kernel=$rel machine=$mach ($host_uname)"
@@ -185,9 +275,12 @@ run_check() {
     pkg.verify)
       if command -v dpkg >/dev/null 2>&1; then
         rc=0
-        out=$(to_run dpkg -V 2>&1) || rc=$?
+        out=$(to_run "$cto" dpkg -V 2>&1) || rc=$?
         cnt=$(printf '%s\n' "$out" | awk 'NF{n++} END{print n+0}')
-        if [ "$rc" -eq 0 ] && [ "$cnt" -eq 0 ]; then
+        if [ "$rc" -eq 124 ]; then
+          st=warn
+          dt="timeout after ${cto}s (dpkg -V exit 124)"
+        elif [ "$rc" -eq 0 ] && [ "$cnt" -eq 0 ]; then
           st=pass
           dt="dpkg -V clean"
         else
@@ -202,9 +295,12 @@ run_check() {
     system.failed_units)
       if command -v systemctl >/dev/null 2>&1; then
         rc=0
-        out=$(to_run systemctl --failed --no-legend --plain 2>/dev/null) || rc=$?
+        out=$(to_run "$cto" systemctl --failed --no-legend --plain 2>/dev/null) || rc=$?
         cnt=$(printf '%s\n' "$out" | awk 'NF{n++} END{print n+0}')
-        if [ "$cnt" -gt 0 ]; then
+        if [ "$rc" -eq 124 ]; then
+          st=warn
+          dt="timeout after ${cto}s (systemctl --failed exit 124)"
+        elif [ "$cnt" -gt 0 ]; then
           st=fail
           dt="$cnt failed unit(s): $(printf '%s\n' "$out" | awk 'NF{print $1}' | awk 'NR<=6' | tr '\n' ' ')"
         elif [ "$rc" -ne 0 ]; then
@@ -224,9 +320,13 @@ run_check() {
         inactive=""
         details=""
         for u in ssh.service systemd-networkd.service; do
-          s=$(to_run systemctl is-active "$u" 2>/dev/null) || true
+          urc=0
+          s=$(to_run "$cto" systemctl is-active "$u" 2>/dev/null) || urc=$?
+          if [ "$urc" -eq 124 ]; then s="timeout"; fi
           if [ "$s" != "active" ] && [ "$u" = "ssh.service" ]; then
-            s2=$(to_run systemctl is-active sshd.service 2>/dev/null) || true
+            s2rc=0
+            s2=$(to_run "$cto" systemctl is-active sshd.service 2>/dev/null) || s2rc=$?
+            if [ "$s2rc" -eq 124 ]; then s2="timeout"; fi
             if [ "$s2" = "active" ]; then
               s="active"
               u="sshd.service"
@@ -254,9 +354,12 @@ run_check() {
       if [ -e /sys/class/net/usb0 ]; then
         if command -v ip >/dev/null 2>&1; then
           rc=0
-          out=$(to_run ip -4 addr show usb0 2>/dev/null) || rc=$?
+          out=$(to_run "$cto" ip -4 addr show usb0 2>/dev/null) || rc=$?
           addr=$(printf '%s\n' "$out" | awk '/inet /{print $2; exit}')
-          if [ -n "$addr" ]; then
+          if [ "$rc" -eq 124 ]; then
+            st=warn
+            dt="timeout after ${cto}s (ip addr show usb0 exit 124)"
+          elif [ -n "$addr" ]; then
             st=pass
             dt="usb0 present IPv4=$addr"
           else
@@ -275,10 +378,13 @@ run_check() {
     apt.reach)
       if command -v curl >/dev/null 2>&1; then
         rc=0
-        code=$(to_run curl -sI --max-time 5 -o /dev/null -w '%{http_code}' https://corbian.corcor.org/apt/dists/trixie/InRelease 2>/dev/null) || rc=$?
+        code=$(to_run "$cto" curl -sI --max-time 5 -o /dev/null -w '%{http_code}' https://corbian.corcor.org/apt/dists/trixie/InRelease 2>/dev/null) || rc=$?
         if [ "$code" = "200" ]; then
           st=pass
           dt="HTTP 200"
+        elif [ "$rc" -eq 124 ]; then
+          st=warn
+          dt="timeout after ${cto}s (curl exit 124)"
         else
           st=warn
           dt="HTTP ${code:-000} (exit $rc) offline or unreachable"
@@ -288,68 +394,209 @@ run_check() {
         dt="curl not found"
       fi
       record "$cid" "$st" "$dt" ;;
+    # Boot payload list: uInitrd boot.scr boot.cmd corbian.env fip.bin
+    # dtb/sophgo/sg2000-milkv-duo-s.dtb sophgo-storage.txt, plus at least one
+    # non-empty kernel image (Image or vmlinuz*). Every listed file must exist
+    # and be non-empty. fip.bin is checked against the packaged hash file
+    # fip-duos-<fip_medium>.sha256 when present.
     boot.contents)
       bmnt=""
+      brc=0
       if command -v findmnt >/dev/null 2>&1; then
-        bmnt=$(to_run findmnt -no SOURCE "$BOOTDIR" 2>/dev/null) || bmnt=""
+        bmnt=$(to_run "$cto" findmnt -no SOURCE "$BOOTDIR" 2>/dev/null) || brc=$?
+      else
+        brc=127
       fi
-      if [ -z "$bmnt" ]; then
+      if [ "$brc" -eq 124 ]; then
+        st=warn
+        dt="timeout after ${cto}s (findmnt $BOOTDIR exit 124)"
+      elif [ "$brc" -eq 127 ]; then
+        st=skip
+        dt="findmnt not found"
+      elif [ -z "$bmnt" ]; then
         st=skip
         dt="$BOOTDIR not a mount point (findmnt)"
       else
         missing=""
+        empty=""
         for bf in uInitrd boot.scr boot.cmd corbian.env fip.bin dtb/sophgo/sg2000-milkv-duo-s.dtb sophgo-storage.txt; do
           if [ ! -f "$BOOTDIR/$bf" ]; then
             missing="$missing $bf"
+          elif [ ! -s "$BOOTDIR/$bf" ]; then
+            empty="$empty $bf"
           fi
         done
-        found=0
+        kfound=0
+        kempty=0
         for kf in "$BOOTDIR/Image" "$BOOTDIR"/vmlinuz*; do
-          if [ -f "$kf" ]; then found=1; fi
+          if [ -f "$kf" ]; then
+            if [ -s "$kf" ]; then kfound=1; else kempty=1; fi
+          fi
         done
-        if [ "$found" -ne 1 ]; then
-          missing="$missing Image"
+        if [ "$kfound" -ne 1 ]; then
+          if [ "$kempty" -eq 1 ]; then
+            empty="$empty Image"
+          else
+            missing="$missing Image"
+          fi
         fi
         sha=""
-        if [ -f "$BOOTDIR/fip.bin" ] && command -v sha256sum >/dev/null 2>&1; then
-          sha=$(sha256sum "$BOOTDIR/fip.bin" 2>/dev/null | awk '{print $1}') || sha=""
+        if [ -s "$BOOTDIR/fip.bin" ] && command -v sha256sum >/dev/null 2>&1; then
+          sharaw=$(to_run "$cto" sha256sum "$BOOTDIR/fip.bin" 2>/dev/null) || sharaw=""
+          sha=$(printf '%s' "$sharaw" | awk '{print $1}')
         fi
-        if [ -n "$missing" ]; then
+        hfail=""
+        hwarn=""
+        hok=""
+        if [ -s "$BOOTDIR/fip.bin" ]; then
+          if [ -z "$sha" ]; then
+            hwarn="fip.bin sha256 unavailable"
+          else
+            fipmed=$im_fip
+            if [ -z "$fipmed" ]; then fipmed=$host_medium; fi
+            case "$fipmed" in
+              sd|emmc)
+                hsrc=""
+                for hf in "$FIPFW_DIR/fip-duos-$fipmed.sha256" "$FIPFW_DIR/fip-duos-$fipmed.bin.sha256"; do
+                  if [ -f "$hf" ]; then hsrc=$hf; break; fi
+                done
+                if [ -z "$hsrc" ]; then
+                  hwarn="fip hash source missing for $fipmed"
+                else
+                  exp=$(awk 'NF{print tolower($1); exit}' "$hsrc" 2>/dev/null) || exp=""
+                  if [ -z "$exp" ]; then
+                    hwarn="fip hash source empty: $hsrc"
+                  elif [ "$exp" != "$sha" ]; then
+                    hfail="fip.bin sha256 mismatch (got $sha expected $exp)"
+                  else
+                    hok="fip.bin hash ok ($hsrc)"
+                  fi
+                fi ;;
+              *)
+                hwarn="fip_medium unknown; fip.bin hash not verified" ;;
+            esac
+          fi
+        fi
+        dt=""
+        if [ -n "$missing" ]; then dt="missing:$missing"; fi
+        if [ -n "$empty" ]; then dt="${dt:+$dt }empty:$empty"; fi
+        if [ -n "$hfail" ]; then dt="${dt:+$dt }$hfail"; fi
+        if [ -n "$hwarn" ]; then dt="${dt:+$dt }$hwarn"; fi
+        if [ -n "$hok" ]; then dt="${dt:+$dt }$hok"; fi
+        if [ -n "$sha" ]; then dt="${dt:+$dt }fip.bin_sha256=$sha"; fi
+        if [ -n "$missing" ] || [ -n "$empty" ] || [ -n "$hfail" ]; then
+          st=fail
+        elif [ -n "$hwarn" ]; then
           st=warn
-          dt="missing:$missing${sha:+ fip.bin_sha256=$sha}"
         else
           st=pass
-          dt="all boot files present fip.bin_sha256=$sha"
+          dt="all boot files present; $dt"
         fi
       fi
       record "$cid" "$st" "$dt" ;;
+    # image-medium keys (medium, root_uuid, boot_fat_uuid, fip_medium) are
+    # checked against the live root and /boot mounts, /boot/corbian.env
+    # (rootdev=UUID=...) and /boot/sophgo-storage.txt. Any contradiction
+    # (UUID or medium mismatch, duplicate UUID) is FAIL. Missing image-medium,
+    # an unreadable helper file or /boot not being a separate mount is WARN.
     medium.layout)
-      if command -v findmnt >/dev/null 2>&1; then
-        root_info=$(to_run findmnt -no SOURCE,FSTYPE,UUID / 2>/dev/null) || root_info=""
-        boot_info=$(to_run findmnt -no SOURCE,FSTYPE,UUID "$BOOTDIR" 2>/dev/null) || boot_info=""
-      else
-        root_info=""
-        boot_info=""
-      fi
-      if [ -z "$root_info" ]; then
+      if ! command -v findmnt >/dev/null 2>&1; then
         st=warn
-        dt="findmnt unavailable for / (medium=$host_medium)"
+        dt="findmnt not found (medium=$host_medium)"
       else
-        r_uuid=$(printf '%s' "$root_info" | awk '{print $3}')
-        b_uuid=$(printf '%s' "$boot_info" | awk '{print $3}')
-        dup=""
-        if [ -n "$r_uuid" ] && [ -n "$b_uuid" ] && [ "$r_uuid" = "$b_uuid" ]; then
-          dup=" duplicate_uuid=$r_uuid"
-        fi
-        dt="medium=$host_medium root='$root_info' boot='${boot_info:-none}'"
-        if [ -n "$dup" ]; then
+        rrc=0
+        root_line=$(to_run "$cto" findmnt -rn -o SOURCE,TARGET,FSTYPE,UUID / 2>/dev/null) || rrc=$?
+        if [ "$rrc" -eq 124 ]; then root_line=""; fi
+        mrc=0
+        boot_line=$(to_run "$cto" findmnt -rn -o SOURCE,TARGET,FSTYPE,UUID --mountpoint "$BOOTDIR" 2>/dev/null) || mrc=$?
+        if [ "$mrc" -eq 124 ]; then boot_line=""; fi
+        if [ "$rrc" -eq 124 ]; then
           st=warn
-          dt="$dt$dup"
-        elif [ "$host_medium" = "unknown" ]; then
+          dt="findmnt timeout after ${cto}s for / (medium=$host_medium)"
+        elif [ -z "$root_line" ]; then
           st=warn
-          dt="$dt image-medium unknown"
+          dt="findmnt unavailable for / (medium=$host_medium)"
         else
-          st=pass
+          r_uuid=$(printf '%s' "$root_line" | awk '{print $4}')
+          boot_mounted=0
+          b_uuid=""
+          if [ "$mrc" -eq 124 ]; then
+            boot_to=1
+          else
+            boot_to=0
+            if [ -n "$boot_line" ]; then
+              boot_mounted=1
+              b_uuid=$(printf '%s' "$boot_line" | awk '{print $4}')
+            fi
+          fi
+          m_fail=""
+          m_warn=""
+          if [ "$boot_to" -eq 1 ]; then
+            m_warn="${m_warn:+$m_warn; }findmnt timeout for $BOOTDIR"
+          elif [ "$boot_mounted" -eq 0 ]; then
+            m_warn="${m_warn:+$m_warn; }$BOOTDIR not a separate mount, boot_fat_uuid not verified"
+          fi
+          if [ -z "$r_uuid" ]; then
+            m_warn="${m_warn:+$m_warn; }root UUID unavailable"
+          fi
+          if [ "$im_ok" -eq 0 ]; then
+            m_warn="${m_warn:+$m_warn; }image-medium unreadable"
+          else
+            if [ "$im_medium" = "unknown" ]; then
+              m_warn="${m_warn:+$m_warn; }image-medium medium unknown"
+            fi
+            if [ -z "$im_root" ] || [ -z "$im_fat" ] || [ -z "$im_fip" ]; then
+              m_warn="${m_warn:+$m_warn; }image-medium keys incomplete"
+            fi
+            if [ "$im_medium" != "unknown" ] && [ "$im_fip" != "$im_medium" ]; then
+              m_fail="${m_fail:+$m_fail; }fip_medium '$im_fip' != medium '$im_medium'"
+            fi
+            if [ -n "$im_root" ] && [ -n "$r_uuid" ] && [ "$im_root" != "$r_uuid" ]; then
+              m_fail="${m_fail:+$m_fail; }root_uuid mismatch (image=$im_root actual=$r_uuid)"
+            fi
+            if [ "$boot_mounted" -eq 1 ]; then
+              if [ -n "$im_fat" ] && [ "$im_fat" != "$b_uuid" ]; then
+                m_fail="${m_fail:+$m_fail; }boot_fat_uuid mismatch (image=$im_fat actual=$b_uuid)"
+              fi
+              if [ -n "$b_uuid" ] && [ "$b_uuid" = "$r_uuid" ]; then
+                m_fail="${m_fail:+$m_fail; }duplicate_uuid=$r_uuid"
+              fi
+            fi
+          fi
+          if [ ! -r "$BOOTDIR/corbian.env" ]; then
+            m_warn="${m_warn:+$m_warn; }$BOOTDIR/corbian.env unreadable"
+          else
+            rdev=$(sed -n 's/^[[:space:]]*rootdev=UUID=//p' "$BOOTDIR/corbian.env" 2>/dev/null | head -n 1 | tr -d '"\r' | sed 's/[[:space:]]*$//')
+            if [ -z "$rdev" ]; then
+              m_warn="${m_warn:+$m_warn; }corbian.env rootdev missing"
+            elif [ -n "$r_uuid" ] && [ "$rdev" != "$r_uuid" ]; then
+              m_fail="${m_fail:+$m_fail; }corbian.env rootdev mismatch (env=$rdev actual=$r_uuid)"
+            fi
+          fi
+          if [ ! -r "$BOOTDIR/sophgo-storage.txt" ]; then
+            m_warn="${m_warn:+$m_warn; }$BOOTDIR/sophgo-storage.txt unreadable"
+          else
+            stmed=$(tr -d '\r\n' < "$BOOTDIR/sophgo-storage.txt" 2>/dev/null | sed 's/^[[:space:]]*//; s/[[:space:]]*$//')
+            if [ -z "$stmed" ]; then
+              m_warn="${m_warn:+$m_warn; }sophgo-storage.txt empty"
+            elif [ "$im_medium" != "unknown" ] && [ "$stmed" != "$im_medium" ]; then
+              m_fail="${m_fail:+$m_fail; }sophgo-storage '$stmed' != medium '$im_medium'"
+            fi
+          fi
+          dt="medium=$host_medium root='$root_line' boot='${boot_line:-none}'"
+          if [ -n "$m_fail" ]; then
+            st=fail
+            dt="$dt FAIL: $m_fail"
+          elif [ -n "$m_warn" ]; then
+            st=warn
+            dt="$dt WARN: $m_warn"
+          else
+            st=pass
+            dt="$dt image-medium matches mounts"
+          fi
+          if [ -n "$m_fail" ] && [ -n "$m_warn" ]; then
+            dt="$dt; WARN: $m_warn"
+          fi
         fi
       fi
       record "$cid" "$st" "$dt" ;;
@@ -370,9 +617,12 @@ run_check() {
         dt="corbian-mailbox-ping not executable: $pingcmd"
       else
         rc=0
-        out=$(to_run "$pingcmd" 2>&1) || rc=$?
+        out=$(to_run "$cto" "$pingcmd" 2>&1) || rc=$?
         first=$(printf '%s\n' "$out" | awk 'NF{print; exit}')
-        if [ "$rc" -eq 0 ]; then
+        if [ "$rc" -eq 124 ]; then
+          st=warn
+          dt="timeout after ${cto}s (corbian-mailbox-ping exit 124)"
+        elif [ "$rc" -eq 0 ]; then
           st=pass
           dt="exit 0${first:+: $first}"
         else
@@ -442,7 +692,7 @@ if [ ! -d "$report_dir" ]; then
 fi
 if ! printf '%s\n' "$json" > "$report" 2>/dev/null; then
   printf 'error: cannot write report: %s\n' "$report" >&2
-  exit 1
+  exit 3
 fi
 
 if [ -n "$logfile" ]; then
