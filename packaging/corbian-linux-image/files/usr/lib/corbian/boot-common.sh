@@ -223,14 +223,11 @@ corbian_restore_file() {
 }
 
 corbian_boot_overlays() {
-    if [ -r "${SYSROOT}/boot/armbianEnv.txt" ]; then
-        envf="${SYSROOT}/boot/armbianEnv.txt"
-        key="user_overlays"
-    elif [ -r "${SYSROOT}/boot/corbian.env" ]; then
+    if [ -r "${SYSROOT}/boot/corbian.env" ]; then
         envf="${SYSROOT}/boot/corbian.env"
         key="overlays"
     else
-        corbian_die "boot environment file missing (/boot/corbian.env or /boot/armbianEnv.txt)"
+        corbian_die "boot environment file missing (/boot/corbian.env)"
     fi
     names="$(awk -F= -v k="$key" '$1 == k {print $2; exit}' "$envf" | tr ',' ' ')"
     for n in $names; do

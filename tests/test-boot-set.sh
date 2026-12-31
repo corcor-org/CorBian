@@ -9,8 +9,8 @@ R="$T/root"; K=7.3.10-corevo-xtheadvector-exp; V=1.0.0~exp2
 mkdir -p "$R/boot/corbian/$K/dtb" "$R/boot/overlay-user" "$R/boot/dtb/sophgo" \
   "$R/lib/modules/$K" "$R/lib/firmware" "$R/usr/lib/systemd/system" \
   "$R/var/lib/corbian" "$R/proc/sys/kernel/random" "$R/run/systemd/system" "$T/bin"
-printf 'base\n' > "$R/boot/armbianEnv.txt"
-printf 'user_overlays=good\n' > "$R/boot/armbianEnv.txt"
+printf 'base\n' > "$R/boot/corbian.env"
+printf 'overlays=good\n' > "$R/boot/corbian.env"
 printf 'overlay\n' > "$R/boot/overlay-user/good.dtbo"
 printf 'image\n' > "$R/boot/corbian/$K/Image"
 printf 'dtb\n' > "$R/boot/corbian/$K/dtb/sg2000-milkv-duo-s.dtb"

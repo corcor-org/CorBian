@@ -67,7 +67,7 @@ CorBian does not replace or flash the platform boot stack. The boot chain is:
 - FIP: FSBL, OpenSBI, U-Boot (platform/stock image; FIP files in `/boot` are
   inventoried/backed up/verified/restored by `corbian-boot-config`, never
   flashed by it)
-- boot script and boot environment (`boot.cmd`, `boot.scr`, `armbianEnv.txt`;
+- boot script and boot environment (`boot.cmd`, `boot.scr`, `corbian.env`;
   inventoried/backed up/verified/restored, not generated automatically)
 - kernel image and base device tree (installed by CorBian kernel/device tree
   packages; also captured in the `/boot` backup set)

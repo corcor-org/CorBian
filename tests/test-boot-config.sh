@@ -8,7 +8,7 @@ tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 fixture="$tmp/root"
 mkdir -p "$fixture/boot/dtb/sophgo"
-printf 'verbosity=1\n' > "$fixture/boot/armbianEnv.txt"
+printf 'verbosity=1\n' > "$fixture/boot/corbian.env"
 printf 'boot command\n' > "$fixture/boot/boot.cmd"
 printf 'boot script\n' > "$fixture/boot/boot.scr"
 printf 'initramfs\n' > "$fixture/boot/uInitrd"
@@ -20,7 +20,7 @@ printf 'dtb\n' > "$fixture/boot/dtb/sophgo/sg2000-milkv-duo-s.dtb"
 
 out="$("$SCRIPT" --root "$fixture" status)"
 printf '%s\n' "$out" | grep -q '^managed_files=9$'
-printf '%s\n' "$out" | grep -q 'boot/armbianEnv.txt'
+printf '%s\n' "$out" | grep -q 'boot/corbian.env'
 printf '%s\n' "$out" | grep -q 'boot/fip-emmc.bin'
 
 bak="$tmp/backup"

@@ -35,10 +35,10 @@ rsrc="$(findmnt -no SOURCE /)"; bsrc="$(findmnt -no SOURCE /boot)"; btyp="$(find
 [ "$rsrc" = "/dev/mmcblk1p2" ] && [ "$bsrc" = "/dev/mmcblk1p1" ] && [ "$btyp" = "vfat" ] && ok "mounts as expected" || bad "unexpected mounts"
 
 sec "Boot files (read-only)"
-for f in /boot/Image /boot/uInitrd /boot/boot.scr /boot/boot.cmd /boot/armbianEnv.txt /boot/fip.bin /boot/dtb/sophgo/sg2000-milkv-duo-s.dtb; do
+for f in /boot/Image /boot/uInitrd /boot/boot.scr /boot/boot.cmd /boot/corbian.env /boot/fip.bin /boot/dtb/sophgo/sg2000-milkv-duo-s.dtb; do
   if [ -f "$f" ]; then printf '  %-50s %s\n' "$f" "$(sha256sum "$f" | cut -d' ' -f1)"; else note "missing: $f"; fi
 done
-if [ -f /boot/armbianEnv.txt ]; then echo "armbianEnv:"; sed 's/^/  /' /boot/armbianEnv.txt; fi
+if [ -f /boot/corbian.env ]; then echo "corbianEnv:"; sed 's/^/  /' /boot/corbian.env; fi
 [ -d /boot/corbian-stock-backup/stock-original ] && ok "CorBian stock baseline present" || note "no CorBian stock baseline yet (created on package installation)"
 
 sec "Modules/module state"

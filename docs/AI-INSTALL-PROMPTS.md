@@ -95,7 +95,7 @@ then run `sshd -t && systemctl reload ssh` and verify key login in a second sess
 - Public exception note: the image initial login root / corcor is documented for the SD/eMMC images only and is not used by this Debian migration.
 
 Preflight checks:
-1. Run `uname -m` (expect riscv64), `cat /etc/debian_version` (expect 13.x / trixie), `tr -d "\0" < /proc/device-tree/model` (expect Milk-V Duo S), `findmnt -no SOURCE,FSTYPE,TARGET /` and `findmnt -no SOURCE,FSTYPE,TARGET /boot` (root and /boot must be separate partitions on the same mmcblk device; /boot must be vfat), `ls -l /boot/uInitrd`, `ls -l /boot/armbianEnv.txt /boot/corbian.env`, `df -h /boot` (at least 16 MiB free).
+1. Run `uname -m` (expect riscv64), `cat /etc/debian_version` (expect 13.x / trixie), `tr -d "\0" < /proc/device-tree/model` (expect Milk-V Duo S), `findmnt -no SOURCE,FSTYPE,TARGET /` and `findmnt -no SOURCE,FSTYPE,TARGET /boot` (root and /boot must be separate partitions on the same mmcblk device; /boot must be vfat), `ls -l /boot/uInitrd`, `ls -l /boot/corbian.env /boot/corbian.env`, `df -h /boot` (at least 16 MiB free).
 2. Ensure every overlay listed in the boot environment file exists as /boot/overlay-user/<name>.dtbo and /lib/firmware is non-empty.
 
 Repository and installation:

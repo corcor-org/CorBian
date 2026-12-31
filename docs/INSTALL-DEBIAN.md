@@ -25,7 +25,7 @@ tr -d '\0' < /proc/device-tree/model
 findmnt -no SOURCE,FSTYPE,TARGET /
 findmnt -no SOURCE,FSTYPE,TARGET /boot
 ls -l /boot/uInitrd
-ls -l /boot/armbianEnv.txt /boot/corbian.env 2>/dev/null
+ls -l /boot/corbian.env 2>/dev/null
 df -h /boot
 ```
 
@@ -36,7 +36,7 @@ Requirements:
 - `/` on an ext4 mmcblk partition and `/boot` on a separate vfat partition of
   the same mmcblk device (eMMC or SD)
 - `/boot/uInitrd` present, non-empty `/lib/firmware`
-- stock boot environment file `/boot/armbianEnv.txt` or `/boot/corbian.env`;
+- stock boot environment file `/boot/corbian.env`;
   every listed overlay must exist as `/boot/overlay-user/<name>.dtbo`
 - at least 16 MiB free space on `/boot`
 - root/sudo access; serial console access is recommended for the first reboot
@@ -242,7 +242,7 @@ then run `sshd -t && systemctl reload ssh` and verify key login in a second sess
 - Public exception note: the image initial login root / corcor is documented for the SD/eMMC images only and is not used by this Debian migration.
 
 Preflight checks:
-1. Run `uname -m` (expect riscv64), `cat /etc/debian_version` (expect 13.x / trixie), `tr -d "\0" < /proc/device-tree/model` (expect Milk-V Duo S), `findmnt -no SOURCE,FSTYPE,TARGET /` and `findmnt -no SOURCE,FSTYPE,TARGET /boot` (root and /boot must be separate partitions on the same mmcblk device; /boot must be vfat), `ls -l /boot/uInitrd`, `ls -l /boot/armbianEnv.txt /boot/corbian.env`, `df -h /boot` (at least 16 MiB free).
+1. Run `uname -m` (expect riscv64), `cat /etc/debian_version` (expect 13.x / trixie), `tr -d "\0" < /proc/device-tree/model` (expect Milk-V Duo S), `findmnt -no SOURCE,FSTYPE,TARGET /` and `findmnt -no SOURCE,FSTYPE,TARGET /boot` (root and /boot must be separate partitions on the same mmcblk device; /boot must be vfat), `ls -l /boot/uInitrd`, `ls -l /boot/corbian.env`, `df -h /boot` (at least 16 MiB free).
 2. Ensure every overlay listed in the boot environment file exists as /boot/overlay-user/<name>.dtbo and /lib/firmware is non-empty.
 
 Repository and installation:

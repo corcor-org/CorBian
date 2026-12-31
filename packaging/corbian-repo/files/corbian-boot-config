@@ -23,7 +23,7 @@ Options:
   --force                Replace an existing backup directory
   --dry-run              Print restore actions without writing
 
-Managed files (if present): boot/armbianEnv.txt, boot/boot.cmd, boot/boot.scr,
+Managed files (if present): boot/corbian.env, boot/boot.cmd, boot/boot.scr,
 boot/uInitrd, boot/initrd.img-*, boot/fip*.bin, boot/Image,
 boot/dtb/sophgo/sg2000-milkv-duo-s.dtb, boot/sophgo-storage.txt,
 boot/config-*.
@@ -65,7 +65,7 @@ die() { printf 'corbian-boot-config: %s\n' "$*" >&2; exit 1; }
 list_files() {
 	[ -d "$BOOT" ] || return 0
 	local f
-	for f in armbianEnv.txt boot.cmd boot.scr uInitrd Image sophgo-storage.txt; do
+	for f in corbian.env boot.cmd boot.scr uInitrd Image sophgo-storage.txt; do
 		if [ -f "$BOOT/$f" ]; then
 			printf 'boot/%s\n' "$f"
 		fi

@@ -42,8 +42,8 @@ if [ -d "$RP/lib/modules/$kver" ] && [ -s "$RP/lib/modules/$kver/modules.dep" ];
 else
   add fail modules "/lib/modules/$kver/modules.dep missing"
 fi
-if [ -s "$RP/boot/armbianEnv.txt" ]; then
-  overlays="$(sed -n 's/^user_overlays=//p' "$RP/boot/armbianEnv.txt" | tail -n1)"
+if [ -s "$RP/boot/corbian.env" ]; then
+  overlays="$(sed -n 's/^overlays=//p' "$RP/boot/corbian.env" | tail -n1 | tr ',' ' ')"
   if [ -n "$overlays" ]; then
     ov_ok=1
     for ov in $overlays; do
@@ -51,10 +51,10 @@ if [ -s "$RP/boot/armbianEnv.txt" ]; then
     done
     [ "$ov_ok" -eq 1 ] && add pass overlays "active user overlays present: $overlays"
   else
-    add warn overlays "no user_overlays configured"
+    add warn overlays "no overlays configured"
   fi
 else
-  add fail boot_env "/boot/armbianEnv.txt missing"
+  add fail boot_env "/boot/corbian.env missing"
 fi
 if [ -d "$RP/lib/firmware" ] && find "$RP/lib/firmware" -type f -size +0c -print -quit | grep -q .; then
   add pass firmware "/lib/firmware present"

@@ -422,7 +422,7 @@ if [ -n "$kernel_pkgs" ]; then
     grep -Eq '^[d-][rwx-]{9} root/root' <<<"$content" || fail "non root/root content in $(basename "$deb")"
     if grep -Eq ' -> |^l' <<<"$content"; then fail "symlink in kernel/DTB package: $(basename "$deb")"; fi
     paths="$(printf '%s\n' "$content" | awk '{print $6}')"
-    if grep -Eq '^\./(boot/(Image|uInitrd|boot\.scr|boot\.cmd|armbianEnv\.txt)|etc/|var/)' <<<"$paths"; then
+    if grep -Eq '^\./(boot/(Image|uInitrd|boot\.scr|boot\.cmd|corbian.env)|etc/|var/)' <<<"$paths"; then
       fail "package would directly write a protected boot file or /etc//var: $(basename "$deb")"
     fi
     if grep -Eq 'lib/modules/.*/(build|source)$' <<<"$paths"; then fail "build/source entry in module tree"; fi

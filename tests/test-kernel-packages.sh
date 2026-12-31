@@ -16,7 +16,7 @@ run_channel() {
   mkdir -p "$T/art" "$T/mods/updates/dkms" "$T/pool" "$T/root/boot/dtb/sophgo" \
     "$T/root/boot/overlay-user" "$T/root/lib/modules" "$T/root/proc/device-tree" \
     "$T/root/proc/sys/kernel/random" "$T/root/lib/firmware" "$T/root/usr/lib/systemd/system"
-  printf 'base\n' > "$T/root/boot/armbianEnv.txt"
+  printf 'base\n' > "$T/root/boot/corbian.env"
   printf 'initrd\n' > "$T/root/boot/uInitrd"
   printf 'firmware\n' > "$T/root/lib/firmware/aic8800.bin"
   printf 'test-kernel\n' > "$T/root/proc/sys/kernel/osrelease"
