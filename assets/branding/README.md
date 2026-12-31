@@ -17,12 +17,10 @@
 - `site.webmanifest` - web app manifest.
 
 ## Third-party marks
-Tux, the Linux mascot, was originally created by Larry Ewing with GIMP.
-CorBian uses a custom-designed red variant.
 The "Linux" word mark is subject to separate trademark terms of the Linux
 Foundation.
-The CorBian logo contains its own artwork and does not include third-party
-logos. CorBian is based on Debian 13; Debian is a separate project.
+The CorBian logo (metallic penguin head in the double-C) contains its own
+artwork and does not include third-party logos. CorBian is based on Debian 13; Debian is a separate project.
 
 ## Permitted use
 You may use the unmodified CorBian logo to refer to the CorBian project in
