@@ -10,7 +10,7 @@ err() { printf 'ERROR: %s\n' "$*" >&2; fail=1; }
 
 # 1. Required license files
 for f in LICENSE NOTICE LICENSES/GPL-2.0 LICENSES/BSD-2-Clause \
-         LICENSES/CPUL-1.1.txt LICENSES/CPUL-1.0.txt LICENSES/Linux-syscall-note docs/LICENSES.md; do
+         LICENSES/CPUL-1.1.txt LICENSES/Linux-syscall-note docs/LICENSES.md; do
   [ -s "$f" ] || err "missing/empty: $f"
 done
 

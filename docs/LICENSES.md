@@ -42,9 +42,7 @@ are licensed under the **CorBian Personal Use License 1.1 (CPUL-1.1)**,
 - Commercial resale, redistribution, or re-publication outside Personal or
   Research and Prototype Use without prior written permission is prohibited.
 
-Full text: `LICENSES/CPUL-1.1.txt` (the earlier CPUL-1.0 text is kept in
-`LICENSES/CPUL-1.0.txt`; releases distributed before 2026-12-31 remain under
-CPUL-1.0 for those releases).
+Full text: `LICENSES/CPUL-1.1.txt`.
 
 ### Why source-available?
 CPUL-1.1 keeps CorBian open for private individuals, research work and

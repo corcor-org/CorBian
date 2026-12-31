@@ -18,8 +18,6 @@ Personal or Research and Prototype Use without prior written permission is
 prohibited. Non-commercial forks, patches and test builds may be published
 under CPUL-1.1 with clear credit to CorBian and this license included. This
 is a source-available license, not an OSI open-source license.
-Releases distributed before 2026-12-31 remain under CPUL-1.0 for those
-releases.
 
 The original CorBian mailbox kernel module (kernel/mailbox/,
 cvitek_rtos_cmdqu) is licensed under GPL-2.0-only for Linux kernel

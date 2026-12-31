@@ -7,10 +7,9 @@ This license is a source-available license for original CorBian works. It is
 not an Open Source Initiative approved license. Third-party and GPL components
 remain under their respective licenses; see Section 5.
 
-Version note: CPUL-1.1 (2026-12-31) keeps the free Personal Edition of
-CPUL-1.0 and adds a free Research and Prototype Use for research work and
-prototype development, including by organizations. Releases distributed
-before this date remain under CPUL-1.0 for those releases.
+Version note: CPUL-1.1 (2026-12-31) grants the free Personal Edition and
+adds a free Research and Prototype Use for research work and prototype
+development, including by organizations.
 
 1. Definitions
 "Licensor" means the copyright holder(s) of the Software.

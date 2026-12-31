@@ -27,10 +27,7 @@ Dual licensing (unless a file states otherwise):
    published under this license with clear credit to CorBian. Commercial
    resale, redistribution, or re-publication outside Personal or Research and
    Prototype Use without prior written permission is prohibited.
-   CPUL-1.1 keeps the free Personal Edition of CPUL-1.0 and adds the free
-   Research and Prototype Use; releases distributed before 2026-12-31 remain
-   under CPUL-1.0 for those releases.
-   Full license text: LICENSES/CPUL-1.1.txt (CPUL-1.0: LICENSES/CPUL-1.0.txt)
+   Full license text: LICENSES/CPUL-1.1.txt
 
 2. Kernel-related components
    Patches and configuration applied to the Linux kernel are derived from
