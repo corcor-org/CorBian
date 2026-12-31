@@ -16,6 +16,19 @@ while [ $# -gt 0 ]; do
   esac
 done
 [ -n "$OUT" ] || { echo "--out required" >&2; exit 2; }
+# Installation media promise an initial root password (expired, forced change
+# on first login). Building without the secret leaves root locked (known
+# 0.3.0 image defect), so require it unless explicitly opted out for a
+# non-shipping build.
+if [ -z "${CORBIAN_ROOT_PASSWORD_FILE:-}" ] || [ ! -s "${CORBIAN_ROOT_PASSWORD_FILE:-}" ]; then
+  if [ "${CORBIAN_ALLOW_LOCKED_ROOT:-0}" = "1" ]; then
+    echo "build-rootfs: WARNING: CORBIAN_ALLOW_LOCKED_ROOT=1, root password stays locked" >&2
+  else
+    echo "build-rootfs: CORBIAN_ROOT_PASSWORD_FILE is required for the initial root password; set CORBIAN_ALLOW_LOCKED_ROOT=1 only for non-shipping builds" >&2
+    exit 2
+  fi
+fi
+export CORBIAN_ALLOW_LOCKED_ROOT="${CORBIAN_ALLOW_LOCKED_ROOT:-0}"
 export SOURCE_DATE_EPOCH="${SOURCE_DATE_EPOCH:-$(tr -d '[:space:]' < "$ROOT/packaging/SOURCE_DATE_EPOCH")}"
 export LC_ALL=C TZ=UTC
 label="${CORBIAN_BUILD_LABEL:-test}"
@@ -51,6 +64,8 @@ for deb in "$KEYRING_DEB" "$REPO_DEB" "$PLATFORM_DEB" "$FW_DEB" "$FIP_DEB" "$C90
   cp "$deb" "$stage/debs/"; chmod 0644 "$stage/debs/$(basename "$deb")"
 done
 cp "$ROOT/scripts/rootfs-customize.sh" "$stage/customize.sh"; chmod 0755 "$stage/customize.sh"
+cp "$ROOT/scripts/rootfs-check-shadow.sh" "$stage/check-shadow.sh"; chmod 0755 "$stage/check-shadow.sh"
+export CORBIAN_CHECK_SHADOW="$stage/check-shadow.sh"
 cp "$ROOT/scripts/build-initramfs.sh" "$stage/repo/scripts/build-initramfs.sh"; chmod 0755 "$stage/repo/scripts/build-initramfs.sh"
 cp -a "$ROOT/boot/boot.cmd" "$ROOT/boot/corbian.env.template" "$ROOT/boot/initramfs-init" "$stage/repo/boot/"
 cp -a "$ROOT/boot/overlays/corbian-c906l.dts" "$ROOT/boot/overlays/usb-device.dts" "$stage/repo/boot/overlays/"

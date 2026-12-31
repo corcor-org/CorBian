@@ -28,6 +28,7 @@ required=(
   test-install-emmc.sh
   test-bt-attach.sh
   test-bluetooth-packaging.sh
+  test-root-password-guard.sh
 )
 for t in "${required[@]}"; do
   if [ ! -f "$ROOT/tests/$t" ]; then

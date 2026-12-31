@@ -75,6 +75,9 @@ if [ -n "${CORBIAN_ROOT_PASSWORD_FILE:-}" ] && [ -s "$CORBIAN_ROOT_PASSWORD_FILE
   [ "$root_changed" = "0" ] || {
     echo "rootfs-customize: root password expiry not set to 0" >&2; exit 1; }
 fi
+# Fail closed if root login is not provisioned as documented (locked root or
+# password not expired), unless a locked-root build was requested.
+"${CORBIAN_CHECK_SHADOW:?}" "$root"
 if [ -n "${CORBIAN_SSH_AUTHORIZED_KEY_FILE:-}" ] && [ -s "$CORBIAN_SSH_AUTHORIZED_KEY_FILE" ]; then
   mkdir -p "$root/root/.ssh"; chmod 700 "$root/root/.ssh"
   cat "$CORBIAN_SSH_AUTHORIZED_KEY_FILE" > "$root/root/.ssh/authorized_keys"
