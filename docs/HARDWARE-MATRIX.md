@@ -2,6 +2,13 @@
 
 Platform: Milk-V Duo S (Sophgo SG2000, T-Head C906 / C906L, riscv64).
 
+Reference platform note: the Milk-V Duo S is the platform CorBian is currently
+tested and validated on. It stands representatively for the Sophgo RISC-V
+family (CV1800B, SG2002, SG2000, CV181x; e.g. Milk-V Duo 64M, Duo 256M, Duo S
+and compatible Sophgo boards). The other family members are portability
+targets and are not hardware-validated yet; every statement in this matrix
+applies to the Duo S only.
+
 Status values:
 - **Verified**: tested on the target hardware.
 - **Supported**: provided by the platform or CorBian and regularly exercised.

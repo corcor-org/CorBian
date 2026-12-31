@@ -7,6 +7,23 @@ chain without an explicit, coordinated maintenance window and a verified
 backup. Hardware claims require real Milk-V Duo S evidence, never host or
 emulated results.
 
+## Scope and reference platform
+
+CorBian is currently tested and hardware-validated on the **Milk-V Duo S**
+(Sophgo SG2000). The Duo S is the reference platform and stands
+representatively for the whole **Sophgo RISC-V family** (CV1800B, SG2002,
+SG2000, CV181x; e.g. Milk-V Duo 64M, Duo 256M, Duo S and compatible Sophgo
+boards).
+
+- **Reference platform, hardware-validated:** Milk-V Duo S (SG2000).
+- **Portability targets, not hardware-validated:** other Sophgo RISC-V family
+  members (CV1800B, SG2002, CV181x, ...). Work on them stays host-side or
+  emulated until real board evidence exists.
+- Hardware claims in this roadmap require real Milk-V Duo S evidence, never
+  host or emulated results. Support for further Sophgo family members is
+  added platform by platform with its own device tree, kernel configuration
+  and validation record.
+
 ## Priorities and acceptance criteria
 
 ### P0-1 - SD/eMMC parity

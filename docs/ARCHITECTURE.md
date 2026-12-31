@@ -13,6 +13,17 @@ see Boot chain.
 
 CorBian contains no end-user applications or application-specific services.
 
+## Scope and reference platform
+
+The reference platform is the **Milk-V Duo S** (Sophgo SG2000). CorBian is
+currently tested on the Duo S and stands representatively for the wider
+**Sophgo RISC-V family** (CV1800B, SG2002, SG2000, CV181x; e.g. Milk-V Duo
+64M, Duo 256M, Duo S and compatible Sophgo boards). Only the Duo S is
+hardware-validated; the other family members are portability targets.
+Platform specifics stay in separate kernel, device tree and hardware profile
+packages so further Sophgo SoCs can be added without changing the CorBian
+architecture.
+
 ## System components
 | Component | Purpose |
 |---|---|

@@ -24,6 +24,21 @@ repository.
 > **eMMC image:** the eMMC FIP (`740ee66c...8a78`) and the C906L heartbeat/mailbox path are board-validated; the exact v0.3.0 eMMC USB package has not been separately re-flashed.
 > See [Validation status](#validation-status).
 
+## Scope and reference platform
+
+CorBian is currently developed, tested and hardware-validated on the
+**Milk-V Duo S** (Sophgo SG2000, RISC-V 64-bit) - and it stands
+representatively as a reference platform for the **Sophgo RISC-V family**
+(CV1800B, SG2002, SG2000, CV181x; e.g. Milk-V Duo 64M, Duo 256M, Duo S and
+compatible Sophgo boards).
+
+Only the Milk-V Duo S is hardware-validated today. The other Sophgo family
+members are **portability and support targets, not validated platforms**:
+CorBian is designed as a portable Debian 13 base (kernel, device tree, boot
+and hardware profile packages per platform) so support for further family
+members can be added platform by platform. Hardware claims require real board
+evidence - see [docs/HARDWARE-MATRIX.md](docs/HARDWARE-MATRIX.md).
+
 ## Highlights
 
 - **Debian 13 Trixie userland (riscv64)** built from pinned official Debian
@@ -140,8 +155,10 @@ licenses; TPU userland not packaged in APT; recovery media planned.
 ## Hardware compatibility
 
 CorBian targets the **Milk-V Duo S** (Sophgo SG2000, 512 MB RAM, T-Head C906
-Linux core + C906L RTOS, riscv64) only. `corbian-hw-detect` and the kernel
-packages fail closed on other boards.
+Linux core + C906L RTOS, riscv64). The Duo S is the reference platform tested
+on behalf of the wider Sophgo RISC-V family (CV1800B, SG2002, SG2000, CV181x);
+the other family members are portability targets and are not hardware-validated
+yet. `corbian-hw-detect` and the kernel packages fail closed on other boards.
 
 | Component | Status (per [Hardware matrix](docs/HARDWARE-MATRIX.md)) |
 | --- | --- |
