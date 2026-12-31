@@ -3,11 +3,15 @@
 ## Files
 - `corbian-logo.png` - official CorBian logo with icon and wordmark
   (2000 x 667 px, RGBA, transparent background), provided by the project
-  owner. This file is the unmodified original.
-- `corbian-icon.png` - icon-only mark (512 x 512 px, RGBA, transparent
-  background).
+  owner. This file is the unmodified original; it shows the metallic
+  penguin head in the double-C mark (2026-12-31 final logo, replaces the
+  previous sitting-figure logo).
+- `corbian-logo-small.png` - compact official wordmark (480 x 160 px, RGBA,
+  transparent background) for site headers and small surfaces.
+- `corbian-icon.png` - icon-only app mark (512 x 512 px; same artwork as
+  `android-chrome-512x512.png`).
 - `favicon.ico` - multi-size favicon (16, 32, 48, 64 px).
-- `favicon-16x16.png`, `favicon-32x32.png` - PNG favicons.
+- `favicon-16x16.png`, `favicon-32x32.png`, `favicon-48x48.png` - PNG favicons.
 - `apple-touch-icon.png` - 180 x 180 px touch icon.
 - `android-chrome-192x192.png`, `android-chrome-512x512.png` - manifest icons.
 - `site.webmanifest` - web app manifest.
