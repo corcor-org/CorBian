@@ -5,8 +5,8 @@
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 PKG="$ROOT/packaging/corbian-c906l"
-PIN="fdb0748ab231232d275b5cd2031d2df300fb2fe028b623ec700e88acc4e6c370"
-BROKER_PIN="ce9fc8c10a2c40ce86bc9a282e2352deedf9fc8209131e9f56732664f6433d0b"
+PIN="49cb41bb312c97151c71973d3516c1aa98e49ea5a906094ea96bec44f94a40c3"
+BROKER_PIN="9833e9aa83f86ec0aa964c047c33890b994106441d9e22dfe3261f53bb928df7"
 fail() { echo "test-corbian-c906l: $*" >&2; exit 1; }
 tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
 # 1) source -> binary reproducible and equals broker pin
@@ -25,7 +25,7 @@ grep -q 'if (argc >= 2 && (!strcmp(argv\[1\], "-h")' "$PKG/src/c906l-ctrl.c" || 
 [ -s "$PKG/README.md" ] || fail "README missing"
 grep -q 'README.md' "$ROOT/packaging/build-packages.sh" || fail "generic README install missing"
 [ -s "$PKG/man/c906l-ctrl.8" ] || fail "man c906l-ctrl.8 missing"
-grep -q '0.1.2' "$PKG/debian/changelog" || fail "version 0.1.2 missing"
+grep -q '0.1.3' "$PKG/debian/changelog" || fail "version 0.1.3 missing"
 grep -q 'SPDX-License-Identifier: LicenseRef-CPUL-1.1' "$PKG/src/c906l-ctrl.c" || fail "ctrl SPDX header missing"
 # 3) payload/unit/tmpfiles/udev
 grep -q '^d /run/corbian-c906l 0750 root corbian-c906l -$' "$PKG/files/etc/tmpfiles.d/corbian-c906l.conf" || fail "tmpfiles"
@@ -41,5 +41,5 @@ done
 grep -q '"corbian-c906l"' "$ROOT/packaging/build-packages.sh" || fail "build-packages misses corbian-c906l"
 grep -q 'debian/build' "$ROOT/packaging/build-packages.sh" || fail "build-packages misses build hook"
 grep -q 'C906L_DEB' "$ROOT/scripts/build-rootfs.sh" || fail "build-rootfs misses C906L_DEB"
-grep -q 'corbian-c906l_0.1.2_riscv64' "$ROOT/docs/C906L-PACKAGE.md" || fail "package doc missing"
+grep -q 'corbian-c906l_0.1.3_riscv64' "$ROOT/docs/C906L-PACKAGE.md" || fail "package doc missing"
 echo "test-corbian-c906l: OK"

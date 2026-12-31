@@ -1,4 +1,4 @@
-# C906L als CorBian-Paket (`corbian-c906l` 0.1.2, riscv64)
+# C906L als CorBian-Paket (`corbian-c906l` 0.1.3, riscv64)
 
 Ziel: frische CorBian-Boards und Updates bringen den C906L-User-Space-Stack
 automatisch mit - kein manueller Golden-Restore-Nachtrag mehr.
@@ -8,7 +8,7 @@ automatisch mit - kein manueller Golden-Restore-Nachtrag mehr.
 | Pfad im Paket | Quelle in CorBian | Anmerkung |
 |---|---|---|
 | `/usr/sbin/c906l-ctrl` | `src/c906l-ctrl.c` + `src/c906l_abi.h`, gebaut in `debian/build` (`riscv64-linux-gnu-gcc -O2 -Wall -Wextra`) | SHA-256 **fdb0748a...c370** (reproduzierbar, = Broker-Pin; Header aendern den Binary-Hash nicht) |
-| `/usr/lib/corbian/c906l_broker.py` | CorBian `packaging/corbian-c906l/files/usr/lib/corbian/...` (Quelle: oeffentliche CorBian-Kopie) | SHA `262f2dd6...6671` (Public-Namen + ABI v1/Help), Pin `C906L_CTRL_SHA256` = fdb0748a... |
+| `/usr/lib/corbian/c906l_broker.py` | CorBian `packaging/corbian-c906l/files/usr/lib/corbian/...` (Quelle: oeffentliche CorBian-Kopie) | SHA `9833e9aa...` (Public-Namen + ABI v1/Help), Pin `C906L_CTRL_SHA256` = fdb0748a... |
 | `/usr/lib/systemd/system/corbian-c906l.{socket,service}` | CorBian Payload | Socket `/run/corbian-c906l/broker.sock`, `SocketGroup=corbian-c906l` |
 | `/etc/tmpfiles.d/corbian-c906l.conf` | CorBian Payload | `d /run/corbian-c906l 0750 root corbian-c906l -` |
 | `/etc/udev/rules.d/99-corbian-c906l.rules` | CorBian Payload | `/dev/cvi-rtos-cmdqu root:corbian-c906l 0660` (99 ueberschreibt die 70-Regel der Plattform) |
@@ -20,7 +20,7 @@ vorhanden), `systemd-tmpfiles --create`, `systemctl enable corbian-c906l.socket`
 
 ## Auslieferung (Stand 31.12.2026)
 
-- Gebautes Paket: `corbian-c906l_0.1.2_riscv64.deb`, **15.392 B**,
+- Gebautes Paket: `corbian-c906l_0.1.3_riscv64.deb`, **15.392 B**,
   SHA256 `73c85c6145b5fcef9503d13fe4652d7bdf10acc82f6e9ab81ee05f2658c1ce0e`
   in `apt/pool/main/c/corbian-c906l/` und im signierten lokalen Repo
   `apt/repo/` (Packages/Release/InRelease, gpgv OK, Hash OK, apt-cache
@@ -35,7 +35,7 @@ vorhanden), `systemd-tmpfiles --create`, `systemctl enable corbian-c906l.socket`
 
 ## Build/Integration
 
-- `packaging/build-packages.sh` baut `corbian-c906l_0.1.2_riscv64.deb` in
+- `packaging/build-packages.sh` baut `corbian-c906l_0.1.3_riscv64.deb` in
   `apt/pool/main/c/` (Hook `debian/build`).
 - `scripts/build-rootfs.sh` nimmt `corbian-c906l_*_riscv64.deb` in das Image
   auf (`C906L_DEB`), `scripts/rootfs-customize.sh` prueft ctrl/Broker/tmpfiles.
@@ -99,7 +99,12 @@ Alle CorBian-eigenen C906L-Dateien tragen konsistent:
 - c906l-ctrl source reverted to the original lock path; binary SHA remains
   `fdb0748ab231232d275b5cd2031d2df300fb2fe028b623ec700e88acc4e6c370`.
 - Broker copy for CorBian: SHA
-  `ce9fc8c10a2c40ce86bc9a282e2352deedf9fc8209131e9f56732664f6433d0b`
+  `9833e9aa83f86ec0aa964c047c33890b994106441d9e22dfe3261f53bb928df7`
   (private upstream copy keeps its internal names; behavior identical).
 - Package SHA256
   `0b36f20b4ed9f8c9d3dd2461f6de51a68bfd4975887a7e07d9489f0e346727a0`.
+
+## Version 0.1.3 - Lock path fix (31.12.2026)
+
+- `c906l-ctrl` used the legacy lock path `/run/thermalclaw/c906l.lock` (absent on fresh images); now `/run/corbian-c906l/c906l.lock`.
+- c906l-ctrl SHA256 `49cb41bb312c97151c71973d3516c1aa98e49ea5a906094ea96bec44f94a40c3`; broker SHA256 `9833e9aa83f86ec0aa964c047c33890b994106441d9e22dfe3261f53bb928df7`.

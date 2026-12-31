@@ -34,7 +34,7 @@
 #define HB_MAGIC   C906L_HB_MAGIC
 #define CMD_MAGIC  C906L_CMD_MAGIC
 #define RES_MAGIC  C906L_RES_MAGIC
-#define LOCK_FILE  "/run/thermalclaw/c906l.lock"
+#define LOCK_FILE  "/run/corbian-c906l/c906l.lock"
 #define TIMEOUT_MS 500
 
 static int fd_mem = -1;

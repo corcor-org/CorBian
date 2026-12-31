@@ -10,7 +10,7 @@ argv for the existing /usr/sbin/c906l-ctrl binary and executes it without a
 shell. No arbitrary arguments, no /dev/mem access from Python, no free shell.
 
 Pinned binary: /usr/sbin/c906l-ctrl
-SHA-256: fdb0748ab231232d275b5cd2031d2df300fb2fe028b623ec700e88acc4e6c370
+SHA-256: 49cb41bb312c97151c71973d3516c1aa98e49ea5a906094ea96bec44f94a40c3
 (from CorBian packaging/corbian-c906l (ABI v1, headers added 31.12.2026))
 """
 from __future__ import annotations
@@ -29,7 +29,7 @@ import time
 from pathlib import Path
 
 C906L_CTRL = "/usr/sbin/c906l-ctrl"
-C906L_CTRL_SHA256 = "fdb0748ab231232d275b5cd2031d2df300fb2fe028b623ec700e88acc4e6c370"
+C906L_CTRL_SHA256 = "49cb41bb312c97151c71973d3516c1aa98e49ea5a906094ea96bec44f94a40c3"
 LOCK_DIR = Path("/run/corbian-c906l")
 TARGET_USER = "corcor"
 MAX_REQUEST = 4096
