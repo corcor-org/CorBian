@@ -18,6 +18,21 @@ vorhanden), `systemd-tmpfiles --create`, `systemctl enable ecoevo-c906l.socket`
 (auch offline im Image), bei laufendem Systemd `daemon-reload`,
 `restart socket`, `udevadm reload/trigger`.
 
+## Auslieferung (Stand 31.12.2026)
+
+- Gebautes Paket: `corbian-c906l_0.1.0_riscv64.deb`, **10.620 B**,
+  SHA256 `73c85c6145b5fcef9503d13fe4652d7bdf10acc82f6e9ab81ee05f2658c1ce0e`
+  in `apt/pool/main/c/corbian-c906l/` und im signierten lokalen Repo
+  `apt/repo/` (Packages/Release/InRelease, gpgv OK, Hash OK, apt-cache
+  Candidate 0.1.0, apt-get download OK).
+- Inhalte: `c906l-ctrl` SHA `9ab3145b…be7b` (aus `src` gebaut), Broker SHA
+  `841b3684…40bc`, Units, tmpfiles, udev 99, copyright/changelog.
+- **Default in jedem CorBian-Rootfs/Image ab diesem Commit**: `build-rootfs.sh`
+  nimmt das Paket fest in den Image-Build auf, `rootfs-customize.sh` bricht ab,
+  wenn ctrl/Broker/tmpfiles fehlen; apt-Repo liefert es im stabilen `main`.
+  Frische Boards/Updates haben den C906L-Stack damit automatisch (kei
+  manueller Golden-Restore-Nachtrag mehr). Board selbst unveraendert.
+
 ## Build/Integration
 
 - `packaging/build-packages.sh` baut `corbian-c906l_0.1.0_riscv64.deb` in

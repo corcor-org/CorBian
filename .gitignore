@@ -8,7 +8,7 @@ build/
 __pycache__/
 *.pyc
 apt/pool/
-apt/repo/
+apt/repo/pool/
 development/
 board/corbian-xt-probe
 board/corbian-xt-context-test

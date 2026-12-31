@@ -1,0 +1,28 @@
+Origin: CorBian
+Label: CorBian
+Suite: trixie
+Codename: trixie
+Date: Sun, 27 Dec 2026 12:30:00 UTC
+Architectures: riscv64
+Components: main experimental
+Description: CorBian APT Repository - Debian 13 (trixie) environment for Milk-V Duo S (riscv64)
+MD5Sum:
+ 1bb8cd66cd34a988db1437e6b4419314 4494 experimental/binary-riscv64/Packages
+ 7bfbe792eafdc83c3eb398a81dea07ed 1527 experimental/binary-riscv64/Packages.gz
+ 1d9084f7c677e1b5204a9f63e1857330 6505 main/binary-riscv64/Packages
+ ceffd43edc163049e7425673b03a0db2 2917 main/binary-riscv64/Packages.gz
+SHA1:
+ 9dbdae1a627b6f033b56cf619dfc167d640d4365 4494 experimental/binary-riscv64/Packages
+ 67006b9ff81b67879b283b4e602f426dfdef18d3 1527 experimental/binary-riscv64/Packages.gz
+ 7b0729412d11a781a2af8fb2449c4326520c55ee 6505 main/binary-riscv64/Packages
+ ffffd45111052d710a33c08725fe8593f50f8c54 2917 main/binary-riscv64/Packages.gz
+SHA256:
+ 33d0d98205a8205ef48f9dc77495ee640f6183216c7ef32eb77c2fb99e551167 4494 experimental/binary-riscv64/Packages
+ 7334ff439ab0d4ff30fd312faefd4bcd2610b721cca5fc881194a1d9cbbe856a 1527 experimental/binary-riscv64/Packages.gz
+ edc4eed96d5c28c7a0b75d698bc0d238cd72885b4eba20b05b2bd38b8e6d38dd 6505 main/binary-riscv64/Packages
+ 839cf10980de0541cd5c8df25c434c83eaed9761f9195271d67ca0656c3efcf9 2917 main/binary-riscv64/Packages.gz
+SHA512:
+ 659e4183b951d20726686ee2ed00dad59f8f08af91d1ab9a01562bad54c2ab2c96c85882f71a5c00500a2366ad3a39b1c0d0c33a022f2c020642aed6329044d5 4494 experimental/binary-riscv64/Packages
+ 8a6a6ce42c216e7a13183b77f3c61b738bc79f5760df73d871ca47f6286070383a7c1575024052daa531fb97f898b254e10ccdca4dfa607f075b05d5f2a886ca 1527 experimental/binary-riscv64/Packages.gz
+ 37e782399b908c6a98f6cac80c760c3626605e9ed83a54b3619283d6f7b24c50f21812d3705a6c6c5f516939dfb9ccf407f2b204600e09be5807f6cef0514bef 6505 main/binary-riscv64/Packages
+ aa2b463c5ba8098148dfe254627fc73ef8a71b081a98e34df3a81f5f66ec2c711671f1447f87fd56f9173aaea8caf51bf28c9327f343b6b810c2e1250a13401a 2917 main/binary-riscv64/Packages.gz

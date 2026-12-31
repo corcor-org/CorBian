@@ -1,0 +1,86 @@
+Package: corbian-linux-dtb-7.3.10-corevo-xtheadvector-exp
+Architecture: riscv64
+Version: 1.0.0~exp2
+Priority: optional
+Section: kernel
+Maintainer: CorBian Maintainers <apt@corcor.org>
+Installed-Size: 92
+Depends: corbian-linux-image-7.3.10-corevo-xtheadvector-exp (= 1.0.0~exp2)
+Filename: pool/experimental/c/corbian-linux-dtb-7.3.10-corevo-xtheadvector-exp/corbian-linux-dtb-7.3.10-corevo-xtheadvector-exp_1.0.0~exp2_riscv64.deb
+Size: 14584
+MD5sum: 332ca759d2be0706c8915d719d3e6919
+SHA1: 153a2e3b0b7769f453d76ce441624b3246fb2fc5
+SHA256: d1e4d4c96852bb369b5397441f0ef7ed6b2772af19935f7aefabf76fec15ef9e
+SHA512: 6433bce98cb895de802538a02597deb16a17e4e3d627b918a9fa737c07d5a031d3c83a136dfc81636f287bd67d0166774fdf87c4d6f73bf03b77d86af8fdfdc0
+Description: CorBian device tree for Milk-V Duo S (XTheadVector test channel)
+ Patched base DTB (sg2000-milkv-duo-s.dtb) for Linux
+ 7.3.10-corevo-xtheadvector-exp with XTheadVector for Milk-V Duo S only.
+ Installs to /boot/dtb/sophgo/sg2000-milkv-duo-s.dtb (backup of the
+ stock file to /boot/corbian-stock-backup); overlays are managed separately.
+
+Package: corbian-linux-dtb-7.3.10-corevo
+Architecture: riscv64
+Version: 1.0.0
+Priority: optional
+Section: kernel
+Maintainer: CorBian Maintainers <apt@corcor.org>
+Installed-Size: 92
+Depends: corbian-linux-image-7.3.10-corevo (= 1.0.0)
+Conflicts: corbian-linux-image-7.3.10-corevo-xtheadvector-exp, corbian-linux-dtb-7.3.10-corevo-xtheadvector-exp
+Filename: pool/experimental/c/corbian-linux-dtb-7.3.10-corevo/corbian-linux-dtb-7.3.10-corevo_1.0.0_riscv64.deb
+Size: 14432
+MD5sum: 2c173d9154a6ad0b441335f50bc5a238
+SHA1: 305d46130f1a8bc3daf92cab5f079cdc67644881
+SHA256: 2dbfe1690ccf99eeb13da24664b311634b0ec5477faab56278da712cf28ef9b6
+SHA512: 4794b8d84bdc7b2a7ceeaec8d08dbe214a96a3636282cc39cdb08d2793d6c0f83baa9ff25f2ac695212e7c9953ea5befb39a852f8ef872599543683917934c0c
+Description: CorBian device tree for Milk-V Duo S (stable channel)
+ Base DTB (sg2000-milkv-duo-s.dtb) for Linux 7.3.10-corevo (stable channel,
+ conservative defaults). Installs to
+ /boot/dtb/sophgo/sg2000-milkv-duo-s.dtb (backup of the stock file to
+ /boot/corbian-stock-backup); overlays are managed separately.
+
+Package: corbian-linux-image-7.3.10-corevo-xtheadvector-exp
+Architecture: riscv64
+Version: 1.0.0~exp2
+Priority: optional
+Section: kernel
+Maintainer: CorBian Maintainers <apt@corcor.org>
+Installed-Size: 66780
+Provides: linux-image-7.3.10-corevo-xtheadvector-exp
+Depends: kmod, corbian-repo (>= 0.1.1)
+Filename: pool/experimental/c/corbian-linux-image-7.3.10-corevo-xtheadvector-exp/corbian-linux-image-7.3.10-corevo-xtheadvector-exp_1.0.0~exp2_riscv64.deb
+Size: 38444224
+MD5sum: de866850088f59829342ad1768a23099
+SHA1: 3288ef195e656ec2222f089aaa52d9e7b47d754c
+SHA256: 636eb821febb6e12867f5c94e3d675d3124d45f69bdff91e2cd73b4ee8ecbb9c
+SHA512: b44fadee34ed06196f51c06faf1a1d186b23265e008279d917b8897f7974d11640713af75378e8fcbcf4b9c515e46ac4f99aecc3d85ffb2f25679d0a94b25bc6
+Description: CorBian experimental XTheadVector kernel for Milk-V Duo S
+ Linux 7.3.10-corevo-xtheadvector-exp (experimental channel) with
+ Sophgo/Armbian drivers, AIC8800 WLAN/BT, cv181x_tpu, cvitek_rtos_cmdqu
+ and XTheadVector test support. Installs the kernel image to
+ /boot/Image (stock file backup to /boot/corbian-stock-backup)
+ and modules to /lib/modules/7.3.10-corevo-xtheadvector-exp.
+
+Package: corbian-linux-image-7.3.10-corevo
+Architecture: riscv64
+Version: 1.0.0
+Priority: optional
+Section: kernel
+Maintainer: CorBian Maintainers <apt@corcor.org>
+Installed-Size: 66748
+Provides: linux-image-7.3.10-corevo
+Depends: kmod, corbian-repo (>= 0.1.1)
+Conflicts: corbian-linux-image-7.3.10-corevo-xtheadvector-exp, corbian-linux-dtb-7.3.10-corevo-xtheadvector-exp
+Filename: pool/experimental/c/corbian-linux-image-7.3.10-corevo/corbian-linux-image-7.3.10-corevo_1.0.0_riscv64.deb
+Size: 38404728
+MD5sum: d41e16fe0c13c5267a17e26bf6650c76
+SHA1: e00d94ba57b9e77c937ee278192f1aee3d10b513
+SHA256: ae90b8f011a46b3e9589b59d92e636b4115080445041bdf33303aa55808cbc70
+SHA512: af41246fa3332eb81b8f183d104dcdbdf4cb2a0472cfc84f1f02c3a328c138318cac7ca90add58b08e60deeba6899a8ad394f1dd77858ec3895f7dddc98177d1
+Description: CorBian stable kernel for Milk-V Duo S
+ Linux 7.3.10-corevo (stable channel, conservative defaults) with
+ Sophgo/Armbian drivers, AIC8800 WLAN/BT, cv181x_tpu and
+ cvitek_rtos_cmdqu. XTheadVector is disabled. Installs the kernel
+ image to /boot/Image (stock file backup to
+ /boot/corbian-stock-backup) and modules to /lib/modules/7.3.10-corevo.
+
