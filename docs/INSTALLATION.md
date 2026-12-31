@@ -52,8 +52,11 @@ is reachable after roughly one minute on the first boot.
 
 - **User:** `root`
 - **Initial password:** `corcor` (configured at build time from a private
-  secret file, never stored in the repository; images built without that
-  secret keep root password login locked).
+  secret file, never stored in the repository). The rootfs build requires
+  `CORBIAN_ROOT_PASSWORD_FILE` and fails otherwise; only an explicit
+  `CORBIAN_ALLOW_LOCKED_ROOT=1` build (non-shipping) keeps root locked.
+  Note: the published v0.3.0 images were built without that secret and lock
+  root login, see `docs/RELEASE-NOTES-0.3.0.md`.
 - The initial root password is **expired**. On the first console or SSH login
   the system forces a new password before a shell is started.
 - `apt`, `dpkg`, `sudo`, `openssh-server`, `wpa_supplicant` and systemd-networkd

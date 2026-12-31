@@ -47,3 +47,22 @@ Goal: write `CorBian-DuoS-riscv64-sd.img.xz` (SHA-256
   the locked-root behavior and provide a documented first-boot/console
   provisioning path); then continue this test with an expired password set
   in the image. The eMMC golden backup is intact and untouched.
+
+## Same defect in the v0.3.0 eMMC package
+
+- `CorBian-DuoS-riscv64-emmc-usb.zip` contains `armbian.emmc` as CIMG
+  (label `ROOTFS`, 97 chunks; payload 1,611,661,312 B = 1 MiB + 256 MiB FAT
+  + 1280 MiB ext4). Rebuilding the first 24 chunks into a sparse image and
+  extracting the second partition with `7z` shows the same locked entry
+  `root:*:20814:0:99999:7:::` in `etc/shadow`.
+- Root cause in the repo: `scripts/build-rootfs.sh` and
+  `scripts/rootfs-customize.sh` only set the root password when
+  `CORBIAN_ROOT_PASSWORD_FILE` is provided; the `final-20261231` rootfs build
+  (`ROOTFS.tar`, sha256 `966590a0...f5ba6`) ran without the secret. The last
+  working build with the secret was `final-20261229b`
+  (`root:$y$j9T$...`); `final-20261229c` already had `root:*`.
+- Fix: `scripts/build-rootfs.sh` fails (exit 2) without the secret
+  (`CORBIAN_ALLOW_LOCKED_ROOT=1` is the explicit opt-out for non-shipping
+  builds); `scripts/rootfs-check-shadow.sh` verifies the shadow entry and is
+  called from `scripts/rootfs-customize.sh`; regression test
+  `tests/test-root-password-guard.sh`.

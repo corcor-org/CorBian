@@ -102,3 +102,36 @@ files until the system is verified.
 - Kexec was tested as a boot/recovery attempt and proved unreliable
   (hang/reset with U-Boot fallback); it is not a supported boot or recovery
   path.
+
+## Locked-root image recovery (v0.3.0 images)
+
+The published v0.3.0 images (build `final-20261231`) were built without the
+root password secret and ship a locked root entry (`root:*` in
+`/etc/shadow`). The documented initial login (`root` / `corcor`) is rejected
+and there is no console login either; the board is not bricked and no data
+is lost. Evidence: `evidence/2026-12-31-sd-install/SUMMARY.md`.
+
+1. Board booted from the 0.3.0 SD image: remove the SD card and power-cycle,
+   or select eMMC as boot medium. The BootROM boots the eMMC system again
+   (golden eMMC/SD images on the build host stay untouched).
+2. Set an initial password in the SD rootfs from the booted eMMC system
+   (`/dev/mmcblk0p2` is the SD rootfs; the SD data partition
+   `/dev/mmcblk0p1` is not touched):
+   ```
+   mount /dev/mmcblk0p2 /mnt/sdtest
+   printf 'root:corcor\n' | chroot /mnt/sdtest /usr/bin/env -i \
+     PATH=/usr/sbin:/usr/bin:/sbin:/bin chpasswd
+   chroot /mnt/sdtest /usr/bin/env -i PATH=/usr/sbin:/usr/bin:/sbin:/bin \
+     chage -d 0 root
+   sync; umount /mnt/sdtest
+   ```
+   A patched test image prepared this way (same procedure, sha256
+   `d9c136bf...6367`) exists on the build host; do not treat it as a release
+   artifact.
+3. After the reboot from SD the first login forces a new password.
+4. SD data partition: restore from the golden backup (data tar or raw SD
+   image) if the installation test overwrote it.
+5. Corrected images: build the rootfs with `CORBIAN_ROOT_PASSWORD_FILE` set
+   (the build now fails without it) and rebuild the media with
+   `scripts/build-media.sh`; `scripts/rootfs-check-shadow.sh` verifies the
+   resulting `etc/shadow` entry.

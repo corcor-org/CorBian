@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "document": "hardware-status",
-  "as_of": "2026-12-31T12:44:21Z",
+  "as_of": "2026-12-31T20:40:00Z",
   "scope": "Milk-V Duo S (Sophgo SG2000, T-Head C906/C906L, riscv64) - CorBian public build and staged build",
   "status_definitions": {
     "validated": "Passed on physical Milk-V Duo S hardware for the stated artifact/path; evidence is recorded.",
@@ -46,6 +46,22 @@
       "severity": "P1",
       "summary": "Local signed APT repository for 0.3.0 (platform 0.1.12, firmware-fip 0.1.2, c906l 0.1.2, keyring 0.1.2, repo 0.1.8, hw-detect 0.1.1) is not yet deployed to the public APT host because CORBIAN_DEPLOY_HOST and CORBIAN_DEPLOY_DIR are not configured.",
       "tracking_issue": null
+    },
+    {
+      "id": "V030-LOCKED-ROOT",
+      "severity": "P0",
+      "summary": "The published v0.3.0 artifacts (build final-20261231: SD image and eMMC USB package) were built without CORBIAN_ROOT_PASSWORD_FILE and ship a locked root entry (root:* in etc/shadow). The documented initial login (root / corcor, expired) has no password hash and is rejected over SSH; no console login path exists either.",
+      "affected_artifacts": [
+        "CorBian-DuoS-riscv64-sd.img.xz (v0.3.0, build final-20261231)",
+        "CorBian-DuoS-riscv64-emmc-usb.zip (v0.3.0, build final-20261231)"
+      ],
+      "required_evidence": [
+        "Rebuild the rootfs with CORBIAN_ROOT_PASSWORD_FILE and verify a real expired root hash in etc/shadow",
+        "Write the corrected image, boot it and record the forced password change on first login",
+        "Confirm all planned board checks on the corrected image (medium=sd, C906L heartbeat, corbian-doctor, hw-smoke, apt, second boot)"
+      ],
+      "blocked_claim": "Do not describe the v0.3.0 images as installable with the documented initial login until corrected images exist and are validated on hardware.",
+      "details": "Board evidence evidence/2026-12-31-sd-install/SUMMARY.md (SD image boots, no login); eMMC CIMG rootfs inspected with the same root:* entry. Fix in scripts/build-rootfs.sh (requires CORBIAN_ROOT_PASSWORD_FILE, opt-out CORBIAN_ALLOW_LOCKED_ROOT=1), scripts/rootfs-check-shadow.sh, tests/test-root-password-guard.sh; recovery steps in docs/RECOVERY.md."
     }
   ],
   "builds": [
@@ -164,7 +180,7 @@
           "fip_sha256": "b8f1c1bfe479b3d88b625d73b37dd361fcd58b892df404b348f5052854e09941",
           "fip_medium": "sd",
           "c906l_heartbeat_validation": "pending_hardware_revalidation",
-          "detail": "v0.3.0 SD image (109624908 B). No hardware run for this exact build; SD FIP b8f1c1bf...9941 is still pending hardware re-validation.",
+          "detail": "v0.3.0 SD image (109624908 B). No hardware run for this exact build; SD FIP b8f1c1bf...9941 is still pending hardware re-validation. Known blocker: locked root login (root:*, evidence/2026-12-31-sd-install/SUMMARY.md).",
           "sha256": "3280b5f5c5f172531ba1fc696928b7471b5b4886b206fa1eddbd4c2eeb4babfe",
           "base_validation": "not_run",
           "effective_status": "pending_hardware_revalidation"
@@ -175,7 +191,7 @@
           "fip_sha256": "740ee66ce188cd6ba9bb10e9d3633f9e4fdad067aa8d94dfd5ed279de92e8a78",
           "fip_medium": "emmc",
           "c906l_heartbeat_validation": "validated",
-          "detail": "v0.3.0 eMMC USB image (146513879 B) contains validated eMMC FIP 740ee66c...8a78 and the validated heartbeat/mailbox path; no hardware run for this exact 0.3.0 package (CviBurn flash path validated on the earlier final-20261229 build).",
+          "detail": "v0.3.0 eMMC USB image (146513879 B) contains validated eMMC FIP 740ee66c...8a78 and the validated heartbeat/mailbox path; no hardware run for this exact 0.3.0 package (CviBurn flash path validated on the earlier final-20261229 build). Known blocker: locked root login (root:*, evidence/2026-12-31-sd-install/SUMMARY.md).",
           "sha256": "affe0a83803bcb0a52eb76ebf38d543b86a0dbbbb05e37161176034b6dd68db0",
           "base_validation": "partial",
           "effective_status": "partial"
@@ -186,7 +202,7 @@
         "docs/RELEASE-MANIFEST.md",
         "project.yaml"
       ],
-      "evidence_note": "Built 2026-12-31 (final-20261231); images published in GitHub release v0.3.0. No hardware validation has been run for this exact build."
+      "evidence_note": "Built 2026-12-31 (final-20261231); images published in GitHub release v0.3.0. No hardware validation has been run for this exact build. Known blocker: locked root login (root:*), see open item V030-LOCKED-ROOT."
     }
   ],
   "components": {

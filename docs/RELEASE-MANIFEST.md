@@ -65,8 +65,8 @@ Raw image details from the build manifest:
 
 | Scope | Status |
 | --- | --- |
-| **v0.3.0 SD image** (`final-20261231`, FIP `b8f1c1bf...9941`) | **Pending.** No hardware run for this exact image; SD hybrid FIP `b8f1c1bf...9941` is still pending re-validation (issue #2). |
-| **v0.3.0 eMMC image** (`final-20261231`, FIP `740ee66c...8a78`) | **Partial.** eMMC FIP and C906L heartbeat/mailbox path board-validated on earlier builds (issue #1); the exact v0.3.0 USB package was not separately re-flashed. |
+| **v0.3.0 SD image** (`final-20261231`, FIP `b8f1c1bf...9941`) | **Released with known blocker.** No hardware run for this exact image; SD hybrid FIP `b8f1c1bf...9941` is still pending re-validation (issue #2). Board test 2026-12-31: image writes and boots from SD, but root login is locked (`root:*` in `etc/shadow`, no password login path) - see `evidence/2026-12-31-sd-install/SUMMARY.md`. |
+| **v0.3.0 eMMC image** (`final-20261231`, FIP `740ee66c...8a78`) | **Released with known blocker.** eMMC FIP and C906L heartbeat/mailbox path board-validated on earlier builds (issue #1); the exact v0.3.0 USB package was not separately re-flashed. The CIMG rootfs carries the same locked root entry (`root:*`), see `evidence/2026-12-31-sd-install/SUMMARY.md`. |
 | v0.2.0-rc2 SD image (`final-20261229c`, FIP `b8f1c1bf...9941`) | Pending hardware re-validation (shipped as assumed working). |
 | v0.2.0-rc2 eMMC image (`final-20261229c`, FIP `740ee66c...8a78`) | Partial: eMMC FIP/heartbeat validated; exact package not separately re-flashed. |
 | v0.2.0-rc1 SD image (`final-20261229b`, FIP `6b8c9a36...22b6`) | Validated end-to-end 2026-12-29 (written card SHA read-back, boot from SD, forced password change, NTP sync, apt update/upgrade/dist-upgrade exit 0, 0 failed units). Older FIP did not start C906L heartbeat; superseded. |

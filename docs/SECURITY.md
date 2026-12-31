@@ -72,9 +72,15 @@
 - After the forced password change, key-only SSH is recommended: add a
   public key, then set `PermitRootLogin prohibit-password` and
   `PasswordAuthentication no` in `/etc/ssh/sshd_config.d/20-local.conf`.
-- Images built without `CORBIAN_ROOT_PASSWORD_FILE` keep root password login
-  locked; the serial console remains available for recovery with the chosen
-  root password.
+- `scripts/build-rootfs.sh` refuses to build an installation image without
+  `CORBIAN_ROOT_PASSWORD_FILE` (exit 2) and `scripts/rootfs-customize.sh`
+  verifies the resulting `etc/shadow` entry (`scripts/rootfs-check-shadow.sh`:
+  real hash, password expired, no empty password field). A locked-root build
+  is possible only by setting `CORBIAN_ALLOW_LOCKED_ROOT=1` explicitly for a
+  non-shipping image; such an image has no SSH or console login path.
+- Known defect: the published v0.3.0 images (build `final-20261231`) were
+  built without the secret and therefore ship a locked root entry
+  (`root:*`), see `docs/RELEASE-NOTES-0.3.0.md`.
 
 ## Reporting security issues
 Security reports can be sent to `apt@corcor.org`. Please do not disclose

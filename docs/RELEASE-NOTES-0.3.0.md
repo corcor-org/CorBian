@@ -60,11 +60,26 @@ not configured).
 - Rootfs includes `corbian-c906l` 0.1.2, `corbian-platform` 0.1.12,
   `corbian-firmware-fip` 0.1.2, `corbian-repo` 0.1.8, `cma=192M`, XTheadVector
   kernel channel packages `1.0.0~exp2`, manpages/READMEs.
-- Initial access: only `root` (initial password `corcor`, expired, change on
-  first login); no Wi-Fi credentials or SSH keys in the images.
+- Initial access: intended is only `root` (initial password `corcor`,
+  expired, change on first login); no Wi-Fi credentials or SSH keys in the
+  images. **Known blocker: these artifacts lock root instead, see below.**
 
 ## Validation and open items
 
+- **Known issue (blocker, 2026-12-31): the published 0.3.0 images ship a
+  locked root account.** The rootfs was built without
+  `CORBIAN_ROOT_PASSWORD_FILE`, so `etc/shadow` contains `root:*:...`. The
+  documented initial login (`root` / `corcor`, expired) is rejected over SSH
+  (`Permission denied`), and the console has no login either; no other
+  login-capable account exists. The SD image booted from SD in the board test
+  and the eMMC CIMG rootfs both show the same entry
+  (`evidence/2026-12-31-sd-install/SUMMARY.md`).
+  Fix: `scripts/build-rootfs.sh` now fails without
+  `CORBIAN_ROOT_PASSWORD_FILE` (opt-out `CORBIAN_ALLOW_LOCKED_ROOT=1` for
+  non-shipping builds only) and `scripts/rootfs-check-shadow.sh` verifies the
+  `etc/shadow` root entry (real hash, expired, no empty password); regression
+  test `tests/test-root-password-guard.sh`. A corrected rebuild is pending.
+  Board recovery from the locked-root SD image: `docs/RECOVERY.md`.
 - **No hardware validation has been run for the exact 0.3.0 images.**
 - SD image (`final-20261231`) still ships SD hybrid FIP `b8f1c1bf...9941`,
   which remains **pending hardware re-validation** (issue #2).

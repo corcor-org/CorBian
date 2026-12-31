@@ -106,6 +106,7 @@ and its SD image predates the SD FIP change.
 3. Insert the card, connect USB-C power (or the USB-C data cable to the host). The BootROM tries the SD card first.
 4. First login: `ssh root@192.168.42.1` (USB-C CDC-NCM gadget), the serial console on `ttyS0` (115200 8N1, 3.3 V on header J3 - never J4), or wired `eth0` via DHCP if available.
    Initial credentials are `root` / `corcor`; the password is expired and **must be changed on first login**.
+   (The rootfs build requires `CORBIAN_ROOT_PASSWORD_FILE`; the published v0.3.0 images were built without it and lock root login - see [docs/RELEASE-NOTES-0.3.0.md](docs/RELEASE-NOTES-0.3.0.md).)
 5. After the first login, switch SSH to key-only authentication and disable root password login over SSH (see [docs/INSTALL-SD.md](docs/INSTALL-SD.md), section 6).
 
 **eMMC (USB BootROM / CviBurn)** - full guide: [docs/INSTALL-EMMC.md](docs/INSTALL-EMMC.md)
