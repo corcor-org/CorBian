@@ -96,7 +96,9 @@ Files added/changed in the repository:
   loop), `WantedBy=multi-user.target`. No `BindsTo`/`Requires` on the tty and
   no `/dev/ttyS4` condition (the script waits for the node itself). The unit is
   shipped but **not enabled** by the image build (`scripts/rootfs-customize.sh`
-  is unchanged).
+  is unchanged). The unit does not start `bluetooth.service`: BlueZ comes from
+  the `bluez` package and must be enabled separately after installation with
+  `systemctl enable --now bluetooth` (or by later image activation).
 - `packaging/corbian-bluetooth/`: optional meta package skeleton
   (`Architecture: all`, `Depends: bluez (>= 5.82-1.1), rfkill (>= 2.41.5)`,
   no payload files, README, changelog, copyright). Not yet in
@@ -163,6 +165,14 @@ Open board tests (not yet verified, in order):
   `corbian-btattach.service` on a later boot (hci0 already present -> exit 0).
 - No getty/console conflict on `ttyS4`; `hciattach` timeout path (20 s) on a
   non-responding controller.
+- Open point: does `hciattach` daemonize after a successful attach (standard
+  behaviour) or stay in the foreground? If it stays in the foreground, the
+  `Type=oneshot` unit and its `TimeoutStartSec=90`/`ATTACH_TIMEOUT=20` logic
+  must be verified on the board and adjusted if needed.
+- BlueZ `bluetooth.service` (from the `bluez` package) is not started by this
+  unit: after installing bluez, `systemctl enable --now bluetooth` (or later
+  image activation) is required; verify `bluetoothd` start order and
+  behaviour with the `hciattach`-created `hci0` device.
 
 ## Test criteria
 

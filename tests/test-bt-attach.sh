@@ -31,6 +31,30 @@ grep -qE '^(BindsTo|Requires)=.*tty' "$UNIT" && fail "unit must not bind hard to
 grep -q '^Type=oneshot$' "$UNIT" || fail "unit Type=oneshot missing"
 pass "static module order, softdep and unit shape"
 
+# --- systemd-analyze verify on a temp unit copy (ExecStart -> temp script) ---
+if command -v systemd-analyze >/dev/null 2>&1; then
+  vdir="$tmp/verify"
+  mkdir -p "$vdir"
+  cp "$SCRIPT" "$vdir/btattach"
+  chmod +x "$vdir/btattach"
+  sed "s|ExecStart=/usr/lib/corbian/btattach|ExecStart=$vdir/btattach|" \
+    "$UNIT" > "$vdir/corbian-btattach.service"
+  set +e
+  out="$(systemd-analyze verify "$vdir/corbian-btattach.service" 2>&1)"
+  rc=$?
+  set -e
+  if [ "$rc" -ne 0 ]; then
+    printf '%s\n' "$out" >&2
+    fail "systemd-analyze verify failed (rc $rc)"
+  fi
+  if printf '%s\n' "$out" | grep -q 'Unknown key'; then
+    fail "systemd-analyze reported unknown key: $out"
+  fi
+  pass "systemd-analyze verify (temp unit copy)"
+else
+  pass "systemd-analyze verify skipped (not installed)"
+fi
+
 # --- stubs ---
 stub="$tmp/bin"
 mkdir -p "$stub" "$tmp/sysfs" "$tmp/fw"
@@ -141,5 +165,28 @@ set +e; out="$("$SCRIPT" 2>&1)"; rc=$?; set -e
 [ "$rc" -eq 0 ] || fail "single-attempt success must exit 0 (got $rc)"
 printf '%s' "$out" | grep -q 'port.*closed\|cannot open' && fail "unexpected error text"
 pass "single-attempt success"
+
+# Case 8: hanging hciattach is killed by timeout and retried (short runtime)
+hangdir="$tmp/hang"
+mkdir -p "$hangdir"
+cat > "$hangdir/hciattach" <<'EOF'
+#!/bin/sh
+printf '%s\n' "$*" >> "$MOCK_LOG.hciattach"
+exec sleep 30
+EOF
+chmod +x "$hangdir/hciattach"
+run_attach hang
+export CORBIAN_BT_HCIATTACH="$hangdir/hciattach"
+export CORBIAN_BT_DEV="$tmp/ttyS4"
+export CORBIAN_BT_ATTACH_TIMEOUT=1
+export CORBIAN_BT_MAX_TRIES=2
+SECONDS=0
+set +e; out="$("$SCRIPT" 2>&1)"; rc=$?; set -e
+elapsed=$SECONDS
+[ "$rc" -eq 1 ] || fail "hanging hciattach must exit 1 (got $rc)"
+[ "$(wc -l < "$MOCK_LOG.hciattach")" -eq 2 ] || fail "expected 2 timeout attempts"
+printf '%s' "$out" | grep -q 'status 124' || fail "timeout status not logged: $out"
+[ "$elapsed" -le 10 ] || fail "hanging hciattach test took too long (${elapsed}s)"
+pass "hanging hciattach timeout and retry"
 
 echo "test-bt-attach: OK"

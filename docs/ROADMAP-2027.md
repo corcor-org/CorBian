@@ -38,6 +38,10 @@ Workstreams:
      readback hashes/checksums and `fsck`, leaves SD untouched, and the
      resulting eMMC boots without a PC. Dry-run mode and rollback plan must
      be documented and tested before any board use.
+   - Status (2026-12-31): script `board/corbian-install-emmc.sh`, host tests
+     `tests/test-install-emmc.sh` (image-file targets) and documentation
+     section in [INSTALL-EMMC.md](INSTALL-EMMC.md) exist. No board run yet;
+     hardware acceptance remains open.
 
 ### P0-2 - TPU userspace as a Debian package
 

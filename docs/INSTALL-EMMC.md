@@ -232,6 +232,118 @@ prove which medium booted, independent of kernel device names such as
   [RECOVERY.md](RECOVERY.md), and for shared connection details
   [INSTALLATION.md](INSTALLATION.md).
 
+## 8. On-board installation from SD to eMMC (`corbian-install-emmc`)
+
+The repository ships `board/corbian-install-emmc.sh` (referred to here as
+`corbian-install-emmc`). It clones the running CorBian system on the microSD
+card directly onto the on-board eMMC with Linux tools only, so no Windows PC
+and no CviBurn are required. Status: implemented and host-tested with image
+files (`tests/test-install-emmc.sh`); not yet run on hardware (tracked in
+[ROADMAP-2027.md](ROADMAP-2027.md), P0-1).
+
+### Requirements
+
+- Boot from the microSD card with the CorBian system to copy (source `/` is
+  ext4, source `/boot` is vfat).
+- Target eMMC `/dev/mmcblk1` must not be mounted or active; partitions, swap,
+  boot devices and mounts of the target device family are rejected. The
+  installer must be run from the SD card and as root (uid 0).
+- Mandatory tools: `mkfs.vfat`, `fsck.vfat` (dosfstools); `mke2fs`, `e2fsck`,
+  `debugfs` (e2fsprogs); `sfdisk`, `findmnt`, `blkid` (util-linux); `dd`,
+  `sha256sum`, `df` (coreutils); `tar`. Optional: `rsync` (otherwise a `tar`
+  pipeline), `mcopy`/`mdir` (mtools; otherwise a temporary vfat mount, block
+  device target or `CORBIAN_EMMC_ALLOW_MOUNT=1`), `uuidgen`.
+- FIP source with matching SHA256 file: default packaged
+  `fip-duos-emmc.bin` (or `/boot/fip.bin` fallback), overridable with
+  `--fip-source FILE` and `--fip-sha256 FILE`. The FIP must be 512-byte
+  aligned, at most 1 MiB and match its expected SHA256.
+
+### Modes and options
+
+```
+corbian-install-emmc --target /dev/mmcblk1            # dry-run (default)
+corbian-install-emmc --target /dev/mmcblk1 --yes      # write eMMC
+corbian-install-emmc --target /dev/mmcblk1 --verify-only
+```
+
+- Default without `--yes` (or with `--dry-run`) is a preflight only: no
+  writes, prints source/target, layout, fresh UUIDs and FIP details, then
+  `DRY-RUN: ... no writes performed`.
+- `--yes` performs the write and is mutually exclusive with `--dry-run` and
+  `--verify-only`.
+- `--verify-only` checks an existing target without writing: layout, fsck,
+  UUIDs, `image-medium`, `fstab`, reset state, boot files, FIP copies and a
+  sample of file hashes.
+- `--target PATH` is required (`/dev/mmcblk1` on the board, or an image file
+  in host tests). Further options: `--source DIR`, `--source-boot DIR`,
+  `--fip-source FILE`, `--fip-sha256 FILE`, `--boot-fip FILE`.
+- Exit codes: `0` success, `2` preflight/config error, `3` write error,
+  `4` verification error.
+
+### Backup before writing
+
+On a block device target the installer first saves the old boot areas and
+partition table under `/var/backups/corbian/install-emmc/<UTC>/`
+(`<UTC>` = `YYYYMMDDTHHMMSSZ`): `boot0.bin`, `boot1.bin` (8192 sectors each
+when present) and `sfdisk.txt`. The path is logged. No backup is written for
+image-file test targets.
+
+### Layout and boot files
+
+- MBR/dos disk id `0x43423032`.
+- Partition 1: start sector 2048, 524288 sectors (256 MiB), type `c` (W95
+  FAT, LBA), bootable, FAT16 label `CORBIANBOOT`.
+- Partition 2: start sector 526336, type `83` (Linux), remaining size aligned
+  to 2048 sectors, ext4; minimum 2621440 sectors plus source used space and a
+  64 MiB reserve.
+- Fresh filesystem identifiers (new ext4 root UUID and new FAT volume id) are
+  generated and never reuse the fixed SD/eMMC image UUIDs or the source
+  `image-medium` values. The installer writes `/etc/corbian/image-medium`
+  with four lines (`medium=emmc`, `root_uuid=...`, `boot_fat_uuid=...`,
+  `fip_medium=emmc`), matching `/etc/fstab` entries for `/` (ext4) and
+  `/boot` (vfat, no `nofail`), and updates `corbian.env` on the boot FAT with
+  `rootdev=UUID=<new root UUID>`.
+- The boot FAT receives `boot.cmd`, `boot.scr`, `Image`, `uInitrd`, DTB and
+  overlays, `fip.bin`, `corbian.env` and `sophgo-storage.txt` containing
+  `emmc`.
+- The eMMC FIP is written only to eMMC `boot0` at sectors 0 and 2048 (same
+  offsets as the FIP install tooling and `corbian-firmware-fip`). `boot0`
+  size is checked (8192 sectors), read-only protection is cleared and
+  restored, and both copies are read back and SHA256-checked. `boot1` is only
+  backed up, never written.
+
+### First-boot reset
+
+The clone clears `/etc/machine-id`, removes `/etc/ssh/ssh_host_*` host keys,
+sets hostname `corbian-duos` (and `127.0.1.1 corbian-duos` in `/etc/hosts`),
+removes the first-boot markers under `/var/lib/corbian/`, and clears
+`/var/log`, `/tmp` (mode 1777) and the ext4 `/boot`. The first boot on eMMC
+therefore generates new machine-id, host keys and hostname.
+
+### Resources and verification space
+
+Writing stages the root tree and filesystem images in a temporary directory
+under `TMPDIR` (or `/tmp`). `--verify-only` and the final verification copy
+the FAT and ext4 partitions into `CORBIAN_EMMC_TMPDIR`, falling back to
+`TMPDIR`, then `/tmp`; free space is checked with `df` before copying (about
+the root partition size plus staging overhead) and the run exits with code 4
+if space is insufficient. On the board, point `CORBIAN_EMMC_TMPDIR` to a
+directory on the SD card with enough free space; using `/tmp` logs a warning
+because it may be a small tmpfs.
+
+### Rollback and recovery
+
+The SD system and its boot files are not modified. If anything fails, the
+backup under `/var/backups/corbian/install-emmc/<UTC>/` keeps the previous
+eMMC boot areas and partition table; the eMMC can also be reflashed with the
+CviBurn USB BootROM package or restored from a golden image as described in
+[RECOVERY.md](RECOVERY.md). The BootROM tries the SD card first, so a bootable
+SD card remains the recovery path.
+
+Warning: never run the installer from an eMMC boot against the same eMMC
+(booted from eMMC, `/` and `/boot` are on `/dev/mmcblk1p*`). The preflight
+rejects mounted or active targets with exit code 2; do not bypass it.
+
 ## Copy-paste prompt for an AI assistant
 
 Copy this block to a shell-capable AI assistant or a chat assistant

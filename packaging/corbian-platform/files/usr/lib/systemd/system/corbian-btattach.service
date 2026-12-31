@@ -2,11 +2,17 @@
 # Attach the AIC8800 Bluetooth controller via hciattach (offline draft,
 # ROADMAP-2027 P1-1). Fail-safe: no hard binding to the tty device, the UART
 # is never removed; retries are bounded by StartLimitBurst.
+# Needs bluez for /usr/bin/hciattach. This unit only attaches the UART and
+# does not start bluetooth.service; install bluez and enable BlueZ separately:
+#   systemctl enable --now bluetooth
+# (or later via image activation).
 [Unit]
 Description=CorBian AIC8800 Bluetooth UART attach (hciattach)
 After=systemd-modules-load.service
 Wants=systemd-modules-load.service
 ConditionPathExists=/usr/bin/hciattach
+StartLimitIntervalSec=300
+StartLimitBurst=3
 
 [Service]
 Type=oneshot
@@ -14,8 +20,6 @@ ExecStart=/usr/lib/corbian/btattach
 TimeoutStartSec=90
 Restart=on-failure
 RestartSec=15
-StartLimitIntervalSec=300
-StartLimitBurst=3
 
 [Install]
 WantedBy=multi-user.target
