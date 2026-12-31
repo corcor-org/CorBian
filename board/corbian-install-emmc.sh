@@ -21,6 +21,11 @@
 #   runs only, or image mode with CORBIAN_EMMC_ALLOW_MOUNT=1),
 #   uuidgen (if missing: /proc/sys/kernel/random/uuid, then /dev/urandom).
 #
+# Environment:
+#   CORBIAN_EMMC_TMPDIR: staging directory for verification copies (FAT + root
+#   image, ~1.6 GiB on the Duo S layout). Falls back to TMPDIR, then /tmp;
+#   free space is checked before copying and /tmp use logs a warning.
+#
 # Product and host test path:
 #   The partition layout, filesystem images, configuration files and the FIP
 #   offsets (boot0 sectors 0 and 2048 = 0 and 1048576 bytes) are identical for
@@ -67,17 +72,27 @@ IMAGE_MIN_BYTES=$(((P2_START + P2_MIN_SECT) * 512))
 RESERVE_BYTES=67108864
 DISK_ID=0x43423032
 
+keep_work=0
 cleanup() {
   if [ -n "${MOUNT_POINT:-}" ]; then
-    [ -n "${UMOUNT:-}" ] && "$UMOUNT" "$MOUNT_POINT" 2>/dev/null || true
-    MOUNT_POINT=""
+    if [ -n "${UMOUNT:-}" ] && "$UMOUNT" "$MOUNT_POINT" >/dev/null 2>&1; then
+      MOUNT_POINT=""
+    else
+      printf '%s: ERROR: cannot unmount %s; keeping temporary trees for manual cleanup\n' "$PROG" "$MOUNT_POINT" >&2
+      keep_work=1
+    fi
   fi
   if [ -n "${FORCE_RO_PATH:-}" ]; then
     echo 1 > "$FORCE_RO_PATH" 2>/dev/null || true
     FORCE_RO_PATH=""
   fi
-  [ -n "${work:-}" ] && rm -rf "$work"
-  [ -n "${vwork:-}" ] && rm -rf "$vwork"
+  if [ "$keep_work" = 1 ]; then
+    [ -n "${work:-}" ] && printf '%s: ERROR: mount still active; left %s in place\n' "$PROG" "$work" >&2
+    [ -n "${vwork:-}" ] && printf '%s: ERROR: mount still active; left %s in place\n' "$PROG" "$vwork" >&2
+  else
+    [ -n "${work:-}" ] && rm -rf "$work"
+    [ -n "${vwork:-}" ] && rm -rf "$vwork"
+  fi
   :
 }
 trap cleanup EXIT
@@ -198,6 +213,7 @@ BLKID=$(find_required blkid) || die 2 "required tool missing: blkid (install pac
 DD=$(find_required dd) || die 2 "required tool missing: dd (install package: coreutils)"
 TAR=$(find_required tar) || die 2 "required tool missing: tar (install package: tar)"
 SHA256SUM=$(find_required sha256sum) || die 2 "required tool missing: sha256sum (install package: coreutils)"
+DF=$(find_required df) || die 2 "required tool missing: df (install package: coreutils)"
 
 # Optional tools and fallbacks (PATH only so tests can hide them).
 MCOPY=$(find_tool mcopy || true)
@@ -229,20 +245,46 @@ else
   log "WARNING: tar does not support --acls; ACLs will not be preserved"
 fi
 
-# Never touch a mounted/active device.
+# Never touch a mounted/active device or any target partition/child.
+# Fail closed: any mount/swap source under the target prefix or on the eMMC
+# target device family (/dev/mmcblk1, /dev/mmcblk1p*, /dev/mmcblk1boot*) is
+# rejected. The installer must run from the SD card (or in image-file mode).
+path_canon() {
+  if [ -n "${1:-}" ]; then
+    readlink -f "$1" 2>/dev/null || printf '%s' "$1"
+  fi
+}
+reject_if_active() {
+  mpath=$1
+  [ -n "$mpath" ] || return 0
+  mcanon=$(path_canon "$mpath")
+  [ -n "$mcanon" ] || return 0
+  case "$mcanon" in
+    "$t_canon"|"$t_canon"*)
+      die 2 "target or a target partition is mounted/active: $TARGET ($mpath)" ;;
+  esac
+  case "$mcanon" in
+    /dev/mmcblk1|/dev/mmcblk1p*|/dev/mmcblk1boot*|/dev/mmcblk1rpmb)
+      die 2 "eMMC install target device is mounted/active; run the installer from the SD card: $mpath" ;;
+  esac
+  return 0
+}
 mounted=$("$FINDMNT" -rn -o SOURCE 2>/dev/null || true)
 for msrc in $mounted; do
   [ -n "$msrc" ] || continue
-  mcanon=$(readlink -f "$msrc" 2>/dev/null || printf '%s' "$msrc")
-  [ "$t_canon" = "$mcanon" ] && die 2 "target is a mounted/active device: $TARGET"
+  reject_if_active "$msrc"
 done
 for mp in / /boot; do
   mdev=$("$FINDMNT" -no SOURCE "$mp" 2>/dev/null || true)
-  if [ -n "$mdev" ]; then
-    mcanon=$(readlink -f "$mdev" 2>/dev/null || printf '%s' "$mdev")
-    [ "$t_canon" = "$mcanon" ] && die 2 "target is active $mp device: $TARGET"
-  fi
+  [ -n "$mdev" ] && reject_if_active "$mdev"
 done
+if [ -r /proc/swaps ]; then
+  while IFS=' ' read -r swpath _rest; do
+    case "$swpath" in
+      /*) reject_if_active "$swpath" ;;
+    esac
+  done < /proc/swaps
+fi
 
 # Source filesystem type checks (live system only).
 if [ "$SOURCE" = / ]; then
@@ -412,11 +454,18 @@ mount_fat_image() {
 }
 
 umount_fat_image() {
-  mnt=$MOUNT_POINT
+  mnt=${MOUNT_POINT:-}
   [ -n "$mnt" ] || return 0
+  if [ -z "${UMOUNT:-}" ]; then
+    log "ERROR: cannot unmount $mnt: umount tool missing"
+    return 1
+  fi
+  if ! "$UMOUNT" "$mnt"; then
+    log "ERROR: umount failed for $mnt; keeping mount point mounted"
+    return 1
+  fi
+  rm -rf "$mnt" || true
   MOUNT_POINT=""
-  [ -n "$UMOUNT" ] || return 1
-  "$UMOUNT" "$mnt" || return 1
   return 0
 }
 
@@ -490,7 +539,29 @@ tar_copy_small() {
 
 verify_target() {
   base=$1
-  vwork=$(mktemp -d "${TMPDIR:-/tmp}/corbian-install-emmc-verify.XXXXXX") || die 4 "mktemp failed"
+  # Verification copies the FAT and ext4 partitions to a temporary tree.
+  # Prefer CORBIAN_EMMC_TMPDIR, then TMPDIR, then /tmp, and check free space
+  # beforehand (/tmp may be a small tmpfs on the board).
+  vbase=""
+  for cand in "${CORBIAN_EMMC_TMPDIR:-}" "${TMPDIR:-}" /tmp; do
+    if [ -n "$cand" ] && [ -d "$cand" ] && [ -w "$cand" ]; then
+      vbase=$cand; break
+    fi
+  done
+  [ -n "$vbase" ] || die 4 "no writable temporary directory for verification (set CORBIAN_EMMC_TMPDIR)"
+  need_kb=$(( 256 * 1024 + (p2_sect * 512) / 1024 + 65536 ))
+  free_kb=$("$DF" -Pk "$vbase" 2>/dev/null | awk 'NR==2 {print $4}')
+  [ -n "$free_kb" ] || die 4 "cannot determine free space in $vbase (df failed)"
+  case "$free_kb" in
+    ''|*[!0-9]*) die 4 "cannot determine free space in $vbase (df returned '$free_kb')" ;;
+  esac
+  if [ "$free_kb" -lt "$need_kb" ]; then
+    die 4 "insufficient free space in $vbase for verification: need ${need_kb} KiB, have ${free_kb} KiB (set CORBIAN_EMMC_TMPDIR to a directory with enough space, e.g. on the SD card)"
+  fi
+  if [ "$vbase" = /tmp ]; then
+    log "WARNING: verification staging uses /tmp (${need_kb} KiB needed); /tmp may be a small tmpfs, set CORBIAN_EMMC_TMPDIR to use another directory"
+  fi
+  vwork=$(mktemp -d "${vbase%/}/corbian-install-emmc-verify.XXXXXX") || die 4 "mktemp failed"
   log "verifying target $TARGET"
 
   sf=$("$SFDISK" -d "$TARGET" 2>/dev/null) || die 4 "sfdisk -d failed on $TARGET"
@@ -695,6 +766,8 @@ fi
 rm -rf "$stage/var/log" "$stage/tmp" "$stage/boot" || die 3 "cannot clear log/tmp/boot"
 mkdir -p "$stage/var/log" "$stage/tmp" "$stage/boot" || die 3 "cannot recreate cleared dirs"
 chmod 0755 "$stage/boot" || true
+chown 0:0 "$stage/tmp" 2>/dev/null || true
+chmod 1777 "$stage/tmp" || die 3 "cannot set /tmp mode 1777"
 
 cat > "$stage/etc/fstab" <<FSTAB || die 3 "cannot write fstab"
 # CorBian emmc media
@@ -758,6 +831,13 @@ truncate -s $((p2_sect * 512)) "$ext4_img" || die 3 "cannot create ext4 image"
   -d "$stage" -F "$ext4_img" >/dev/null || die 3 "mke2fs failed"
 "$E2FSCK" -fn "$ext4_img" >/dev/null 2>&1 || die 3 "e2fsck failed on new root image"
 
+# Image-file mode: clear the whole target first (sparse dd below skips zero
+# blocks, so stale bytes from a previous image would survive otherwise).
+if [ "$IS_BLOCK" = 0 ]; then
+  : > "$TARGET" || die 3 "cannot truncate target image: $TARGET"
+  truncate -s "$t_bytes" "$TARGET" || die 3 "cannot resize target image: $TARGET"
+fi
+
 log "writing partition table"
 printf 'label: dos\nlabel-id: %s\nunit: sectors\nstart=%d, size=%d, type=c, bootable\nstart=%d, size=%d, type=83\n' \
   "$DISK_ID" "$P1_START" "$P1_SECT" "$P2_START" "$p2_sect" |
@@ -787,10 +867,12 @@ if [ "$IS_BLOCK" = 1 ]; then
   sync
 else
   b0="$BOOT0_EMU"
-  if [ ! -e "$b0" ]; then
-    truncate -s 4194304 "$b0" || die 3 "cannot create boot0 emulation file"
+  if [ -e "$b0" ]; then
+    [ "$(stat -c %s "$b0")" = 4194304 ] || die 3 "boot0 emulation file size is not 4 MiB"
+    # Clear stale content; FIP is written at sectors 0 and 2048 only.
+    : > "$b0" || die 3 "cannot truncate boot0 emulation file"
   fi
-  [ "$(stat -c %s "$b0")" = 4194304 ] || die 3 "boot0 emulation file size is not 4 MiB"
+  truncate -s 4194304 "$b0" || die 3 "cannot create/resize boot0 emulation file"
   "$DD" if="$FIP_SOURCE" of="$b0" bs=512 seek=0 conv=notrunc status=none || die 3 "boot0 emulation write at sector 0 failed"
   "$DD" if="$FIP_SOURCE" of="$b0" bs=512 seek=2048 conv=notrunc status=none || die 3 "boot0 emulation write at sector 2048 failed"
 fi

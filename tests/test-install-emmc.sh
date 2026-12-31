@@ -219,7 +219,7 @@ link_tool() {
   [ -n "$p" ] || fail "host tool missing for restricted PATH: $t"
   ln -sf "$p" "$rbin/$t"
 }
-for t in sh awk basename blkid cat chmod cp cut date dd debugfs du e2fsck \
+for t in sh awk basename blkid cat chmod cp cut date dd debugfs df du e2fsck \
          find findmnt fsck.vfat grep head id mkdir mkfifo mke2fs mkfs.vfat \
          mktemp od readlink rm sed sha256sum sfdisk sort stat sync tar tr \
          truncate wc; do
@@ -246,6 +246,10 @@ exit 0
 STUB
 cat > "$rbin/umount" <<'STUB'
 #!/bin/sh
+if [ -n "${MOUNT_STUB_FAIL_UMOUNT:-}" ]; then
+  echo "umount stub: forced failure" >&2
+  exit 1
+fi
 state="$MOUNT_STUB_STATE/active"
 [ -f "$state" ] || { echo "umount stub: not mounted" >&2; exit 1; }
 img=$(sed -n 1p "$state")
@@ -344,6 +348,8 @@ for rel in /home/corbian/keep.txt /usr/bin/hello; do
   [ "$(owner_of "$ext4_2" "$rel")" = "$(stat -c '%u:%g' "$srcf")" ] ||
     fail "fallback owner not preserved for $rel"
 done
+[ "$(octval "$(mode_of "$ext4_2" /tmp)")" = $((8#1777)) ] || fail "fallback /tmp mode is not 1777: $(mode_of "$ext4_2" /tmp)"
+[ "$(octval "$(mode_of "$ext4" /tmp)")" = $((8#1777)) ] || fail "/tmp mode is not 1777 (mtools path): $(mode_of "$ext4" /tmp)"
 debugfs -R 'stat /home/corbian/link' "$ext4_2" 2>&1 | grep -q 'Type: symlink' || fail "fallback symlink not preserved"
 if ! debugfs -R 'stat /proc/never.txt' "$ext4_2" 2>&1 | grep -q 'File not found'; then
   fail "fallback cloned excluded /proc content"
@@ -352,5 +358,146 @@ fi
 # Standalone verify-only also works through the mount fallback.
 run_stub_expect 0 "${common[@]}" --target "$target2" --verify-only
 grep -q 'verified target' "$tmp/last.log" || fail "fallback verify message missing"
+
+# 7) Mounted/active target detection (fail-closed, including partitions).
+fstub="$tmp/fstub"
+mkdir -p "$fstub"
+cat > "$fstub/findmnt" <<'STUB'
+#!/bin/sh
+all="$*"
+case "$all" in
+  *"-no FSTYPE /boot"*) printf '%s\n' "${FAKE_BOOT_FSTYPE:-vfat}" ;;
+  *"-no FSTYPE /"*) printf '%s\n' "${FAKE_ROOT_FSTYPE:-ext4}" ;;
+  *"-no SOURCE /boot"*) printf '%s\n' "${FAKE_BOOT_SRC:-}" ;;
+  *"-no SOURCE /"*) printf '%s\n' "${FAKE_ROOT_SRC:-}" ;;
+  *"-rn -o SOURCE"*)
+    [ -n "${FAKE_ROOT_SRC:-}" ] && printf '%s\n' "$FAKE_ROOT_SRC"
+    [ -n "${FAKE_MNT_SRC:-}" ] && printf '%s\n' "$FAKE_MNT_SRC"
+    printf '%s\n' "${FAKE_OTHER_SRC:-/dev/sda3}"
+    ;;
+  *) exit 1 ;;
+esac
+STUB
+chmod 755 "$fstub/findmnt"
+
+mnt_expect() {
+  local want=$1; shift
+  local rc=0
+  env PATH="$fstub:$PATH" "$@" >"$tmp/last.log" 2>&1 || rc=$?
+  if [ "$rc" -ne "$want" ]; then
+    printf 'FAIL: findmnt stub expected exit %s, got %s\n' "$want" "$rc" >&2
+    sed 's/^/  /' "$tmp/last.log" >&2
+    exit 1
+  fi
+}
+
+# Positive control: stub with non-eMMC root/boot lets preflight pass.
+mnt_expect 0 FAKE_ROOT_SRC=/dev/sda2 FAKE_BOOT_SRC=/dev/sda1 \
+  /bin/sh "$SCRIPT" "${common[@]}" --target "$target"
+
+# Root partition of the eMMC target mounted -> refuse.
+mnt_expect 2 FAKE_ROOT_SRC=/dev/mmcblk1p2 FAKE_MNT_SRC=/dev/mmcblk1p2 \
+  /bin/sh "$SCRIPT" "${common[@]}" --target "$target"
+grep -q 'mounted/active' "$tmp/last.log" || fail "mounted root p2 rejection message missing"
+
+# Boot partition / any mounted target partition -> refuse.
+mnt_expect 2 FAKE_ROOT_SRC=/dev/sda2 FAKE_MNT_SRC=/dev/mmcblk1p1 \
+  /bin/sh "$SCRIPT" "${common[@]}" --target "$target"
+grep -q 'mounted/active' "$tmp/last.log" || fail "mounted p1 rejection message missing"
+mnt_expect 2 FAKE_ROOT_SRC=/dev/mmcblk1p1 FAKE_MNT_SRC=/dev/mmcblk1p1 \
+  /bin/sh "$SCRIPT" "${common[@]}" --target "$target"
+
+# Target-prefix child detection: target /.../mmcblk1, root on .../mmcblk1p2.
+fkdev="$tmp/fakeblk"
+mkdir -p "$fkdev"
+truncate -s 0 "$fkdev/mmcblk1"
+mnt_expect 2 FAKE_ROOT_SRC="$fkdev/mmcblk1p2" FAKE_MNT_SRC="$fkdev/mmcblk1p2" \
+  /bin/sh "$SCRIPT" --source "$src" --fip-source "$fip" --target "$fkdev/mmcblk1"
+grep -q 'target or a target partition' "$tmp/last.log" || fail "target-prefix partition match missing"
+
+# 8) umount failure: mount point is preserved, no rm -rf on mounted tree.
+target_um="$tmp/target-umount.img"
+truncate -s $((3149824 * 512)) "$target_um"
+umtmp="$tmp/umtmp"
+mkdir -p "$umtmp"
+rc=0
+env PATH="$rbin" CORBIAN_EMMC_ALLOW_MOUNT=1 \
+  MOUNT_STUB_STATE="$tmp/mntstub-um" MOUNT_STUB_MCOPY="$real_mcopy" \
+  MOUNT_STUB_FAIL_UMOUNT=1 TMPDIR="$umtmp" \
+  /bin/sh "$SCRIPT" "${common[@]}" --target "$target_um" --yes >"$tmp/last.log" 2>&1 || rc=$?
+[ "$rc" -eq 3 ] || fail "umount failure must exit 3 (got $rc)"
+grep -q 'umount failed' "$tmp/last.log" || fail "umount failure message missing"
+grep -q 'cannot unmount' "$tmp/last.log" || fail "cleanup error on active mount missing"
+leftmnt="$(find "$umtmp" -type d -name fat-mnt 2>/dev/null | head -n 1 || true)"
+[ -n "$leftmnt" ] || fail "mounted work tree was removed despite umount failure"
+[ -f "$leftmnt/corbian.env" ] || fail "mount point content lost after umount failure"
+[ -f "$tmp/mntstub-um/active" ] || fail "umount stub state was dropped on failed umount"
+rm -rf "$umtmp" "$tmp/mntstub-um"
+
+# 9) Overwrite existing image: stale bytes must not survive sparse writes.
+target3="$tmp/overwrite.img"
+old_sectors=3200000
+truncate -s $((old_sectors * 512)) "$target3"
+p2_sect3=$(( ((old_sectors - 526336) / 2048) * 2048 ))
+end_sector3=$((526336 + p2_sect3))
+garbage_mib() {
+  dd if=/dev/zero bs=1M count="$2" status=none | tr '\000' '\377' |
+    dd of="$1" bs=1M seek="$3" conv=notrunc status=none
+}
+garbage_mib "$target3" 2 10      # inside boot FAT (1..257 MiB), sparse hole
+garbage_mib "$target3" 2 677     # inside ext4 root (257..), sparse hole
+# Tail beyond new image end (old file larger than new image end).
+dd if=/dev/zero bs=512 count=$((old_sectors - end_sector3)) status=none |
+  tr '\000' '\377' |
+  dd of="$target3" bs=512 seek="$end_sector3" conv=notrunc status=none
+truncate -s 4194304 "$target3.boot0"
+dd if=/dev/zero bs=1M count=1 status=none | tr '\000' '\377' |
+  dd of="$target3.boot0" bs=1M seek=3 conv=notrunc status=none
+run_expect 0 "${common[@]}" --target "$target3" --yes
+[ "$(stat -c %s "$target3")" = $((old_sectors * 512)) ] || fail "overwrite target size changed"
+[ "$(dd if="$target3" bs=1M skip=10 count=2 status=none | tr -d '\000' | wc -c)" = 0 ] ||
+  fail "stale bytes remain in boot FAT sparse region"
+[ "$(dd if="$target3" bs=1M skip=677 count=2 status=none | tr -d '\000' | wc -c)" = 0 ] ||
+  fail "stale bytes remain in ext4 sparse region"
+[ "$(dd if="$target3" bs=512 skip="$end_sector3" status=none | tr -d '\000' | wc -c)" = 0 ] ||
+  fail "stale bytes remain beyond image end"
+[ "$(dd if="$target3.boot0" bs=1M skip=3 count=1 status=none | tr -d '\000' | wc -c)" = 0 ] ||
+  fail "stale bytes remain in boot0 emulation file"
+run_expect 0 "${common[@]}" --target "$target3" --verify-only
+
+# 10) Verification temp directory selection and free-space guard.
+dfstub="$tmp/dfstub"
+mkdir -p "$dfstub" "$tmp/vtmp"
+real_df="$(command -v df)"
+cat > "$dfstub/df" <<STUB
+#!/bin/sh
+printf '%s\n' "\$*" >> "$tmp/df.log"
+exec "$real_df" "\$@"
+STUB
+chmod 755 "$dfstub/df"
+rm -f "$tmp/df.log"
+env PATH="$dfstub:$PATH" CORBIAN_EMMC_TMPDIR="$tmp/vtmp" \
+  /bin/sh "$SCRIPT" "${common[@]}" --target "$target" --verify-only >"$tmp/last.log" 2>&1 ||
+  fail "verify with CORBIAN_EMMC_TMPDIR failed"
+grep -qF "$tmp/vtmp" "$tmp/df.log" || fail "CORBIAN_EMMC_TMPDIR was not used for free-space check"
+[ -z "$(find "$tmp/vtmp" -mindepth 1 -print -quit)" ] || fail "verify temp dir not cleaned up in CORBIAN_EMMC_TMPDIR"
+
+env -u TMPDIR -u CORBIAN_EMMC_TMPDIR PATH="$dfstub:$PATH" \
+  /bin/sh "$SCRIPT" "${common[@]}" --target "$target" --verify-only >"$tmp/last.log" 2>&1 ||
+  fail "verify with default /tmp fallback failed"
+grep -q 'WARNING: verification staging uses /tmp' "$tmp/last.log" || fail "/tmp staging warning missing"
+
+dfbad="$tmp/dfbad"
+mkdir -p "$dfbad"
+cat > "$dfbad/df" <<'STUB'
+#!/bin/sh
+echo "Filesystem 1024-blocks Used Available Capacity Mounted on"
+echo "/dev/fake 1000000 999000 1024 100% /fake"
+STUB
+chmod 755 "$dfbad/df"
+rc=0
+env PATH="$dfbad:$PATH" /bin/sh "$SCRIPT" "${common[@]}" --target "$target" --verify-only >"$tmp/last.log" 2>&1 || rc=$?
+[ "$rc" -eq 4 ] || fail "insufficient verify temp space must exit 4 (got $rc)"
+grep -q 'insufficient free space' "$tmp/last.log" || fail "free-space error message missing"
 
 echo "test-install-emmc: OK"
