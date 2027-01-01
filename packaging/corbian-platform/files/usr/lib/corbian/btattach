@@ -57,10 +57,19 @@ case "$MODE" in
         # btmgmt talks to the kernel without requiring bluetoothd to be up.
         # Neither the presence of hciN nor a successful rfkill ioctl proves
         # that the controller has completed HCI initialisation.
+        # btmgmt 5.82 blocks when stdin is not a tty (e.g. under systemd);
+        # give it a pty via script when available.
+        mgmt_info() {
+            if command -v script >/dev/null 2>&1; then
+                timeout 2 script -qec "$MGMT --index $idx info" /dev/null </dev/null 2>/dev/null | tr -d '\r'
+            else
+                timeout 2 "$MGMT" --index "$idx" info </dev/null 2>/dev/null
+            fi
+        }
         i=0
         while :; do
             if tty_hci && { [ -z "$HCI_NAME" ] || [ "$HCI_NAME" = "hci$idx" ]; } &&
-               info=$(timeout 2 "$MGMT" --index "$idx" info 2>/dev/null) &&
+               info=$(mgmt_info) &&
                printf '%s\n' "$info" | grep -Eq "^[[:space:]]*hci$idx:" &&
                printf '%s\n' "$info" | grep -Eq 'supported settings:.*[[:space:]]le([[:space:]]|$)'; then
                 log "hci$idx on $DEV registered with kernel management"
