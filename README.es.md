@@ -34,6 +34,7 @@ hardware dedicada para el Milk-V Duo S y su SoC Sophgo SG2000.
 
 - [Descargar imágenes de instalación y sumas de verificación (release de GitHub)](https://github.com/corcor-org/CorBian/releases)
 - [Descripción general de la instalación](docs/INSTALLATION.md)
+- [Guía de instalación para Windows, Linux y macOS (6 idiomas)](docs/INSTALLER-WINDOWS-LINUX-MACOS.md)
 - Guías de instalación (en inglés): [tarjeta SD](docs/INSTALL-SD.md) | [eMMC](docs/INSTALL-EMMC.md) | [desde Debian 13](docs/INSTALL-DEBIAN.md)
 - Prompts de instalación para asistentes de IA: [SD / eMMC / Debian](docs/AI-INSTALL-PROMPTS.md)
 - [Soporte de hardware](docs/HARDWARE-MATRIX.md)

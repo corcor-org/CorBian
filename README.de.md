@@ -34,6 +34,7 @@ Hardware-Integration für das Milk-V Duo S und seinen Sophgo SG2000.
 
 - [Installationsimages und Prüfsummen herunterladen (GitHub-Release)](https://github.com/corcor-org/CorBian/releases)
 - [Installationsuebersicht](docs/INSTALLATION.md)
+- [Installer-Leitfaden für Windows, Linux und macOS (6 Sprachen)](docs/INSTALLER-WINDOWS-LINUX-MACOS.md)
 - Installationsanleitungen: [SD-Karte](docs/INSTALL-SD.md) | [eMMC](docs/INSTALL-EMMC.md) | [Von Debian 13](docs/INSTALL-DEBIAN.md)
 - [Hardware-Unterstützung](docs/HARDWARE-MATRIX.md)
 - [Release-Hinweise 0.3.1](docs/RELEASE-NOTES-0.3.1.md)

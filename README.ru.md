@@ -34,6 +34,7 @@ CorBian объединяет экосистему Debian 13 (Trixie) с выде
 
 - [Скачать установочные образы и контрольные суммы (релиз GitHub)](https://github.com/corcor-org/CorBian/releases)
 - [Обзор установки](docs/INSTALLATION.md)
+- [Руководство по установке для Windows, Linux и macOS (6 языков)](docs/INSTALLER-WINDOWS-LINUX-MACOS.md)
 - Руководства по установке (на английском): [карта SD](docs/INSTALL-SD.md) | [eMMC](docs/INSTALL-EMMC.md) | [из Debian 13](docs/INSTALL-DEBIAN.md)
 - Промпты установки для ИИ-ассистентов: [SD / eMMC / Debian](docs/AI-INSTALL-PROMPTS.md)
 - [Поддержка оборудования](docs/HARDWARE-MATRIX.md)
