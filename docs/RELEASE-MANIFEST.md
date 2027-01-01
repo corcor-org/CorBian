@@ -25,11 +25,16 @@ The 0.3.1 repository is rebuilt and signed from this tree:
 | `corbian-linux-image/dtb-7.3.10-corevo` | 1.0.0 | `experimental` (opt-in, Pin-Priority -10) |
 | `corbian-linux-image/dtb-7.3.10-corevo-xtheadvector-exp` | 1.0.0~exp2 | `experimental` (opt-in) |
 
-**Deployment state:** the local repository (`apt/repo`, `apt/verify-repo.sh`
-passes) is deployed to the public APT host with `apt/deploy-repo.sh`
-(`CORBIAN_DEPLOY_HOST` / `CORBIAN_DEPLOY_REMOTE_DIR`); the previous snapshot
-is kept as a timestamped backup directory on the host. Machine-readable
-state: `docs/metadata/release.json`, `version.json`, `hardware-status.json`.
+**Deployment state:** deployed live since 2027-01-01. The public
+`InRelease` (`sha256
+26df19d0240e808c4af06e84b851f9ffd942424807277a5915b7de1f91302e2f`) matches
+the local signed repository, and the public `Packages` index lists the
+versions above (including `corbian-bluetooth` 0.1.1, `corbian-c906l` 0.1.3,
+`corbian-platform` 0.1.15 and `corbian-repo` 0.1.9). The previous public
+snapshot is kept as a timestamped `apt.prev.*` backup directory on the host.
+`apt/verify-repo.sh` passes against the local repository. Machine-readable
+state: `docs/metadata/release.json`, `version.json`, `hardware-status.json`
+(metadata documents are updated separately from this page).
 
 ## 2. GitHub release 0.3.1 images (build label `final-20261231d`)
 

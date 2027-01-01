@@ -1,9 +1,10 @@
 # CorBian 0.3.1 - Release Notes (2027-01-01)
 
-Status: release prepared, build `final-20261231d`. This release replaces the
-v0.3.0 images, which shipped a locked root account (see the postmortem
-below). The local APT repository is rebuilt and signed; deployment to the
-public APT host is pending the final release go.
+Status: published as GitHub release `v0.3.1` (2027-01-01), build
+`final-20261231d`. This release replaces the v0.3.0 images, which shipped a
+locked root account (see the postmortem below). The APT repository is
+deployed to `https://corbian.corcor.org/apt/` since 2027-01-01 (signed
+index and packages live, see the APT section below).
 
 > Exact package/image separation and checksums: see
 > [RELEASE-MANIFEST.md](RELEASE-MANIFEST.md).
@@ -162,8 +163,11 @@ source date epoch `1798374600`, `cma=192M`.
 
 ## APT repository
 
-The local signed APT repository is rebuilt with `corbian-bluetooth` 0.1.1,
-`corbian-c906l` 0.1.3, `corbian-platform` 0.1.15 and `corbian-repo` 0.1.9
-(`apt/verify-repo.sh` passes). Deployment to `https://corbian.corcor.org/apt/`
-is prepared and executed with the release go; the public repository serves
-the previous snapshot until then.
+The signed APT repository was redeployed on 2027-01-01 to
+`https://corbian.corcor.org/apt/` (suite `trixie`, `riscv64`). The live signed `InRelease` matches the local repository, and the public
+`Packages` index lists `corbian-bluetooth` 0.1.1, `corbian-c906l` 0.1.2 and
+0.1.3, `corbian-platform` 0.1.12, 0.1.14 and 0.1.15, `corbian-repo` 0.1.8
+and 0.1.9, `corbian-firmware-fip` 0.1.2 and the existing
+keyring/hw-detect/firmware packages. `apt/verify-repo.sh` passes against
+the local repository; the previous public snapshot is preserved on the host
+as a timestamped `apt.prev.*` backup.
