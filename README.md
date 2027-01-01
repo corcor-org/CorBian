@@ -13,7 +13,9 @@ the Sophgo SG2000 (T-Head C906 + C906L) with CorBian kernel, hardware, boot and
 update packages, SD-card and eMMC install images, and a GPG-signed APT
 repository.
 
-[Website](https://corbian.corcor.org/) - [APT repository](https://corbian.corcor.org/apt/) - [Releases](https://github.com/corcor-org/CorBian/releases) - [Installation](docs/INSTALLATION.md) - [Hardware support](docs/HARDWARE-MATRIX.md)
+**CorBian is part of [CorCor.org](https://corcor.org/).**
+
+[Website](https://corbian.corcor.org/) - [News](https://corbian.corcor.org/news/) - [APT repository](https://corbian.corcor.org/apt/) - [Releases](https://github.com/corcor-org/CorBian/releases) - [Installation](docs/INSTALLATION.md) - [Hardware support](docs/HARDWARE-MATRIX.md) - [CorCor.org](https://corcor.org/)
 
 > [!IMPORTANT]
 > **Current GitHub release: [`v0.3.1`](https://github.com/corcor-org/CorBian/releases/tag/v0.3.1) - stable (2027-01-01, build `final-20261231d`).**
@@ -128,6 +130,9 @@ suite `trixie`, component `main`, architecture `riscv64`) and install
 `corbian-keyring corbian-repo corbian-hw-detect`. Kernel packages remain opt-in
 in `experimental`.
 
+**Windows / Linux / macOS installer guide (6 languages, with copy-paste AI prompts):**
+[docs/INSTALLER-WINDOWS-LINUX-MACOS.md](docs/INSTALLER-WINDOWS-LINUX-MACOS.md).
+
 **AI-assisted installation:** copy-paste prompts for AI assistants are in
 [docs/AI-INSTALL-PROMPTS.md](docs/AI-INSTALL-PROMPTS.md).
 
@@ -143,21 +148,22 @@ exact package versions, artifact hashes and open items are tracked in
 | **v0.3.1 SD image** (`final-20261231d`, SD hybrid FIP `b8f1c1bf?9941`, image SHA-256 `33fee672?625f`) | **Validated on a Milk-V Duo S (2027-01-01):** cold boot from SD, forced first-login password change, `medium=sd`, SD FIP in `/boot/fip.bin`, `corbian-doctor` 17/17 PASS, `c906l-ctrl status` ok/running=1, `corbian-mailbox-ping` 1000/1000, `corbian-hw-smoke.sh` present, Bluetooth `hci0` powered with `bluetooth.service` + `corbian-btattach.service` active, WLAN/SSH, `apt update`/`apt upgrade`, reboot + second boot, 0 failed units. |
 | **v0.3.1 eMMC image** (`final-20261231d`, eMMC FIP `740ee66c?8a78`, zip SHA-256 `81ffb692?2e8a`) | **Validated on a Milk-V Duo S (2027-01-01):** exact `armbian.emmc` raw image written from the SD system with chunk CRC checks and full read-back SHA-256 match, boot0 FIP verified, boot from eMMC (SD removed) via U-Boot `mmc 0`, forced password change, `medium=emmc`, doctor 17/17 PASS, `c906l-ctrl status` ok/running=1, `corbian-mailbox-ping` 1000/1000, Bluetooth `hci0` active, 0 failed units. CviBurn USB path not exercised for 0.3.1. |
 | **v0.3.0 images** (`final-20261231`) | **Do not use - released with known blocker:** both images lock the root account (`root:*` in `etc/shadow`); no login possible. Fixed in v0.3.1. See [docs/RELEASE-NOTES-0.3.1.md](docs/RELEASE-NOTES-0.3.1.md). |
-| **rc2 SD image** (`final-20261229c`, SD hybrid FIP `b8f1c1bf?9941`, image SHA-256 `80a40488?021f`) | **Hardware validation pending.** The new SD FIP is shipped as *assumed working*; it has not yet been re-tested on the Duo S. The 2026-12-29 SD validation does not cover this image. |
-| **rc2 eMMC image** (`final-20261229c`, eMMC FIP `740ee66c?8a78`) | eMMC FIP board-verified (C906L heartbeat, mailbox ping) and CviBurn USB BootROM flash path validated 2026-12-29 with build `final-20261229`; the final rc2 package was not separately re-flashed. |
+| **rc2 SD image** (`final-20261229c`) | Historical - superseded by the validated v0.3.1 SD image (`final-20261231d`, see above). |
+| **rc2 eMMC image** (`final-20261229c`) | Historical - superseded by the validated v0.3.1 eMMC image (`final-20261231d`, see above). |
 | rc1 SD image (`final-20261229b`, image SHA-256 `48b55efa?b3ec`) | Validated end-to-end 2026-12-29: written card read back with matching SHA-256, booted from SD, forced first-login password change, NTP clock sync, `apt-get update`/`upgrade`/`dist-upgrade` (exit 0), 0 failed systemd units. Shipped with the older SD FIP, which did not start the C906L heartbeat. Superseded by rc2. |
 | rc1 eMMC image | Superseded - its eMMC FIP did not start the C906L heartbeat (issue [#1](https://github.com/corcor-org/CorBian/issues/1)); fixed in rc2 and via `corbian-firmware-fip` from APT for existing eMMC installations. |
-| C906L RTOS / CMDQU mailbox | Board-verified on eMMC: 1000/1000 round trips, 0 errors; 5000/5000 replies under CPU load (2026-12-28). Heartbeat fix verified on eMMC 2026-12-29. |
+| C906L RTOS / CMDQU mailbox | Board-verified on v0.3.1 SD and eMMC: `c906l-ctrl status` ok/running=1, 1000/1000 round trips, 0 errors (2027-01-01); 5000/5000 replies under CPU load (2026-12-28). |
 | XTheadVector kernel channel (`1.0.0~exp2`) | Experimental, opt-in: board-validated 2026-12-27/28 (PASS=24 FAIL=0 SKIP=0; 32/32 benchmarks; results are load-dependent, no general speedup claim). |
 | Stable kernel channel `7.3.10-corevo` (`1.0.0`) | Experimental, opt-in: host- and board-validated 2026-12-28 (PASS=38 FAIL=0 SKIP=1). Not promoted to `main`. |
 | TPU (`cv181x_tpu`) | Driver and a single BF16 GEMM test model verified; userland runtime/LLM stack is a test-board component, not in APT; no performance claim. |
-| WLAN (AIC8800) | WLAN verified; Bluetooth is not available in the current stack. |
+| WLAN / Bluetooth (AIC8800) | WLAN verified; in v0.3.1 the Bluetooth controller `hci0` is active (BlueZ, `aic8800_btlpm`, `corbian-btattach.service`); pairing/audio not claimed. |
 | Signed APT repository | GPG-signed; `main` and `experimental`; kernel packages opt-in (Pin-Priority -10). |
 
-**Open items:** hardware re-validation of the rc2 SD FIP; boot-level fallback
-after a failed update/reboot; independent security review of the experimental
-GhostWrite exemption; consolidated GPL/FIP source archive; legal review of
-licenses; TPU userland not packaged in APT; recovery media planned.
+**Open items:** boot-level fallback after a failed update/reboot;
+independent security review of the experimental GhostWrite exemption;
+consolidated GPL/FIP source archive; legal review of licenses; TPU userland
+not packaged in APT; recovery media planned; Bluetooth pairing/audio and
+camera/ISP/VPU support are future work.
 
 ## Hardware compatibility
 
@@ -171,11 +177,11 @@ yet. `corbian-hw-detect` and the kernel packages fail closed on other boards.
 | --- | --- |
 | Platform / SoC, Debian 13 base | Verified |
 | C906 Linux core | Supported |
-| C906L RTOS + CMDQU mailbox | Verified (eMMC; SD heartbeat validation pending for the rc2 FIP) |
+| C906L RTOS + CMDQU mailbox | Verified (SD and eMMC, v0.3.1 `final-20261231d`: ok/running=1, 1000/1000 replies) |
 | TPU `cv181x_tpu` | Verified (driver + BF16 GEMM test model; see limits) |
-| WLAN AIC8800 | Verified for WLAN; Bluetooth blocked / not available |
+| WLAN / Bluetooth AIC8800 | Verified for WLAN; Bluetooth controller `hci0` active in v0.3.1 (BlueZ, `aic8800_btlpm`, `corbian-btattach`); pairing/audio not claimed |
 | eMMC | Verified (USB flash path 2026-12-29) |
-| SD card | See [Validation status](#validation-status) - rc2 SD FIP validation pending |
+| SD card | Verified (v0.3.1 `final-20261231d`: read-back verification, boot, `corbian-doctor` 17/17 PASS) |
 | XTheadVector kernel support | Verified on the experimental, opt-in test channel |
 | Watchdog | Verified (reset observed); not integrated into automatic recovery |
 | USB-NCM gadget, serial console | Supported (USB-NCM gadget `192.168.42.1/24`; serial console on `ttyS0`) |
@@ -193,7 +199,7 @@ measurement limits and evidence links.
 | Document | Content |
 | --- | --- |
 | [Installation overview](docs/INSTALLATION.md) | First boot, connection paths, APT setup, C906L heartbeat fix via APT |
-| Install guides | [SD card](docs/INSTALL-SD.md) - [eMMC](docs/INSTALL-EMMC.md) - [Existing Debian 13](docs/INSTALL-DEBIAN.md) - [AI assistant prompts](docs/AI-INSTALL-PROMPTS.md) |
+| Install guides | [Windows/Linux/macOS installer guide, 6 languages + prompts](docs/INSTALLER-WINDOWS-LINUX-MACOS.md) - [SD card](docs/INSTALL-SD.md) - [eMMC](docs/INSTALL-EMMC.md) - [Existing Debian 13](docs/INSTALL-DEBIAN.md) - [AI assistant prompts](docs/AI-INSTALL-PROMPTS.md) |
 | [Hardware compatibility matrix](docs/HARDWARE-MATRIX.md) | Verified / supported / experimental / planned components, measurement limits |
 | [Release status and manifest](docs/RELEASE-MANIFEST.md) | Published APT versions, built images, validation evidence, open items |
 | [Release notes 0.3.1](docs/RELEASE-NOTES-0.3.1.md) | Contents of `v0.3.1` (2027-01-01), validation status and the v0.3.0 locked-root postmortem |
@@ -204,6 +210,21 @@ measurement limits and evidence links.
 | [Security](docs/SECURITY.md) | Repository signing, login policy, GhostWrite exception, reporting |
 | [Roadmap](docs/ROADMAP.md) | Planned work |
 | [Licensing](docs/LICENSES.md) - [GPL and third-party sources](docs/GPL-SOURCES.md) - [Branding](assets/branding/README.md) | Licenses, source offer and logo terms |
+
+## News
+
+CorBian news and release announcements are published on the CorBian website
+(a project of [CorCor.org](https://corcor.org/)):
+
+- [News index](https://corbian.corcor.org/news/)
+- **CorBian 0.3.1 released - verified SD and eMMC images with Bluetooth, C906L fixes and new diagnostic tools (2027-01-01):**
+  [English](https://corbian.corcor.org/corbian-0-3-1-released-verified-sd-emmc-images-bluetooth/) ·
+  [Deutsch](https://corbian.corcor.org/de/news/corbian-0-3-1-released-verified-sd-emmc-images-bluetooth-de/) ·
+  [中文](https://corbian.corcor.org/zh/news/corbian-0-3-1-released-verified-sd-emmc-images-bluetooth-zh/) ·
+  [Français](https://corbian.corcor.org/fr/news/corbian-0-3-1-released-verified-sd-emmc-images-bluetooth-fr/) ·
+  [Español](https://corbian.corcor.org/es/news/corbian-0-3-1-released-verified-sd-emmc-images-bluetooth-es/) ·
+  [Русский](https://corbian.corcor.org/ru/news/corbian-0-3-1-released-verified-sd-emmc-images-bluetooth-ru/)
+- [CorBian 0.3.1 images for SD card and eMMC: install Debian 13 on the Milk-V Duo S (installation guide)](https://corbian.corcor.org/news/corbian-sd-emmc-images-validated-debian-13-milk-v-duo-s/)
 
 ## Continuous integration
 
