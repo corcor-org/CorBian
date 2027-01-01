@@ -8,6 +8,14 @@ interface details below are inventory facts copied from the existing repo,
 patch and evidence; open licences and missing sources are listed explicitly
 as blockers.
 
+> Current status note (2027-01-01): the `packaging/corbian-tpu-userspace`
+> skeleton exists in the repository (CorBian-original code under CPUL-1.1)
+> but is not published in the CorBian APT repository and is not part of the
+> v0.3.1 images. The TPU runtime, LLM server, tile kernels and models remain
+> test-board components; the v0.3.1 packages provide the kernel driver
+> (`cv181x_tpu`) only. See [HARDWARE-MATRIX.md](HARDWARE-MATRIX.md) and
+> [RELEASE-MANIFEST.md](RELEASE-MANIFEST.md).
+
 ## Kernel side (already in this repository)
 
 | Item | Status |

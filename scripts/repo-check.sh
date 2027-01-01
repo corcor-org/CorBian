@@ -77,6 +77,11 @@ for path in files():
         # Localized README translations and the multilingual installer guide intentionally contain non-English text.
         if path not in ('README.de.md', 'README.zh.md', 'README.fr.md', 'README.es.md', 'README.ru.md', 'docs/INSTALLER-WINDOWS-LINUX-MACOS.md', 'packaging/corbian-platform/files/etc/profile.d/corbian-motd.sh') and any(ord(c) > 127 for c in line):
             bad.append(f'{path}:{i}: non-ASCII character')
+        # Brand spelling: only CorBian, lowercase corbian (URLs/commands/
+        # packages) and uppercase CORBIAN identifiers/labels are allowed.
+        for m in re.finditer(r'(?i)(?<![A-Za-z])cor[ _-]*bian(?![A-Za-z])', line):
+            if m.group(0) not in ('CorBian', 'corbian', 'CORBIAN'):
+                bad.append(f'{path}:{i}: non-standard CorBian spelling: {m.group(0)!r}')
 if bad:
     print('\n'.join(bad[:80]), file=sys.stderr)
     if len(bad) > 80: print(f'... {len(bad)-80} more', file=sys.stderr)

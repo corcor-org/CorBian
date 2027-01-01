@@ -5,6 +5,14 @@ Status: read-only board probe + plan, 2026-12-31, workstream P1-1 in
 changed; no board writes. Findings from the board are read-only observations;
 anything host-side or untested is labelled `pretest_not_board`.
 
+> Current status note (2027-01-01): this page records the 2026-12-31 read-only
+> probe and plan. In the published v0.3.1 images (build `final-20261231d`),
+> AIC8800 Bluetooth is enabled: `bluez`, `aic8800_btlpm` and
+> `corbian-btattach.service` are included, `hci0` is active, and BLE-GATT
+> data was verified 32/32 on 0.3.1. Pairing, audio and SPP are not validated
+> or claimed. Current status: [HARDWARE-MATRIX.md](HARDWARE-MATRIX.md) and
+> [../README.md](../README.md).
+
 ## Verified on board (2026-12-31, manual bring-up)
 
 Board evidence: `evidence/2026-12-31-bluetooth/` (logs + `SHA256SUMS`). Board
