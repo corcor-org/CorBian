@@ -25,9 +25,28 @@ jobs:
             tests/test-snapshot-pin.sh tests/test-hardware-profile.sh \
             tests/test-boot-set.sh tests/test-package-rollback.sh \
             tests/test-corbian-doctor.sh tests/test-board-restore.sh \
-            tests/test-fip-cimg.sh tests/test-initramfs.sh tests/test-media-pipeline.sh; do
+            tests/test-fip-cimg.sh tests/test-initramfs.sh tests/test-media-pipeline.sh tests/test-media-io.sh; do
             [ -f "$t" ] || { echo "MANDATORY TEST MISSING: $t" >&2; exit 1; }
           done
           bash tests/run-all.sh
       - name: Reproducible base packages
         run: bash scripts/check-reproducible.sh
+
+  media-io-matrix:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install media test dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            u-boot-tools dosfstools mtools e2fsprogs fdisk util-linux \
+            xz-utils zip unzip fakeroot file python3
+      - name: Media I/O and pipeline tests
+        run: |
+          bash tests/test-media-io.sh
+          bash tests/test-media-pipeline.sh

@@ -14,38 +14,6 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 # (CORBIAN_MEDIA_DIRECT=1 for dd, CORBIAN_CIMG_DIRECT=1 for the CIMG helper).
 # An explicitly requested direct mode fails closed: it never falls back to
 # buffered I/O. Do not hide verification mismatches behind silent retries.
-if [ "${CORBIAN_MEDIA_UNDER_FAKEROOT:-0}" != "1" ] && command -v fakeroot >/dev/null 2>&1; then
-  exec env CORBIAN_MEDIA_UNDER_FAKEROOT=1 fakeroot -- bash "$0" "$@"
-fi
-export LC_ALL=C TZ=UTC
-OUT_DIR=""; ROOTFS=""
-while [ $# -gt 0 ]; do
-  case "$1" in
-    --rootfs) ROOTFS="$2"; shift 2 ;;
-    --out-dir) OUT_DIR="$2"; shift 2 ;;
-    *) echo "usage: $0 --rootfs ROOTFS.tar[.gz] --out-dir DIR" >&2; exit 2 ;;
-  esac
-done
-[ -n "$ROOTFS" ] && [ -s "$ROOTFS" ] || { echo "missing --rootfs" >&2; exit 2; }
-[ -n "$OUT_DIR" ] || { echo "missing --out-dir" >&2; exit 2; }
-SDE="$(tr -d '[:space:]' < "$ROOT/packaging/SOURCE_DATE_EPOCH")"
-export SOURCE_DATE_EPOCH="$SDE" E2FSPROGS_FAKE_TIME="$SDE"
-KVER="${CORBIAN_KERNEL_KVER:-7.3.10-corevo-xtheadvector-exp}"
-PKGVER="${CORBIAN_KERNEL_PKGVER:-1.0.0~exp2}"
-LABEL="${CORBIAN_BUILD_LABEL:-test}"
-BOOT_MIB=256
-ROOT_MIB=1280
-P1_START_SECT=2048          # 1 MiB
-P1_SECT=$((BOOT_MIB * 2048)) # 256 MiB
-P2_START_SECT=$((P1_START_SECT + P1_SECT))
-P2_SECT=$((ROOT_MIB * 2048))
-TOTAL_BYTES=$(((P2_START_SECT + P2_SECT) * 512))
-TOTAL_KB=$((TOTAL_BYTES / 1024))
-
-if [ "${KVER#*-xtheadvector-}" != "$KVER" ]; then CHANNEL=experimental; else CHANNEL=stable; fi
-mkdir -p "$OUT_DIR"
-WORK="$(mktemp -d "${TMPDIR:-/tmp}/corbian-media-work.XXXXXX")"
-trap 'rm -rf "$WORK"' EXIT
 sha_file() { python3 "$ROOT/scripts/corbian-cimg.py" hash --file "$1"; }
 drop_cache() {
   python3 - "$1" <<'DC'
@@ -100,6 +68,40 @@ verify_partition_sha() {
     exit 1
   }
 }
+
+main() {
+  if [ "${CORBIAN_MEDIA_UNDER_FAKEROOT:-0}" != "1" ] && command -v fakeroot >/dev/null 2>&1; then
+    exec env CORBIAN_MEDIA_UNDER_FAKEROOT=1 fakeroot -- bash "$0" "$@"
+  fi
+  export LC_ALL=C TZ=UTC
+  OUT_DIR=""; ROOTFS=""
+  while [ $# -gt 0 ]; do
+    case "$1" in
+      --rootfs) ROOTFS="$2"; shift 2 ;;
+      --out-dir) OUT_DIR="$2"; shift 2 ;;
+      *) echo "usage: $0 --rootfs ROOTFS.tar[.gz] --out-dir DIR" >&2; exit 2 ;;
+    esac
+  done
+  [ -n "$ROOTFS" ] && [ -s "$ROOTFS" ] || { echo "missing --rootfs" >&2; exit 2; }
+  [ -n "$OUT_DIR" ] || { echo "missing --out-dir" >&2; exit 2; }
+  SDE="$(tr -d '[:space:]' < "$ROOT/packaging/SOURCE_DATE_EPOCH")"
+  export SOURCE_DATE_EPOCH="$SDE" E2FSPROGS_FAKE_TIME="$SDE"
+  KVER="${CORBIAN_KERNEL_KVER:-7.3.10-corevo-xtheadvector-exp}"
+  PKGVER="${CORBIAN_KERNEL_PKGVER:-1.0.0~exp2}"
+  LABEL="${CORBIAN_BUILD_LABEL:-test}"
+  BOOT_MIB=256
+  ROOT_MIB=1280
+  P1_START_SECT=2048          # 1 MiB
+  P1_SECT=$((BOOT_MIB * 2048)) # 256 MiB
+  P2_START_SECT=$((P1_START_SECT + P1_SECT))
+  P2_SECT=$((ROOT_MIB * 2048))
+  TOTAL_BYTES=$(((P2_START_SECT + P2_SECT) * 512))
+  TOTAL_KB=$((TOTAL_BYTES / 1024))
+
+  if [ "${KVER#*-xtheadvector-}" != "$KVER" ]; then CHANNEL=experimental; else CHANNEL=stable; fi
+  mkdir -p "$OUT_DIR"
+  WORK="$(mktemp -d "${TMPDIR:-/tmp}/corbian-media-work.XXXXXX")"
+  trap 'rm -rf "$WORK"' EXIT
 
 for tool in python3 tar gzip xz dd mcopy mdir; do
   command -v "$tool" >/dev/null || { echo "missing tool: $tool" >&2; exit 2; }
@@ -475,3 +477,7 @@ PY
    "CorBian-DuoS-riscv64-build-manifest.json"; do printf '%s  %s\n' "$(sha_file "$OUT_DIR/$f")" "$f"; done > SHA256SUMS)
 echo "built media in $OUT_DIR"
 (cd "$OUT_DIR" && cat SHA256SUMS)
+}
+if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then
+  main "$@"
+fi

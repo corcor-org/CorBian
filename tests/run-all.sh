@@ -20,6 +20,7 @@ required=(
   test-fip-cimg.sh
   test-initramfs.sh
   test-media-pipeline.sh
+  test-media-io.sh
   test-corbian-c906l.sh
   test-tpu-userspace.sh
   test-docs-man.sh
