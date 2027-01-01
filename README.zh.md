@@ -19,7 +19,8 @@ CorBian 将 Debian 13（Trixie）生态系统与面向 Milk-V Duo S（Sophgo SG2
 - **Linux 7.3.10 双核运行** —— C906 Linux 与 C906L RTOS 同时运行；
   CMDQU 邮箱经 1000/1000 次往返（0 错误）及负载下 5000/5000 次应答验证。
 - **硬件加速** —— TPU 内核集成（`cv181x_tpu`、DMA-BUF/CMA）以及实验性的
-  XTheadVector 可选内核通道（VLEN 128；24/24 项开发板检查、32/32 项基准测试）。
+  XTheadVector 内核（VLEN 128；24/24 项开发板检查、32/32 项基准测试；
+  由 0.3.1 镜像启动，不作一般性能或安全保证）。
 - **签名软件包、诊断与恢复** —— GPG 签名 APT 软件仓库、可复现的基础软件包、
   `corbian-doctor`、带更新前备份与文件/软件包回滚的 `corbian-update`、
   `corbian-stock-rollback`，以及用于 `/boot` 清单、备份校验与恢复的
@@ -31,7 +32,7 @@ CorBian 将 Debian 13（Trixie）生态系统与面向 Milk-V Duo S（Sophgo SG2
 - [安装](docs/INSTALLATION.md)
 - 安装指南：[SD 卡](docs/INSTALL-SD.md) | [eMMC](docs/INSTALL-EMMC.md) | [现有 Debian 13](docs/INSTALL-DEBIAN.md)
 - [硬件支持](docs/HARDWARE-MATRIX.md)
-- [发布说明](docs/RELEASE-NOTES-0.2.0.md)
+- [发布说明 0.3.1](docs/RELEASE-NOTES-0.3.1.md)
 - [发布状态与清单](docs/RELEASE-MANIFEST.md)
 - [网站](https://corbian.corcor.org/zh/) · [APT 软件仓库](https://corbian.corcor.org/apt/)
 
@@ -39,11 +40,12 @@ CorBian 将 Debian 13（Trixie）生态系统与面向 Milk-V Duo S（Sophgo SG2
 （[下载与校验值](https://github.com/corcor-org/CorBian/releases)），
 也可将 CorBian 添加到现有的 Debian 13（Trixie）`riscv64` 系统。
 
-**候选发布版（项目 v0.2.0）。** 两个内核通道目前均为**可选的 `experimental`
-APT 组件**（Pin-Priority -10，需按精确版本安装）：稳定内核/设备树
-`7.3.10-corevo` `1.0.0`，以及 XTheadVector 测试通道
-`7.3.10-corevo-xtheadvector-exp` `1.0.0~exp2`；`main` 组件包含仓库、平台与固件软件包。
-确切的已发布、本地构建与已验证版本见 [发布状态与清单](docs/RELEASE-MANIFEST.md)。
+**发行版 0.3.1（构建 `final-20261231d`）。** 已发布的 SD 和 eMMC 镜像启动实验性的
+XTheadVector 内核 `7.3.10-corevo-xtheadvector-exp` `1.0.0~exp2`。`experimental`
+APT 组件（Pin-Priority -10）仅适用于 APT 软件包安装与升级，与镜像已启动的内核无关；
+保守内核 `7.3.10-corevo` `1.0.0` 是单独的实验性 APT 软件包（按精确版本可选安装）。
+`main` 组件包含仓库、平台与固件软件包。确切的已发布版本见
+[发布状态与清单](docs/RELEASE-MANIFEST.md)。
 
 对于受覆盖的组件，个人非商业使用、研究工作以及原型开发在 CPUL-1.1 下免费
 （包括高校、研究机构和企业的非商业研究、评估测试与原型开发，但不包括生产或

@@ -19,7 +19,9 @@
 - TPU integration (`cv181x_tpu`, `/dev/cvi-tpu0`) using the inherited Cvitek
   mainline port (base patch 0064).
 - WLAN and Bluetooth support (AIC8800).
-- Experimental XTheadVector kernel channel (opt-in, clearly marked).
+- Experimental XTheadVector kernel channel (clearly marked as experimental;
+  booted by the v0.3.1 images; APT packages in `experimental`, opt-in by
+  exact version).
 
 ## Installation and updates
 - Reproducible package builds and release artifacts. Status: base packages

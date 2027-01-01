@@ -68,6 +68,12 @@ Rootfs tarball SHA-256
 (356,976,640 bytes), kernel `7.3.10-corevo-xtheadvector-exp` `1.0.0~exp2`,
 source date epoch `1798374600`, `cma=192M`.
 
+The published images boot this experimental XTheadVector kernel
+(`7.3.10-corevo-xtheadvector-exp` `1.0.0~exp2`). The APT `experimental` pin
+(Pin-Priority -10) applies to APT package installation and upgrades only and
+is independent of the kernel booted by an image; the conservative
+`7.3.10-corevo` `1.0.0` kernel is a separate experimental APT package.
+
 | Artifact | Size | SHA-256 |
 | --- | --- | --- |
 | `CorBian-DuoS-riscv64-sd.img.xz` | 112,835,720 B | `33fee672d468e7a1c16f9300ffb412dfc1e53a400ab4e0b4c6bcee094af1625f` |
@@ -128,7 +134,9 @@ source date epoch `1798374600`, `cma=192M`.
   (raw write of the exact image; the earlier CviBurn path validation stays
   documented for `final-20261229`). Evidence:
   `evidence/2027-01-01-v0.3.1-board/SUMMARY.md`.
-- **Not validated:** Bluetooth pairing/audio with a remote device (the board
+- **Bluetooth:** BLE-GATT data path verified 32/32 on the v0.3.1 images;
+  Bluetooth audio, pairing and SPP are not validated.
+- **Not validated:** Bluetooth pairing/audio/SPP with a remote device (the board
   advertises and scans, pairing was only attempted against a Windows host with
   no pairing prompt); USB-NCM gadget data transfer; ARM64 platform (separate
   bring-up, not started).

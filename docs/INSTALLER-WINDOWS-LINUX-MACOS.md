@@ -4,6 +4,8 @@
 
 Write the CorBian 0.3.1 SD-card image (`CorBian-DuoS-riscv64-sd.img.xz`) to a microSD card from **Windows, Linux or macOS**, then boot the Milk-V Duo S (Sophgo SG2000, RISC-V 64-bit). The illustration shows a **microSD card** installation. The eMMC USB package (`CorBian-DuoS-riscv64-emmc-usb.zip`) is installed separately with the official Milk-V CviBurn USB BootROM procedure described in [INSTALL-EMMC.md](INSTALL-EMMC.md); it is not covered by the microSD steps below and is not promised from every host.
 
+The 0.3.1 images boot the experimental XTheadVector kernel `7.3.10-corevo-xtheadvector-exp` `1.0.0~exp2`. Project overview: [README.md](../README.md) | Documentation index: [README.md](README.md) | Website: https://corbian.corcor.org/ | AI summary: https://corbian.corcor.org/llms.txt | Release notes: [RELEASE-NOTES-0.3.1.md](RELEASE-NOTES-0.3.1.md).
+
 - Detailed SD guide: [INSTALL-SD.md](INSTALL-SD.md)
 - Copy-paste prompts (English): [AI-INSTALL-PROMPTS.md](AI-INSTALL-PROMPTS.md)
 - Release and checksums: https://github.com/corcor-org/CorBian/releases/tag/v0.3.1 — SD image SHA-256 `33fee672d468e7a1c16f9300ffb412dfc1e53a400ab4e0b4c6bcee094af1625f`; eMMC package SHA-256 `81ffb6923e4d8514eb591dc29065057eb9f97e9d5849352d1ecd2839e15b2e8a`

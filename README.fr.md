@@ -21,8 +21,9 @@ dédiée pour le Milk-V Duo S et son SoC Sophgo SG2000.
   simultanément ; la boîte aux lettres CMDQU est vérifiée avec 1000/1000
   échanges (0 erreur) et 5000/5000 réponses sous charge.
 - **Accélération matérielle** — intégration noyau du TPU (`cv181x_tpu`,
-  DMA-BUF/CMA) et canal noyau XTheadVector expérimental en opt-in
-  (VLEN 128 ; 24/24 contrôles carte, 32/32 benchmarks).
+  DMA-BUF/CMA) et noyau XTheadVector expérimental
+  (VLEN 128 ; 24/24 contrôles carte, 32/32 benchmarks ; démarré par l’image
+  0.3.1, sans garantie générale de performance ou de sécurité).
 - **Paquets signés, diagnostic et récupération** — dépôt APT signé GPG,
   paquets de base reproductibles, `corbian-doctor`, `corbian-update` avec
   sauvegarde avant mise à jour et rollback fichiers/paquets,
@@ -36,7 +37,7 @@ dédiée pour le Milk-V Duo S et son SoC Sophgo SG2000.
 - Guides d’installation (en anglais) : [carte SD](docs/INSTALL-SD.md) | [eMMC](docs/INSTALL-EMMC.md) | [depuis Debian 13](docs/INSTALL-DEBIAN.md)
 - Invites d’installation pour assistants IA : [carte SD / eMMC / Debian](docs/AI-INSTALL-PROMPTS.md)
 - [Support matériel](docs/HARDWARE-MATRIX.md)
-- [Notes de version](docs/RELEASE-NOTES-0.2.0.md)
+- [Notes de version 0.3.1](docs/RELEASE-NOTES-0.3.1.md)
 - [État et manifeste de version](docs/RELEASE-MANIFEST.md)
 - [Site web](https://corbian.corcor.org/fr/) | [Dépôt APT](https://corbian.corcor.org/apt/)
 
@@ -44,14 +45,16 @@ Installez CorBian sur un Milk-V Duo S à partir de l’image SD ou eMMC validée
 ([téléchargements et sommes de contrôle](https://github.com/corcor-org/CorBian/releases)),
 ou ajoutez CorBian à un système Debian 13 (Trixie) `riscv64` existant.
 
-**Release candidate (projet v0.2.0).** Les deux canaux de noyau sont
-actuellement en **opt-in dans le composant APT `experimental`** (Pin-Priority
--10, installation par version exacte) : le noyau/arbre de périphériques stable
-`7.3.10-corevo` `1.0.0` et le canal de test XTheadVector
-`7.3.10-corevo-xtheadvector-exp` `1.0.0~exp2`. Le composant `main` contient
-les outils de la plateforme et le firmware. Voir
+**Version 0.3.1 (build `final-20261231d`).** Les images SD et eMMC publiées
+démarrent le noyau XTheadVector expérimental
+`7.3.10-corevo-xtheadvector-exp` `1.0.0~exp2`. Le composant APT `experimental`
+(Pin-Priority -10) ne concerne que l’installation et la mise à jour des
+paquets APT et reste indépendant du noyau démarré par l’image ; le noyau
+conservateur `7.3.10-corevo` `1.0.0` est un paquet APT expérimental séparé
+(opt-in par version exacte). Le composant `main` contient les outils de la
+plateforme et le firmware. Voir
 [État et manifeste de version](docs/RELEASE-MANIFEST.md) pour les versions
-publiées, construites localement et validées.
+publiées.
 
 L’utilisation personnelle non commerciale, la recherche et le développement de
 prototypes sont gratuits sous CPUL-1.1 pour les composants couverts (y compris
@@ -76,7 +79,7 @@ Source-available, pas open source OSI.
 ## Licences
 
 Les composants originaux CorBian couverts par la licence CorBian Personal Use
-License 1.0 (CPUL-1.1) suivent un modèle de double licence. CPUL-1.1 est
+License 1.1 (CPUL-1.1) suivent un modèle de double licence. CPUL-1.1 est
 source-available et non open source OSI : elle garde CorBian ouvert pour un
 usage privé par des particuliers tout en protégeant la valeur de la
 technologie auto-développée pour les organisations et l’usage commercial.

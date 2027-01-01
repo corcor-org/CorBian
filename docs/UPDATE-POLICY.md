@@ -12,10 +12,13 @@
 2. **Signing:** Repository metadata is GPG-signed (`InRelease`); package hashes
    are listed in `Packages`; the public key is in `corbian-keyring`.
 3. **Channels:** The CorBian repository has two components: `main` (stable
-   base packages) and `experimental` (opt-in kernel and device tree packages:
-   both kernel channels as opt-in packages). `corbian-repo` pins `experimental` with
+   base packages) and `experimental` (opt-in APT kernel and device tree
+   packages: both kernel channels). `corbian-repo` pins `experimental` with
    Pin-Priority -10, so its packages are not installed, upgraded or pulled in
-   as dependencies by `apt upgrade`.
+   as dependencies by `apt upgrade`. This APT pin applies to APT package
+   installation and upgrades only and is independent of the kernel booted by
+   an install image: the v0.3.1 SD and eMMC images boot the experimental
+   XTheadVector kernel `7.3.10-corevo-xtheadvector-exp` `1.0.0~exp2`.
 4. **Debian first:** Standard software and libraries come from Debian Trixie.
    The CorBian repository contains only Duo S-specific additions. CorBian
    packages depend on Debian packages.
@@ -43,16 +46,21 @@
    image and base device tree from `/boot/corbian-stock-backup/stock-original`
    and, if present, the previous module directory. It does not downgrade to a
    previous CorBian kernel. See `docs/RECOVERY.md`.
-9. **Experimental components:** Experimental packages are installed only by
-   explicitly requesting the exact version, for example
+9. **Experimental components:** Experimental APT packages are installed only
+   by explicitly requesting the exact version, for example
    `apt-get install corbian-linux-image-7.3.10-corevo-xtheadvector-exp=<version>`.
    They are never upgraded automatically by `apt upgrade`; a newer
    experimental version is installed explicitly. `corbian-kernel-select`
    selects the experimental channel only with confirmed hardware profile and
-   explicit opt-in. Experimental components are not part of the stable feature
-   set. Stable `7.3.10-corevo` kernel/device tree packages are built,
-   host-validated and board-validated (2026-12-28) and published in
-   `experimental` as opt-in packages; no promotion to `main` was performed.
+   explicit opt-in for APT/package installation on existing systems; it does
+   not change the kernel booted by an image. Experimental components are not
+   part of the stable feature set. The published v0.3.1 SD and eMMC images
+   boot the experimental XTheadVector kernel
+   `7.3.10-corevo-xtheadvector-exp` `1.0.0~exp2`; this is independent of the
+   APT pin. The conservative `7.3.10-corevo` kernel/device tree packages are
+   built, host-validated and board-validated (2026-12-28) and published in
+   `experimental` as separate opt-in APT packages (not the kernel booted by
+   the v0.3.1 images); no promotion to `main` was performed.
 10. **Security updates:** Debian security updates come from the Debian
     `trixie-security` archive (`security.debian.org`), or from the pinned
     snapshot's `debian-security` archive when `corbian-snapshot-pin` is
@@ -60,5 +68,6 @@
     include newer security uploads; `corbian-snapshot-pin disable` restores the
     standard sources. CorBian security fixes are released as signed package
     updates with versioning and test evidence.
-    Experimental components remain opt-in and are never part of the stable
-    channel.
+    Experimental components are never part of the stable channel; see items 3
+    and 9 for the distinction between the APT pin and the kernel booted by the
+    v0.3.1 images.

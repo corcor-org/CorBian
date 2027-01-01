@@ -6,10 +6,14 @@ optionally the CorBian kernel/device-tree packages; no disk image is written
 and the existing Debian userland is kept.
 
 Status: ready with the published signed APT packages. The public repository
-(`main`) provides `corbian-keyring` 0.1.1, `corbian-repo` 0.1.7 (including
-`corbian-doctor` and `corbian-boot-config`), `corbian-platform` 0.1.6,
-`corbian-hw-detect` 0.1.0 and `corbian-firmware-aic8800` 0.1.0; both kernel
-channels are opt-in in `experimental` (Pin-Priority -10). Exact published and
+(`main`) provides `corbian-keyring` 0.1.2, `corbian-repo` 0.1.9 (including
+`corbian-doctor` and `corbian-boot-config`), `corbian-platform` 0.1.15,
+`corbian-hw-detect` 0.1.1, `corbian-c906l` 0.1.3, `corbian-bluetooth` 0.1.1,
+`corbian-firmware-fip` 0.1.2 and `corbian-firmware-aic8800` 0.1.0; both kernel
+channels are in the `experimental` APT component (Pin-Priority -10). This APT
+opt-in applies to APT package installation and upgrades only and is
+independent of the install images, which boot the experimental XTheadVector
+kernel `7.3.10-corevo-xtheadvector-exp` `1.0.0~exp2`. Exact published and
 validated package versions are listed in
 [RELEASE-MANIFEST.md](RELEASE-MANIFEST.md).
 
@@ -104,7 +108,9 @@ anything else is `unsupported` (fail-closed).
 
 Both kernel channels are in the `experimental` component with Pin-Priority
 -10: they are never installed or upgraded automatically and must be selected
-by exact version. Check available versions first:
+by exact version. This APT opt-in is independent of the install images, whose
+v0.3.1 release boots the experimental XTheadVector kernel
+`7.3.10-corevo-xtheadvector-exp` `1.0.0~exp2`. Check available versions first:
 
 ```
 apt-cache madison corbian-linux-image-7.3.10-corevo-xtheadvector-exp
@@ -119,7 +125,7 @@ sudo apt-get install \
   corbian-linux-dtb-7.3.10-corevo-xtheadvector-exp=1.0.0~exp2
 ```
 
-Conservative stable-channel kernel (without XTheadVector, board-validated):
+Conservative kernel `7.3.10-corevo` (without XTheadVector; separate experimental APT package, board-validated):
 
 ```
 sudo apt-get install \
@@ -232,7 +238,7 @@ Target: Milk-V Duo S already running Debian 13 Trixie riscv64. The existing Debi
 Rules:
 - Do not run this on a system whose / or /boot layout differs from the preflight requirements; the CorBian kernel/DTB packages are fail-closed and will abort without changes. Stop and report the preflight mismatch instead of forcing anything.
 - Back up /boot before installing packages. Do not flash FIP/bootloader or overwrite uInitrd/boot.scr.
-- Both kernel channels are in the APT experimental component (Pin-Priority -10) and must be installed by exact version. Ask me which channel I want: stable 7.3.10-corevo (1.0.0) or experimental XTheadVector 7.3.10-corevo-xtheadvector-exp (1.0.0~exp2).
+- Both kernel channels are in the APT experimental component (Pin-Priority -10) and must be installed by exact version. This APT opt-in is independent of the install images, which boot the experimental XTheadVector kernel 7.3.10-corevo-xtheadvector-exp (1.0.0~exp2). For this existing Debian system, ask me which channel I want: conservative 7.3.10-corevo (1.0.0, without XTheadVector) or experimental XTheadVector 7.3.10-corevo-xtheadvector-exp (1.0.0~exp2).
 - Keep a serial console connection recommended for the first reboot.
 - After login, switch SSH to key-only authentication and disable root password login over SSH: add the user's OpenSSH public key to /root/.ssh/authorized_keys , create /etc/ssh/sshd_config.d/20-local.conf with:
   PermitRootLogin prohibit-password

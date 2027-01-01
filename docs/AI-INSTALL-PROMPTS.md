@@ -1,5 +1,16 @@
 # CorBian - Copy-paste prompts for AI assistants
 
+Project context: CorBian is a Debian 13 (Trixie) Linux distribution for the
+Milk-V Duo S (Sophgo SG2000, RISC-V 64-bit), release 0.3.1 (build
+`final-20261231d`). Website: https://corbian.corcor.org/ - AI summary:
+https://corbian.corcor.org/llms.txt - Release:
+https://github.com/corcor-org/CorBian/releases/tag/v0.3.1 - Overview:
+[../README.md](../README.md) - Documentation index: [README.md](README.md).
+The v0.3.1 images boot the experimental XTheadVector kernel
+`7.3.10-corevo-xtheadvector-exp` `1.0.0~exp2`; the APT `experimental` pin
+(Pin-Priority -10) applies to APT package installation only and is independent
+of the kernel booted by an image.
+
 These prompts can be copied to a shell-capable AI assistant or a chat-based
 assistant that guides you through the installation. They contain placeholders
 in angle brackets and never contain real credentials. The documented initial
@@ -87,7 +98,7 @@ Target: Milk-V Duo S already running Debian 13 Trixie riscv64. The existing Debi
 Rules:
 - Do not run this on a system whose / or /boot layout differs from the preflight requirements; the CorBian kernel/DTB packages are fail-closed and will abort without changes. Stop and report the preflight mismatch instead of forcing anything.
 - Back up /boot before installing packages. Do not flash FIP/bootloader or overwrite uInitrd/boot.scr.
-- Both kernel channels are in the APT experimental component (Pin-Priority -10) and must be installed by exact version. Ask me which channel I want: stable 7.3.10-corevo (1.0.0) or experimental XTheadVector 7.3.10-corevo-xtheadvector-exp (1.0.0~exp2).
+- Both kernel channels are in the APT experimental component (Pin-Priority -10) and must be installed by exact version. This APT opt-in is independent of the install images, which boot the experimental XTheadVector kernel 7.3.10-corevo-xtheadvector-exp (1.0.0~exp2). For this existing Debian system, ask me which channel I want: conservative 7.3.10-corevo (1.0.0, without XTheadVector) or experimental XTheadVector 7.3.10-corevo-xtheadvector-exp (1.0.0~exp2).
 - Keep a serial console connection recommended for the first reboot.
 - After login, switch SSH to key-only authentication and disable root password login over SSH: add the user's OpenSSH public key to /root/.ssh/authorized_keys , create /etc/ssh/sshd_config.d/20-local.conf with:
   PermitRootLogin prohibit-password

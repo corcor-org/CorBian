@@ -19,13 +19,17 @@
   root-owned files.
 - Kernel module signature enforcement is currently not enabled
   (`CONFIG_MODULE_SIG` is not set); this is documented as a limitation.
-- The conservative default channel is implemented fail-closed in
-  `corbian-kernel-select`. The stable `7.3.10-corevo` kernel/DTB packages
-  are built, host-validated and board-validated (2026-12-28) and published in
-  `experimental` as opt-in packages; no promotion to `main` was performed.
-- Experimental kernel features are opt-in and documented as experimental, not
-  as part of the stable feature set. `XTheadVector` is only enabled with an
-  explicit profile selection and opt-in.
+- `corbian-kernel-select` is fail-closed and selects the conservative
+  `7.3.10-corevo` channel unless the hardware profile is confirmed and the
+  experimental channel is explicitly enabled. The conservative kernel/DTB
+  1.0.0 packages are host- and board-validated (2026-12-28) and published in
+  APT `experimental` as opt-in packages; no promotion to `main` was performed.
+- Experimental features are documented as experimental, not as part of the
+  stable feature set. The published v0.3.1 SD and eMMC images boot the
+  experimental XTheadVector kernel `7.3.10-corevo-xtheadvector-exp`
+  `1.0.0~exp2`; the APT pin (Pin-Priority -10) applies to APT package
+  installation only and does not change the kernel booted by an image. No
+  security assurance is made for the experimental XTheadVector feature.
 
 ## Updates, fallback and recovery limits
 - There is no automatic boot fallback and no automatic panic rollback.
@@ -38,27 +42,30 @@
 - Rollback requires SSH/network access or physical access to the device.
 - Bootloader/FIP flashing and automatic boot configuration/initramfs
   generation are not managed by CorBian. `corbian-boot-config` in
-  `corbian-repo` 0.1.7 (published in `main` since 2026-12-29) provides `/boot`
+  `corbian-repo` 0.1.9 (feature since 0.1.7) provides `/boot`
   inventory, SHA256 backup/verify and guarded restore only; see
   `docs/RECOVERY.md` and `docs/ROADMAP.md`.
 
 ## GhostWrite exception (XTheadVector, experimental only)
 
-- Kernel patch 0001 ("GhostWrite C906 exemption") is part of the opt-in
-  XTheadVector test channel (`7.3.10-corevo-xtheadvector-exp`) only.
-- On that channel the kernel reports the `ghostwrite` CPU vulnerability state
-  as "Not affected" because the experimental exemption is active. This is not
-  an independent security audit, vendor statement or proof of immunity.
-- The conservative default channel (`7.3.10-corevo`) does not carry the
-  exemption.
+- Kernel patch 0001 ("GhostWrite C906 exemption") is part of the experimental
+  XTheadVector kernel (`7.3.10-corevo-xtheadvector-exp`). The published v0.3.1
+  SD and eMMC images boot this experimental kernel and therefore run with the
+  exemption active.
+- On that kernel the CPU vulnerability state is reported as "Not affected"
+  because the experimental exemption is active. This is not an independent
+  security audit, vendor statement or proof of immunity; no security assurance
+  is made for the experimental XTheadVector feature.
+- The conservative `7.3.10-corevo` kernel does not carry the exemption and is
+  available as a separate experimental APT package (opt-in, Pin-Priority -10);
+  it is not the kernel booted by the v0.3.1 images.
 - An independent security review of the exemption and its threat model is open
-  (tracked in `docs/RELEASE-MANIFEST.md`); use the conservative kernel for
-  exposed or production workloads.
+  (tracked in `docs/RELEASE-MANIFEST.md`).
 
 ## Initial login policy for install images
 
 - Install images built with a root password secret carry a short, documented
-  initial root password (`corcor` for the current release candidate) that is
+  initial root password (`corcor` for the current release 0.3.1) that is
   **expired immediately** (`chage -d 0 root`); the first console or SSH login
   must change it before a shell is available.
 - This initial login (`root` / `corcor`) is a deliberate, documented public

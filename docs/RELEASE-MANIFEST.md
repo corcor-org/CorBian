@@ -46,7 +46,12 @@ including `corbian-c906l` 0.1.3, `corbian-platform` 0.1.15,
 `corbian-repo` 0.1.9 and `corbian-bluetooth` 0.1.1. Only the `root` login
 account is present (initial password `corcor`, expired, forced change on
 first login); no Wi-Fi credentials or SSH keys are in the images. Bluetooth
-(AIC8800) is enabled in the images (`corbian-btattach.service` active).
+(AIC8800) is enabled in the images (`corbian-btattach.service` active). The
+images boot the experimental XTheadVector kernel
+`7.3.10-corevo-xtheadvector-exp` `1.0.0~exp2`. The APT Pin-Priority -10 for
+`experimental` applies to APT package installation only and is independent of
+the kernel booted by an image; the conservative `7.3.10-corevo` `1.0.0`
+kernel is a separate experimental APT package.
 
 | Artifact | Size | SHA-256 |
 | --- | ---: | --- |
@@ -94,9 +99,9 @@ transparency with a warning banner: its images shipped a locked root account
 | v0.2.0-rc2 eMMC image (`final-20261229c`, FIP `740ee66c...8a78`) | Partial: eMMC FIP/heartbeat validated; exact package not separately re-flashed. |
 | v0.2.0-rc1 SD image (`final-20261229b`, FIP `6b8c9a36...22b6`) | Validated end-to-end 2026-12-29 (written card SHA read-back, boot from SD, forced password change, NTP sync, apt update/upgrade/dist-upgrade exit 0, 0 failed units). Older FIP did not start C906L heartbeat; superseded. |
 | C906L RTOS / CMDQU mailbox | Board-verified on eMMC and SD (1000/1000 round trips; 5000/5000 replies under load; heartbeat fix verified 2026-12-29; 1000/1000 in v0.3.1 SD and eMMC runs). |
-| Bluetooth (AIC8800, `corbian-btattach`) | Board-verified in v0.3.1 SD and eMMC images: `bluetooth.service` + `corbian-btattach.service` active after boot and reboot, `hci0` powered, `rfkill` unblocked, `bluetoothctl show` ok, `scan on` starts discovery. Pairing/audio with a remote device not validated. |
-| XTheadVector kernel channel (`1.0.0~exp2`) | Experimental, opt-in; board-validated 2026-12-27/28 (24/24 checks, 32/32 benchmarks; load-dependent, no general speed claim); shipped in v0.3.1 images. |
-| Kernel `7.3.10-corevo` (`1.0.0`) | Board-validated 2026-12-28 (PASS=38 FAIL=0 SKIP=1). |
+| Bluetooth (AIC8800, `corbian-btattach`) | Board-verified in v0.3.1 SD and eMMC images: `bluetooth.service` + `corbian-btattach.service` active after boot and reboot, `hci0` powered, `rfkill` unblocked, `bluetoothctl show` ok, `scan on` starts discovery. BLE-GATT data verified 32/32 on 0.3.1. Pairing, audio and SPP with a remote device not validated. |
+| XTheadVector kernel channel (`1.0.0~exp2`) | Experimental; shipped and booted by the v0.3.1 images (`7.3.10-corevo-xtheadvector-exp` `1.0.0~exp2`); APT package in `experimental` (opt-in, Pin-Priority -10; independent of the kernel booted by an image); board-validated 2026-12-27/28 (24/24 checks, 32/32 benchmarks; load-dependent, no general speed claim). |
+| Kernel `7.3.10-corevo` (`1.0.0`) | Board-validated 2026-12-28 (PASS=38 FAIL=0 SKIP=1); separate experimental APT package (not the kernel booted by the v0.3.1 images). |
 
 Evidence: `evidence/2027-01-01-v0.3.1-board/`,
 `evidence/2026-12-31-sd-install/`,
@@ -119,7 +124,7 @@ Evidence: `evidence/2027-01-01-v0.3.1-board/`,
 
 ## 5. Open items
 
-- Bluetooth pairing/audio with a remote device; USB-NCM gadget data transfer.
+- Bluetooth pairing/audio/SPP with a remote device; USB-NCM gadget data transfer; camera/ISP/VPU support (inventory and plan only).
 - ARM64 (aarch64) bring-up: kernel/DTB/FIP/rootfs/packages/Bluetooth, QEMU
   pre-tests and coordinated board test (not started).
 - Boot-level fallback after a failed update/reboot; independent security

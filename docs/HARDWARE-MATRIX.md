@@ -48,12 +48,17 @@ affected"; additional probes found no Bluetooth interface, no separate
 rpmsg/remoteproc nodes, only the bundled BF16 TPU cvimodel, and no watchdog
 reset test.
 
-Channel state: the stable-channel `corbian-linux-image/dtb-7.3.10-corevo`
-packages `1.0.0` are built, host-validated and board-validated (2026-12-28)
-and published in the `experimental` component as opt-in packages; no
-promotion to `main` was performed. The XTheadVector test packages `1.0.0~exp2`
-are board-validated, remain in `experimental` and are the verified opt-in
-channel and primary CorBian feature.
+Channel state: the published v0.3.1 SD and eMMC images boot the experimental
+XTheadVector kernel `7.3.10-corevo-xtheadvector-exp` `1.0.0~exp2`
+(`final-20261231d`, VLEN 128). The APT repository keeps both kernel channels
+in the `experimental` component with Pin-Priority -10; this pin applies to APT
+package installation and upgrades only and is independent of the kernel
+booted by an image. The XTheadVector packages `1.0.0~exp2` are board-validated.
+The conservative `corbian-linux-image/dtb-7.3.10-corevo` packages `1.0.0`
+(without XTheadVector) are built, host-validated and board-validated
+(2026-12-28) and published in `experimental` as separate opt-in APT packages;
+they are not the kernel booted by the v0.3.1 images; no promotion to `main`
+was performed.
 CorBian packages carry the kernel image, base DTB, modules and tools only;
 bootloader/FIP flashing and automatic boot configuration/initramfs generation
 are not managed by CorBian (roadmap). `corbian-boot-config` in `corbian-repo`
@@ -69,20 +74,20 @@ kernel/DTB packages.
 |---|---|---|
 | Platform / SoC | Verified | Milk-V Duo S, Sophgo SG2000, riscv64 |
 | Base distribution | Verified | Debian 13 Trixie userland |
-| Main CPU (C906 Linux) | Supported | Linux kernel; experimental XTheadVector channel verified separately below |
+| Main CPU (C906 Linux) | Supported | Linux kernel; the v0.3.1 images boot the experimental XTheadVector kernel (see below) |
 | Second core (C906L RTOS) | Verified | Platform RTOS firmware responding over CMDQU (1000/1000 round trips; 5000/5000 while the C906 Linux core was loaded, 2026-12-28 dual-core bench) |
 | Mailbox to C906L (CMDQU) | Verified | `cvitek_rtos_cmdqu` loaded, `/dev/cvi-rtos-cmdqu`; 1000/1000 `SYS_CMD_INFO_RTOS` round trips, 0 errors, avg 51.5 us, min 33.0 us, max 125.3 us (final 2026-12-28 run; earlier 2026-12-27 run: avg 106 us). Dual-core bench 2026-12-28 (`evidence/2026-12-28-dualcore-bench/`): two runs, idle 5000/5000, p50 65.6-67.7 us, p95 71.6-74.0 us, p99 115.1-701.7 us; under CPU load 5000/5000, p50 80.2-81.4 us, p95 511.9-534.2 us, p99 577.1-831.5 us, 0 errors; one CMDQU IRQ per call (delta 261000 per run); no separate rpmsg/remoteproc nodes |
 | TPU (`cv181x_tpu`, `/dev/cvi-tpu0`) | Verified | Inherited mainline port of the Cvitek vendor driver (author Wellken Chen, GPL-2.0-or-later), base patch 0064 in the Sophgo/Armbian patch set; integrated/configured by CorBian for Linux 7.3.10 with dma-buf/CMA instead of ION, `dma_sync_sgtable_*()` cache sync and `CVITPU_GET_DMABUF_PADDR`/`CVITPU_RELEASE_DMABUF` ioctls. Driver loaded, `/dev/cvi-tpu0` present; Cvitek-derived runtime 1.4.0 (local build `6f8962c3-dirty@20261210`, not CorBian-packaged) uses `/dev/dma_heap/default_cma_region`; `ion_shim.so`, `llama-server-hybrid` and `tile-int8.so` are test-board components (not in repo/packages). Functional BF16 GEMM check and 2026-12-28 measurement suite (`evidence/2026-12-28-tpu-measurements/`): single runs 0.759-1.521 ms without shim, 100-run averages 0.382-0.631 ms median 0.384 ms without shim and 0.388-0.405 ms with shim; earlier single runs 0.482 ms (2026-12-28) and 1.232 ms (2026-12-27). Only one CorBian test cvimodel is present (no model zoo); deployed test-board `llama-server-hybrid` endpoint measured 10.12-10.59 generated tokens/s (fixed prompt, 16 tokens, 5 runs). Micro-measurements with high variance, no performance/speedup claim; C906 Linux and C906L RTOS run simultaneously |
-| WLAN / Bluetooth (AIC8800) | Verified (WLAN and Bluetooth) | `aic8800_bsp`/`aic8800_fdrv` loaded, `wlan0` active, SSH over WLAN. Bluetooth verified on 2026-12-31: manual bring-up (`aic8800_btlpm`, `rfkill unblock bluetooth`, `hciattach -n -s 1500000 /dev/ttyS4 any 1500000 flow nosleep`), then packaged path `corbian-btattach.service` (Type=simple, prepare script + foreground hciattach) with `corbian-platform` 0.1.13: `hci0` UP RUNNING, controller `0B:3B:22:AC:88:20` (Bluetooth 5.4), `bluetoothctl scan on` discovers devices, survives a reboot (new boot-id, service active, hci0 powered). bluez 5.82-1.1 and rfkill 2.41.5 in the image package list plus `corbian-bluetooth` meta package; see `evidence/2026-12-31-bluetooth/` and [AIC8800-BLUETOOTH.md](AIC8800-BLUETOOTH.md). Pairing/transfer with a remote device not tested; ARM64 Bluetooth still open |
+| WLAN / Bluetooth (AIC8800) | Verified (WLAN and Bluetooth controller active) | `aic8800_bsp`/`aic8800_fdrv` loaded, `wlan0` active, SSH over WLAN. Bluetooth in the v0.3.1 SD and eMMC images: `bluetooth.service` + `corbian-btattach.service` active, `aic8800_btlpm`, `rfkill` unblocked, `hci0` present/powered (controller Bluetooth 5.4), `bluetoothctl scan on` discovers devices, state persists across reboot; BLE-GATT data 32/32 verified on 0.3.1. Pairing, audio and SPP with a remote device are not validated or claimed; ARM64 Bluetooth still open. See `evidence/2027-01-01-v0.3.1-board/`, `evidence/2026-12-31-bluetooth/` and [AIC8800-BLUETOOTH.md](AIC8800-BLUETOOTH.md) |
 | Storage (eMMC) | Verified | CorBian eMMC USB flash path validated with the official Milk-V CviBurn workflow (`USB download complete`, boot from eMMC) on 2026-12-29; `corbian-stock-rollback` validated on hardware 2026-12-28 (stock boot followed by return to exp2); package upgrade `1.0.0~exp1` to `1.0.0~exp2` validated |
-| SD card | Release candidate | SD end-to-end validation 2026-12-29 applies to rc1 image `final-20261229b` (FIP `6b8c9a36...`); rc2 SD image `final-20261229c` ships SD hybrid FIP `b8f1c1bf...` (assumed working, hardware re-validation pending); 0.3.0 images (`final-20261231`) pending hardware validation; see `evidence/2026-12-29-final-images/` |
+| SD card | Verified | v0.3.1 SD image (`final-20261231d`) validated on a Milk-V Duo S on 2027-01-01: read-back verification, cold boot from SD, SD hybrid FIP `b8f1c1bf...` validated, `corbian-doctor` 17/17 PASS; earlier rc1 validation 2026-12-29 (`final-20261229b`); see `evidence/2027-01-01-v0.3.1-board/` |
 | USB host/device | Planned / partially supported | USB device overlay in stock images |
 | zram / swap | Supported | Debian standard |
 | Watchdog | Verified (reset observed) | Synopsys DesignWare Watchdog (`dw_wdt`), `/dev/watchdog0` major 248, timeout 42 s, `MAGICCLOSE` off, `KEEPALIVEPING` on; opening legacy `/dev/watchdog` without feeding led to board reset/reboot (boot_id changed, SSH/WLAN/CMDQU/TPU/LLM returned); bootloader reset-cause readback unavailable; not integrated into automatic recovery; see `evidence/2026-12-28-watchdog-rpmsg/` |
 | Thermal / PMIC / GPIO / I2C / SPI / UART | Partially supported | Kernel and device tree basis |
 | Audio / Ethernet | Planned | Availability depends on board variant |
 | Boot chain / recovery | Partially supported | Platform boot chain (BootROM, FIP, boot script, initramfs) is not replaced or flashed by CorBian. `corbian-boot-config` in `corbian-repo` 0.1.7 (published in `main`; board-tested 2026-12-28) provides read-only `/boot` inventory, SHA256 backup/verify and safe restore for boot configuration, initramfs, kernel/DTB and FIP files; no FIP flashing and no automatic boot configuration/initramfs generation. Full bootloader/FIP packaging is on the roadmap. `corbian-stock-rollback` restores the stock image and base DTB only. Kernel/DTB updates check board/mount/UUID/space before mutation, verify the full boot set on postinst and confirm via `corbian-boot-confirm` only after a new boot ID, target kernel, matching hashes, writable root, systemd and IPv4; host fixture and board install/reboot confirmation pass 2026-12-28 (`evidence/2026-12-28-p0-validation/`) |
-| XTheadVector kernel support | Verified (experimental channel) | Opt-in test-channel packages `1.0.0~exp2`; see details below; not part of the stable default. Stable `7.3.10-corevo` 1.0.0 packages are host- and board-validated in `experimental` (opt-in) |
+| XTheadVector kernel support | Verified (experimental) | Experimental kernel `7.3.10-corevo-xtheadvector-exp` `1.0.0~exp2` (VLEN 128) is shipped and booted by the v0.3.1 images; APT package in `experimental` (Pin-Priority -10, opt-in by exact version; independent of the kernel booted by an image); not a stable feature; no general performance or security claim. Conservative `7.3.10-corevo` 1.0.0 is a separate experimental APT package |
 | Hardware profile detection | Supported | Read-only, strict whitelist (`milkv-duos-sg2000-c906`); all other/incomplete data is `unsupported` (fail-closed) |
 
 ## XTheadVector test-channel details
@@ -174,11 +179,15 @@ reduced by **80 %** (raw `systemd-analyze` evidence is in
 
 ### Experimental or unvalidated features
 Experimental and planned components are not advertised as fully supported:
-- XTheadVector remains an opt-in experimental test channel (not the stable
-  default), although its current package is hardware-verified on this board.
-  The stable kernel/DTB packages (`7.3.10-corevo` 1.0.0) are built,
-  host-validated and board-validated in the `experimental` component as
-  opt-in packages; no promotion to `main` was performed.
+- XTheadVector is experimental: the v0.3.1 images boot the experimental
+  XTheadVector kernel `7.3.10-corevo-xtheadvector-exp` `1.0.0~exp2`, which is
+  hardware-verified on this board. The APT `experimental` pin (Pin-Priority
+  -10) applies to APT package installation only and is independent of the
+  kernel booted by an image. The conservative kernel/DTB packages
+  (`7.3.10-corevo` 1.0.0) are built, host-validated and board-validated and
+  published in the `experimental` component as separate opt-in APT packages;
+  they are not the kernel booted by the v0.3.1 images; no promotion to `main`
+  was performed.
 - Stock rollback has board evidence (2026-12-28, stock boot and restore to
   exp2); the package upgrade from `1.0.0~exp1` to `1.0.0~exp2` succeeded on
   the board. Package downgrade and automatic boot fallback remain unvalidated.
@@ -189,10 +198,11 @@ Experimental and planned components are not advertised as fully supported:
   tokens/s, fixed prompt, 16 tokens, 5 runs; `evidence/2026-12-28-tpu-measurements/`);
   broad model-zoo, accuracy, performance and speedup claims are not
   supported, and no other CorBian test cvimodel was found.
-- Bluetooth on AIC8800 is not enabled in the current stack (2026-12-28
-  probe: no hci device, service/tools; NOT_TESTED; see
-  `evidence/2026-12-28-bluetooth/`; updated read-only inventory and plan:
-  [AIC8800-BLUETOOTH.md](AIC8800-BLUETOOTH.md)), separate rpmsg/remoteproc interfaces
+- Bluetooth on AIC8800 is enabled in the v0.3.1 images (BlueZ,
+  `aic8800_btlpm`, `corbian-btattach.service`; `hci0` active; BLE-GATT data
+  32/32 verified on 0.3.1). Pairing, audio and SPP with a remote device
+  remain unvalidated; see [AIC8800-BLUETOOTH.md](AIC8800-BLUETOOTH.md).
+  Separately, rpmsg/remoteproc interfaces
   (absent; the DT node `c906l-rproc` is `status = disabled`; the C906L path
   uses the CMDQU mailbox instead), additional TPU models (only the bundled
   BF16 GEMM cvimodel is present), watchdog-based automatic recovery (watchdog

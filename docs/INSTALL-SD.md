@@ -187,8 +187,10 @@ systemctl --failed
 Expected for the current images (see the `SHA256SUMS` asset of the exact
 release tag and [RELEASE-MANIFEST.md](RELEASE-MANIFEST.md)):
 
-- kernel `7.3.10-corevo-xtheadvector-exp` (`1.0.0~exp2`, opt-in XTheadVector
-  test channel shipped by the install images),
+- kernel `7.3.10-corevo-xtheadvector-exp` (`1.0.0~exp2`), the experimental
+  XTheadVector kernel booted by the v0.3.1 install images (the APT
+  `experimental` pin applies to APT packages only; the conservative
+  `7.3.10-corevo` kernel is a separate experimental APT package),
 - root filesystem on the SD card with UUID
   `c0b1a001-0000-4000-8000-000000000001` (ext4),
 - `/boot` on the FAT partition with UUID `4342-3031` (label `CORBIANBOOT`),

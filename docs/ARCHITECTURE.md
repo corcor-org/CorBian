@@ -33,9 +33,9 @@ architecture.
 | Boot support (partial) | `corbian-boot-config` in `corbian-repo` 0.1.7 provides read-only inventory, SHA256 backup/verify and safe restore for `/boot` boot configuration, initramfs, kernel/DTB and FIP files (board-tested 2026-12-28 in `evidence/2026-12-28-boot-chain/`; published in `main` as `corbian-repo` 0.1.7). FIP flashing and automatic boot configuration/initramfs generation remain on the roadmap |
 | Update tooling | `corbian-update` 0.2.0: signature check, apt update, optional upgrade with pre-update backup in `/var/backups/corbian/<UTC-TS>/`, configurable post-upgrade health check and automatic restore of `/boot`, `/lib/modules` and dpkg status on failure |
 | Hardware detection | `corbian-hw-detect` read-only profile detection with strict whitelist |
-| Kernel selection | `corbian-kernel-select` conservative default and opt-in experimental channel; stable `7.3.10-corevo` kernel/DTB packages 1.0.0 built, host-validated and board-validated 2026-12-28 (published in `experimental`, opt-in); XTheadVector `1.0.0~exp2` packages board-validated |
+| Kernel selection | The v0.3.1 images boot the experimental XTheadVector kernel `7.3.10-corevo-xtheadvector-exp` `1.0.0~exp2`; `corbian-kernel-select` (APT/package channel selector for existing systems) chooses the conservative `7.3.10-corevo` unless the experimental channel is explicitly enabled; both kernel channels are published in APT `experimental` (Pin-Priority -10, opt-in by exact version; independent of the kernel booted by an image); conservative `7.3.10-corevo` 1.0.0 kernels are host- and board-validated 2026-12-28 and are not the image kernel |
 | Recovery tooling | `corbian-stock-rollback` restores the stock image and base DTB; it does not restore a previously installed CorBian kernel |
-| APT repository | Signed repository at `https://corbian.corcor.org/apt/` (source and published `corbian-repo` 0.1.7; `main` for stable base packages, `experimental` for opt-in kernel packages: both kernel channels) |
+| APT repository | Signed repository at `https://corbian.corcor.org/apt/` (source and published `corbian-repo` 0.1.9; `main` for stable base packages, `experimental` for opt-in APT kernel packages: both kernel channels; APT pin independent of the kernel booted by an image) |
 
 ## Debian-first packaging
 - Debian 13 Trixie (riscv64) is the standard package source from the regular
@@ -89,22 +89,29 @@ and bootloader packaging remain on the roadmap.
   (Sophgo SG2000) where every CPU node is `thead,c906` with consistent
   extension sets including `xtheadvector`. Missing, contradictory or foreign
   data yields `unsupported`.
-- `corbian-kernel-select` maps the profile to a kernel channel (mapping is
-  encapsulated in the tool; the kernel release name keeps its upstream
-  `corevo` component):
-  - `stable` (default): `corbian-linux-image-7.3.10-corevo` and
-    `corbian-linux-dtb-7.3.10-corevo`, without experimental erratum exemption.
+- `corbian-kernel-select` maps the profile to a kernel channel for APT/package
+  installation on existing systems (mapping is encapsulated in the tool; the
+  kernel release name keeps its upstream `corevo` component):
+  - `stable`: `corbian-linux-image-7.3.10-corevo` and
+    `corbian-linux-dtb-7.3.10-corevo`, without the experimental
+    XTheadVector/erratum exemption.
   - `experimental`: `corbian-linux-image-7.3.10-corevo-xtheadvector-exp` and
     `corbian-linux-dtb-7.3.10-corevo-xtheadvector-exp`, only with confirmed
     `milkv-duos-sg2000-c906` profile and explicit opt-in
     (`CORBIAN_EXPERIMENTAL_KERNEL=1` or `experimental_kernel=1` in
     `/etc/corbian/kernel-select.conf`).
-- Current package state: the stable `corbian-linux-image-7.3.10-corevo` and
-  `corbian-linux-dtb-7.3.10-corevo` packages at version `1.0.0` are built,
-  host-validated and board-validated (2026-12-28, PASS=38 FAIL=0 SKIP=1) and
-  published in the `experimental` component as opt-in packages. The
-  XTheadVector `...-xtheadvector-exp` packages at `1.0.0~exp2` remain in
-  `experimental`, are board-validated and remain the primary CorBian feature.
+- Current package and image state: the published v0.3.1 SD and eMMC images
+  boot the experimental XTheadVector kernel
+  `7.3.10-corevo-xtheadvector-exp` `1.0.0~exp2` (board-validated). The APT pin
+  (Pin-Priority -10) applies to APT package installation only and is
+  independent of the kernel booted by an image. The conservative
+  `corbian-linux-image-7.3.10-corevo` and `corbian-linux-dtb-7.3.10-corevo`
+  packages at version `1.0.0` are built, host-validated and board-validated
+  (2026-12-28, PASS=38 FAIL=0 SKIP=1) and published in the `experimental`
+  component as separate opt-in APT packages; they are not the kernel booted
+  by the v0.3.1 images. The XTheadVector `...-xtheadvector-exp` packages at
+  `1.0.0~exp2` remain in `experimental`, are board-validated and are the
+  experimental kernel booted by the v0.3.1 images.
 - Selection is fail-closed: unknown, missing or unsupported hardware data
   selects the conservative channel and never the experimental device tree.
 - Trust boundary: device tree and CPU identification data are detection
@@ -160,7 +167,8 @@ and bootloader packaging remain on the roadmap.
 ## Security
 - APT repository metadata is GPG-signed and verified on the board.
 - Kernel module trees are installed root-owned from signed packages.
-- Security-sensitive kernel options use conservative defaults in the stable
-  channel; experimental features are documented separately and marked in the
-  hardware matrix.
+- The v0.3.1 images boot the experimental XTheadVector kernel; experimental
+  features are documented separately and marked in the hardware matrix. No
+  security assurance is made for experimental features (see
+  `docs/SECURITY.md`).
 - Details: `docs/SECURITY.md`.

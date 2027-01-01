@@ -4,16 +4,17 @@ This guide installs CorBian on the Milk-V Duo S eMMC using the USB BootROM
 package. The eMMC is written through the vendor USB download tool; no
 microSD card is used during flashing.
 
-Status: the USB BootROM/CviBurn flash path was validated on a Milk-V Duo S on
-2026-12-29 (`USB download complete`, boot from the on-board eMMC). The
-CviBurn USB BootROM flash path was validated on 2026-12-29; the eMMC FIP
-`740ee66c...8a78` is board-verified (C906L heartbeat/mailbox ping). The final
-eMMC package was not separately re-flashed after the rebuild, and the 0.3.0
-images (build `final-20261231`) are pending hardware validation. Download
-`CorBian-DuoS-riscv64-emmc-usb.zip` and `SHA256SUMS` from the
-[GitHub release](https://github.com/corcor-org/CorBian/releases); per-release
-SHA256 hashes are listed in the `SHA256SUMS` asset of the exact release
-tag; the status matrix is tracked in
+Status (2027-01-01): release 0.3.1, build `final-20261231d`. The exact v0.3.1
+eMMC raw image (`armbian.emmc` from `CorBian-DuoS-riscv64-emmc-usb.zip`) was
+validated on a Milk-V Duo S on 2027-01-01 by writing it from the SD system to
+the on-board eMMC with full read-back SHA-256 verification and booting from
+eMMC (SD removed); `corbian-doctor` passed 17/17, C906L and Bluetooth `hci0`
+were active. The vendor CviBurn USB BootROM flash path itself was not
+exercised for 0.3.1; it was validated on 2026-12-29 with media build
+`final-20261229`. Download `CorBian-DuoS-riscv64-emmc-usb.zip` and
+`SHA256SUMS` from the [GitHub release](https://github.com/corcor-org/CorBian/releases);
+per-release SHA256 hashes are listed in the `SHA256SUMS` asset of the exact
+release tag; the status matrix is tracked in
 [RELEASE-MANIFEST.md](RELEASE-MANIFEST.md).
 
 The package `CorBian-DuoS-riscv64-emmc-usb.zip` contains:
@@ -207,8 +208,10 @@ systemctl --failed
 Expected for the current images (see the `SHA256SUMS` asset of the exact
 release tag and [RELEASE-MANIFEST.md](RELEASE-MANIFEST.md)):
 
-- kernel `7.3.10-corevo-xtheadvector-exp` (`1.0.0~exp2`, opt-in XTheadVector
-  test channel shipped by the install images),
+- kernel `7.3.10-corevo-xtheadvector-exp` (`1.0.0~exp2`), the experimental
+  XTheadVector kernel booted by the v0.3.1 install images (the APT
+  `experimental` pin applies to APT packages only; the conservative
+  `7.3.10-corevo` kernel is a separate experimental APT package),
 - root filesystem on eMMC with UUID
   `c0b1a002-0000-4000-8000-000000000002` (ext4),
 - `/boot` on the FAT partition with UUID `4342-3032` (label `CORBIANBOOT`),

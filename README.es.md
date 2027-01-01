@@ -21,8 +21,9 @@ hardware dedicada para el Milk-V Duo S y su SoC Sophgo SG2000.
   simultáneamente; el buzón CMDQU está verificado con 1000/1000 intercambios
   (0 errores) y 5000/5000 respuestas bajo carga.
 - **Aceleración por hardware** — integración del kernel TPU (`cv181x_tpu`,
-  DMA-BUF/CMA) y canal experimental de kernel XTheadVector en opt-in
-  (VLEN 128; 24/24 comprobaciones de placa, 32/32 benchmarks).
+  DMA-BUF/CMA) y kernel XTheadVector experimental
+  (VLEN 128; 24/24 comprobaciones de placa, 32/32 benchmarks; arrancado por
+  la imagen 0.3.1, sin garantía general de rendimiento ni de seguridad).
 - **Paquetes firmados, diagnóstico y recuperación** — repositorio APT firmado
   con GPG, paquetes base reproducibles, `corbian-doctor`, `corbian-update` con
   copia previa a la actualización y rollback de archivos/paquetes,
@@ -36,7 +37,7 @@ hardware dedicada para el Milk-V Duo S y su SoC Sophgo SG2000.
 - Guías de instalación (en inglés): [tarjeta SD](docs/INSTALL-SD.md) | [eMMC](docs/INSTALL-EMMC.md) | [desde Debian 13](docs/INSTALL-DEBIAN.md)
 - Prompts de instalación para asistentes de IA: [SD / eMMC / Debian](docs/AI-INSTALL-PROMPTS.md)
 - [Soporte de hardware](docs/HARDWARE-MATRIX.md)
-- [Notas de versión](docs/RELEASE-NOTES-0.2.0.md)
+- [Notas de versión 0.3.1](docs/RELEASE-NOTES-0.3.1.md)
 - [Estado y manifiesto de versión](docs/RELEASE-MANIFEST.md)
 - [Sitio web](https://corbian.corcor.org/es/) | [Repositorio APT](https://corbian.corcor.org/apt/)
 
@@ -44,14 +45,16 @@ Instala CorBian en un Milk-V Duo S desde la imagen SD o eMMC validada
 ([descargas y sumas de verificación](https://github.com/corcor-org/CorBian/releases)),
 o añade CorBian a un sistema Debian 13 (Trixie) `riscv64` existente.
 
-**Release candidate (proyecto v0.2.0).** Ambos canales de kernel están
-actualmente en **opt-in en el componente APT `experimental`** (Pin-Priority
--10, instalación por versión exacta): el kernel/árbol de dispositivos estable
-`7.3.10-corevo` `1.0.0` y el canal de pruebas XTheadVector
-`7.3.10-corevo-xtheadvector-exp` `1.0.0~exp2`. El componente `main` contiene
-las herramientas de la plataforma y el firmware. Consulta
+**Versión 0.3.1 (build `final-20261231d`).** Las imágenes SD y eMMC publicadas
+arrancan el kernel XTheadVector experimental
+`7.3.10-corevo-xtheadvector-exp` `1.0.0~exp2`. El componente APT `experimental`
+(Pin-Priority -10) solo se aplica a la instalación y actualización de paquetes
+APT y es independiente del kernel arrancado por la imagen; el kernel
+conservador `7.3.10-corevo` `1.0.0` es un paquete APT experimental separado
+(opt-in por versión exacta). El componente `main` contiene las herramientas
+de la plataforma y el firmware. Consulta
 [Estado y manifiesto de versión](docs/RELEASE-MANIFEST.md) para las versiones
-publicadas, construidas localmente y validadas.
+publicadas.
 
 El uso personal no comercial, la investigación y el desarrollo de prototipos
 son gratuitos bajo CPUL-1.1 para los componentes cubiertos (incluida la

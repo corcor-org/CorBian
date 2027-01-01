@@ -21,8 +21,9 @@ Hardware-Integration für das Milk-V Duo S und seinen Sophgo SG2000.
   gleichzeitig; die CMDQU-Mailbox ist verifiziert mit 1000/1000 Roundtrips
   (0 Fehler) und 5000/5000 Antworten unter Last.
 - **Hardwarebeschleunigung** — TPU-Kernel-Integration (`cv181x_tpu`,
-  DMA-BUF/CMA) und der experimentelle Opt-in-Kanal für XTheadVector
-  (VLEN 128; 24/24 Board-Prüfungen, 32/32 Benchmarks).
+  DMA-BUF/CMA) und der experimentelle XTheadVector-Kernel
+  (VLEN 128; 24/24 Board-Prüfungen, 32/32 Benchmarks; im 0.3.1-Image
+  gebootet, keine allgemeine Geschwindigkeits- oder Sicherheitszusage).
 - **Signierte Pakete, Diagnose und Recovery** — GPG-signiertes
   APT-Repository, reproduzierbare Basispakete, `corbian-doctor`,
   `corbian-update` mit Backup vor dem Update und Datei-/Paket-Rollback,
@@ -35,7 +36,7 @@ Hardware-Integration für das Milk-V Duo S und seinen Sophgo SG2000.
 - [Installationsuebersicht](docs/INSTALLATION.md)
 - Installationsanleitungen: [SD-Karte](docs/INSTALL-SD.md) | [eMMC](docs/INSTALL-EMMC.md) | [Von Debian 13](docs/INSTALL-DEBIAN.md)
 - [Hardware-Unterstützung](docs/HARDWARE-MATRIX.md)
-- [Release-Hinweise](docs/RELEASE-NOTES-0.2.0.md)
+- [Release-Hinweise 0.3.1](docs/RELEASE-NOTES-0.3.1.md)
 - [Release-Status und Manifest](docs/RELEASE-MANIFEST.md)
 - [Website](https://corbian.corcor.org/de/) · [APT-Repository](https://corbian.corcor.org/apt/)
 
@@ -43,13 +44,15 @@ Installiere CorBian auf einem Milk-V Duo S über das validierte SD-Karten- oder
 eMMC-Image ([Downloads und Prüfsummen](https://github.com/corcor-org/CorBian/releases))
 oder füge CorBian einem bestehenden Debian-13-(Trixie-)-`riscv64`-System hinzu.
 
-**Release Candidate (Projekt v0.2.0).** Beide Kernel-Kanäle sind derzeit
-**Opt-in in der APT-Komponente `experimental`** (Pin-Priority -10, Installation
-per exakter Version): der stabile Kernel/Device-Tree `7.3.10-corevo` `1.0.0`
-und der XTheadVector-Testkanal `7.3.10-corevo-xtheadvector-exp` `1.0.0~exp2`.
-Die Komponente `main` enthält Repository-, Plattform- und Firmware-Pakete. Exakte veröffentlichte,
-lokal gebaute und validierte Versionen stehen in
-[Release-Status und Manifest](docs/RELEASE-MANIFEST.md).
+**Release 0.3.1 (Build `final-20261231d`).** Die veröffentlichten SD- und
+eMMC-Images booten den experimentellen XTheadVector-Kernel
+`7.3.10-corevo-xtheadvector-exp` `1.0.0~exp2`. Die APT-Komponente
+`experimental` (Pin-Priority -10) betrifft nur die APT-Paketinstallation und
+-Aktualisierung und ist unabhängig vom gebooteten Image-Kernel; der
+konservative Kernel `7.3.10-corevo` `1.0.0` ist ein separates experimentelles
+APT-Paket (Opt-in per exakter Version). Die Komponente `main` enthält
+Repository-, Plattform- und Firmware-Pakete. Exakte veröffentlichte
+Versionen stehen in [Release-Status und Manifest](docs/RELEASE-MANIFEST.md).
 
 Die private, nicht-kommerzielle Nutzung ist für abgedeckte Komponenten unter
 CPUL-1.1 kostenlos; dasselbe gilt für Forschungsarbeiten und die Entwicklung
