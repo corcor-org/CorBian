@@ -5,18 +5,19 @@ image is a complete Debian 13 (Trixie) riscv64 system with the CorBian kernel
 and device tree, minimal initramfs, boot script and the FIP with the C906L
 RTOS heartbeat.
 
-Status (2026-12-31): release candidate - SD hardware re-validation pending.
-The full SD end-to-end validation from 2026-12-29 (write + SHA-256 readback,
-SD boot, forced first-login password change, NTP sync, apt update/upgrade/
-dist-upgrade) applies to the rc1 image (build `final-20261229b`, SD FIP
-`6b8c9a36...22b6`). The rc2 SD image (build `final-20261229c`) ships the SD
-hybrid FIP `b8f1c1bf...9941` which is "assumed working" with hardware
-re-validation pending. Images for 0.3.0 (build `final-20261231`) are rebuilt
-and have not yet been validated on hardware. Download the image and
-`SHA256SUMS` from the [GitHub release](https://github.com/corcor-org/CorBian/releases); per-release
-SHA256 hashes are listed in the `SHA256SUMS` asset of the exact release
-tag; the status matrix is tracked in
+Status (2027-01-01): release 0.3.1, build `final-20261231d`. The SD-card
+image was validated on a Milk-V Duo S on 2027-01-01: the written image was
+verified by read-back, the board cold-booted from the SD card,
+`corbian-doctor` passed 17/17 checks, `c906l-ctrl status` reported ok/running=1,
+`corbian-mailbox-ping` reported 1000/1000 replies, the Bluetooth controller
+`hci0` was active and there were 0 failed systemd units. Download the image
+and `SHA256SUMS` from the [GitHub release](https://github.com/corcor-org/CorBian/releases/tag/v0.3.1);
+per-release SHA256 hashes are listed in the `SHA256SUMS` asset of the exact
+release tag; the status matrix is tracked in
 [RELEASE-MANIFEST.md](RELEASE-MANIFEST.md).
+
+Host summaries and copy-paste AI prompts for Windows, Linux and macOS in six languages:
+[INSTALLER-WINDOWS-LINUX-MACOS.md](INSTALLER-WINDOWS-LINUX-MACOS.md).
 
 ## Requirements
 
@@ -241,12 +242,11 @@ Steps:
 Ask me before every destructive command and guide me through the physical steps. Report what succeeded and any failure honestly.
 ````
 
-## C906L RTOS heartbeat fix (APT update)
+## C906L RTOS heartbeat
 
-If the C906L mailbox returns EIO or the CMDQU IRQ stays at 0 after boot,
-update the bootloader package with `sudo apt update && sudo apt upgrade &&
-sudo reboot`. The SD-image FIP variant remains tracked in issue #2.
-`corbian-platform` 0.1.10 and later depend on
-`corbian-firmware-fip` 0.1.0, which installs the working FIP into
-`/boot/fip.bin` and both eMMC boot0 copies. See
+The 0.3.1 images (build `final-20261231d`) ship the validated C906L heartbeat
+FIP (`740ee66c...8a78` on eMMC; the SD hybrid FIP `b8f1c1bf...9941` was
+validated with the 0.3.1 SD image). On the validated SD and eMMC systems
+`corbian-mailbox-ping` reports 1000/1000 replies with 0 errors. For
+background see
 [C906L RTOS heartbeat fix](INSTALLATION.md#c906l-rtos-heartbeat-fix-via-apt-2026-12-29-issue-1).

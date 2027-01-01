@@ -7,6 +7,8 @@ image login `root` / `corcor` is a public exception for the SD-card and eMMC
 images (the password is expired and must be changed on first login; Debian
 migrations keep the existing Debian credentials).
 
+- **Windows / Linux / macOS installer guide (6 languages, with copy-paste prompts):** [INSTALLER-WINDOWS-LINUX-MACOS.md](INSTALLER-WINDOWS-LINUX-MACOS.md)
+
 - [SD-card prompt](#sd-card-installation) (details: [INSTALL-SD.md](INSTALL-SD.md))
 - [eMMC prompt](#emmc-installation) (details: [INSTALL-EMMC.md](INSTALL-EMMC.md))
 - [Debian-to-CorBian prompt](#debian-to-corbian) (details: [INSTALL-DEBIAN.md](INSTALL-DEBIAN.md))
