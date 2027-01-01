@@ -47,7 +47,7 @@ Canonical external resources:
 
 | Document | Content |
 | --- | --- |
-| [Camera / ISP / VPU inventory](CAMERA-ISP-VPU.md) | Inventory and plan only - no camera, ISP or VPU support in 0.3.1 |
+| [Camera / ISP / VPU inventory](CAMERA-ISP-VPU.md) | Inventory/plan plus experimental RISC-V OV5647 RAW capture path (not in 0.3.1) |
 | [AIC8800 Bluetooth](AIC8800-BLUETOOTH.md) | AIC8800 Bluetooth status, bring-up notes and open items |
 | [Licensing overview](LICENSES.md) | CPUL-1.1 (source-available, not OSI open source) and third-party licenses |
 | [GPL and third-party sources](GPL-SOURCES.md) | Source offer, kernel patches/configuration (GPL-2.0-only) and component mapping |

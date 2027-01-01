@@ -1,0 +1,304 @@
+--- a/drivers/media/platform/sophgo/sg2000/isp/sg2000-isp-common.h
++++ b/drivers/media/platform/sophgo/sg2000/isp/sg2000-isp-common.h
+@@ -63,6 +63,7 @@
+ 	bool streaming;
+ 	bool stopping;
+ 	bool frame_error;
++	bool quarantined;
+ };
+ 
+ struct sg2000_isp {
+@@ -78,6 +79,7 @@
+ 	struct v4l2_async_notifier notifier;
+ 
+ 	spinlock_t hw_lock; /* Protects ISP_TOP and active_channels */
++	struct mutex recover_lock; /* Serializes stream start/stop and DMA recovery */
+ 	unsigned long active_channels;
+ 
+ 	struct sg2000_capture captures[SG2000_ISP_NUM_CHANNELS];
+@@ -120,7 +122,8 @@
+ void sg2000_isp_fe_start(struct sg2000_capture *cap, dma_addr_t addr);
+ void sg2000_isp_fe_rearm(struct sg2000_capture *cap, dma_addr_t addr);
+ void sg2000_isp_fe_stop(struct sg2000_capture *cap);
+-void sg2000_isp_fe_recover(struct sg2000_capture *cap);
++int sg2000_isp_fe_recover(struct sg2000_capture *cap);
++int sg2000_isp_reset_block(struct sg2000_isp *isp);
+ struct sg2000_csibdg_status sg2000_isp_fe_read_status(struct sg2000_capture *cap);
+ 
+ int sg2000_isp_captures_register(struct sg2000_isp *isp);
+--- a/drivers/media/platform/sophgo/sg2000/isp/sg2000-isp-dev.c
++++ b/drivers/media/platform/sophgo/sg2000/isp/sg2000-isp-dev.c
+@@ -9,6 +9,7 @@
+ #include <linux/cleanup.h>
+ #include <linux/clk.h>
+ #include <linux/container_of.h>
++#include <linux/delay.h>
+ #include <linux/dma-mapping.h>
+ #include <linux/interrupt.h>
+ #include <linux/module.h>
+@@ -86,6 +87,36 @@
+ 	sg2000_isp_write(top, SG2000_ISPTOP_INT_EVENT2_EN, 0);
+ }
+ 
++/*
++ * Reset the shared VIP/ISP block after a per-bridge reset failed to
++ * prove DMA termination.  Only valid while no capture channel is active;
++ * the caller serializes against start/stop with recover_lock.
++ */
++int sg2000_isp_reset_block(struct sg2000_isp *isp)
++{
++	unsigned long flags;
++	int ret;
++
++	spin_lock_irqsave(&isp->hw_lock, flags);
++	if (isp->active_channels) {
++		spin_unlock_irqrestore(&isp->hw_lock, flags);
++		return -EBUSY;
++	}
++	spin_unlock_irqrestore(&isp->hw_lock, flags);
++
++	ret = reset_control_assert(isp->resets);
++	if (ret)
++		return ret;
++	udelay(10);
++	ret = reset_control_deassert(isp->resets);
++	if (ret)
++		return ret;
++
++	sg2000_isp_top_init(isp);
++
++	return 0;
++}
++
+ void sg2000_isp_top_start(struct sg2000_capture *cap)
+ {
+ 	struct sg2000_isp *isp = cap->isp;
+@@ -398,6 +429,7 @@
+ 
+ 	isp->dev = dev;
+ 	spin_lock_init(&isp->hw_lock);
++	mutex_init(&isp->recover_lock);
+ 
+ 	ret = sg2000_isp_get_resources(pdev, isp);
+ 	if (ret)
+@@ -445,8 +477,8 @@
+ {
+ 	struct sg2000_isp *isp = platform_get_drvdata(pdev);
+ 
+-	sg2000_isp_captures_unregister(isp);
+ 	sg2000_isp_async_nf_unregister(isp);
++	sg2000_isp_captures_unregister(isp);
+ 	sg2000_isp_pm_disable(&pdev->dev);
+ }
+ 
+--- a/drivers/media/platform/sophgo/sg2000/isp/sg2000-isp-fe.c
++++ b/drivers/media/platform/sophgo/sg2000/isp/sg2000-isp-fe.c
+@@ -147,9 +147,14 @@
+ 	sg2000_isp_write(fe, SG2000_FE_FRAME_VLD, 0);
+ }
+ 
+-/* Called in process context after stopping writes and draining the IRQ. */
+-void sg2000_isp_fe_recover(struct sg2000_capture *cap)
++/*
++ * Called in process context after stopping writes and draining the IRQ.
++ * Returns 0 only when the CSIBDG/DMA bridge is proven idle.  On failure, the
++ * caller must not release buffers or free the scratch area.
++ */
++int sg2000_isp_fe_recover(struct sg2000_capture *cap)
+ {
++	struct sg2000_isp *isp = cap->isp;
+ 	void __iomem *bridge = sg2000_isp_fe_base(cap) + SG2000_FE_CSIBDG_OFFSET;
+ 	u32 mask = SG2000_CSIBDG_CH0_IDLE_MASK;
+ 	u32 status;
+@@ -157,18 +162,38 @@
+ 
+ 	status = sg2000_isp_read(bridge, SG2000_CSIBDG_CH0_IDLE_STATUS);
+ 	if ((status & mask) == mask)
+-		return;
++		return 0;
+ 
+-	dev_warn(cap->isp->dev, "ch%u frame end timeout, resetting bridge\n",
++	dev_warn(isp->dev, "ch%u frame end timeout, resetting bridge\n",
+ 		 cap->id);
+ 	sg2000_isp_update(bridge, SG2000_CSIBDG_TOP_CTRL,
+ 			  SG2000_CSIBDG_RESET_MASK, SG2000_CSIBDG_RESET);
+ 
+ 	ret = read_poll_timeout(sg2000_isp_read, status,
+-				(status & mask) == mask, 10, 1000, false,
++				(status & mask) == mask, 10, 100000, false,
+ 				bridge, SG2000_CSIBDG_CH0_IDLE_STATUS);
+-	if (ret)
+-		dev_err(cap->isp->dev,
+-			"ch%u bridge still busy after reset: %#x\n",
++	if (!ret)
++		return 0;
++
++	dev_warn(isp->dev,
++		 "ch%u bridge still busy after bridge reset (%#x); trying VIP block reset\n",
++		 cap->id, status);
++	ret = sg2000_isp_reset_block(isp);
++	if (ret) {
++		dev_err(isp->dev, "ch%u VIP block reset failed: %d\n",
++			cap->id, ret);
++		return ret;
++	}
++
++	ret = read_poll_timeout(sg2000_isp_read, status,
++				(status & mask) == mask, 10, 100000, false,
++				bridge, SG2000_CSIBDG_CH0_IDLE_STATUS);
++	if (ret) {
++		dev_err(isp->dev,
++			"ch%u bridge still busy after VIP block reset: %#x\n",
+ 			cap->id, status);
++		return -ETIMEDOUT;
++	}
++
++	return 0;
+ }
+--- a/drivers/media/platform/sophgo/sg2000/isp/sg2000-isp-capture.c
++++ b/drivers/media/platform/sophgo/sg2000/isp/sg2000-isp-capture.c
+@@ -165,6 +165,19 @@
+ 	}
+ }
+ 
++static void sg2000_capture_return_queued_buffers(struct sg2000_capture *cap,
++						 enum vb2_buffer_state state)
++{
++	struct sg2000_capture_buffer *buf, *tmp;
++
++	guard(spinlock_irqsave)(&cap->qlock);
++
++	list_for_each_entry_safe(buf, tmp, &cap->queued_bufs, queue) {
++		list_del(&buf->queue);
++		vb2_buffer_done(&buf->vb.vb2_buf, state);
++	}
++}
++
+ /* Discard frames into scratch when userspace starves the queue. */
+ static int sg2000_capture_alloc_scratch(struct sg2000_capture *cap)
+ {
+@@ -184,7 +197,7 @@
+ 	cap->scratch = NULL;
+ }
+ 
+-static void sg2000_capture_quiesce(struct sg2000_capture *cap)
++static int sg2000_capture_quiesce(struct sg2000_capture *cap)
+ {
+ 	unsigned long left;
+ 
+@@ -202,8 +215,10 @@
+ 	}
+ 
+ 	synchronize_irq(cap->isp->irq);
+-	if (!left)
+-		sg2000_isp_fe_recover(cap);
++	if (left)
++		return 0;
++
++	return sg2000_isp_fe_recover(cap);
+ }
+ 
+ static int sg2000_capture_queue_setup(struct vb2_queue *queue,
+@@ -261,6 +276,14 @@
+ 	int ret;
+ 
+ 	src_pad = media_pad_remote_pad_unique(&cap->pad);
++	if (cap->quarantined) {
++		dev_err(isp->dev,
++			"ch%u: refusing stream start while DMA state is quarantined\n",
++			cap->id);
++		sg2000_capture_return_queued_buffers(cap, VB2_BUF_STATE_QUEUED);
++		return -EIO;
++	}
++
+ 	if (IS_ERR(src_pad)) {
+ 		ret = PTR_ERR(src_pad);
+ 		goto err_buffers;
+@@ -271,17 +294,24 @@
+ 	if (ret)
+ 		goto err_buffers;
+ 
++	mutex_lock(&isp->recover_lock);
+ 	ret = sg2000_capture_alloc_scratch(cap);
+-	if (ret)
++	if (ret) {
++		mutex_unlock(&isp->recover_lock);
+ 		goto err_pipeline;
++	}
+ 
+ 	ret = pm_runtime_resume_and_get(isp->dev);
+-	if (ret < 0)
++	if (ret < 0) {
++		mutex_unlock(&isp->recover_lock);
+ 		goto err_scratch;
++	}
+ 
+ 	ret = v4l2_subdev_enable_streams(src_sd, src_pad->index, BIT_ULL(0));
+-	if (ret)
++	if (ret) {
++		mutex_unlock(&isp->recover_lock);
+ 		goto err_pm;
++	}
+ 
+ 	reinit_completion(&cap->last_frame_done);
+ 	cap->sequence = 0;
+@@ -295,6 +325,7 @@
+ 		cap->streaming = true;
+ 	}
+ 
++	mutex_unlock(&isp->recover_lock);
+ 	return 0;
+ 
+ err_pm:
+@@ -311,26 +342,46 @@
+ static void sg2000_capture_stop_streaming(struct vb2_queue *queue)
+ {
+ 	struct sg2000_capture *cap = vb2_get_drv_priv(queue);
++	struct sg2000_isp *isp = cap->isp;
+ 	struct media_pad *src_pad = media_pad_remote_pad_unique(&cap->pad);
+ 	struct v4l2_subdev *src_sd;
+-	int ret;
++	int ret, qret;
+ 
+-	sg2000_capture_quiesce(cap);
++	mutex_lock(&isp->recover_lock);
++	qret = sg2000_capture_quiesce(cap);
+ 
+ 	if (!IS_ERR(src_pad)) {
+ 		src_sd = media_entity_to_v4l2_subdev(src_pad->entity);
+ 		ret = v4l2_subdev_disable_streams(src_sd, src_pad->index,
+ 						  BIT_ULL(0));
+ 		if (ret)
+-			dev_err(cap->isp->dev,
++			dev_err(isp->dev,
+ 				"ch%u failed to disable upstream stream: %d\n",
+ 				cap->id, ret);
+ 	}
+ 
+-	pm_runtime_put(cap->isp->dev);
+-	sg2000_capture_free_scratch(cap);
+ 	video_device_pipeline_stop(&cap->vdev);
++
++	if (qret) {
++		/*
++		 * DMA termination is not proven: never hand the active buffer
++		 * back to vb2 or free the scratch area.  Keep the PM reference
++		 * and quarantine this channel until the driver is reloaded.
++		 */
++		cap->quarantined = true;
++		dev_err(isp->dev,
++			"ch%u: DMA termination not proven (%d); keeping scratch, PM reference and active buffer quarantined; new streams blocked\n",
++			cap->id, qret);
++		sg2000_capture_return_queued_buffers(cap,
++						     VB2_BUF_STATE_ERROR);
++		mutex_unlock(&isp->recover_lock);
++		return;
++	}
++
++	pm_runtime_put(isp->dev);
++	sg2000_capture_free_scratch(cap);
+ 	sg2000_capture_return_buffers(cap, VB2_BUF_STATE_ERROR);
++	mutex_unlock(&isp->recover_lock);
+ }
+ 
+ static const struct vb2_ops sg2000_capture_vb2_ops = {

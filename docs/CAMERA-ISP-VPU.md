@@ -1,11 +1,32 @@
 # CorBian - Camera / ISP / VPU Inventory and Plan (P1-2)
 
-Status: **inventory and plan only, 2026-12-31**, workstream P1-2 in
-[ROADMAP-2027.md](ROADMAP-2027.md). No hardware probe was performed, no board
-access happened for this document, nothing is built, flashed or claimed as
-working camera support. All facts below are copied from the repository, the
-kernel configuration, the patch archive and the external source trees named
-inline; no new function or framework is introduced (feature freeze).
+Status: **historical inventory and plan (2026-12-31)** with an **experimental
+RISC-V RAW capture update (2027-01-01)**. The original inventory text below
+describes the 0.3.0/0.3.1 state; the experimental patch set and first-frame
+evidence are now tracked in the repository (see update below), but they are
+**not part of the CorBian 0.3.1 images or APT packages** and are not a
+released/supported feature. All facts below are copied from the repository,
+the kernel configuration, the patch archive and the external source trees
+named inline; no new function or framework is introduced (feature freeze).
+
+## Update 2027-01-01: experimental RISC-V RAW capture path
+
+- Patches: [kernel/patches/camera](../kernel/patches/camera/README.md) -
+  `sg2000-raw-7.3.10.patch` (SG2000 CSI-2 + ISP front-end RAW capture support
+  based on the upstream series by Shuwei Wu; original GPL-2.0-only/BSD-2-Clause
+  notices retained) plus `sg2000-raw-7.3.10-c1-fix.patch`. This is not a
+  CorBian-original driver and is not CPUL-1.1.
+- Board test (RISC-V Milk-V Duo S, kernel `7.3.10-corevo-xtheadvector-exp`,
+  explicit experimental overlay boot): first real RAW frame captured from
+  OV5647 on J2 through `ov5647 -> sg2000-csi2-0 -> sg2000-isp -> /dev/video0`,
+  640x480 `SGBRG12P` (`pGCC`), 460800 bytes, no ERROR flag, no Oops.
+- Evidence:
+  [evidence/2027-01-01-riscv-camera](../evidence/2027-01-01-riscv-camera/SUMMARY.md)
+  (capture log, read-only live state, raw frame and preview, SHA256SUMS).
+- Limits: single frame; image quality (dark scene, column-FPN/black-level
+  stripes), exposure/white balance and calibration remain open; not yet
+  packaged in the released 0.3.1 APT kernel/DTB packages. APT rollout of the
+  experimental camera packages is being prepared.
 
 ## Starting point (CorBian 0.3.0, kernel 7.3.10-corevo)
 
