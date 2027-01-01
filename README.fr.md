@@ -2,7 +2,7 @@
   <img src="assets/branding/corbian-logo.png?v=20261231" alt="Logo CorBian" width="520">
 </p>
 
-> **Note (2026-12-31):** current release is `v0.3.0` (build `final-20261231`); canonical details are in [README.md](README.md) and [docs/RELEASE-NOTES-0.3.0.md](docs/RELEASE-NOTES-0.3.0.md).
+> **Note (2027-01-01):** current release is `v0.3.1` (build `final-20261231d`); canonical details are in [README.md](README.md) and [docs/RELEASE-NOTES-0.3.1.md](docs/RELEASE-NOTES-0.3.1.md).
 
 # CorBian
 

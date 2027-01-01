@@ -16,13 +16,16 @@ repository.
 [Website](https://corbian.corcor.org/) - [APT repository](https://corbian.corcor.org/apt/) - [Releases](https://github.com/corcor-org/CorBian/releases) - [Installation](docs/INSTALLATION.md) - [Hardware support](docs/HARDWARE-MATRIX.md)
 
 > [!IMPORTANT]
-> **Current GitHub release: [`v0.3.0`](https://github.com/corcor-org/CorBian/releases/tag/v0.3.0) - stable (2026-12-31, build `final-20261231`).**
-> v0.3.0 adds the `corbian-c906l` package (C906L control tool, broker, ABI v1.0), documentation and man pages.
+> **Current GitHub release: [`v0.3.1`](https://github.com/corcor-org/CorBian/releases/tag/v0.3.1) - stable (2027-01-01, build `final-20261231d`).**
+> v0.3.1 fixes the locked-root defect of the v0.3.0 images (root login `root` / `corcor`, expired, forced change on first login),
+> enables AIC8800 Bluetooth in the images, ships `corbian-c906l` 0.1.3 (lock path fix),
+> `corbian-platform` 0.1.15 (`corbian-mailbox-ping`, `corbian-hw-smoke.sh`) and `corbian-repo` 0.1.9 (doctor checks `/boot/corbian.env`).
+> **Do not use the v0.3.0 images** (root account locked); see the [0.3.1 release notes](docs/RELEASE-NOTES-0.3.1.md).
 >
-> **SD-card image:** the v0.3.0 SD image uses the SD hybrid FIP
-> (SHA-256 `b8f1c1bf...9941`) that is **shipped as assumed working; hardware validation on the Duo S is still pending** for this image and this FIP.
-> **eMMC image:** the eMMC FIP (`740ee66c...8a78`) and the C906L heartbeat/mailbox path are board-validated; the exact v0.3.0 eMMC USB package has not been separately re-flashed.
-> See [Validation status](#validation-status).
+> **Validated on hardware:** the exact v0.3.1 SD and eMMC images were booted on a Milk-V Duo S
+> (forced password change, `medium=sd`/`emmc`, `corbian-doctor` 17/17 PASS, C906L heartbeat, `corbian-mailbox-ping` 1000/1000,
+> Bluetooth `hci0` active, WLAN/SSH, APT). The vendor CviBurn USB path was not exercised for the 0.3.1 eMMC
+> package (raw write of the exact image, full read-back SHA-256 verified). See [Validation status](#validation-status).
 
 ## Scope and reference platform
 
@@ -71,14 +74,14 @@ evidence - see [docs/HARDWARE-MATRIX.md](docs/HARDWARE-MATRIX.md).
 ## Download
 
 All published releases are on the [Releases page](https://github.com/corcor-org/CorBian/releases).
-The current release is **[v0.3.0](https://github.com/corcor-org/CorBian/releases/tag/v0.3.0)** (2026-12-31, build `final-20261231`):
+The current release is **[v0.3.1](https://github.com/corcor-org/CorBian/releases/tag/v0.3.1)** (2027-01-01, build `final-20261231d`):
 
 | Asset | Size | SHA-256 |
 | --- | ---: | --- |
-| [`CorBian-DuoS-riscv64-sd.img.xz`](https://github.com/corcor-org/CorBian/releases/download/v0.3.0/CorBian-DuoS-riscv64-sd.img.xz) | 109,624,908 B | `3280b5f5c5f172531ba1fc696928b7471b5b4886b206fa1eddbd4c2eeb4babfe` |
-| [`CorBian-DuoS-riscv64-emmc-usb.zip`](https://github.com/corcor-org/CorBian/releases/download/v0.3.0/CorBian-DuoS-riscv64-emmc-usb.zip) | 146,513,879 B | `affe0a83803bcb0a52eb76ebf38d543b86a0dbbbb05e37161176034b6dd68db0` |
-| [`CorBian-DuoS-riscv64-build-manifest.json`](https://github.com/corcor-org/CorBian/releases/download/v0.3.0/CorBian-DuoS-riscv64-build-manifest.json) | 1,870 B | `ca1b66a97fa80635365abdcce0f6bafde23823fac6593c7bb0e150b2715f8a6e` |
-| [`SHA256SUMS`](https://github.com/corcor-org/CorBian/releases/download/v0.3.0/SHA256SUMS) | 304 B | covers the three files above |
+| [`CorBian-DuoS-riscv64-sd.img.xz`](https://github.com/corcor-org/CorBian/releases/download/v0.3.1/CorBian-DuoS-riscv64-sd.img.xz) | 112,835,720 B | `33fee672d468e7a1c16f9300ffb412dfc1e53a400ab4e0b4c6bcee094af1625f` |
+| [`CorBian-DuoS-riscv64-emmc-usb.zip`](https://github.com/corcor-org/CorBian/releases/download/v0.3.1/CorBian-DuoS-riscv64-emmc-usb.zip) | 151,221,906 B | `81ffb6923e4d8514eb591dc29065057eb9f97e9d5849352d1ecd2839e15b2e8a` |
+| [`CorBian-DuoS-riscv64-build-manifest.json`](https://github.com/corcor-org/CorBian/releases/download/v0.3.1/CorBian-DuoS-riscv64-build-manifest.json) | 1,871 B | `a78b24de332e290d319205dcf627a8fa13e4f3cb746ec386e057f0fdc3024a1c` |
+| [`SHA256SUMS`](https://github.com/corcor-org/CorBian/releases/download/v0.3.1/SHA256SUMS) | 304 B | `1a9b90321465c3725684a211195d7c660b536ffebbe29a0160d6e17aff4fd820` |
 
 Per-release checksums are always in the `SHA256SUMS` asset of the exact tag.
 Download only from the official release and verify the checksums before
@@ -106,15 +109,17 @@ and its SD image predates the SD FIP change.
 3. Insert the card, connect USB-C power (or the USB-C data cable to the host). The BootROM tries the SD card first.
 4. First login: `ssh root@192.168.42.1` (USB-C CDC-NCM gadget), the serial console on `ttyS0` (115200 8N1, 3.3 V on header J3 - never J4), or wired `eth0` via DHCP if available.
    Initial credentials are `root` / `corcor`; the password is expired and **must be changed on first login**.
-   (The rootfs build requires `CORBIAN_ROOT_PASSWORD_FILE`; the published v0.3.0 images were built without it and lock root login - see [docs/RELEASE-NOTES-0.3.0.md](docs/RELEASE-NOTES-0.3.0.md).)
+   (The rootfs build since v0.3.1 enforces `CORBIAN_ROOT_PASSWORD_FILE` and verifies `etc/shadow`; the published v0.3.0 images were built without it and lock root login - see [docs/RELEASE-NOTES-0.3.1.md](docs/RELEASE-NOTES-0.3.1.md).)
 5. After the first login, switch SSH to key-only authentication and disable root password login over SSH (see [docs/INSTALL-SD.md](docs/INSTALL-SD.md), section 6).
 
 **eMMC (USB BootROM / CviBurn)** - full guide: [docs/INSTALL-EMMC.md](docs/INSTALL-EMMC.md)
 
 Flash `CorBian-DuoS-riscv64-emmc-usb.zip` with the vendor CviBurn/CviUsbDownload
-tool (not bundled by CorBian; link in the guide). The flash path was validated
-on 2026-12-29 with media build `final-20261229`; the exact v0.3.0 eMMC USB package was
-not separately re-flashed. Flashing overwrites the complete eMMC.
+tool (not bundled by CorBian; link in the guide). The CviBurn USB flash path was
+validated on 2026-12-29 with media build `final-20261229`; the exact v0.3.1 eMMC
+image was validated by writing the decoded raw image (`armbian.emmc`) to the eMMC
+with full read-back SHA-256 verification and booting from eMMC (CviBurn not exercised
+for 0.3.1). Flashing overwrites the complete eMMC.
 
 **Existing Debian 13 (Trixie) system** - full guide: [docs/INSTALL-DEBIAN.md](docs/INSTALL-DEBIAN.md)
 
@@ -128,15 +133,16 @@ in `experimental`.
 
 ## Validation status
 
-As of 2026-12-31.
+As of 2027-01-01.
 exact package versions, artifact hashes and open items are tracked in
 [docs/RELEASE-MANIFEST.md](docs/RELEASE-MANIFEST.md), feature scope in
 [docs/HARDWARE-MATRIX.md](docs/HARDWARE-MATRIX.md).
 
 | Scope | Status |
 | --- | --- |
-| **v0.3.0 SD image** (`final-20261231`, SD hybrid FIP `b8f1c1bf?9941`, image SHA-256 `3280b5f5?abfe`) | **Hardware validation pending.** No hardware run exists for this exact image; the SD FIP is still pending re-validation. |
-| **v0.3.0 eMMC image** (`final-20261231`, eMMC FIP `740ee66c?8a78`, image SHA-256 `affe0a83?8db0`) | eMMC FIP and C906L heartbeat/mailbox path board-validated (earlier builds); the exact v0.3.0 USB package was not separately re-flashed. Overall status: partial. |
+| **v0.3.1 SD image** (`final-20261231d`, SD hybrid FIP `b8f1c1bf?9941`, image SHA-256 `33fee672?625f`) | **Validated on a Milk-V Duo S (2027-01-01):** cold boot from SD, forced first-login password change, `medium=sd`, SD FIP in `/boot/fip.bin`, `corbian-doctor` 17/17 PASS, `c906l-ctrl status` ok/running=1, `corbian-mailbox-ping` 1000/1000, `corbian-hw-smoke.sh` present, Bluetooth `hci0` powered with `bluetooth.service` + `corbian-btattach.service` active, WLAN/SSH, `apt update`/`apt upgrade`, reboot + second boot, 0 failed units. |
+| **v0.3.1 eMMC image** (`final-20261231d`, eMMC FIP `740ee66c?8a78`, zip SHA-256 `81ffb692?2e8a`) | **Validated on a Milk-V Duo S (2027-01-01):** exact `armbian.emmc` raw image written from the SD system with chunk CRC checks and full read-back SHA-256 match, boot0 FIP verified, boot from eMMC (SD removed) via U-Boot `mmc 0`, forced password change, `medium=emmc`, doctor 17/17 PASS, `c906l-ctrl status` ok/running=1, `corbian-mailbox-ping` 1000/1000, Bluetooth `hci0` active, 0 failed units. CviBurn USB path not exercised for 0.3.1. |
+| **v0.3.0 images** (`final-20261231`) | **Do not use - released with known blocker:** both images lock the root account (`root:*` in `etc/shadow`); no login possible. Fixed in v0.3.1. See [docs/RELEASE-NOTES-0.3.1.md](docs/RELEASE-NOTES-0.3.1.md). |
 | **rc2 SD image** (`final-20261229c`, SD hybrid FIP `b8f1c1bf?9941`, image SHA-256 `80a40488?021f`) | **Hardware validation pending.** The new SD FIP is shipped as *assumed working*; it has not yet been re-tested on the Duo S. The 2026-12-29 SD validation does not cover this image. |
 | **rc2 eMMC image** (`final-20261229c`, eMMC FIP `740ee66c?8a78`) | eMMC FIP board-verified (C906L heartbeat, mailbox ping) and CviBurn USB BootROM flash path validated 2026-12-29 with build `final-20261229`; the final rc2 package was not separately re-flashed. |
 | rc1 SD image (`final-20261229b`, image SHA-256 `48b55efa?b3ec`) | Validated end-to-end 2026-12-29: written card read back with matching SHA-256, booted from SD, forced first-login password change, NTP clock sync, `apt-get update`/`upgrade`/`dist-upgrade` (exit 0), 0 failed systemd units. Shipped with the older SD FIP, which did not start the C906L heartbeat. Superseded by rc2. |
@@ -190,7 +196,8 @@ measurement limits and evidence links.
 | Install guides | [SD card](docs/INSTALL-SD.md) - [eMMC](docs/INSTALL-EMMC.md) - [Existing Debian 13](docs/INSTALL-DEBIAN.md) - [AI assistant prompts](docs/AI-INSTALL-PROMPTS.md) |
 | [Hardware compatibility matrix](docs/HARDWARE-MATRIX.md) | Verified / supported / experimental / planned components, measurement limits |
 | [Release status and manifest](docs/RELEASE-MANIFEST.md) | Published APT versions, built images, validation evidence, open items |
-| [Release notes 0.3.0](docs/RELEASE-NOTES-0.3.0.md) | Contents of `v0.3.0` (2026-12-31) |
+| [Release notes 0.3.1](docs/RELEASE-NOTES-0.3.1.md) | Contents of `v0.3.1` (2027-01-01), validation status and the v0.3.0 locked-root postmortem |
+| [Release notes 0.3.0](docs/RELEASE-NOTES-0.3.0.md) | Contents of `v0.3.0` (2026-12-31); known blocker (locked root), superseded by 0.3.1 |
 | [Release notes 0.2.0](docs/RELEASE-NOTES-0.2.0.md) | Contents of `v0.2.0-rc1` / `v0.2.0-rc2` and the 2026-12-29 fixes |
 | [Architecture](docs/ARCHITECTURE.md) | System components, packaging and boot chain |
 | [Update policy](docs/UPDATE-POLICY.md) - [Recovery](docs/RECOVERY.md) | Updates, rollback, stock restore and recovery |
@@ -283,11 +290,15 @@ are GPL-2.0-only, the TPU driver is GPL-2.0-or-later, and Debian, Linux,
 U-Boot, OpenSBI and other third-party components retain their original
 licenses. See [docs/LICENSES.md](docs/LICENSES.md).
 
-**Why does the GitHub release note say SD validation is pending?**
-The 0.3.0 SD image ships a new SD hybrid FIP that still needs hardware
-re-validation; the eMMC FIP is board-validated but the exact 0.3.0 eMMC USB
-package was not separately re-flashed. Status is updated only from real board
-evidence - host or emulated results never count as hardware validation.
+**What is the hardware validation status of 0.3.1?**
+The exact v0.3.1 SD and eMMC images were validated on a Milk-V Duo S on
+2027-01-01 (both media booted, forced password change, doctor 17/17 PASS,
+C906L heartbeat/mailbox-ping, Bluetooth, WLAN/SSH, APT). The CviBurn USB
+BootROM path was not exercised for the 0.3.1 eMMC package (raw write of the
+exact image with read-back verification instead). Bluetooth pairing with a
+remote device and USB-NCM data transfer are not validated. Status is updated
+only from real board evidence - host or emulated results never count as
+hardware validation.
 
 ## Contact
 
