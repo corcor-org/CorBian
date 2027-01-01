@@ -20,6 +20,28 @@ Description: CorBian Bluetooth userspace meta package (AIC8800 bring-up)
  with the enabled corbian-btattach.service; on an existing system install
  it from the CorBian APT repository.
 
+Package: corbian-bluetooth
+Architecture: all
+Version: 0.1.2
+Priority: optional
+Section: admin
+Maintainer: CorBian Maintainers <apt@corcor.org>
+Installed-Size: 36
+Depends: bluez (>= 5.82-1.1), rfkill (>= 2.41.5)
+Filename: pool/main/c/corbian-bluetooth/corbian-bluetooth_0.1.2_all.deb
+Size: 4380
+MD5sum: 9e80d3f0051a112ecc92ab00b02daaa8
+SHA1: edabe5f835258e03517bea2a1822da1d973e578e
+SHA256: f36ea546ce67d8db2ab77c8eba3eef47d89290f5fa38c01e721fceb240a74e36
+SHA512: d026179b63299e73dd14faba4f75ad7a563528603b01e80e28950213f0f602684d1fa6b04b323c76e2ac181d652923752279edc98ea543ad8107137df07d7f4f
+Description: CorBian Bluetooth userspace meta package (AIC8800 bring-up)
+ Dependency-only meta package that pulls the Debian snapshot packages
+ bluez and rfkill for the AIC8800 Bluetooth UART bring-up
+ (corbian-btattach.service in corbian-platform). It ships no files of its
+ own. The CorBian images install this package (build-rootfs.sh) together
+ with the enabled corbian-btattach.service; on an existing system install
+ it from the CorBian APT repository.
+
 Package: corbian-c906l
 Architecture: riscv64
 Version: 0.1.2
@@ -194,6 +216,26 @@ MD5sum: 593ef2a65cbbce6422fcfa944aa91493
 SHA1: 60e2bdb3a53356a04c9f860df567dac96b960515
 SHA256: f4aed490165e96b48346753ee7d2696339bee8deca8103ed97b15e2237ca2634
 SHA512: 8875824586da310c7edeb828f5f3a37df42ad6f3a0082b04bc271011b163ac1681586c6d0a6219eecb6a8a24809a6b5fd6ed022f1565ac2b211a58baa9196214
+Description: CorBian platform defaults for the Milk-V Duo S
+ Debian-native platform configuration for CorBian OS: systemd-networkd
+ defaults, wpa_supplicant template, module loading for AIC8800 and C906L
+ CMDQU, device permissions, first-boot machine identity and SSH host key
+ provisioning, and SSH hardening defaults.
+
+Package: corbian-platform
+Architecture: all
+Version: 0.1.16
+Priority: optional
+Section: admin
+Maintainer: CorBian Maintainers <apt@corcor.org>
+Installed-Size: 220
+Depends: systemd, wpasupplicant, openssh-server, kmod, passwd, corbian-firmware-fip (>= 0.1.0)
+Filename: pool/main/c/corbian-platform/corbian-platform_0.1.16_all.deb
+Size: 20968
+MD5sum: e9df4be29eac49e2b569b5cceac0bfd7
+SHA1: d886ca425efaef79fdb2c259a4833d0530440241
+SHA256: 364a993e316548256deb4e043f8358c4b1bfe66ad9d5a2d3555edfe457fcd66d
+SHA512: a3bd384480d48c7f7e118aa705144dbc8991ea283f4be8aeda1d927bbf7a47694ea7ab72df6ef570c5a9b968bfad0c878d7b53d74bb58899e2c62a94c51b7760
 Description: CorBian platform defaults for the Milk-V Duo S
  Debian-native platform configuration for CorBian OS: systemd-networkd
  defaults, wpa_supplicant template, module loading for AIC8800 and C906L

@@ -1,221 +1,221 @@
 {
-  "schema_version": "1.0",
-  "document": "release",
-  "as_of": "2027-01-01T02:51:43Z",
-  "project": {
-    "name": "CorBian",
-    "repository": "https://github.com/corcor-org/CorBian",
-    "website": "https://corbian.corcor.org/",
-    "apt_url": "https://corbian.corcor.org/apt/"
+ "schema_version": "1.0",
+ "document": "release",
+ "as_of": "2027-01-01T12:01:00Z",
+ "project": {
+  "name": "CorBian",
+  "repository": "https://github.com/corcor-org/CorBian",
+  "website": "https://corbian.corcor.org/",
+  "apt_url": "https://corbian.corcor.org/apt/"
+ },
+ "current": {
+  "tag": "v0.3.1",
+  "project_version": "0.3.1",
+  "release_name": "CorBian 0.3.1 - Debian 13 images (root login fix, Bluetooth, c906l 0.1.3)",
+  "release_kind": "stable",
+  "prerelease": false,
+  "draft": false,
+  "published_at": "2027-01-01T00:56:40Z",
+  "github_updated_at": "2027-01-01T02:45:07Z",
+  "html_url": "https://github.com/corcor-org/CorBian/releases/tag/v0.3.1",
+  "build_label": "final-20261231d",
+  "build_date": "2027-01-01",
+  "source_date_epoch": 1798374600,
+  "kernel": "7.3.10-corevo-xtheadvector-exp",
+  "kernel_channel": "experimental",
+  "kernel_package_version": "1.0.0~exp2",
+  "rootfs_tar_sha256": "a68646f781904d9f1c5209c8f045c2d307b5e3750afed2158a72c05d8e213ef1",
+  "latest_stable_release": "v0.3.1",
+  "latest_endpoint": {
+   "url": "https://api.github.com/repos/corcor-org/CorBian/releases/latest",
+   "status": 200,
+   "reason": "Stable release v0.3.1 is published and returned by /releases/latest."
+  }
+ },
+ "assets": {
+  "sd_image": {
+   "filename": "CorBian-DuoS-riscv64-sd.img.xz",
+   "size_bytes": 112835720,
+   "sha256": "33fee672d468e7a1c16f9300ffb412dfc1e53a400ab4e0b4c6bcee094af1625f",
+   "download_url": "https://github.com/corcor-org/CorBian/releases/download/v0.3.1/CorBian-DuoS-riscv64-sd.img.xz",
+   "raw_sha256": "4f6c10ea7a07003668d18dac9fe33d33f25cec01827e5c8a1e15078c7251c994",
+   "raw_size_bytes": 1611661312,
+   "root_uuid": "c0b1a001-0000-4000-8000-000000000001",
+   "boot_fat_uuid": "4342-3031",
+   "fip_medium": "sd",
+   "fip_sha256": "b8f1c1bfe479b3d88b625d73b37dd361fcd58b892df404b348f5052854e09941"
   },
-  "current": {
-    "tag": "v0.3.1",
-    "project_version": "0.3.1",
-    "release_name": "CorBian 0.3.1 - Debian 13 images (root login fix, Bluetooth, c906l 0.1.3)",
-    "release_kind": "stable",
-    "prerelease": false,
-    "draft": false,
-    "published_at": "2027-01-01T00:56:40Z",
-    "github_updated_at": "2027-01-01T02:45:07Z",
-    "html_url": "https://github.com/corcor-org/CorBian/releases/tag/v0.3.1",
-    "build_label": "final-20261231d",
-    "build_date": "2027-01-01",
-    "source_date_epoch": 1798374600,
-    "kernel": "7.3.10-corevo-xtheadvector-exp",
-    "kernel_channel": "experimental",
-    "kernel_package_version": "1.0.0~exp2",
-    "rootfs_tar_sha256": "a68646f781904d9f1c5209c8f045c2d307b5e3750afed2158a72c05d8e213ef1",
-    "latest_stable_release": "v0.3.1",
-    "latest_endpoint": {
-      "url": "https://api.github.com/repos/corcor-org/CorBian/releases/latest",
-      "status": 200,
-      "reason": "Stable release v0.3.1 is published and returned by /releases/latest."
+  "emmc_usb_image": {
+   "filename": "CorBian-DuoS-riscv64-emmc-usb.zip",
+   "size_bytes": 151221906,
+   "sha256": "81ffb6923e4d8514eb591dc29065057eb9f97e9d5849352d1ecd2839e15b2e8a",
+   "download_url": "https://github.com/corcor-org/CorBian/releases/download/v0.3.1/CorBian-DuoS-riscv64-emmc-usb.zip",
+   "raw_sha256": "0397729c420c0eb06ec49dd158fef7f9cc6df65cc6f2bf17c8606a8deb608628",
+   "raw_size_bytes": 1611661312,
+   "root_uuid": "c0b1a002-0000-4000-8000-000000000002",
+   "boot_fat_uuid": "4342-3032",
+   "fip_medium": "emmc",
+   "fip_sha256": "740ee66ce188cd6ba9bb10e9d3633f9e4fdad067aa8d94dfd5ed279de92e8a78",
+   "cimg_sha256": "3de471cff7486b6d70f9f259ee14ab5418aa350022b5fd4ab5a1617234e72e71",
+   "cimg_chunks": 97,
+   "cimg_label": "ROOTFS",
+   "payload_name": "armbian.emmc",
+   "partition_xml_sha256": "a0a03063638eeb76c46578677580165baa10d891cfdb5a182716d99a21599a6e"
+  },
+  "build_manifest": {
+   "filename": "CorBian-DuoS-riscv64-build-manifest.json",
+   "size_bytes": 1871,
+   "sha256": "a78b24de332e290d319205dcf627a8fa13e4f3cb746ec386e057f0fdc3024a1c",
+   "download_url": "https://github.com/corcor-org/CorBian/releases/download/v0.3.1/CorBian-DuoS-riscv64-build-manifest.json"
+  },
+  "sha256sums": {
+   "filename": "SHA256SUMS",
+   "size_bytes": 304,
+   "sha256": "1a9b90321465c3725684a211195d7c660b536ffebbe29a0160d6e17aff4fd820",
+   "download_url": "https://github.com/corcor-org/CorBian/releases/download/v0.3.1/SHA256SUMS"
+  }
+ },
+ "firmware": {
+  "emmc_fip": {
+   "filename": "fip-duos-emmc.bin",
+   "sha256": "740ee66ce188cd6ba9bb10e9d3633f9e4fdad067aa8d94dfd5ed279de92e8a78",
+   "size_bytes": 500736,
+   "included_in_current_image": true,
+   "apt_package_versions": [
+    "0.1.1",
+    "0.1.2"
+   ],
+   "hardware_validation": "validated",
+   "note": "Same binary in corbian-firmware-fip 0.1.1 and 0.1.2 and in the v0.3.1 eMMC image. Heartbeat/mailbox path board-validated with the exact v0.3.1 eMMC image on 2027-01-01 (and earlier via APT, issue #1)."
+  },
+  "sd_fip": {
+   "filename": "fip-duos-sd.bin",
+   "sha256": "b8f1c1bfe479b3d88b625d73b37dd361fcd58b892df404b348f5052854e09941",
+   "size_bytes": 500736,
+   "included_in_current_image": true,
+   "apt_package_versions": [
+    "0.1.1",
+    "0.1.2"
+   ],
+   "hardware_validation": "validated",
+   "note": "Same binary in corbian-firmware-fip 0.1.1 and 0.1.2 and in the v0.3.1 SD image. Validated on a Milk-V Duo S with the exact v0.3.1 SD image on 2027-01-01 (cold boot, C906L heartbeat/mailbox 1000/1000)."
+  }
+ },
+ "validation": {
+  "overall": "validated",
+  "details_ref": "https://raw.githubusercontent.com/corcor-org/CorBian/main/docs/metadata/hardware-status.json",
+  "summary": "Exact v0.3.1 SD and eMMC images (final-20261231d) validated on a Milk-V Duo S on 2027-01-01: boot from both media, forced first-login password change, corbian-doctor 17/17 PASS, C906L heartbeat and mailbox 1000/1000, Bluetooth hci0 active (BLE-GATT data 32/32 verified on 0.3.1), WLAN/SSH and APT. Vendor CviBurn USB path not exercised for the 0.3.1 eMMC package (raw write of the exact image with read-back SHA-256 verification and boot from eMMC). Bluetooth pairing/audio/SPP, USB-NCM data transfer and camera/ISP/VPU are not validated/supported."
+ },
+ "apt": {
+  "public": {
+   "url": "https://corbian.corcor.org/apt/",
+   "suite": "trixie",
+   "components": [
+    "main",
+    "experimental"
+   ],
+   "architectures": [
+    "riscv64"
+   ],
+   "signing": "GPG-signed (InRelease, Release.gpg)",
+   "observed_at": "2027-01-01T12:01:00Z",
+   "deployed_at": "2027-01-01T11:58:50Z",
+   "release_file_date": "2026-12-27T12:30:00Z",
+   "experimental_pin_priority": -10,
+   "packages": {
+    "main": {
+     "corbian-keyring": "0.1.2",
+     "corbian-repo": "0.1.9",
+     "corbian-hw-detect": "0.1.1",
+     "corbian-platform": "0.1.16",
+     "corbian-bluetooth": "0.1.2",
+     "corbian-firmware-aic8800": "0.1.0",
+     "corbian-firmware-fip": "0.1.2",
+     "corbian-c906l": "0.1.3"
+    },
+    "experimental": {
+     "corbian-linux-image-7.3.10-corevo": "1.0.0",
+     "corbian-linux-dtb-7.3.10-corevo": "1.0.0",
+     "corbian-linux-image-7.3.10-corevo-xtheadvector-exp": "1.0.0~exp2",
+     "corbian-linux-dtb-7.3.10-corevo-xtheadvector-exp": "1.0.0~exp2"
     }
+   },
+   "packages_index_sha256": {
+    "main": "898cb373276f24c69e02a30fa53a9fac68e810f31ea847dfe343cc79de6424a7",
+    "experimental": "33d0d98205a8205ef48f9dc77495ee640f6183216c7ef32eb77c2fb99e551167"
+   },
+   "packages_index_urls": {
+    "main": "https://corbian.corcor.org/apt/dists/trixie/main/binary-riscv64/Packages",
+    "experimental": "https://corbian.corcor.org/apt/dists/trixie/experimental/binary-riscv64/Packages"
+   }
   },
-  "assets": {
-    "sd_image": {
-      "filename": "CorBian-DuoS-riscv64-sd.img.xz",
-      "size_bytes": 112835720,
-      "sha256": "33fee672d468e7a1c16f9300ffb412dfc1e53a400ab4e0b4c6bcee094af1625f",
-      "download_url": "https://github.com/corcor-org/CorBian/releases/download/v0.3.1/CorBian-DuoS-riscv64-sd.img.xz",
-      "raw_sha256": "4f6c10ea7a07003668d18dac9fe33d33f25cec01827e5c8a1e15078c7251c994",
-      "raw_size_bytes": 1611661312,
-      "root_uuid": "c0b1a001-0000-4000-8000-000000000001",
-      "boot_fat_uuid": "4342-3031",
-      "fip_medium": "sd",
-      "fip_sha256": "b8f1c1bfe479b3d88b625d73b37dd361fcd58b892df404b348f5052854e09941"
-    },
-    "emmc_usb_image": {
-      "filename": "CorBian-DuoS-riscv64-emmc-usb.zip",
-      "size_bytes": 151221906,
-      "sha256": "81ffb6923e4d8514eb591dc29065057eb9f97e9d5849352d1ecd2839e15b2e8a",
-      "download_url": "https://github.com/corcor-org/CorBian/releases/download/v0.3.1/CorBian-DuoS-riscv64-emmc-usb.zip",
-      "raw_sha256": "0397729c420c0eb06ec49dd158fef7f9cc6df65cc6f2bf17c8606a8deb608628",
-      "raw_size_bytes": 1611661312,
-      "root_uuid": "c0b1a002-0000-4000-8000-000000000002",
-      "boot_fat_uuid": "4342-3032",
-      "fip_medium": "emmc",
-      "fip_sha256": "740ee66ce188cd6ba9bb10e9d3633f9e4fdad067aa8d94dfd5ed279de92e8a78",
-      "cimg_sha256": "3de471cff7486b6d70f9f259ee14ab5418aa350022b5fd4ab5a1617234e72e71",
-      "cimg_chunks": 97,
-      "cimg_label": "ROOTFS",
-      "payload_name": "armbian.emmc",
-      "partition_xml_sha256": "a0a03063638eeb76c46578677580165baa10d891cfdb5a182716d99a21599a6e"
-    },
-    "build_manifest": {
-      "filename": "CorBian-DuoS-riscv64-build-manifest.json",
-      "size_bytes": 1871,
-      "sha256": "a78b24de332e290d319205dcf627a8fa13e4f3cb746ec386e057f0fdc3024a1c",
-      "download_url": "https://github.com/corcor-org/CorBian/releases/download/v0.3.1/CorBian-DuoS-riscv64-build-manifest.json"
-    },
-    "sha256sums": {
-      "filename": "SHA256SUMS",
-      "size_bytes": 304,
-      "sha256": "1a9b90321465c3725684a211195d7c660b536ffebbe29a0160d6e17aff4fd820",
-      "download_url": "https://github.com/corcor-org/CorBian/releases/download/v0.3.1/SHA256SUMS"
-    }
+  "staged_local": {
+   "published": false,
+   "observed_at": "2027-01-01T02:51:43Z",
+   "repo_snapshot_mtime": null,
+   "repo_path": "apt/repo",
+   "project_version": "0.3.1",
+   "planned_build_label": "final-20261231d",
+   "packages": {
+    "main": {},
+    "experimental": {}
+   },
+   "candidate_versions": {
+    "main": {},
+    "experimental": {}
+   },
+   "packages_index_sha256": {
+    "main": null,
+    "experimental": null
+   },
+   "note": "No unpublished staging snapshot: the signed 0.3.1 repository is live in apt.public and matches the local repository (docs/RELEASE-MANIFEST.md)."
+  }
+ },
+ "sources": [
+  {
+   "id": "github-release-v031",
+   "url": "https://api.github.com/repos/corcor-org/CorBian/releases/tags/v0.3.1",
+   "observed_at": "2027-01-01T02:51:43Z",
+   "note": "Release flags, assets and body (body PATCH updated 2027-01-01T02:45:07Z); public release page: https://github.com/corcor-org/CorBian/releases/tag/v0.3.1"
   },
-  "firmware": {
-    "emmc_fip": {
-      "filename": "fip-duos-emmc.bin",
-      "sha256": "740ee66ce188cd6ba9bb10e9d3633f9e4fdad067aa8d94dfd5ed279de92e8a78",
-      "size_bytes": 500736,
-      "included_in_current_image": true,
-      "apt_package_versions": [
-        "0.1.1",
-        "0.1.2"
-      ],
-      "hardware_validation": "validated",
-      "note": "Same binary in corbian-firmware-fip 0.1.1 and 0.1.2 and in the v0.3.1 eMMC image. Heartbeat/mailbox path board-validated with the exact v0.3.1 eMMC image on 2027-01-01 (and earlier via APT, issue #1)."
-    },
-    "sd_fip": {
-      "filename": "fip-duos-sd.bin",
-      "sha256": "b8f1c1bfe479b3d88b625d73b37dd361fcd58b892df404b348f5052854e09941",
-      "size_bytes": 500736,
-      "included_in_current_image": true,
-      "apt_package_versions": [
-        "0.1.1",
-        "0.1.2"
-      ],
-      "hardware_validation": "validated",
-      "note": "Same binary in corbian-firmware-fip 0.1.1 and 0.1.2 and in the v0.3.1 SD image. Validated on a Milk-V Duo S with the exact v0.3.1 SD image on 2027-01-01 (cold boot, C906L heartbeat/mailbox 1000/1000)."
-    }
+  {
+   "id": "github-build-manifest-v031",
+   "url": "https://github.com/corcor-org/CorBian/releases/download/v0.3.1/CorBian-DuoS-riscv64-build-manifest.json",
+   "sha256": "a78b24de332e290d319205dcf627a8fa13e4f3cb746ec386e057f0fdc3024a1c",
+   "observed_at": "2027-01-01T02:51:43Z",
+   "note": "Build label final-20261231d, kernel metadata, FIP hashes, raw image hashes and sizes"
   },
-  "validation": {
-    "overall": "validated",
-    "details_ref": "https://raw.githubusercontent.com/corcor-org/CorBian/main/docs/metadata/hardware-status.json",
-    "summary": "Exact v0.3.1 SD and eMMC images (final-20261231d) validated on a Milk-V Duo S on 2027-01-01: boot from both media, forced first-login password change, corbian-doctor 17/17 PASS, C906L heartbeat and mailbox 1000/1000, Bluetooth hci0 active (BLE-GATT data 32/32 verified on 0.3.1), WLAN/SSH and APT. Vendor CviBurn USB path not exercised for the 0.3.1 eMMC package (raw write of the exact image with read-back SHA-256 verification and boot from eMMC). Bluetooth pairing/audio/SPP, USB-NCM data transfer and camera/ISP/VPU are not validated/supported."
+  {
+   "id": "public-apt",
+   "url": "https://corbian.corcor.org/apt/dists/trixie/InRelease",
+   "sha256": "26df19d0240e808c4af06e84b851f9ffd942424807277a5915b7de1f91302e2f",
+   "observed_at": "2027-01-01T02:51:43Z",
+   "note": "Signed public APT repository; InRelease sha256 recorded; main Packages sha256 756b2f809f89c8cba184810469e3f1bfd630f1e600ef196be03a16987438fe1e, experimental Packages sha256 33d0d98205a8205ef48f9dc77495ee640f6183216c7ef32eb77c2fb99e551167; HTTP Last-Modified 2026-12-31T23:47:27Z; versions recorded as the latest version per package from main and experimental Packages (the public index also lists older versions, see docs/RELEASE-MANIFEST.md)"
   },
-  "apt": {
-    "public": {
-      "url": "https://corbian.corcor.org/apt/",
-      "suite": "trixie",
-      "components": [
-        "main",
-        "experimental"
-      ],
-      "architectures": [
-        "riscv64"
-      ],
-      "signing": "GPG-signed (InRelease, Release.gpg)",
-      "observed_at": "2027-01-01T02:51:43Z",
-      "deployed_at": "2026-12-31T23:47:27Z",
-      "release_file_date": "2026-12-27T12:30:00Z",
-      "experimental_pin_priority": -10,
-      "packages": {
-        "main": {
-          "corbian-keyring": "0.1.2",
-          "corbian-repo": "0.1.9",
-          "corbian-hw-detect": "0.1.1",
-          "corbian-platform": "0.1.15",
-          "corbian-bluetooth": "0.1.1",
-          "corbian-firmware-aic8800": "0.1.0",
-          "corbian-firmware-fip": "0.1.2",
-          "corbian-c906l": "0.1.3"
-        },
-        "experimental": {
-          "corbian-linux-image-7.3.10-corevo": "1.0.0",
-          "corbian-linux-dtb-7.3.10-corevo": "1.0.0",
-          "corbian-linux-image-7.3.10-corevo-xtheadvector-exp": "1.0.0~exp2",
-          "corbian-linux-dtb-7.3.10-corevo-xtheadvector-exp": "1.0.0~exp2"
-        }
-      },
-      "packages_index_sha256": {
-        "main": "756b2f809f89c8cba184810469e3f1bfd630f1e600ef196be03a16987438fe1e",
-        "experimental": "33d0d98205a8205ef48f9dc77495ee640f6183216c7ef32eb77c2fb99e551167"
-      },
-      "packages_index_urls": {
-        "main": "https://corbian.corcor.org/apt/dists/trixie/main/binary-riscv64/Packages",
-        "experimental": "https://corbian.corcor.org/apt/dists/trixie/experimental/binary-riscv64/Packages"
-      }
-    },
-    "staged_local": {
-      "published": false,
-      "observed_at": "2027-01-01T02:51:43Z",
-      "repo_snapshot_mtime": null,
-      "repo_path": "apt/repo",
-      "project_version": "0.3.1",
-      "planned_build_label": "final-20261231d",
-      "packages": {
-        "main": {},
-        "experimental": {}
-      },
-      "candidate_versions": {
-        "main": {},
-        "experimental": {}
-      },
-      "packages_index_sha256": {
-        "main": null,
-        "experimental": null
-      },
-      "note": "No unpublished staging snapshot: the signed 0.3.1 repository is live in apt.public and matches the local repository (docs/RELEASE-MANIFEST.md)."
-    }
+  {
+   "id": "release-manifest",
+   "path": "docs/RELEASE-MANIFEST.md",
+   "note": "Published APT versions, built images, validation evidence and open items (as of 2027-01-01)"
   },
-  "sources": [
-    {
-      "id": "github-release-v031",
-      "url": "https://api.github.com/repos/corcor-org/CorBian/releases/tags/v0.3.1",
-      "observed_at": "2027-01-01T02:51:43Z",
-      "note": "Release flags, assets and body (body PATCH updated 2027-01-01T02:45:07Z); public release page: https://github.com/corcor-org/CorBian/releases/tag/v0.3.1"
-    },
-    {
-      "id": "github-build-manifest-v031",
-      "url": "https://github.com/corcor-org/CorBian/releases/download/v0.3.1/CorBian-DuoS-riscv64-build-manifest.json",
-      "sha256": "a78b24de332e290d319205dcf627a8fa13e4f3cb746ec386e057f0fdc3024a1c",
-      "observed_at": "2027-01-01T02:51:43Z",
-      "note": "Build label final-20261231d, kernel metadata, FIP hashes, raw image hashes and sizes"
-    },
-    {
-      "id": "public-apt",
-      "url": "https://corbian.corcor.org/apt/dists/trixie/InRelease",
-      "sha256": "26df19d0240e808c4af06e84b851f9ffd942424807277a5915b7de1f91302e2f",
-      "observed_at": "2027-01-01T02:51:43Z",
-      "note": "Signed public APT repository; InRelease sha256 recorded; main Packages sha256 756b2f809f89c8cba184810469e3f1bfd630f1e600ef196be03a16987438fe1e, experimental Packages sha256 33d0d98205a8205ef48f9dc77495ee640f6183216c7ef32eb77c2fb99e551167; HTTP Last-Modified 2026-12-31T23:47:27Z; versions recorded as the latest version per package from main and experimental Packages (the public index also lists older versions, see docs/RELEASE-MANIFEST.md)"
-    },
-    {
-      "id": "release-manifest",
-      "path": "docs/RELEASE-MANIFEST.md",
-      "note": "Published APT versions, built images, validation evidence and open items (as of 2027-01-01)"
-    },
-    {
-      "id": "release-notes-031",
-      "path": "docs/RELEASE-NOTES-0.3.1.md",
-      "note": "Release 0.3.1 contents, validation status and v0.3.0 locked-root postmortem"
-    },
-    {
-      "id": "release-evidence-v031-board",
-      "path": "evidence/2027-01-01-v0.3.1-board/SUMMARY.md",
-      "note": "Board validation summary for exact v0.3.1 SD and eMMC images (2027-01-01)"
-    },
-    {
-      "id": "hardware-matrix",
-      "path": "docs/HARDWARE-MATRIX.md",
-      "note": "Board validation details and component matrix"
-    },
-    {
-      "id": "hardware-status",
-      "url": "https://raw.githubusercontent.com/corcor-org/CorBian/main/docs/metadata/hardware-status.json",
-      "note": "Canonical per-build and per-component validation status (repository main branch)"
-    }
-  ]
+  {
+   "id": "release-notes-031",
+   "path": "docs/RELEASE-NOTES-0.3.1.md",
+   "note": "Release 0.3.1 contents, validation status and v0.3.0 locked-root postmortem"
+  },
+  {
+   "id": "release-evidence-v031-board",
+   "path": "evidence/2027-01-01-v0.3.1-board/SUMMARY.md",
+   "note": "Board validation summary for exact v0.3.1 SD and eMMC images (2027-01-01)"
+  },
+  {
+   "id": "hardware-matrix",
+   "path": "docs/HARDWARE-MATRIX.md",
+   "note": "Board validation details and component matrix"
+  },
+  {
+   "id": "hardware-status",
+   "url": "https://raw.githubusercontent.com/corcor-org/CorBian/main/docs/metadata/hardware-status.json",
+   "note": "Canonical per-build and per-component validation status (repository main branch)"
+  }
+ ]
 }
