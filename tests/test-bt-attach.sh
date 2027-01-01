@@ -1,8 +1,6 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: LicenseRef-CPUL-1.1
-# Host test for /usr/lib/corbian/btattach (one-shot prepare script) and
-# corbian-btattach.service (Type=simple hciattach foreground unit) with PATH
-# stubs (no board, no root, no real UART).
+# Offline tests using synthetic sysfs, /dev/null and stub executables only.
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 SCRIPT="$ROOT/packaging/corbian-platform/files/usr/lib/corbian/btattach"
@@ -31,27 +29,20 @@ grep -q 'SPDX-License-Identifier: LicenseRef-CPUL-1.1' "$SCRIPT" \
 grep -q 'SPDX-License-Identifier: LicenseRef-CPUL-1.1' "$UNIT" \
   || fail "unit missing SPDX"
 
-grep -qx 'Type=simple' "$UNIT" || fail "unit Type=simple missing"
-grep -qx 'ExecStartPre=/usr/lib/corbian/btattach' "$UNIT" \
-  || fail "unit ExecStartPre missing"
-grep -qx 'ExecStart=/usr/bin/hciattach -n -s 1500000 /dev/ttyS4 any 1500000 flow nosleep' "$UNIT" \
-  || fail "unit ExecStart hciattach command missing/wrong"
-grep -qx 'After=systemd-modules-load.service bluetooth.service' "$UNIT" \
-  || fail "unit After= missing services"
-grep -qx 'Wants=systemd-modules-load.service bluetooth.service' "$UNIT" \
-  || fail "unit Wants= missing services"
-grep -qx 'ConditionPathExists=/usr/bin/hciattach' "$UNIT" \
-  || fail "unit ConditionPathExists missing"
-grep -q '^ConditionPathExists=/dev/ttyS4' "$UNIT" \
-  && fail "unit must not hard-require /dev/ttyS4"
-grep -qE '^(BindsTo|Requires)=.*tty' "$UNIT" \
-  && fail "unit must not bind hard to the tty"
-grep -qx 'Restart=on-failure' "$UNIT" || fail "unit Restart=on-failure missing"
-grep -qx 'RestartSec=10' "$UNIT" || fail "unit RestartSec=10 missing"
-grep -qx 'StartLimitIntervalSec=300' "$UNIT" || fail "unit StartLimitIntervalSec missing"
-grep -qx 'StartLimitBurst=5' "$UNIT" || fail "unit StartLimitBurst missing"
-grep -qx 'WantedBy=multi-user.target' "$UNIT" || fail "unit WantedBy missing"
-pass "static module order, softdep and unit shape"
+for line in \
+    'Type=exec' \
+    'ExecCondition=/usr/lib/corbian/btattach --condition' \
+    'ExecStart=/usr/bin/flock -n -F /run/corbian-btattach.lock /usr/lib/corbian/btattach --start' \
+    'ExecStartPost=/usr/lib/corbian/btattach --ready' \
+    'After=systemd-modules-load.service' 'Before=bluetooth.service' \
+    'Wants=systemd-modules-load.service bluetooth.service' \
+    'ConditionPathExists=/usr/bin/hciattach' 'TimeoutStartSec=35s' \
+    'Restart=always' 'RestartPreventExitStatus=4' 'RestartSec=10' \
+    'StartLimitIntervalSec=300' 'StartLimitBurst=5' 'WantedBy=multi-user.target'; do
+    grep -Fxq "$line" "$UNIT" || fail "missing unit directive: $line"
+done
+! grep -Eq '^(ExecStartPre|BindsTo|Requires)=' "$UNIT" || fail "unexpected unit dependency"
+pass "module order, ownership gate, foreground launcher and bounded restarts"
 
 # --- systemd-analyze verify on a temp unit copy (Exec* -> temp stubs) ---
 if command -v systemd-analyze >/dev/null 2>&1; then
@@ -59,11 +50,6 @@ if command -v systemd-analyze >/dev/null 2>&1; then
   mkdir -p "$vdir"
   cp "$SCRIPT" "$vdir/btattach"
   chmod +x "$vdir/btattach"
-  cat > "$vdir/hciattach" <<'EOF'
-#!/bin/sh
-exit 0
-EOF
-  chmod +x "$vdir/hciattach"
   cat > "$vdir/bluetooth.service" <<'EOF'
 [Unit]
 Description=verify stub
@@ -78,8 +64,7 @@ Description=verify stub
 Type=oneshot
 ExecStart=/bin/true
 EOF
-  sed -e "s|^ExecStartPre=/usr/lib/corbian/btattach\$|ExecStartPre=$vdir/btattach|" \
-      -e "s|^ExecStart=/usr/bin/hciattach |ExecStart=$vdir/hciattach |" \
+  sed -e "s|/usr/lib/corbian/btattach|$vdir/btattach|g" \
       "$UNIT" > "$vdir/corbian-btattach.service"
   set +e
   out="$(SYSTEMD_UNIT_PATH="$vdir:" systemd-analyze verify "$vdir/corbian-btattach.service" 2>&1)"
@@ -97,141 +82,147 @@ else
   pass "systemd-analyze verify skipped (not installed)"
 fi
 
-# --- stubs ---
+# A single simulated sysfs tree, with class links pointing to parent devices.
 stub="$tmp/bin"
-mkdir -p "$stub" "$tmp/sysfs" "$tmp/fw"
-cat > "$stub/hciattach" <<'EOF'
-#!/bin/sh
-printf '%s\n' "$*" >> "$MOCK_LOG.hciattach"
-exit 0
-EOF
+sys="$tmp/sys"
+aic="$sys/bus/platform/devices/aic-bt"
+usb="$sys/bus/usb/devices/1-1"
+bt="$sys/class/bluetooth"
+tty="$sys/class/tty/null"
+rf="$sys/class/rfkill"
+mkdir -p "$stub" "$aic" "$usb" "$bt" "$tty" "$rf" "$tmp/fw"
+export MOCK_LOG="$tmp/actions" CORBIAN_BT_DEV=/dev/null CORBIAN_BT_SYSFS="$bt"
+export CORBIAN_BT_FW_DIR="$tmp/fw" CORBIAN_BT_DEV_WAIT=0
+export CORBIAN_BT_HCIATTACH="$stub/hciattach" CORBIAN_BT_MODPROBE="$stub/modprobe"
+export CORBIAN_BT_RFKILL="$stub/rfkill" CORBIAN_BT_MGMT="$stub/btmgmt"
+unset CORBIAN_BT_PLATFORM CORBIAN_BT_HCI_NAME MOCK_FAIL MOCK_DELAY || true
+export MOCK_SYS="$sys"
 cat > "$stub/modprobe" <<'EOF'
 #!/bin/sh
-printf '%s\n' "$*" >> "$MOCK_LOG.modprobe"
-printf 'modprobe %s\n' "$*" >> "$MOCK_LOG.trace"
-exit "${MOCK_MODPROBE_RC:-0}"
+echo "module $*" >>"$MOCK_LOG"
+[ "${MOCK_FAIL:-}" != module ]
 EOF
 cat > "$stub/rfkill" <<'EOF'
 #!/bin/sh
-printf '%s\n' "$*" >> "$MOCK_LOG.rfkill"
-printf 'rfkill %s\n' "$*" >> "$MOCK_LOG.trace"
-exit "${MOCK_RFKILL_RC:-0}"
+echo "radio $*" >>"$MOCK_LOG"
+[ "$*" = "unblock 7" ] || exit 99
+case ${MOCK_FAIL:-} in
+  block) exit 1 ;;
+  stuck) exit 0 ;;
+esac
+echo 0 >"$MOCK_SYS/class/rfkill/rfkill7/soft"
 EOF
-chmod +x "$stub/hciattach" "$stub/modprobe" "$stub/rfkill"
-export PATH="$stub:$PATH"
-
-printf 'stub tty\n' > "$tmp/ttyS4"
-
-run_prep() {
-  export MOCK_LOG="$tmp/log.$1"
-  : > "$MOCK_LOG.hciattach"; : > "$MOCK_LOG.modprobe"
-  : > "$MOCK_LOG.rfkill"; : > "$MOCK_LOG.trace"
-  rm -rf "$tmp/sysfs"; mkdir -p "$tmp/sysfs"
-  export CORBIAN_BT_SYSFS="$tmp/sysfs"
-  export CORBIAN_BT_FW_DIR="$tmp/fw"
-  export CORBIAN_BT_DEV="$tmp/ttyS4"
-  export CORBIAN_BT_HCIATTACH="$stub/hciattach"
-  export CORBIAN_BT_MODPROBE="$stub/modprobe"
-  export CORBIAN_BT_RFKILL="$stub/rfkill"
-  export CORBIAN_BT_HCI_NAME=hci0
-  export CORBIAN_BT_DEV_WAIT=0
-  unset MOCK_MODPROBE_RC MOCK_RFKILL_RC || true
+cat > "$stub/hciattach" <<'EOF'
+#!/bin/sh
+echo "attach $*" >>"$MOCK_LOG"
+EOF
+cat > "$stub/btmgmt" <<'EOF'
+#!/bin/sh
+echo "info $*" >>"$MOCK_LOG"
+[ "$*" = "--index 3 info" ] || exit 99
+[ "${MOCK_FAIL:-}" != mgmt ] || exit 1
+[ "${MOCK_FAIL:-}" != wrong ] || { echo "hci0: wrong"; echo "supported settings: le"; exit 0; }
+printf 'hci3:\tPrimary controller\n\tsupported settings: powered br/edr le secure-conn\n'
+EOF
+chmod +x "$stub"/*
+run() {
+    local expected="$1" rc=0
+    shift
+    : > "$MOCK_LOG"
+    "$SCRIPT" "$@" >"$tmp/out" 2>&1 || rc=$?
+    if [[ $rc != "$expected" ]]; then
+        cat "$tmp/out" "$MOCK_LOG" >&2
+        fail "expected $expected, got $rc for $*"
+    fi
 }
+quiet() { [[ ! -s "$MOCK_LOG" ]] || fail "unexpected side effects: $(cat "$MOCK_LOG")"; }
+no_power() { ! grep -Eq '^(radio|attach) ' "$MOCK_LOG" || fail "touched hardware"; }
+radio() {
+    local r="$rf/rfkill$1"
+    mkdir -p "$r"
+    ln -s "$2" "$r/device"
+    echo bluetooth >"$r/type"
+    echo bluetooth >"$r/name"
+    echo 0 >"$r/hard"
+    echo 1 >"$r/soft"
+}
+CORBIAN_BT_HCIATTACH="$tmp/missing" run 0
+quiet
+CORBIAN_BT_HCIATTACH="$tmp/missing" run 3 --start
+quiet
+CORBIAN_BT_DEV_WAIT=abc run 2
+quiet
+CORBIAN_BT_DEV="$tmp/no-tty" run 3 --start
+quiet
+run 2 --unknown
+quiet
+pass "optional legacy no-op, required launcher, configuration and UART checks"
 
-# Case 1: hciattach missing -> exit 0 with note, no modprobe/rfkill calls
-run_prep missing
-export CORBIAN_BT_HCIATTACH="$tmp/no-such-hciattach"
-set +e; out="$("$SCRIPT" 2>&1)"; rc=$?; set -e
-[ "$rc" -eq 0 ] || fail "missing hciattach must exit 0 (got $rc)"
-printf '%s' "$out" | grep -q 'hciattach not installed' || fail "missing hciattach note absent"
-[ ! -s "$MOCK_LOG.modprobe" ] || fail "modprobe must not run without hciattach"
-[ ! -s "$MOCK_LOG.rfkill" ] || fail "rfkill must not run without hciattach"
-pass "missing hciattach -> exit 0, no side effects"
+# Even a foreign device named 'bluetooth' must not be changed.
+radio 2 "$usb"
+mkdir -p "$bt/hci0"
+ln -s "$usb" "$bt/hci0/device"
+run 0 --condition
+quiet
+run 5 --start
+no_power
+MOCK_FAIL=module run 5 --start
+no_power
+radio 7 "$aic"
+radio 9 "$aic"
+run 5 --start
+no_power
+mv "$rf/rfkill9" "$tmp/extra"
+echo 1 >"$rf/rfkill7/hard"
+run 5 --start
+no_power
+echo 0 >"$rf/rfkill7/hard"
+echo wlan >"$rf/rfkill7/type"
+run 5 --start
+no_power
+echo bluetooth >"$rf/rfkill7/type"
+MOCK_FAIL=block run 5 --start
+! grep -q '^attach ' "$MOCK_LOG" || fail "attached after rfkill failure"
+MOCK_FAIL=stuck run 5 --start
+! grep -q '^attach ' "$MOCK_LOG" || fail "attached while still blocked"
+pass "no unknown, ambiguous, hard-blocked, wrong-type or stuck radio"
 
-# Case 2: hci0 already present -> exit 0, no modprobe/rfkill calls
-run_prep present
-mkdir -p "$tmp/sysfs/hci0"
-set +e; out="$("$SCRIPT" 2>&1)"; rc=$?; set -e
-[ "$rc" -eq 0 ] || fail "present hci0 must exit 0 (got $rc)"
-printf '%s' "$out" | grep -q 'already present' || fail "present hci0 note absent"
-[ ! -s "$MOCK_LOG.modprobe" ] || fail "modprobe must not run when hci0 exists"
-[ ! -s "$MOCK_LOG.rfkill" ] || fail "rfkill must not run when hci0 exists"
-pass "existing hci0 -> exit 0, idempotent"
+run 0 --start
+expected=$'module aic8800_btlpm\nradio unblock 7\nattach -n -s 1500000 /dev/null any 1500000 flow nosleep'
+[[ $(cat "$MOCK_LOG") = "$expected" ]] || fail "wrong launch sequence"
+[[ $(cat "$rf/rfkill2/soft") = 1 ]] || fail "other adapter changed"
+CORBIAN_BT_FW_DIR="$tmp/missing" run 0
+grep -q 'firmware directory' "$tmp/out" || fail "missing firmware warning"
+no_power
+MOCK_FAIL=module run 0 --prepare
+no_power
+pass "targeted numeric unblock, explicit override, already on and loaded module"
 
-# Case 3: normal prepare -> exit 0, exact arguments, modprobe before rfkill
-run_prep normal
-set +e; out="$("$SCRIPT" 2>&1)"; rc=$?; set -e
-[ "$rc" -eq 0 ] || fail "normal prepare must exit 0 (got $rc)"
-grep -qx 'aic8800_btlpm' "$MOCK_LOG.modprobe" \
-  || fail "modprobe aic8800_btlpm not called: $(cat "$MOCK_LOG.modprobe")"
-grep -qx 'unblock bluetooth' "$MOCK_LOG.rfkill" \
-  || fail "rfkill unblock bluetooth not called: $(cat "$MOCK_LOG.rfkill")"
-[ ! -s "$MOCK_LOG.hciattach" ] || fail "prepare script must not run hciattach"
-mp_line="$(grep -n '^modprobe ' "$MOCK_LOG.trace" | head -n1 | cut -d: -f1)"
-rf_line="$(grep -n '^rfkill ' "$MOCK_LOG.trace" | head -n1 | cut -d: -f1)"
-[ -n "$mp_line" ] && [ -n "$rf_line" ] || fail "call trace incomplete"
-[ "$mp_line" -lt "$rf_line" ] || fail "modprobe must run before rfkill unblock"
-printf '%s' "$out" | grep -q 'prepared for hciattach' || fail "prepare note absent"
-pass "normal prepare: modprobe then rfkill unblock, exit 0"
+run 6 --ready
+quiet
+mkdir -p "$bt/hci3"
+ln -s "$tty" "$bt/hci3/device"
+run 1 --condition
+quiet
+run 4 --start
+quiet
+run 0
+quiet
+CORBIAN_BT_HCI_NAME=hci0 run 6 --ready
+quiet
+MOCK_FAIL=mgmt run 6 --ready
+MOCK_FAIL=wrong run 6 --ready
+run 0 --ready
+grep -Fxq 'info --index 3 info' "$MOCK_LOG" || fail "wrong controller selected"
+pass "existing owner skips service, late conflict cannot reattach, unrelated hci0 is not readiness"
 
-# Case 4: missing serial device -> exit 3
-run_prep nodev
-export CORBIAN_BT_DEV="$tmp/no-such-tty"
-set +e; out="$("$SCRIPT" 2>&1)"; rc=$?; set -e
-[ "$rc" -eq 3 ] || fail "missing tty must exit 3 (got $rc)"
-printf '%s' "$out" | grep -q 'not present; cannot attach' || fail "missing tty log absent"
-grep -qx 'aic8800_btlpm' "$MOCK_LOG.modprobe" || fail "modprobe should run before tty wait"
-pass "missing ttyS4 -> exit 3"
-
-# Case 5: invalid numeric DEV_WAIT -> exit 2
-run_prep badnum
-export CORBIAN_BT_DEV_WAIT=abc
-set +e; out="$("$SCRIPT" 2>&1)"; rc=$?; set -e
-[ "$rc" -eq 2 ] || fail "invalid DEV_WAIT must exit 2 (got $rc)"
-printf '%s' "$out" | grep -q 'invalid numeric parameter' || fail "invalid parameter note absent"
-pass "invalid DEV_WAIT -> exit 2"
-
-# Case 6: missing firmware directory -> note + exit 0
-run_prep nofw
-export CORBIAN_BT_FW_DIR="$tmp/no-such-fw"
-set +e; out="$("$SCRIPT" 2>&1)"; rc=$?; set -e
-[ "$rc" -eq 0 ] || fail "missing firmware dir must exit 0 (got $rc)"
-printf '%s' "$out" | grep -q 'firmware directory .* not present' \
-  || fail "missing firmware directory note absent"
-pass "missing firmware directory -> note + exit 0"
-
-# Case 7: modprobe failure is only a note
-run_prep modprobe_fail
-export MOCK_MODPROBE_RC=1
-set +e; out="$("$SCRIPT" 2>&1)"; rc=$?; set -e
-[ "$rc" -eq 0 ] || fail "modprobe failure must not fail prepare (got $rc)"
-printf '%s' "$out" | grep -q 'modprobe aic8800_btlpm failed' || fail "modprobe failure note absent"
-grep -qx 'unblock bluetooth' "$MOCK_LOG.rfkill" || fail "rfkill must still run after modprobe failure"
-pass "modprobe error -> note only, exit 0"
-
-# Case 8: modprobe missing is only a note
-run_prep modprobe_missing
-export CORBIAN_BT_MODPROBE="$tmp/no-such-modprobe"
-set +e; out="$("$SCRIPT" 2>&1)"; rc=$?; set -e
-[ "$rc" -eq 0 ] || fail "missing modprobe must not fail prepare (got $rc)"
-printf '%s' "$out" | grep -q 'modprobe not available' || fail "modprobe missing note absent"
-grep -qx 'unblock bluetooth' "$MOCK_LOG.rfkill" || fail "rfkill must still run without modprobe"
-pass "modprobe not available -> note only, exit 0"
-
-# Case 9: rfkill failure is only a note
-run_prep rfkill_fail
-export MOCK_RFKILL_RC=1
-set +e; out="$("$SCRIPT" 2>&1)"; rc=$?; set -e
-[ "$rc" -eq 0 ] || fail "rfkill failure must not fail prepare (got $rc)"
-printf '%s' "$out" | grep -q 'rfkill unblock bluetooth failed' || fail "rfkill failure note absent"
-pass "rfkill error -> note only, exit 0"
-
-# Case 10: rfkill missing is only a note
-run_prep rfkill_missing
-export CORBIAN_BT_RFKILL="$tmp/no-such-rfkill"
-set +e; out="$("$SCRIPT" 2>&1)"; rc=$?; set -e
-[ "$rc" -eq 0 ] || fail "missing rfkill must not fail prepare (got $rc)"
-printf '%s' "$out" | grep -q 'rfkill not available' || fail "rfkill missing note absent"
-pass "rfkill not available -> note only, exit 0"
-
+mv "$rf/rfkill7" "$tmp/pending"
+mv "$bt/hci3" "$tmp/previous-hci"
+echo 1 >"$tmp/pending/soft"
+( sleep 0.1; mv "$tmp/pending" "$rf/rfkill7" ) &
+producer=$!
+CORBIAN_BT_DEV_WAIT=2 run 0 --start
+wait "$producer"
+[[ $(cat "$MOCK_LOG") = "$expected" ]] || fail "late radio did not attach"
+pass "bounded wait for late platform switch"
 echo "test-bt-attach: OK"

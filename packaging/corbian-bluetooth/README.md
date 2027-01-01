@@ -57,7 +57,17 @@ systemctl status corbian-btattach.service  # enabled in the image (multi-user.ta
 `corbian-btattach.service` runs only when `/usr/bin/hciattach` exists
 (`ConditionPathExists`), starts `bluetooth.service` as a weak dependency
 (`Wants=`), and restarts `hciattach` on failure with bounded retries
-(`Restart=on-failure`, `RestartSec=10`, `StartLimitBurst=5`).
+(`Restart=always`, `RestartSec=10`, `StartLimitBurst=5`).
+
+The revised UART launcher is an offline-tested proposal until the exact build
+has passed the board checks. The module registers a platform switch named
+`bluetooth` under `aic-bt`. Only one such switch with the correct device
+parent may be unblocked, using its current numeric index. A generic Bluetooth
+unblock may affect other adapters. Existing UART ownership skips startup,
+regardless of index. A USB controller at `hci0` alone does not skip startup. The kernel
+management check uses `btmgmt` on the matched UART controller before BlueZ
+starts. It establishes registration only. Verify BlueZ power, discovery,
+pairing and bidirectional transfer separately on a designated test peer.
 
 Checks: `tests/test-bluetooth-packaging.sh` (wiring, control fields, offline
 packaging build) and `tests/test-bt-attach.sh` (prepare script with PATH

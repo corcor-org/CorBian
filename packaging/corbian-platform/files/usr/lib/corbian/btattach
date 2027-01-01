@@ -1,106 +1,116 @@
 #!/bin/sh
 # SPDX-License-Identifier: LicenseRef-CPUL-1.1
-# corbian-btattach - one-shot prepare script for the AIC8800 Bluetooth
-# hciattach service (corbian-btattach.service, ROADMAP-2027 P1-1).
-#
-# Board-verified bring-up sequence (Milk-V Duo S, 2026-12-31):
-#   1. modprobe aic8800_btlpm (loads aic8800_bsp via softdep)
-#   2. rfkill unblock bluetooth (the module registers rfkill soft-blocked)
-#   3. wait for /dev/ttyS4
-# Then the unit runs hciattach in the foreground (Type=simple); hci0 exists
-# only as long as the hciattach process stays alive.
-#
-# Fail-safe behaviour:
-#  - one-shot preparation only; no retry loop, no reset, no tty removal
-#  - never touches WLAN (wlan0 / aic8800_fdrv) or existing hci devices
-#  - idempotent: exits 0 when hci0 already exists
-#  - missing hciattach (bluez not installed) is not an error: exit 0 + note
-#
-# Exit codes:
-#   0  prepared, hci0 present, or nothing to do
-#   2  invalid configuration (non-numeric DEV_WAIT override)
-#   3  serial device node (default /dev/ttyS4) not present
+# Milk-V Duo S only. No argument = prepare only, for old unit files.
+# --start is run under flock by systemd and execs hciattach in the foreground.
 set -u
+export LC_ALL=C
 
-PROG=corbian-btattach
-log() { printf '%s: %s\n' "$PROG" "$*" >&2; }
+log() { printf 'corbian-btattach: %s\n' "$*" >&2; }
+fail() { log "$2"; exit "$1"; }
+MODE=${1:---prepare}
+DEV=${CORBIAN_BT_DEV:-/dev/ttyS4}
+HCIATTACH=${CORBIAN_BT_HCIATTACH:-/usr/bin/hciattach}
+MODPROBE=${CORBIAN_BT_MODPROBE:-modprobe}
+RFKILL=${CORBIAN_BT_RFKILL:-rfkill}
+MGMT=${CORBIAN_BT_MGMT:-btmgmt}
+BT_SYSFS=${CORBIAN_BT_SYSFS:-/sys/class/bluetooth}
+SYS=${BT_SYSFS%/*}
+TTY="$SYS/tty/${DEV##*/}"
+AIC=${CORBIAN_BT_PLATFORM:-"$SYS/../bus/platform/devices/aic-bt"}
+FW_DIR=${CORBIAN_BT_FW_DIR:-/lib/firmware/aic8800/SDIO/aic8800D80}
+DEV_WAIT=${CORBIAN_BT_DEV_WAIT:-5}
+HCI_NAME=${CORBIAN_BT_HCI_NAME:-}
+case "$DEV_WAIT" in ''|*[!0-9]*|???*) fail 2 "invalid DEV_WAIT=$DEV_WAIT" ;; esac
 
-DEV="${CORBIAN_BT_DEV:-/dev/ttyS4}"
-HCIATTACH="${CORBIAN_BT_HCIATTACH:-/usr/bin/hciattach}"
-MODPROBE="${CORBIAN_BT_MODPROBE:-}"
-RFKILL="${CORBIAN_BT_RFKILL:-}"
-BT_SYSFS="${CORBIAN_BT_SYSFS:-/sys/class/bluetooth}"
-HCI_NAME="${CORBIAN_BT_HCI_NAME:-hci0}"
-FW_DIR="${CORBIAN_BT_FW_DIR:-/lib/firmware/aic8800/SDIO/aic8800D80}"
-DEV_WAIT="${CORBIAN_BT_DEV_WAIT:-5}"
+# HCI numbers are not stable. The Linux HCI UART line discipline sets its
+# parent to tty->dev. Compare the actual objects behind the class symlinks.
+tty_hci() {
+    for h in "$BT_SYSFS"/hci[0-9]*; do
+        idx=${h##*/hci}
+        case "$idx" in ''|*[!0-9]*) continue ;; esac
+        [ -d "$TTY" ] && [ "$h/device" -ef "$TTY" ] || continue
+        return 0
+    done
+    return 1
+}
 
-case "$DEV_WAIT" in
-  ''|*[!0-9]*) log "invalid numeric parameter: DEV_WAIT=$DEV_WAIT"; exit 2 ;;
+# The AIC platform driver allocates "bluetooth" on platform device aic-bt.
+# The HCI core registers another rfkill switch later. Never unblock by type.
+find_radio() {
+    radio=
+    [ -d "$AIC" ] || return 1
+    for r in "$SYS"/rfkill/rfkill[0-9]*; do
+        [ "$r/device" -ef "$AIC" ] || continue
+        [ "$(cat "$r/type" 2>/dev/null)" = bluetooth ] || continue
+        [ "$(cat "$r/name" 2>/dev/null)" = bluetooth ] || continue
+        [ -z "$radio" ] || fail 5 "ambiguous AIC platform rfkill"
+        radio=$r
+    done
+    [ -n "$radio" ]
+}
+
+case "$MODE" in
+    --condition)
+        if tty_hci; then log "hci$idx already owns $DEV, skipping"; exit 1; fi
+        exit 0 ;;
+    --ready)
+        # btmgmt talks to the kernel without requiring bluetoothd to be up.
+        # Neither the presence of hciN nor a successful rfkill ioctl proves
+        # that the controller has completed HCI initialisation.
+        i=0
+        while :; do
+            if tty_hci && { [ -z "$HCI_NAME" ] || [ "$HCI_NAME" = "hci$idx" ]; } &&
+               info=$(timeout 2 "$MGMT" --index "$idx" info 2>/dev/null) &&
+               printf '%s\n' "$info" | grep -Eq "^[[:space:]]*hci$idx:" &&
+               printf '%s\n' "$info" | grep -Eq 'supported settings:.*[[:space:]]le([[:space:]]|$)'; then
+                log "hci$idx on $DEV registered with kernel management"
+                exit 0
+            fi
+            [ "$i" -lt "$DEV_WAIT" ] || fail 6 "UART controller not ready on $DEV"
+            i=$((i + 1))
+            sleep 1
+        done ;;
+    --start|--prepare) ;;
+    *) fail 2 "invalid mode" ;;
 esac
 
-hci_present() { [ -e "$BT_SYSFS/$HCI_NAME" ]; }
-
 if [ ! -x "$HCIATTACH" ]; then
-  log "hciattach not installed at $HCIATTACH; install bluez; nothing to do"
-  exit 0
+    [ "$MODE" = --prepare ] || fail 3 "hciattach not installed at $HCIATTACH"
+    log "hciattach not installed at $HCIATTACH"
+    exit 0
 fi
-
-if hci_present; then
-  log "$HCI_NAME already present; nothing to do"
-  exit 0
+if tty_hci; then
+    log "hci$idx already present on $DEV"
+    [ "$MODE" = --prepare ] && exit 0
+    exit 4
 fi
-
-if [ -z "$MODPROBE" ]; then
-  if command -v modprobe >/dev/null 2>&1; then
-    MODPROBE="$(command -v modprobe)"
-  elif [ -x /sbin/modprobe ]; then
-    MODPROBE=/sbin/modprobe
-  elif [ -x /usr/sbin/modprobe ]; then
-    MODPROBE=/usr/sbin/modprobe
-  fi
-fi
-if [ -n "$MODPROBE" ] && [ -x "$MODPROBE" ]; then
-  if "$MODPROBE" aic8800_btlpm >/dev/null 2>&1; then
-    log "module aic8800_btlpm loaded (aic8800_bsp via softdep)"
-  else
-    log "note: modprobe aic8800_btlpm failed; continuing with loaded modules"
-  fi
-else
-  log "note: modprobe not available; continuing with loaded modules"
-fi
-
-if [ -z "$RFKILL" ]; then
-  if command -v rfkill >/dev/null 2>&1; then
-    RFKILL="$(command -v rfkill)"
-  elif [ -x /usr/sbin/rfkill ]; then
-    RFKILL=/usr/sbin/rfkill
-  elif [ -x /sbin/rfkill ]; then
-    RFKILL=/sbin/rfkill
-  fi
-fi
-if [ -n "$RFKILL" ] && [ -x "$RFKILL" ]; then
-  if "$RFKILL" unblock bluetooth >/dev/null 2>&1; then
-    log "rfkill: bluetooth unblocked"
-  else
-    log "note: rfkill unblock bluetooth failed; continuing"
-  fi
-else
-  log "note: rfkill not available; continuing"
-fi
-
-if [ ! -e "$DEV" ] && [ "$DEV_WAIT" -gt 0 ]; then
-  i=0
-  while [ "$i" -lt "$DEV_WAIT" ] && [ ! -e "$DEV" ]; do
-    sleep 1
+i=0
+while [ ! -c "$DEV" ] || [ ! -d "$TTY" ]; do
+    [ "$i" -lt "$DEV_WAIT" ] || fail 3 "serial device $DEV not present"
     i=$((i + 1))
-  done
-fi
-if [ ! -e "$DEV" ]; then
-  log "serial device $DEV not present; cannot attach AIC8800 Bluetooth"
-  exit 3
-fi
-
+    sleep 1
+done
 [ -d "$FW_DIR" ] || log "note: firmware directory $FW_DIR not present"
-
-log "prepared for hciattach on $DEV"
-exit 0
+"$MODPROBE" aic8800_btlpm || log "modprobe failed, checking for a live AIC switch"
+i=0
+until find_radio; do
+    [ "$i" -lt "$DEV_WAIT" ] || fail 5 "no identified AIC platform rfkill"
+    i=$((i + 1))
+    sleep 1
+done
+id=${radio##*/rfkill}
+case "$id" in ''|*[!0-9]*) fail 5 "invalid rfkill index" ;; esac
+[ "$(cat "$radio/hard")" = 0 ] || fail 5 "AIC hardware blocked or unreadable"
+tty_hci && fail 4 "UART became busy before power-on"
+case "$(cat "$radio/soft")" in
+    0) ;;
+    1) "$RFKILL" unblock "$id" || fail 5 "AIC rfkill unblock failed" ;;
+    *) fail 5 "invalid AIC rfkill state" ;;
+esac
+find_radio && [ "$radio" = "$SYS/rfkill/rfkill$id" ] &&
+    [ "$(cat "$radio/hard")" = 0 ] && [ "$(cat "$radio/soft")" = 0 ] ||
+    fail 5 "AIC switch changed or still blocked"
+log "prepared for hciattach on $DEV (rfkill$id)"
+[ "$MODE" = --prepare ] && exit 0
+tty_hci && fail 4 "UART became busy before attach"
+exec "$HCIATTACH" -n -s 1500000 "$DEV" any 1500000 flow nosleep
