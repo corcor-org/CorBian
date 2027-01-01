@@ -20,9 +20,10 @@ ExecStart=/usr/bin/flock -n -F /run/corbian-btattach.lock /usr/lib/corbian/btatt
 ExecStartPost=/usr/lib/corbian/btattach --ready
 TimeoutStartSec=35s
 # hciattach can also exit 0 on an unexpected hangup. Explicit stops and
-# condition skips are not restarted. Exit 4 is a late ownership conflict.
+# condition skips are not restarted. Exit 4 is a late ownership conflict;
+# exit 1 from flock -n means another instance holds /run/corbian-btattach.lock.
 Restart=always
-RestartPreventExitStatus=4
+RestartPreventExitStatus=4 1
 RestartSec=10
 
 [Install]

@@ -37,7 +37,7 @@ for line in \
     'After=systemd-modules-load.service' 'Before=bluetooth.service' \
     'Wants=systemd-modules-load.service bluetooth.service' \
     'ConditionPathExists=/usr/bin/hciattach' 'TimeoutStartSec=35s' \
-    'Restart=always' 'RestartPreventExitStatus=4' 'RestartSec=10' \
+    'Restart=always' 'RestartPreventExitStatus=4 1' 'RestartSec=10' \
     'StartLimitIntervalSec=300' 'StartLimitBurst=5' 'WantedBy=multi-user.target'; do
     grep -Fxq "$line" "$UNIT" || fail "missing unit directive: $line"
 done
