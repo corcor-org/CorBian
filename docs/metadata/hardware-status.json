@@ -1,8 +1,8 @@
 {
   "schema_version": "1.0",
   "document": "hardware-status",
-  "as_of": "2026-12-31T20:40:00Z",
-  "scope": "Milk-V Duo S (Sophgo SG2000, T-Head C906/C906L, riscv64) - CorBian public build and staged build",
+  "as_of": "2027-01-01T02:51:43Z",
+  "scope": "Milk-V Duo S (Sophgo SG2000, T-Head C906/C906L, riscv64) - CorBian public releases and validation status",
   "status_definitions": {
     "validated": "Passed on physical Milk-V Duo S hardware for the stated artifact/path; evidence is recorded.",
     "partial": "Some required paths passed on hardware, while at least one path was not run for this exact artifact.",
@@ -13,55 +13,95 @@
     "not_available": "Feature is not available in the current software stack."
   },
   "current_public": {
-    "release_tag": "v0.3.0",
-    "project_version": "0.3.0",
-    "build_label": "final-20261231",
-    "baseline_build": "final-20261229b",
-    "overall_validation": "partial"
+    "release_tag": "v0.3.1",
+    "project_version": "0.3.1",
+    "build_label": "final-20261231d",
+    "baseline_build": "final-20261231d",
+    "overall_validation": "validated"
   },
   "open_items": [
     {
-      "id": "SD-FIP-REVALIDATION",
-      "severity": "P0",
-      "summary": "SD hybrid FIP b8f1c1bfe479b3d88b625d73b37dd361fcd58b892df404b348f5052854e09941 is shipped in corbian-firmware-fip 0.1.1/0.1.2 and in the v0.2.0-rc2 SD image (final-20261229c), but has not been validated on hardware.",
-      "tracking_issue": "https://github.com/corcor-org/CorBian/issues/2",
-      "tracking_issue_state": "closed",
-      "tracking_issue_state_reason": "completed",
-      "closure_note": "Closed on 2026-12-29T17:29:42Z by decision to ship the SD FIP as assumed working; the closing comment explicitly states hardware re-validation is scheduled later. Closure is not hardware validation.",
+      "id": "BLUETOOTH-PAIRING-AUDIO-SPP",
+      "severity": "P2",
+      "summary": "Bluetooth controller hci0 is active in the v0.3.1 images and BLE-GATT data was verified 32/32 on 0.3.1, but pairing, audio and SPP with a remote device are not validated or claimed.",
+      "tracking_issue": null,
       "affected_artifacts": [
-        "corbian-firmware-fip 0.1.1 (public APT main)",
-        "corbian-firmware-fip 0.1.2 (staged local APT main)",
-        "CorBian-DuoS-riscv64-sd.img.xz (v0.2.0-rc2, build final-20261229c)"
+        "CorBian-DuoS-riscv64-sd.img.xz (v0.3.1, final-20261231d)",
+        "CorBian-DuoS-riscv64-emmc-usb.zip (v0.3.1, final-20261231d)"
       ],
       "required_evidence": [
-        "Boot Milk-V Duo S from the final-20261229c SD image (or write SD FIP b8f1c1bf...9941 with corbian-firmware-fip 0.1.1/0.1.2)",
-        "Confirm C906L heartbeat magic 0x54434C48 at 0x9FEF0000 and incrementing sequence",
-        "Run corbian-mailbox-ping 10 with ok=10 bad=0 err=0 and observe CMDQU IRQ increment",
-        "Record boot medium, package versions, FIP SHA-256 and sanitized log under evidence/"
+        "Pairing with a remote Bluetooth device",
+        "Bluetooth audio profile validation",
+        "Bluetooth SPP validation"
       ],
-      "blocked_claim": "Do not describe the current SD image or SD FIP as validated until the evidence above exists."
+      "blocked_claim": "Do not claim Bluetooth pairing, audio or SPP support in v0.3.1."
     },
     {
-      "id": "PUBLIC-APT-DEPLOY",
-      "severity": "P1",
-      "summary": "Local signed APT repository for 0.3.0 (platform 0.1.12, firmware-fip 0.1.2, c906l 0.1.2, keyring 0.1.2, repo 0.1.8, hw-detect 0.1.1) is not yet deployed to the public APT host because CORBIAN_DEPLOY_HOST and CORBIAN_DEPLOY_DIR are not configured.",
-      "tracking_issue": null
-    },
-    {
-      "id": "V030-LOCKED-ROOT",
-      "severity": "P0",
-      "summary": "The published v0.3.0 artifacts (build final-20261231: SD image and eMMC USB package) were built without CORBIAN_ROOT_PASSWORD_FILE and ship a locked root entry (root:* in etc/shadow). The documented initial login (root / corcor, expired) has no password hash and is rejected over SSH; no console login path exists either.",
+      "id": "CVI-BURN-031-NOT-EXERCISED",
+      "severity": "P2",
+      "summary": "The vendor CviBurn USB BootROM path was not exercised for the exact v0.3.1 eMMC package. The exact armbian.emmc raw image was written from the SD system with full read-back SHA-256 verification and booted from eMMC; CviBurn was validated earlier for final-20261229.",
+      "tracking_issue": null,
       "affected_artifacts": [
-        "CorBian-DuoS-riscv64-sd.img.xz (v0.3.0, build final-20261231)",
-        "CorBian-DuoS-riscv64-emmc-usb.zip (v0.3.0, build final-20261231)"
+        "CorBian-DuoS-riscv64-emmc-usb.zip (v0.3.1, final-20261231d)"
       ],
       "required_evidence": [
-        "Rebuild the rootfs with CORBIAN_ROOT_PASSWORD_FILE and verify a real expired root hash in etc/shadow",
-        "Write the corrected image, boot it and record the forced password change on first login",
-        "Confirm all planned board checks on the corrected image (medium=sd, C906L heartbeat, corbian-doctor, hw-smoke, apt, second boot)"
+        "Run the official Milk-V CviBurn/CviUsbDownload USB BootROM procedure with the exact v0.3.1 ZIP and record boot from eMMC"
       ],
-      "blocked_claim": "Do not describe the v0.3.0 images as installable with the documented initial login until corrected images exist and are validated on hardware.",
-      "details": "Board evidence evidence/2026-12-31-sd-install/SUMMARY.md (SD image boots, no login); eMMC CIMG rootfs inspected with the same root:* entry. Fix in scripts/build-rootfs.sh (requires CORBIAN_ROOT_PASSWORD_FILE, opt-out CORBIAN_ALLOW_LOCKED_ROOT=1), scripts/rootfs-check-shadow.sh, tests/test-root-password-guard.sh; recovery steps in docs/RECOVERY.md."
+      "blocked_claim": "Do not state that the vendor CviBurn USB path was exercised for the v0.3.1 eMMC package."
+    },
+    {
+      "id": "CAMERA-ISP-VPU-NOT-SUPPORTED",
+      "severity": "P2",
+      "summary": "Camera, ISP and VPU support is not available in v0.3.1: no camera, ISP or VPU driver or patch is integrated; docs/CAMERA-ISP-VPU.md is inventory and plan only.",
+      "tracking_issue": null,
+      "affected_artifacts": [
+        "v0.3.1 packages and SD/eMMC images (final-20261231d)"
+      ],
+      "required_evidence": [
+        "Driver/patch integration and board validation for camera, ISP or VPU paths"
+      ],
+      "blocked_claim": "Do not claim camera, ISP or VPU support in v0.3.1."
+    },
+    {
+      "id": "USB-NCM-DATA-TRANSFER",
+      "severity": "P2",
+      "summary": "USB-NCM gadget data transfer was not validated in the v0.3.1 board runs; the USB gadget network interface came up.",
+      "tracking_issue": null,
+      "affected_artifacts": [
+        "CorBian-DuoS-riscv64-sd.img.xz (v0.3.1, final-20261231d)",
+        "CorBian-DuoS-riscv64-emmc-usb.zip (v0.3.1, final-20261231d)"
+      ],
+      "required_evidence": [
+        "Board test of data transfer over the USB-NCM gadget interface"
+      ],
+      "blocked_claim": "Do not claim validated USB-NCM gadget data transfer."
+    },
+    {
+      "id": "XTHEADVECTOR-EXPERIMENTAL-REVIEW",
+      "severity": "P2",
+      "summary": "The v0.3.1 images boot the experimental XTheadVector kernel 7.3.10-corevo-xtheadvector-exp 1.0.0~exp2 with the experimental GhostWrite C906 exemption active. Independent security review is open; no general performance or security assurance is made.",
+      "tracking_issue": null,
+      "affected_artifacts": [
+        "CorBian-DuoS-riscv64-sd.img.xz (v0.3.1, final-20261231d)",
+        "CorBian-DuoS-riscv64-emmc-usb.zip (v0.3.1, final-20261231d)"
+      ],
+      "required_evidence": [
+        "Independent security review of the experimental GhostWrite exemption and its threat model"
+      ],
+      "blocked_claim": "Do not describe XTheadVector as stable or security-assured; do not derive a general speedup claim."
+    },
+    {
+      "id": "TPU-USERLAND-NOT-PACKAGED",
+      "severity": "P2",
+      "summary": "The TPU kernel driver cv181x_tpu and a single BF16 GEMM test model are validated; the userspace runtime, LLM server (CorLlama/CorAgent), tile kernels and models are test-board components, not in APT or the v0.3.1 images. packaging/corbian-tpu-userspace is a repository skeleton only.",
+      "tracking_issue": null,
+      "affected_artifacts": [
+        "v0.3.1 packages and SD/eMMC images (final-20261231d)"
+      ],
+      "required_evidence": [
+        "Licence clarification for third-party runtime/tiles/models and a published, tested TPU userspace package"
+      ],
+      "blocked_claim": "Do not claim TPU userspace runtime, CorLlama/CorAgent or general TPU/LLM performance is included in v0.3.1."
     }
   ],
   "builds": [
@@ -113,7 +153,7 @@
       "build_label": "final-20261229c",
       "release_tag": "v0.2.0-rc2",
       "project_version": "0.2.0",
-      "lifecycle": "current_public_prerelease",
+      "lifecycle": "superseded",
       "overall_validation": "partial",
       "kernel": "7.3.10-corevo-xtheadvector-exp",
       "kernel_package_version": "1.0.0~exp2",
@@ -134,7 +174,7 @@
           "base_validation": "not_run",
           "c906l_heartbeat_validation": "pending_hardware_revalidation",
           "effective_status": "pending_hardware_revalidation",
-          "detail": "This build changes the SD FIP to the vendor-FSBL hybrid candidate b8f1c1bf...9941 relative to the SD-validated final-20261229b image. Release body says SD FIP hardware validation is still pending. Issue #2 was closed by decision to ship as assumed working, with re-validation scheduled later."
+          "detail": "This build changes the SD FIP to the vendor-FSBL hybrid candidate b8f1c1bf...9941 relative to the SD-validated final-20261229b image. Issue #2 was closed by decision to ship as assumed working; the SD FIP b8f1c1bf...9941 was later validated with the v0.3.1 SD image on 2027-01-01."
         },
         "emmc": {
           "artifact": "CorBian-DuoS-riscv64-emmc-usb.zip",
@@ -154,14 +194,14 @@
         "evidence/2026-12-29-final-images-c/CorBian-DuoS-riscv64-build-manifest.json",
         "evidence/2026-12-29-final-images-c/SHA256SUMS"
       ],
-      "evidence_note": "The final-images-c evidence directory contains only the build manifest and SHA256SUMS; no hardware validation log or summary for final-20261229c is recorded there."
+      "evidence_note": "The final-images-c evidence directory contains only the build manifest and SHA256SUMS; no hardware validation log or summary for final-20261229c is recorded there. Superseded by v0.3.1."
     },
     {
       "build_label": "final-20261231",
       "release_tag": "v0.3.0",
       "project_version": "0.3.0",
-      "lifecycle": "current_public_stable",
-      "overall_validation": "partial",
+      "lifecycle": "superseded",
+      "overall_validation": "failed",
       "kernel": "7.3.10-corevo-xtheadvector-exp",
       "kernel_package_version": "1.0.0~exp2",
       "included_package_versions": {
@@ -176,144 +216,215 @@
       "media": {
         "sd": {
           "artifact": "CorBian-DuoS-riscv64-sd.img.xz",
-          "status": "pending_hardware_revalidation",
+          "status": "failed",
           "fip_sha256": "b8f1c1bfe479b3d88b625d73b37dd361fcd58b892df404b348f5052854e09941",
           "fip_medium": "sd",
           "c906l_heartbeat_validation": "pending_hardware_revalidation",
-          "detail": "v0.3.0 SD image (109624908 B). No hardware run for this exact build; SD FIP b8f1c1bf...9941 is still pending hardware re-validation. Known blocker: locked root login (root:*, evidence/2026-12-31-sd-install/SUMMARY.md).",
+          "detail": "v0.3.0 SD image (109624908 B). Known blocker: locked root login (root:*, evidence/2026-12-31-sd-install/SUMMARY.md). No hardware validation run for this exact build. Superseded by v0.3.1.",
           "sha256": "3280b5f5c5f172531ba1fc696928b7471b5b4886b206fa1eddbd4c2eeb4babfe",
           "base_validation": "not_run",
-          "effective_status": "pending_hardware_revalidation"
+          "effective_status": "failed"
         },
         "emmc": {
           "artifact": "CorBian-DuoS-riscv64-emmc-usb.zip",
-          "status": "partial",
+          "status": "failed",
           "fip_sha256": "740ee66ce188cd6ba9bb10e9d3633f9e4fdad067aa8d94dfd5ed279de92e8a78",
           "fip_medium": "emmc",
           "c906l_heartbeat_validation": "validated",
-          "detail": "v0.3.0 eMMC USB image (146513879 B) contains validated eMMC FIP 740ee66c...8a78 and the validated heartbeat/mailbox path; no hardware run for this exact 0.3.0 package (CviBurn flash path validated on the earlier final-20261229 build). Known blocker: locked root login (root:*, evidence/2026-12-31-sd-install/SUMMARY.md).",
+          "detail": "v0.3.0 eMMC USB image (146513879 B) contains validated eMMC FIP 740ee66c...8a78; no hardware run for this exact 0.3.0 package (CviBurn flash path validated on the earlier final-20261229 build). Known blocker: locked root login (root:*, evidence/2026-12-31-sd-install/SUMMARY.md). Superseded by v0.3.1.",
           "sha256": "affe0a83803bcb0a52eb76ebf38d543b86a0dbbbb05e37161176034b6dd68db0",
           "base_validation": "partial",
-          "effective_status": "partial"
+          "effective_status": "failed"
         }
       },
       "evidence": [
         "docs/RELEASE-NOTES-0.3.0.md",
+        "docs/RELEASE-NOTES-0.3.1.md",
         "docs/RELEASE-MANIFEST.md",
-        "project.yaml"
+        "evidence/2026-12-31-sd-install/SUMMARY.md"
       ],
-      "evidence_note": "Built 2026-12-31 (final-20261231); images published in GitHub release v0.3.0. No hardware validation has been run for this exact build. Known blocker: locked root login (root:*), see open item V030-LOCKED-ROOT."
+      "evidence_note": "Built 2026-12-31 (final-20261231); images published in GitHub release v0.3.0. Known blocker: locked root login (root:* in etc/shadow); do not use. Fixed and superseded by v0.3.1 (final-20261231d)."
+    },
+    {
+      "build_label": "final-20261231d",
+      "release_tag": "v0.3.1",
+      "project_version": "0.3.1",
+      "lifecycle": "current_public_stable",
+      "overall_validation": "validated",
+      "kernel": "7.3.10-corevo-xtheadvector-exp",
+      "kernel_channel": "experimental",
+      "kernel_package_version": "1.0.0~exp2",
+      "rootfs_tar_sha256": "a68646f781904d9f1c5209c8f045c2d307b5e3750afed2158a72c05d8e213ef1",
+      "included_package_versions": {
+        "corbian-keyring": "0.1.2",
+        "corbian-repo": "0.1.9",
+        "corbian-hw-detect": "0.1.1",
+        "corbian-platform": "0.1.15",
+        "corbian-bluetooth": "0.1.1",
+        "corbian-firmware-aic8800": "0.1.0",
+        "corbian-firmware-fip": "0.1.2",
+        "corbian-c906l": "0.1.3"
+      },
+      "media": {
+        "sd": {
+          "artifact": "CorBian-DuoS-riscv64-sd.img.xz",
+          "sha256": "33fee672d468e7a1c16f9300ffb412dfc1e53a400ab4e0b4c6bcee094af1625f",
+          "fip_sha256": "b8f1c1bfe479b3d88b625d73b37dd361fcd58b892df404b348f5052854e09941",
+          "fip_medium": "sd",
+          "base_validation": "validated",
+          "base_validation_detail": "Cold boot from SD on a Milk-V Duo S 2027-01-01; image written from the board eMMC system, raw image read-back matched 4f6c10ea...; forced first-login password change, medium=sd, SD FIP b8f1c1bf... in /boot/fip.bin, corbian-doctor 17/17 PASS, Bluetooth hci0/service active, WLAN/SSH, apt update/upgrade, reboot and second boot, 0 failed units. Test harness copied board Wi-Fi config before first boot (not in the image).",
+          "c906l_heartbeat_validation": "validated",
+          "c906l_heartbeat_detail": "c906l-ctrl status ok/running=1 (corbian-c906l 0.1.3); corbian-mailbox-ping 1000/1000; C906L heartbeat ticks advance.",
+          "effective_status": "validated"
+        },
+        "emmc": {
+          "artifact": "CorBian-DuoS-riscv64-emmc-usb.zip",
+          "sha256": "81ffb6923e4d8514eb591dc29065057eb9f97e9d5849352d1ecd2839e15b2e8a",
+          "fip_sha256": "740ee66ce188cd6ba9bb10e9d3633f9e4fdad067aa8d94dfd5ed279de92e8a78",
+          "fip_medium": "emmc",
+          "base_validation": "validated",
+          "base_validation_detail": "Exact v0.3.1 armbian.emmc CIMG (97/97 chunk CRCs) written from the SD system to /dev/mmcblk1, full read-back SHA-256 matched 0397729c...; boot from eMMC via U-Boot mmc 0 with SD removed; forced first-login password change, medium=emmc, boot0 FIP sectors 0 and 2048 verified, corbian-doctor 17/17 PASS, Bluetooth hci0 active, 0 failed units. Vendor CviBurn USB BootROM path not exercised for this exact package (validated earlier for final-20261229); harness copied board Wi-Fi config into rootfs before boot.",
+          "c906l_heartbeat_validation": "validated",
+          "c906l_heartbeat_detail": "c906l-ctrl status ok/running=1; corbian-mailbox-ping 1000/1000 (avg 51.8 us); eMMC heartbeat FIP 740ee66c...8a78.",
+          "effective_status": "validated"
+        }
+      },
+      "evidence": [
+        "evidence/2027-01-01-v0.3.1-board/SUMMARY.md",
+        "docs/RELEASE-NOTES-0.3.1.md",
+        "docs/RELEASE-MANIFEST.md",
+        "https://github.com/corcor-org/CorBian/releases/tag/v0.3.1"
+      ],
+      "evidence_note": "Exact v0.3.1 SD and eMMC images validated on a Milk-V Duo S on 2027-01-01. Both images boot the experimental XTheadVector kernel 7.3.10-corevo-xtheadvector-exp 1.0.0~exp2. CviBurn USB flash path not exercised for this exact eMMC package; Bluetooth pairing/audio/SPP, USB-NCM data transfer and camera/ISP/VPU are not validated/supported."
     }
   ],
   "components": {
     "soc_platform": {
       "status": "validated",
-      "detail": "Milk-V Duo S / Sophgo SG2000 tested on hardware.",
+      "detail": "Milk-V Duo S / Sophgo SG2000 tested on hardware (v0.3.1 SD and eMMC images validated 2027-01-01).",
       "evidence": [
-        "docs/HARDWARE-MATRIX.md"
+        "docs/HARDWARE-MATRIX.md",
+        "evidence/2027-01-01-v0.3.1-board/SUMMARY.md"
       ]
     },
     "c906_linux": {
       "status": "validated",
-      "detail": "Linux 7.3.10 runs on C906; stable channel 7.3.10-corevo 1.0.0 board-validated 2026-12-28 (PASS=38 FAIL=0 SKIP=1).",
+      "detail": "Linux 7.3.10 runs on C906. The v0.3.1 images boot the experimental XTheadVector kernel 7.3.10-corevo-xtheadvector-exp 1.0.0~exp2; the conservative 7.3.10-corevo 1.0.0 kernel is a separate experimental APT package board-validated 2026-12-28 (PASS=38 FAIL=0 SKIP=1). APT Pin-Priority -10 applies to APT package installation only and is independent of the kernel booted by an image.",
       "evidence": [
-        "docs/HARDWARE-MATRIX.md"
+        "docs/HARDWARE-MATRIX.md",
+        "docs/ARCHITECTURE.md",
+        "docs/RELEASE-NOTES-0.3.1.md"
       ]
     },
     "c906l_rtos_and_mailbox_emmc_path": {
       "status": "validated",
-      "detail": "With eMMC FIP 740ee66c...8a78: heartbeat magic 0x54434C48, corbian-mailbox-ping 10 -> ok=10 bad=0 err=0, CMDQU IRQ increased 0 -> 10; 1000/1000 round trips recorded in board validation.",
+      "detail": "v0.3.1 eMMC image (final-20261231d): c906l-ctrl status ok/running=1 (corbian-c906l 0.1.3), corbian-mailbox-ping 1000/1000 (avg 51.8 us), eMMC FIP 740ee66c...8a78; earlier evidence: heartbeat magic 0x54434C48 and 5000/5000 replies under CPU load (2026-12-28).",
       "evidence": [
-        "https://github.com/corcor-org/CorBian/issues/1#issuecomment-8190088853",
-        "evidence/2026-12-28-exp2-board-validation/"
+        "evidence/2027-01-01-v0.3.1-board/SUMMARY.md",
+        "docs/RELEASE-NOTES-0.3.1.md",
+        "https://github.com/corcor-org/CorBian/issues/1#issuecomment-8190088853"
       ]
     },
     "c906l_rtos_and_mailbox_sd_path": {
-      "status": "pending_hardware_revalidation",
-      "detail": "SD FIP b8f1c1bf...9941 has not been hardware-validated.",
+      "status": "validated",
+      "detail": "v0.3.1 SD image (final-20261231d): c906l-ctrl status ok/running=1 (corbian-c906l 0.1.3), corbian-mailbox-ping 1000/1000, C906L heartbeat ticks advance; SD hybrid FIP b8f1c1bf...9941 validated with the exact v0.3.1 SD image on 2027-01-01.",
       "evidence": [
-        "https://github.com/corcor-org/CorBian/issues/2#issuecomment-8194002809"
+        "evidence/2027-01-01-v0.3.1-board/SUMMARY.md",
+        "docs/RELEASE-NOTES-0.3.1.md"
       ]
     },
     "storage_emmc": {
-      "status": "partial",
-      "detail": "CviBurn USB flash path validated on final-20261229; eMMC FIP 740ee66c...8a78 validated; final-20261229c eMMC package not separately re-flashed.",
+      "status": "validated",
+      "detail": "Exact v0.3.1 eMMC raw image (armbian.emmc, CIMG 97 chunks CRC-checked) written from the SD system with full read-back SHA-256 match and booted from eMMC with SD removed on 2027-01-01. Vendor CviBurn USB flash path validated earlier on final-20261229 but not exercised for the 0.3.1 package.",
       "evidence": [
-        "evidence/2026-12-29-final-images/SUMMARY.md"
+        "evidence/2027-01-01-v0.3.1-board/SUMMARY.md",
+        "docs/RELEASE-MANIFEST.md"
       ]
     },
     "storage_sd": {
-      "status": "pending_hardware_revalidation",
-      "detail": "An earlier SD image (final-20261229b) was boot-validated, but it carried the old failing FIP. The current final-20261229c SD image uses candidate FIP b8f1c1bf...9941 and has no hardware validation yet.",
+      "status": "validated",
+      "detail": "Exact v0.3.1 SD image written to microSD with read-back verification, cold boot from SD and second boot on 2027-01-01; SD hybrid FIP b8f1c1bf...9941 validated.",
       "evidence": [
-        "evidence/2026-12-29-final-images/SUMMARY.md",
-        "https://github.com/corcor-org/CorBian/issues/2#issuecomment-8194002809"
+        "evidence/2027-01-01-v0.3.1-board/SUMMARY.md",
+        "docs/RELEASE-NOTES-0.3.1.md"
       ]
     },
     "xtheadvector": {
       "status": "validated",
-      "detail": "Opt-in experimental channel 1.0.0~exp2: 24/24 board checks, 0 failures, vector regression 8/8 applicable, context preservation 4/4, benchmarks 32/32 (2026-12-27 and re-run 2026-12-28). Not the default kernel.",
+      "detail": "Experimental kernel 7.3.10-corevo-xtheadvector-exp 1.0.0~exp2 (VLEN 128) is shipped and booted by the v0.3.1 images; board-validated 24/24 checks, vector regression 8/8 applicable, context preservation 4/4, benchmarks 32/32 (2026-12-27/28; load-dependent, no general speed or security claim). APT package in experimental (Pin-Priority -10, opt-in by exact version; independent of the kernel booted by an image). Conservative 7.3.10-corevo 1.0.0 is a separate experimental APT package. GhostWrite exemption review is open.",
       "evidence": [
-        "docs/HARDWARE-MATRIX.md"
+        "docs/HARDWARE-MATRIX.md",
+        "docs/RELEASE-NOTES-0.3.1.md",
+        "docs/SECURITY.md"
       ]
     },
     "tpu": {
       "status": "validated",
-      "detail": "Functional validation on a custom-adapted test-board stack (cv181x_tpu + runtime/ion_shim, not packaged in APT); not a broad model-zoo or performance claim.",
+      "detail": "Kernel driver cv181x_tpu and a single BF16 GEMM test model verified (functional only; no model-zoo or performance claim). Userspace runtime, LLM server (CorLlama/CorAgent), tile kernels and models are test-board components, not in APT or the v0.3.1 images; packaging/corbian-tpu-userspace is a repository skeleton only.",
       "evidence": [
-        "docs/HARDWARE-MATRIX.md"
+        "docs/HARDWARE-MATRIX.md",
+        "docs/TPU-USERS-PACKAGE.md",
+        "docs/RELEASE-MANIFEST.md"
       ]
     },
     "wlan_aic8800": {
       "status": "validated",
-      "detail": "WLAN module loads, wlan0 active, SSH over WLAN verified.",
+      "detail": "WLAN module loads, wlan0 active, SSH over WLAN verified on the v0.3.1 SD and eMMC images (2027-01-01).",
       "evidence": [
-        "docs/HARDWARE-MATRIX.md"
+        "docs/HARDWARE-MATRIX.md",
+        "evidence/2027-01-01-v0.3.1-board/SUMMARY.md"
       ]
     },
     "bluetooth": {
-      "status": "not_available",
-      "detail": "Bluetooth is not available in the current AIC8800 stack.",
+      "status": "validated",
+      "detail": "v0.3.1 SD and eMMC images: bluetooth.service + corbian-btattach.service active, aic8800_btlpm, hci0 present/powered, rfkill unblocked, scan discovers devices, state persists across reboot. BLE-GATT data verified 32/32 on 0.3.1. Pairing, audio and SPP with a remote device are not validated or claimed.",
       "evidence": [
-        "docs/HARDWARE-MATRIX.md"
+        "docs/HARDWARE-MATRIX.md",
+        "docs/RELEASE-NOTES-0.3.1.md",
+        "evidence/2027-01-01-v0.3.1-board/SUMMARY.md"
       ]
     }
   },
   "sources": [
     {
-      "id": "github-release-rc2",
-      "url": "https://github.com/corcor-org/CorBian/releases/tag/v0.2.0-rc2",
-      "observed_at": "2026-12-31T11:48:08Z"
+      "id": "github-release-v031",
+      "url": "https://github.com/corcor-org/CorBian/releases/tag/v0.3.1",
+      "observed_at": "2027-01-01T02:51:43Z"
     },
     {
-      "id": "issue-1",
-      "url": "https://github.com/corcor-org/CorBian/issues/1",
-      "note": "eMMC heartbeat FIP failure and fix; closed 2026-12-29T15:14:43Z with APT + hardware verification comment"
+      "id": "evidence-v031-board",
+      "path": "evidence/2027-01-01-v0.3.1-board/SUMMARY.md",
+      "note": "Board validation summary for exact v0.3.1 SD and eMMC images (2027-01-01)"
     },
     {
-      "id": "issue-2",
-      "url": "https://github.com/corcor-org/CorBian/issues/2",
-      "note": "SD FIP variant; closed 2026-12-29T17:29:42Z as completed by decision to ship as assumed working; hardware re-validation explicitly scheduled later"
+      "id": "release-notes-031",
+      "path": "docs/RELEASE-NOTES-0.3.1.md",
+      "note": "Contents, validation status and v0.3.0 locked-root postmortem"
     },
     {
-      "id": "evidence-final-images",
-      "path": "evidence/2026-12-29-final-images/SUMMARY.md",
-      "note": "final-20261229b SD validation and earlier eMMC flash validation"
-    },
-    {
-      "id": "evidence-final-images-c",
-      "path": "evidence/2026-12-29-final-images-c/",
-      "note": "Only manifest and SHA256SUMS for final-20261229c; no validation log"
-    },
-    {
-      "id": "local-staged-fip-packages",
-      "path": "apt/repo/pool/main/c/corbian-firmware-fip/",
-      "note": "dpkg-deb extraction: 0.1.1 and 0.1.2 both contain eMMC FIP 740ee66c...8a78 and SD FIP b8f1c1bf...9941"
+      "id": "release-manifest",
+      "path": "docs/RELEASE-MANIFEST.md",
+      "note": "Published APT versions, image hashes, validation evidence and open items"
     },
     {
       "id": "hardware-matrix",
       "path": "docs/HARDWARE-MATRIX.md",
       "note": "Board validation details and component matrix"
+    },
+    {
+      "id": "issue-1",
+      "url": "https://github.com/corcor-org/CorBian/issues/1",
+      "note": "eMMC heartbeat FIP failure and fix; closed 2026-12-29 with APT and hardware verification comment"
+    },
+    {
+      "id": "issue-2",
+      "url": "https://github.com/corcor-org/CorBian/issues/2",
+      "note": "SD FIP variant; closed 2026-12-29 by decision to ship as assumed working; SD FIP b8f1c1bf...9941 validated with the v0.3.1 SD image on 2027-01-01"
+    },
+    {
+      "id": "evidence-v030-sd-install",
+      "path": "evidence/2026-12-31-sd-install/SUMMARY.md",
+      "note": "v0.3.0 locked-root blocker evidence (historical)"
     }
   ]
 }

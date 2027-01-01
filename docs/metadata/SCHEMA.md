@@ -42,6 +42,7 @@ Zeitangaben sind UTC. Ein `observed_at` in Quellen darf vom `as_of` des Dokument
 | Wert | Bedeutung |
 | --- | --- |
 | `current_public_prerelease` | Aktuell oeffentlich publizierter Pre-Release (GitHub + zugehoeriger APT-Stand). |
+| `current_public_stable` | Aktuell oeffentlich publizierter stabiler Release (GitHub + zugehoeriger APT-Stand). |
 | `superseded` | Durch neueren Build abgeloest; nicht mehr verwenden. |
 | `staged_local_not_published` | Nur lokal vorbereitet; nicht gepusht/veroeffentlicht. |
 

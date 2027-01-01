@@ -101,6 +101,54 @@ print('repo-check python: OK')
 PY
 then fail=1; fi
 
+if ! python3 - "$ROOT" <<'PY'
+import json, os, sys
+root = sys.argv[1]
+os.chdir(root)
+base = 'docs/metadata'
+def load(name):
+    with open(os.path.join(base, name), encoding='utf-8') as f:
+        return json.load(f)
+try:
+    rel = load('release.json')
+    ver = load('version.json')
+    hw = load('hardware-status.json')
+except Exception as exc:
+    print(f'metadata JSON error: {exc}', file=sys.stderr)
+    sys.exit(1)
+errors = []
+for doc, name in ((rel, 'release'), (ver, 'version'), (hw, 'hardware-status')):
+    if doc.get('schema_version') != '1.0' or doc.get('document') != name:
+        errors.append(f'{name}: bad schema_version/document')
+def check(cond, msg):
+    if not cond:
+        errors.append(msg)
+check(ver.get('canonical', {}).get('release_tag') == rel.get('current', {}).get('tag'), 'version/release tag mismatch')
+check(ver.get('canonical', {}).get('project_version') == rel.get('current', {}).get('project_version'), 'version/release project_version mismatch')
+check(ver.get('canonical', {}).get('build_label') == rel.get('current', {}).get('build_label'), 'version/release build_label mismatch')
+check(ver.get('canonical', {}).get('prerelease') == rel.get('current', {}).get('prerelease'), 'version/release prerelease mismatch')
+check(ver.get('apt', {}).get('public_snapshot', {}).get('versions') == rel.get('apt', {}).get('public', {}).get('packages'), 'version/release apt packages mismatch')
+check(ver.get('apt', {}).get('staged_local_candidates', {}).get('main') == rel.get('apt', {}).get('staged_local', {}).get('candidate_versions', {}).get('main'), 'version/release staged candidates mismatch')
+check(hw.get('current_public', {}).get('release_tag') == rel.get('current', {}).get('tag'), 'hardware-status/release tag mismatch')
+check(hw.get('current_public', {}).get('build_label') == rel.get('current', {}).get('build_label'), 'hardware-status/release build_label mismatch')
+check(hw.get('current_public', {}).get('overall_validation') == rel.get('validation', {}).get('overall'), 'hardware-status/release validation mismatch')
+label = rel.get('current', {}).get('build_label')
+cur = [b for b in hw.get('builds', []) if b.get('build_label') == label]
+check(len(cur) == 1, 'hardware-status: current build not found uniquely')
+if len(cur) == 1:
+    for fw, med in (('emmc_fip', 'emmc'), ('sd_fip', 'sd')):
+        check(rel.get('firmware', {}).get(fw, {}).get('hardware_validation') == cur[0].get('media', {}).get(med, {}).get('c906l_heartbeat_validation'), f'hardware-status/release {fw} validation mismatch')
+for path in ('docs/metadata/release.json', 'docs/metadata/version.json', 'docs/metadata/hardware-status.json'):
+    s = open(path, encoding='utf-8').read()
+    if 'https://corbian.corcor.org/release.json' in s or 'https://corbian.corcor.org/hardware-status.json' in s:
+        errors.append(f'{path}: dead website metadata URL reference')
+if errors:
+    print('\n'.join('metadata: ' + e for e in errors), file=sys.stderr)
+    sys.exit(1)
+print('repo-check metadata: OK')
+PY
+then fail=1; fi
+
 if [ "$fail" -ne 0 ]; then
   echo "repo-check: FAILED" >&2
   exit 1
