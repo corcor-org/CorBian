@@ -7,8 +7,10 @@ These patches add SG2000 MIPI CSI-2 and ISP front-end RAW capture support
 Origin: upstream series by Shuwei Wu (2026-12-28,
 https://lore.kernel.org/linux-media/20261228-sg2000-camera-v1-0-f5e7c5b5377e@mailbox.org/),
 combined and adapted for local compile checks on the CorBian 7.3.10 tree.
-The patches keep the original copyright and SPDX tags (GPL-2.0-only /
-BSD-2-Clause). See `docs/CAMERA-ISP-VPU.md` and
+The upstream series offers GPL-2.0-only/BSD-2-Clause (and GPL-2.0/MIT for
+some overlay files); in this repository the GPL-2.0-only option is used and
+the SPDX tags in the patch are normalized to GPL-2.0-only while keeping the
+original copyright notices. See `docs/CAMERA-ISP-VPU.md` and
 `evidence/2027-01-01-riscv-camera/` for the board test state.
 
 Files:

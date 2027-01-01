@@ -13,8 +13,8 @@ named inline; no new function or framework is introduced (feature freeze).
 
 - Patches: [kernel/patches/camera](../kernel/patches/camera/README.md) -
   `sg2000-raw-7.3.10.patch` (SG2000 CSI-2 + ISP front-end RAW capture support
-  based on the upstream series by Shuwei Wu; original GPL-2.0-only/BSD-2-Clause
-  notices retained) plus `sg2000-raw-7.3.10-c1-fix.patch`. This is not a
+  based on the upstream series by Shuwei Wu; copyright notices retained, the
+  GPL-2.0-only license option is used in this repository) plus `sg2000-raw-7.3.10-c1-fix.patch`. This is not a
   CorBian-original driver and is not CPUL-1.1.
 - Board test (RISC-V Milk-V Duo S, kernel `7.3.10-corevo-xtheadvector-exp`,
   explicit experimental overlay boot): first real RAW frame captured from

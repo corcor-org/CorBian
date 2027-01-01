@@ -1,3 +1,5 @@
+SPDX-License-Identifier: GPL-2.0-only
+
 Subject: [LAB ONLY] media: SG2000 CSI-2 and ISP front-end RAW capture, J2 OV5647
 Original series by Shuwei Wu, 2026-12-28 (v1, 1/7 through 7/7)
 https://lore.kernel.org/linux-media/20261228-sg2000-camera-v1-0-f5e7c5b5377e@mailbox.org/
@@ -13,7 +15,7 @@ index 0000000000000000000000000000000000000000..ad99a71934d1993ceb7a07a371044a8f
 --- /dev/null
 +++ b/Documentation/devicetree/bindings/media/sophgo,sg2000-csi2.yaml
 @@ -0,0 +1,220 @@
-+# SPDX-License-Identifier: (GPL-2.0-only OR BSD-2-Clause)
++# SPDX-License-Identifier: GPL-2.0-only
 +%YAML 1.2
 +---
 +$id: http://devicetree.org/schemas/media/sophgo,sg2000-csi2.yaml#
@@ -239,7 +241,7 @@ index 0000000000000000000000000000000000000000..bdafd7707c8898cd3f2fe3e9cde6681c
 --- /dev/null
 +++ b/Documentation/devicetree/bindings/media/sophgo,sg2000-isp.yaml
 @@ -0,0 +1,101 @@
-+# SPDX-License-Identifier: (GPL-2.0-only OR BSD-2-Clause)
++# SPDX-License-Identifier: GPL-2.0-only
 +%YAML 1.2
 +---
 +$id: http://devicetree.org/schemas/media/sophgo,sg2000-isp.yaml#
@@ -371,7 +373,7 @@ index 0000000000000000000000000000000000000000..7809206b31a9584207e09618c5422af7
 --- /dev/null
 +++ b/arch/riscv/boot/dts/sophgo/overlay/sg2000-ov5647-j2.dtso
 @@ -0,0 +1,85 @@
-+// SPDX-License-Identifier: (GPL-2.0 OR MIT)
++// SPDX-License-Identifier: GPL-2.0-only
 +/*
 + * Device Tree Overlay for an OV5647 camera module on connector J2 of the
 + * Milk-V Duo S board.

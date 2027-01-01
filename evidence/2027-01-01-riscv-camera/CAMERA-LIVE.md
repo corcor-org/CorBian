@@ -1,4 +1,4 @@
-# CAMERA-LIVE – Milk-V Duo S / Pi Camera v1.3 (OV5647), read-only live state
+# CAMERA-LIVE ? Milk-V Duo S / Pi Camera v1.3 (OV5647), read-only live state
 
 Reported: 2027-01-01 17:55 CET (host time; board clock is skewed and printed
 `2026-12-28T04:30:56Z`). Scope: read-only inspection only. No stream/capture
