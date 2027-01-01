@@ -80,6 +80,8 @@ grep '^PACKAGES=' "$ROOT/packaging/build-packages.sh" \
   || fail "corbian-bluetooth not in build-packages.sh PACKAGES after corbian-platform"
 grep '^pkg_list=' "$ROOT/scripts/build-rootfs.sh" | grep -q 'bluez' \
   || fail "bluez missing in build-rootfs.sh pkg_list"
+grep -Fq -- '--include="$C906L_DEB" --include="$BT_DEB"' "$ROOT/scripts/build-rootfs.sh" \
+  || fail "corbian-bluetooth deb not included in build-rootfs.sh"
 grep '^pkg_list=' "$ROOT/scripts/build-rootfs.sh" | grep -q 'rfkill' \
   || fail "rfkill missing in build-rootfs.sh pkg_list"
 grep '^required_units=' "$ROOT/scripts/rootfs-customize.sh" \

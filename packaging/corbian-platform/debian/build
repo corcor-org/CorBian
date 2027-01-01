@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: LicenseRef-CPUL-1.1
+# Build hook (run by packaging/build-packages.sh): compile the CMDQU mailbox
+# ping diagnostic from the vendored source with fixed flags.
+set -euo pipefail
+stage="$1"; srcdir="$2"
+cc="${RISCV_CC:-riscv64-linux-gnu-gcc}"
+command -v "$cc" >/dev/null || { echo "corbian-platform: missing cross compiler $cc" >&2; exit 1; }
+install -d -m 0755 "$stage/usr/bin"
+"$cc" -O2 -Wall -Wextra -o "$stage/usr/bin/corbian-mailbox-ping" "$srcdir/src/corbian-mailbox-ping.c"
+chmod 0755 "$stage/usr/bin/corbian-mailbox-ping"

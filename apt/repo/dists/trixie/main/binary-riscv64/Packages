@@ -1,3 +1,25 @@
+Package: corbian-bluetooth
+Architecture: all
+Version: 0.1.1
+Priority: optional
+Section: admin
+Maintainer: CorBian Maintainers <apt@corcor.org>
+Installed-Size: 32
+Depends: bluez (>= 5.82-1.1), rfkill (>= 2.41.5)
+Filename: pool/main/c/corbian-bluetooth/corbian-bluetooth_0.1.1_all.deb
+Size: 3556
+MD5sum: bd4ea48ed95de1b0acb31da9243bd817
+SHA1: 3036767a78271dba4ad7875c077b339b85d260a9
+SHA256: 7df201a7af5403266b27ecb0983eac36cbf0fc8d3d90cf9561331bba43a589a1
+SHA512: fae6481ad2e12195aad9b0e35631d43934398b4107a7016bf6c39e12a5917b5a492193c49a61f683e42432b2887ad83b05283d7bff77edee3afa0064f671eee7
+Description: CorBian Bluetooth userspace meta package (AIC8800 bring-up)
+ Dependency-only meta package that pulls the Debian snapshot packages
+ bluez and rfkill for the AIC8800 Bluetooth UART bring-up
+ (corbian-btattach.service in corbian-platform). It ships no files of its
+ own. The CorBian images install this package (build-rootfs.sh) together
+ with the enabled corbian-btattach.service; on an existing system install
+ it from the CorBian APT repository.
+
 Package: corbian-c906l
 Architecture: riscv64
 Version: 0.1.2
@@ -12,6 +34,27 @@ MD5sum: 45336b67f21efd1d245e1e570d49ca35
 SHA1: d8e4d8cb3325f8351b90bf3174b0da41adfabe9f
 SHA256: 0b36f20b4ed9f8c9d3dd2461f6de51a68bfd4975887a7e07d9489f0e346727a0
 SHA512: 3aed2731ab444105b5b6118682fb031ae52ffea2221830d1974f4da978c0fa73565f60d8cafde4df0fd4a48440520398d79bf397cee7f7b4c05aaf1f73dd9143
+Description: CorBian C906L user-space stack (broker, ctrl, socket, udev)
+ Versioned package for the bounded C906L shared-memory access path: the
+ pinned c906l-ctrl helper built from source at package build time, the
+ socket-activated Python broker, systemd socket/service units, tmpfiles and
+ udev rules, and postinst provisioning of the corbian-c906l group and corcor
+ membership. Replaces the manual Golden-restore follow-up for the C906L stack.
+
+Package: corbian-c906l
+Architecture: riscv64
+Version: 0.1.3
+Priority: optional
+Section: admin
+Maintainer: CorBian Maintainers <apt@corcor.org>
+Installed-Size: 132
+Depends: python3, systemd, passwd, udev, corbian-platform (>= 0.1.10)
+Filename: pool/main/c/corbian-c906l/corbian-c906l_0.1.3_riscv64.deb
+Size: 15608
+MD5sum: c0772cb9bd26c127c2284faa82d9acc8
+SHA1: c2c61ea0df4e4cf1e619dd615c1fe79089e06f6d
+SHA256: f6de25cc391b18c207a27a4e837cca6118bb085cf303aa26b46cd0f6791fd35d
+SHA512: 85ee03e6066021e218b4f3504bc7225f591f6a693212849ae97ef4a3cb685402a8a745171752b5ae22c0384165b2bc1844fed0bbdf397b07889c844414e1f9ea
 Description: CorBian C906L user-space stack (broker, ctrl, socket, udev)
  Versioned package for the bounded C906L shared-memory access path: the
  pinned c906l-ctrl helper built from source at package build time, the
@@ -117,6 +160,46 @@ Description: CorBian platform defaults for the Milk-V Duo S
  CMDQU, device permissions, first-boot machine identity and SSH host key
  provisioning, and SSH hardening defaults.
 
+Package: corbian-platform
+Architecture: all
+Version: 0.1.14
+Priority: optional
+Section: admin
+Maintainer: CorBian Maintainers <apt@corcor.org>
+Installed-Size: 176
+Depends: systemd, wpasupplicant, openssh-server, kmod, passwd, corbian-firmware-fip (>= 0.1.0)
+Filename: pool/main/c/corbian-platform/corbian-platform_0.1.14_all.deb
+Size: 11268
+MD5sum: 05ea4742c7c95b01f06d5c3bfb9b7273
+SHA1: 70cb2f93e10468a9f7478c9c2e7e53d4c8e539b7
+SHA256: ee6bbaefe04308c0e815880b20f4cf88fce16c690fcdad323a79ad2aceb23712
+SHA512: e3cf4ba838624e24e40d4b7a2232ce7b625c93cd4fbc8bba7228345b6b01b839c2d92d34cc08e959398f984a74a035bb8cac1ff6e4ba3b896e28af85cfdb48cc
+Description: CorBian platform defaults for the Milk-V Duo S
+ Debian-native platform configuration for CorBian OS: systemd-networkd
+ defaults, wpa_supplicant template, module loading for AIC8800 and C906L
+ CMDQU, device permissions, first-boot machine identity and SSH host key
+ provisioning, and SSH hardening defaults.
+
+Package: corbian-platform
+Architecture: all
+Version: 0.1.15
+Priority: optional
+Section: admin
+Maintainer: CorBian Maintainers <apt@corcor.org>
+Installed-Size: 216
+Depends: systemd, wpasupplicant, openssh-server, kmod, passwd, corbian-firmware-fip (>= 0.1.0)
+Filename: pool/main/c/corbian-platform/corbian-platform_0.1.15_all.deb
+Size: 20160
+MD5sum: 593ef2a65cbbce6422fcfa944aa91493
+SHA1: 60e2bdb3a53356a04c9f860df567dac96b960515
+SHA256: f4aed490165e96b48346753ee7d2696339bee8deca8103ed97b15e2237ca2634
+SHA512: 8875824586da310c7edeb828f5f3a37df42ad6f3a0082b04bc271011b163ac1681586c6d0a6219eecb6a8a24809a6b5fd6ed022f1565ac2b211a58baa9196214
+Description: CorBian platform defaults for the Milk-V Duo S
+ Debian-native platform configuration for CorBian OS: systemd-networkd
+ defaults, wpa_supplicant template, module loading for AIC8800 and C906L
+ CMDQU, device permissions, first-boot machine identity and SSH host key
+ provisioning, and SSH hardening defaults.
+
 Package: corbian-repo
 Architecture: all
 Version: 0.1.8
@@ -131,6 +214,27 @@ MD5sum: 8d4f2248c5e294b32c11e8329f4a7fa7
 SHA1: 13ee76c2c387f2ab8c1f7a73a268c6cc075db64f
 SHA256: ad8bd61c7396402afc8ef0188d2ba234010a6b6ccac7896320a16929a4f022c3
 SHA512: 02ccd883bab0d4055b78e71feab4a85541eed2f5e237faf9a0ce31e7a3f332ca6b93224a22cd0e56a794e25395dde1b4401479dbf2dca02fc9b4431180326f8e
+Description: CorBian APT repository configuration and update helper
+ Configures the CorBian APT repository with signed-by on
+ /etc/apt/sources.list.d/corbian.sources, sets APT pin preferences so
+ kernel and boot packages come only from CorBian, and installs the
+ corbian-update, corbian-snapshot-pin and corbian-boot-config helpers
+ for the Milk-V Duo S (riscv64).
+
+Package: corbian-repo
+Architecture: all
+Version: 0.1.9
+Priority: optional
+Section: admin
+Maintainer: CorBian Maintainers <apt@corcor.org>
+Installed-Size: 144
+Depends: corbian-keyring (>= 0.1.1), apt (>= 2.3), gpgv, tar, curl
+Filename: pool/main/c/corbian-repo/corbian-repo_0.1.9_all.deb
+Size: 17016
+MD5sum: ea9eebfda7ee456d927f9e829da106b7
+SHA1: 83dd133467e5cac653cd3a79baef44bb5f39313e
+SHA256: ba950233025865fdbeec1f236a62927ba771fa2cc64c5dee509bd6deb8848309
+SHA512: c7ed9dbd0beecd68c1408f71540fb587cfc8280dc8be20c63b84f0184d0403e9e11d10d75af7e2e6c4bee8312ac7caa94845344207e1314245b4970ff0bad5ab
 Description: CorBian APT repository configuration and update helper
  Configures the CorBian APT repository with signed-by on
  /etc/apt/sources.list.d/corbian.sources, sets APT pin preferences so

@@ -17,3 +17,4 @@ files/usr/lib/systemd/system/corbian-usb-gadget.service usr/lib/systemd/system/c
 files/usr/lib/systemd/system/corbian-btattach.service usr/lib/systemd/system/corbian-btattach.service 644
 files/etc/corbian-release etc/corbian-release 644
 files/etc/profile.d/corbian-motd.sh etc/profile.d/corbian-motd.sh 755
+files/usr/bin/corbian-hw-smoke.sh usr/bin/corbian-hw-smoke.sh 755

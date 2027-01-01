@@ -328,6 +328,7 @@ Notes:
   - This is an unsigned test build; do not publish or redistribute it.
 TXT
 (cd "$WORK/zip" && sha256sum fip.bin armbian.emmc partition_emmc.xml README.txt > SHA256SUMS)
+em_raw_sha_expected="$(sha_file "$EM_RAW")"
 em_zip="$OUT_DIR/CorBian-DuoS-riscv64-emmc-usb.zip"
 em_tmp="$OUT_DIR/.emmc-usb.zip.tmp"
 zip_ok=0
@@ -354,16 +355,33 @@ with zipfile.ZipFile(dst, 'w', compression=zipfile.ZIP_DEFLATED, compresslevel=9
 PY
 sync "$em_tmp" 2>/dev/null || sync
 drop_cache "$em_tmp"
-if python3 - "$em_tmp" <<'ZIPCHK'
-import sys, zipfile
+if python3 - "$em_tmp" "$em_raw_sha_expected" <<'ZIPCHK'
+import sys, zipfile, struct, zlib, hashlib
 with zipfile.ZipFile(sys.argv[1]) as z:
     bad = z.testzip()
     if bad is not None:
         raise SystemExit("zip CRC failure: %s" % bad)
     for info in z.infolist():
-        with z.open(info) as f:
-            while f.read(4 * 1024 * 1024):
-                pass
+        if info.filename == "armbian.emmc":
+            h = hashlib.sha256(); f = z.open(info)
+            hdr = f.read(64)
+            if hdr[:4] != b"CIMG": raise SystemExit("CIMG magic bad in zip")
+            ver, hsz, n, payload = struct.unpack_from("<4I", hdr, 4)
+            for i in range(n):
+                ch = f.read(64); csize = struct.unpack_from("<I", ch, 4)[0]
+                crc = struct.unpack_from("<I", ch, 16)[0]
+                left = csize; c = 0
+                while left:
+                    b = f.read(min(left, 4 * 1024 * 1024))
+                    if not b: raise SystemExit("truncated CIMG in zip")
+                    h.update(b); c = zlib.crc32(b, c); left -= len(b)
+                if (c & 0xffffffff) != crc:
+                    raise SystemExit("CIMG chunk %d CRC bad inside zip" % i)
+            if h.hexdigest() != sys.argv[2]:
+                raise SystemExit("CIMG raw sha mismatch inside zip")
+        else:
+            with z.open(info) as f:
+                while f.read(4 * 1024 * 1024): pass
 ZIPCHK
 then
   mv "$em_tmp" "$em_zip"; zip_ok=1; break
