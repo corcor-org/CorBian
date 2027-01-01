@@ -74,8 +74,8 @@ for path in files():
         if pat.search(scan_line):
             bad.append(f'{path}:{i}: forbidden reference')
         # non-ASCII characters are not used in English repository text
-        # Localized README translations intentionally contain non-English text.
-        if path not in ('README.de.md', 'README.zh.md', 'README.fr.md', 'README.es.md', 'README.ru.md', 'packaging/corbian-platform/files/etc/profile.d/corbian-motd.sh') and any(ord(c) > 127 for c in line):
+        # Localized README translations and the multilingual installer guide intentionally contain non-English text.
+        if path not in ('README.de.md', 'README.zh.md', 'README.fr.md', 'README.es.md', 'README.ru.md', 'docs/INSTALLER-WINDOWS-LINUX-MACOS.md', 'packaging/corbian-platform/files/etc/profile.d/corbian-motd.sh') and any(ord(c) > 127 for c in line):
             bad.append(f'{path}:{i}: non-ASCII character')
 if bad:
     print('\n'.join(bad[:80]), file=sys.stderr)
