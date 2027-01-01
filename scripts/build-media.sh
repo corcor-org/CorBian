@@ -9,7 +9,11 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 # Rootfs ownership and device nodes are metadata-preserved through fakeroot
 # (tar --numeric-owner + mke2fs -d); large file I/O is independently
 # verified and retried because the build host has shown sporadic single-byte
-# read/write corruption. O_DIRECT is opt-in via CORBIAN_CIMG_DIRECT=1.
+# read/write corruption. Large media I/O is buffered by default and verified by
+# fsync + full length/SHA-256 read-back; O_DIRECT is explicit opt-in only
+# (CORBIAN_MEDIA_DIRECT=1 for dd, CORBIAN_CIMG_DIRECT=1 for the CIMG helper).
+# An explicitly requested direct mode fails closed: it never falls back to
+# buffered I/O. Do not hide verification mismatches behind silent retries.
 if [ "${CORBIAN_MEDIA_UNDER_FAKEROOT:-0}" != "1" ] && command -v fakeroot >/dev/null 2>&1; then
   exec env CORBIAN_MEDIA_UNDER_FAKEROOT=1 fakeroot -- bash "$0" "$@"
 fi
@@ -72,6 +76,31 @@ finally:
     os.close(fd)
 SY
 }
+# Copy one file into the raw disk image at an offset in MiB. The portable default
+# is buffered; CORBIAN_MEDIA_DIRECT=1 requests O_DIRECT explicitly and fails
+# closed (no silent buffered fallback) if the filesystem rejects direct I/O.
+copy_to_disk() {
+  local src="$1" raw="$2" seek_mib="$3"
+  if [ "${CORBIAN_MEDIA_DIRECT:-0}" = "1" ]; then
+    dd if="$src" of="$raw" bs=1M seek="$seek_mib" conv=notrunc iflag=direct oflag=direct status=none
+  else
+    dd if="$src" of="$raw" bs=1M seek="$seek_mib" conv=notrunc status=none
+  fi
+}
+
+# Full length + SHA-256 read-back of a partition region from the assembled raw
+# image after fsync and page-cache eviction. Any mismatch aborts (no retry).
+verify_partition_sha() {
+  local src="$1" raw="$2" seek_mib="$3" count_mib="$4"
+  local want got
+  want="$(sha_file "$src")"
+  got="$(dd if="$raw" bs=1M skip="$seek_mib" count="$count_mib" status=none | sha256sum | awk '{print $1}')"
+  [ -n "$got" ] && [ "$got" = "$want" ] || {
+    echo "media read-back SHA-256 mismatch for $src (want $want, got $got)" >&2
+    exit 1
+  }
+}
+
 for tool in python3 tar gzip xz dd mcopy mdir; do
   command -v "$tool" >/dev/null || { echo "missing tool: $tool" >&2; exit 2; }
 done
@@ -224,10 +253,12 @@ MED
   printf 'label: dos\nlabel-id: %s\nunit: sectors\nstart=%d, size=%d, type=c, bootable\nstart=%d, size=%d, type=83\n' \
     "$disk_id" "$P1_START_SECT" "$P1_SECT" "$P2_START_SECT" "$P2_SECT" \
     | /sbin/sfdisk --no-reread -q "$raw" >/dev/null
+  copy_to_disk "$fat" "$raw" 1
+  copy_to_disk "$ext4" "$raw" $((P2_START_SECT / 2048))
   sync_file "$raw"
-  dd if="$fat" of="$raw" bs=1M seek=1 conv=notrunc iflag=direct oflag=direct status=none
-  dd if="$ext4" of="$raw" bs=1M seek=$((P2_START_SECT / 2048)) conv=notrunc iflag=direct oflag=direct status=none
-  sync_file "$raw"
+  drop_cache "$raw"
+  verify_partition_sha "$fat" "$raw" 1 "$BOOT_MIB"
+  verify_partition_sha "$ext4" "$raw" $((P2_START_SECT / 2048)) "$ROOT_MIB"
   printf '%s %s %s %s %s\n' "$medium" "$root_uuid" "$fat_fmt" "$disk_id" "$fip" > "$mwork/meta.txt"
 }
 
@@ -243,7 +274,12 @@ sd_ok=0
 for attempt in 1 2 3; do
   rm -f "$sd_tmp"
   sync "$SD_RAW" 2>/dev/null || sync
-  if dd if="$SD_RAW" iflag=direct bs=4M status=none | xz -T2 -6 -c > "$sd_tmp"; then
+  if { if [ "${CORBIAN_MEDIA_DIRECT:-0}" = "1" ]; then
+         dd if="$SD_RAW" iflag=direct bs=4M status=none
+       else
+         dd if="$SD_RAW" bs=4M status=none
+       fi
+     } | xz -T2 -6 -c > "$sd_tmp"; then
     sync "$sd_tmp" 2>/dev/null || sync
     drop_cache "$sd_tmp"
     if xz -t "$sd_tmp"; then mv "$sd_tmp" "$sd_xz"; sd_ok=1; break; fi

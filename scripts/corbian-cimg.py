@@ -89,14 +89,14 @@ class _DirectWriter:
         self.buf = None
         self.view = None
         use_direct = os.environ.get("CORBIAN_CIMG_DIRECT", "0") == "1"
-        try:
-            if not use_direct:
-                raise OSError("direct disabled")
+        if use_direct:
+            # Explicit direct mode fails closed: never silently fall back to
+            # buffered I/O when O_DIRECT is unavailable on this filesystem.
             self.fd = os.open(self.path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC | os.O_DIRECT, 0o644)
             self.buf = mmap.mmap(-1, block)
             self.view = memoryview(self.buf)
             self.direct = True
-        except OSError:
+        else:
             self.fd = open(self.path, "wb")
 
     def _flush_block(self, length):
@@ -174,40 +174,27 @@ def _iter_file(path, chunk=CHUNK_DATA):
         for data in _iter_buffered(path, 0, chunk):
             yield data
         return
+    # Explicit direct mode fails closed: an O_DIRECT read error propagates
+    # instead of being hidden behind a buffered fallback. Default mode is
+    # buffered (the portable path used by the build and CI).
     it = _iter_direct(path, size)
     try:
         while off < size:
-            if direct:
-                try:
-                    data = next(it)
-                except StopIteration:
-                    if off != size:
-                        raise ValueError("short read in %s: %d/%d" % (path, off, size))
-                    return
-                except OSError:
-                    direct = False
-                    try:
-                        it.close()
-                    except Exception:
-                        pass
-                    for data in _iter_buffered(path, off, chunk):
-                        if not data:
-                            break
-                        off += len(data)
-                        yield data
-                    if off != size:
-                        raise ValueError("short read in %s: %d/%d" % (path, off, size))
-                    return
+            try:
+                data = next(it)
+            except StopIteration:
+                if off != size:
+                    raise ValueError("short read in %s: %d/%d" % (path, off, size))
+                return
             if not data:
                 raise ValueError("empty read in %s at %d" % (path, off))
             off += len(data)
             yield data
     finally:
-        if direct:
-            try:
-                it.close()
-            except Exception:
-                pass
+        try:
+            it.close()
+        except Exception:
+            pass
 
 
 class _Reader:
