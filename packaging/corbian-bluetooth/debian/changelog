@@ -1,3 +1,13 @@
+corbian-bluetooth (0.1.2) trixie; urgency=medium
+
+  * Document the board-validated Bluetooth btattach fix shipped with
+    corbian-platform 0.1.16 (patch 9f3555a) and BLE20 reconnect results:
+    20/20 reconnects and 336/336 GATT responses with a 30 s scan window;
+    15 s scan window too short (19/20, one scan timeout). Pairing, audio,
+    SPP and parallel WLAN/BLE load remain unvalidated.
+
+ -- CorBian Maintainers <apt@corcor.org>  Fri, 01 Jan 2027 12:25:00 +0000
+
 corbian-bluetooth (0.1.1) trixie; urgency=medium
 
   * Ship the meta package in the CorBian images: build-rootfs.sh stages and

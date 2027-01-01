@@ -59,8 +59,15 @@ systemctl status corbian-btattach.service  # enabled in the image (multi-user.ta
 (`Wants=`), and restarts `hciattach` on failure with bounded retries
 (`Restart=always`, `RestartSec=10`, `StartLimitBurst=5`).
 
-The revised UART launcher is an offline-tested proposal until the exact build
-has passed the board checks. The module registers a platform switch named
+The revised UART launcher is board-validated with `corbian-platform` 0.1.16
+(patch commit 9f3555a): targeted AIC8800 rfkill switch only, single-owner
+lock, kernel readiness check, PTY wrapper for `btmgmt` 5.82 under systemd,
+and no restart on flock contention. BLE20 reconnect validation on Milk-V
+Duo S eMMC (2027-01-01): 20/20 automatic reconnects and 336/336 fresh GATT
+responses with a 30 s client scan window; with a 15 s scan window only 19/20
+reconnected (one scan timeout at 15.056 s). Use a reconnect scan window of
+at least 30 s. Pairing, audio, SPP, parallel WLAN/BLE load and foreign
+adapters remain unvalidated. The module registers a platform switch named
 `bluetooth` under `aic-bt`. Only one such switch with the correct device
 parent may be unblocked, using its current numeric index. A generic Bluetooth
 unblock may affect other adapters. Existing UART ownership skips startup,

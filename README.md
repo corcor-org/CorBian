@@ -30,6 +30,9 @@ and a GPG-signed APT repository.
 > Bluetooth `hci0` active, BLE-GATT data 32/32 verified, WLAN/SSH, APT). Bluetooth audio, pairing and SPP are not validated.
 > The vendor CviBurn USB path was not exercised for the 0.3.1 eMMC package (raw write of the exact image, full read-back SHA-256 verified). See [Validation status](#validation-status).
 
+> [!NOTE]
+> **APT package update (2027-01-01):** `corbian-platform` **0.1.16** and `corbian-bluetooth` **0.1.2** are published in the signed APT repository (`main`) with the board-validated Bluetooth launcher fix (20/20 automatic reconnects and 336/336 fresh GATT responses with a 30 s scan window; a 15 s scan window was too short). Existing v0.3.1 images ship the older packages; install the update with APT.
+
 ## At a glance
 
 | Item | Details |

@@ -213,7 +213,33 @@ Rollback (fail-safe, no image flash needed):
    `apt remove bluez rfkill` (or `apt remove corbian-bluetooth` first when the
    meta package was used); `apt remove` does not touch `wlan0`.
 
-Open board tests (not yet verified, in order):
+## Validation 2027-01-01 (BLE20)
+
+Board: Milk-V Duo S, eMMC image `final-20261231d`, boot ID
+`7eecb659-01bf-448a-bb80-74928c022aca`. Patch: private branch commit
+`9f3555a` (`btattach` SHA-256 `27150d49...a2339`, unit SHA-256
+`5c13af33...4a0d92`), packaged as `corbian-platform` 0.1.16 and
+`corbian-bluetooth` 0.1.2.
+
+Two real reconnect series were run on the board through the Windows BLE
+harness with a temporary BlueZ GATT service, no refresh/re-advertising and
+no pairing:
+
+- 15 s scan window: 1 initial connection + 19/20 reconnects; cycle 14 ended
+  in a scan timeout at 15.056 s with 0 connections and 1 advertisement;
+  the next 6 cycles passed without intervention; 320/320 fresh GATT
+  responses; clean end state.
+- 30 s scan window (control run): 1 initial connection + 20/20 reconnects;
+  336/336 fresh GATT responses; 4 reconnect scans took longer than 15 s
+  (cycles 4, 11, 14, 19), slowest 26.917 s; clean end state.
+
+Recommendation: use a client reconnect scan window of at least 30 s.
+Pairing, audio, SPP, parallel WLAN/BLE load, foreign adapters and long-term
+reboot series remain untested. Internal report: `BLE20-Report.md`
+(not published).
+
+Historical open list (2026-12-31; see Validation 2027-01-01 above for the
+current state):
 
 - `aic8800_btlpm` loads on boot together with `aic8800_bsp`/`aic8800_fdrv`
   and does not disturb WLAN (`wlan0`, SSH).

@@ -1,3 +1,15 @@
+corbian-platform (0.1.16) trixie; urgency=medium
+
+  * Bluetooth: validated btattach fix on Milk-V Duo S eMMC (patch 9f3555a):
+    targeted AIC8800 BT rfkill switch only, single-owner lock, kernel
+    readiness check, PTY wrapper for btmgmt 5.82 under systemd, and no
+    restart on flock contention. BLE20 reconnect run: 20/20 reconnects and
+    336/336 fresh GATT responses with a 30 s scan window; a 15 s window was
+    too short (19/20, one scan timeout at 15.056 s). Use >=30 s client scan
+    window for automatic reconnects.
+
+ -- CorBian Maintainers <apt@corcor.org>  Fri, 01 Jan 2027 12:25:00 +0000
+
 corbian-platform (0.1.15) trixie; urgency=medium
 
   * Ship corbian-mailbox-ping (CMDQU round-trip test) and corbian-hw-smoke.sh
