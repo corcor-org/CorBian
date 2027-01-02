@@ -110,7 +110,8 @@ Debian 13 用户空间（`riscv64` 或 `arm64`）与 Duo S 专属的内核、设
   `linux-image`/`dtb` 1.0.1。
 - **源码布局：** 单一 GitHub 分支 `main`；RISC-V 源码位于仓库根目录
   （[riscv/README.md](riscv/README.md)），ARM64 源码位于 `arm64/`
-  （`arm64/install/`、`arm64/camera/`）；参见
+  （`arm64/install/`、`arm64/camera/`），8051 驱动/固件源码位于 `8051/`
+  （Stage 1，已发布，APT 分发准备中）；参见
   [docs/REPOSITORY-LAYOUT.md](docs/REPOSITORY-LAYOUT.md) 和
   [docs/ARM64-STATUS-20270102.md](docs/ARM64-STATUS-20270102.md)。原 `arm64`
   分支已于 2027-01-02 合并到 `main` 并删除。
@@ -201,21 +202,25 @@ SG2000、CV181x；例如 Milk-V Duo 64M、Duo 256M）是**可移植性和支持�
   `corbian-doctor`、`corbian-update`（签名校验、更新前备份、健康检查、回滚
   `/boot`、模块和 dpkg 状态）、`corbian-stock-rollback`、`corbian-boot-config`
   （`/boot` 清单、备份/校验与恢复）以及 `corbian-hw-detect`。
-- **开发中（非受支持功能）：** 源码树中正在开发 8051 驱动项目（ABI v2 内核
-  模块 `corbian-8051.ko`，固件 heartbeat-v2 270 B，SHA-256 `9b60a340...`；主机
-  测试 100 PASS / 0 FAIL；默认只读 `allow_write=0`、`owner_confirmed=0`）。
-  在 Milk-V Duo S（RISC-V v0.4.0 SD，2027-01-02）上的第二轮（Round 2）板级
-  测试通过（PASS）：preflight 修复接受复位默认 CTRL0 `0x0520000c` 为可加载，
-  并在保持复位状态下按掩码写入最终配置 `0x05200084`；在
-  `allow_write=1`/`owner_confirmed=1` 时模块加载 heartbeat-v2（状态 loaded，
-  SRAM 回读 OK），使用 bootkey 的 `start` 运行了固件（状态 running；2.5 秒内
-  122 个一致采样：Magic CB51、Version 2、Hostkey=Echo=0xC0B18051、State 1、
-  Counter 9->324、Seq 18->648；观察到低字节进位跨越 254->258 和 508->514），
-  `stop` 冻结 counter/seq 并保持复位；20/20 次重复 start/stop 测试 PASS，
-  `rmmod` 干净，无 Call Trace/WARNING/BUG/Oops/panic。剩余限制：完整的 32 位
-  计数器回绕仅在模拟器中验证（硬件上观察到低字节进位跨越），ARM64 板级测试
-  待完成，RTC/闹钟、SDIO 和 C906L-mailbox 回归测试待完成。该项目**不属于任何
-  发布版本或 APT 仓库**（不在 v0.4.0 / v0.3.1-arm64 中），也不是受支持的功能。
+- **Stage 1 开发中（非受支持功能，不包含在镜像发布版本中）：** 8051 驱动项目
+  已发布在源码树的 `8051/` 目录（ABI v2 内核模块 `corbian-8051.ko` 因使用
+  GPL-only 内核符号而为 GPL-2.0-only；固件 heartbeat-v2 270 B，SHA-256
+  `9b60a340...`；工具/固件/文档为 CPUL-1.1；主机测试 100 PASS / 0 FAIL；无
+  autoload，默认只读 `allow_write=0`、`owner_confirmed=0`，写路径需显式
+  opt-in）。2027-01-02 在 Milk-V Duo S 上的两项板级测试均 PASS：RISC-V
+  v0.4.0 SD 第二轮（preflight 接受复位默认 CTRL0 `0x0520000c`，LOAD 在保持
+  复位状态下按掩码写入最终配置 `0x05200084` 并回读 SRAM；使用 bootkey 的
+  `start` 运行 heartbeat-v2：2.5 秒内 122 个一致采样，Magic CB51、Version 2、
+  Hostkey=Echo=0xC0B18051、State 1、Counter 9->324、Seq 18->648，观察到低字节
+  进位跨越 254->258 和 508->514；`stop` 冻结 338/676；20/20 次重复测试 PASS）
+  以及 ARM64 v0.3.1-arm64 SD（只读标志 `0x03cb3ee7`；LOAD OK，
+  `CTRL0=0x05200084`，SRAM 回读；`start` running，2.5 秒内 229 个一致采样，
+  Counter 6->320、Seq 12->640，低字节进位跨越 254->256 和 510->512；`stop`
+  冻结 325/650；20/20 次测试 PASS；`rmmod` 干净，dmesg 与健康检查 OK）。
+  剩余限制：完整的 32 位计数器回绕仅在模拟器中验证（硬件上观察到低字节进位
+  跨越），RTC/闹钟、SDIO 和 C906L-mailbox 回归测试待完成。源码已在 GitHub
+  发布；通过 APT 软件包 `corbian-8051` 0.2.1 的分发正在准备中。该项目
+  **不属于任何镜像发布版本**（不在 v0.4.0 / v0.3.1-arm64 中）。
 
 ## 下载
 
@@ -329,8 +334,8 @@ Wi-Fi 配置；启动时时钟滞后，因此 `apt-get update` 前需要 NTP 同
 **待办事项：** 更新/重启失败后的启动级回退；实验性 GhostWrite 豁免的独立安全
 审查；整合的 GPL/FIP 源码归档；许可证法律审查；计划中的恢复介质；ARM64 WLAN
 关联矩阵和 BLE 配对/音频；摄像头图像质量/校准/压力测试；8051 驱动：完整的
-32 位计数器回绕仅在模拟器中验证，ARM64 板级测试以及 RTC/闹钟、SDIO 和
-C906L-mailbox 回归测试待完成（开发中，非受支持功能）。
+32 位计数器回绕仅在模拟器中验证，RTC/闹钟、SDIO 和 C906L-mailbox 回归测试
+待完成（Stage 1 开发，非受支持功能，不包含在镜像发布版本中）。
 
 ## 硬件兼容性
 
@@ -374,6 +379,7 @@ Duo S 经过硬件验证；其他 Sophgo 芯片/板卡（CV1800B、SG2002、SG20
 | [仓库布局](docs/REPOSITORY-LAYOUT.md) | 单一分支 `main`：RISC-V 源码在根目录，ARM64 源码在 `arm64/`，版本/tag 命名，多架构 APT |
 | [ARM64 状态 2027-01-02](docs/ARM64-STATUS-20270102.md) | ARM64 版本 `v0.3.1-arm64`、SD/eMMC 板级测试、TPU runtime、摄像头和待办事项 |
 | [ARM64 源码](arm64/README.md) | ARM64 安装流水线、摄像头工具和版本资源 |
+| [8051 源码](8051/README.md) | Stage 1 8051 驱动、固件、工具、测试和文档（`8051/`）；RISC-V 和 ARM64 板级测试 PASS，不包含在镜像发布版本中 |
 | [硬件兼容性矩阵](docs/HARDWARE-MATRIX.md) | 已验证 / 支持 / 实验性 / 计划组件，测量限制 |
 | [发布状态与清单](docs/RELEASE-MANIFEST.md) | 已发布 APT 版本、已构建镜像、验证证据、待办事项 |
 | [0.3.1 发布说明](docs/RELEASE-NOTES-0.3.1.md) | 历史版本 `v0.3.1`（2027-01-01）、验证状态以及 v0.3.0 root 锁定事后分析 |
@@ -564,22 +570,32 @@ UP RUNNING，NTP 后 `apt-get update` RC=0，重启 PASS。较早的 v0.3.1 RISC
 验证。
 
 **8051 驱动是什么情况？**
-8051 驱动项目正在开发中（ABI v2 内核模块 `corbian-8051.ko`，固件 heartbeat-v2
-270 B，SHA-256
-`9b60a340f6bae4c97d765dfd6a6e53e8ac5e8573bd63e7c4018a811b29469a83`，主机测试
-100 PASS / 0 FAIL，默认只读 `allow_write=0`、`owner_confirmed=0`）。2027-01-02
-在 Milk-V Duo S（RISC-V v0.4.0 SD）上完成了第二轮（Round 2）板级测试并 PASS：
-preflight 修复接受复位默认 CTRL0 `0x0520000c` 为可加载，并在保持复位状态下按
-掩码写入最终配置 `0x05200084`；在 `allow_write=1`/`owner_confirmed=1` 时模块
-加载 heartbeat-v2（状态 loaded，SRAM 回读 OK），使用 bootkey 的 `start` 运行了
-固件（状态 running；2.5 秒内 122 个一致采样：Magic CB51、Version 2、
-Hostkey=Echo=0xC0B18051、State 1、Counter 9->324、Seq 18->648；观察到低字节
-进位跨越 254->258 和 508->514），`stop` 冻结 counter/seq 并保持复位；20/20 次
-重复 start/stop 测试 PASS，`rmmod` 干净，无 Call Trace/WARNING/BUG/Oops/panic。
+是的，8051 驱动项目已发布在本仓库的 `8051/` 目录（ABI v2 内核模块
+`corbian-8051.ko` 因使用 GPL-only 内核符号而为 GPL-2.0-only；固件
+heartbeat-v2 270 B，SHA-256
+`9b60a340f6bae4c97d765dfd6a6e53e8ac5e8573bd63e7c4018a811b29469a83`；工具、
+固件和文档为 CPUL-1.1；主机测试 100 PASS / 0 FAIL；无 autoload，默认只读
+`allow_write=0`、`owner_confirmed=0`，写路径需显式 opt-in）。2027-01-02 在
+Milk-V Duo S 上的两项板级测试均 PASS：
+- RISC-V 第二轮（v0.4.0 SD）：preflight 修复接受复位默认 CTRL0
+  `0x0520000c` 为可加载，并在保持复位状态下按掩码写入最终配置
+  `0x05200084`；在 `allow_write=1`/`owner_confirmed=1` 时模块加载
+  heartbeat-v2（状态 loaded，SRAM 回读 OK），使用 bootkey 的 `start` 运行了
+  固件（状态 running；2.5 秒内 122 个一致采样：Magic CB51、Version 2、
+  Hostkey=Echo=0xC0B18051、State 1、Counter 9->324、Seq 18->648；观察到低字节
+  进位跨越 254->258 和 508->514），`stop` 冻结 counter/seq 在 338/676 并保持
+  复位；20/20 次重复 start/stop 测试 PASS，`rmmod` 干净，无
+  Call Trace/WARNING/BUG/Oops/panic。
+- ARM64（v0.3.1-arm64 SD）：只读标志 `0x03cb3ee7`；LOAD OK
+  （`CTRL0=0x05200084`，SRAM 回读 OK）；`start` running（2.5 秒内 229 个一致
+  采样：Counter 6->320、Seq 12->640；观察到低字节进位跨越 254->256 和
+  510->512），`stop` 冻结 counter/seq 在 325/650 并保持复位；20/20 次重复
+  测试 PASS，`rmmod` 干净，dmesg 与健康检查 OK。
 剩余限制：完整的 32 位计数器回绕仅在模拟器中验证（硬件上观察到低字节进位
-跨越），ARM64 板级测试待完成，RTC/闹钟、SDIO 和 C906L-mailbox 回归测试待完成。
-该驱动不属于任何发布版本（不在 v0.4.0 或 v0.3.1-arm64 中）或 APT 仓库，也不是
-受支持的功能。
+跨越），RTC/闹钟、SDIO 和 C906L-mailbox 回归测试待完成。该驱动不属于任何
+镜像发布版本（不在 v0.4.0 或 v0.3.1-arm64 中）；源码已在 GitHub 发布，通过
+APT 软件包 `corbian-8051` 0.2.1 的分发正在准备中。它仍是 Stage 1 开发组件，
+不是受支持的功能。
 
 **我可以免费将 CorBian 用于研究、教学或原型吗？**
 可以。CPUL-1.1 包含免费的 Research and Prototype Use，由许可证文本自动授予——

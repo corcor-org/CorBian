@@ -118,7 +118,9 @@ and in [docs/RELEASE-MANIFEST.md](docs/RELEASE-MANIFEST.md).
   `corbian-c906l` 0.1.4, `7.3.10-corevo-arm64` `linux-image`/`dtb` 1.0.1.
 - **Source layout:** one GitHub branch `main`; RISC-V sources live at the
   repository root ([riscv/README.md](riscv/README.md)), ARM64 sources under
-  `arm64/` (`arm64/install/`, `arm64/camera/`); see
+  `arm64/` (`arm64/install/`, `arm64/camera/`) and the 8051 driver/firmware
+  sources under `8051/` (Stage 1, published, distribution via APT in
+  preparation); see
   [docs/REPOSITORY-LAYOUT.md](docs/REPOSITORY-LAYOUT.md) and
   [docs/ARM64-STATUS-20270102.md](docs/ARM64-STATUS-20270102.md). The former
   `arm64` branch was merged into `main` and removed on 2027-01-02.
@@ -225,24 +227,29 @@ added platform by platform. Hardware claims require real board evidence - see
   rollback of `/boot`, modules and dpkg status), `corbian-stock-rollback`,
   `corbian-boot-config` (`/boot` inventory, backup/verify and restore) and
   `corbian-hw-detect`.
-- **In development (not a supported feature):** an 8051 driver project
-  (ABI v2 kernel module `corbian-8051.ko`, firmware heartbeat-v2 270 B,
-  SHA-256 `9b60a340...`; host tests 100 PASS / 0 FAIL; read-only default
-  `allow_write=0`, `owner_confirmed=0`) is developed in the source tree.
-  Round-2 board test on a Milk-V Duo S (RISC-V v0.4.0 SD, 2027-01-02) PASS:
-  preflight fixes accept the reset-default CTRL0 `0x0520000c` as loadable and
-  write the final profile `0x05200084` masked under held reset; with
-  `allow_write=1`/`owner_confirmed=1` the module loaded heartbeat-v2 (state
-  loaded, SRAM readback OK), `start` with bootkey ran the firmware (state
-  running; 122 coherent samples over 2.5 s: Magic CB51, Version 2,
-  Hostkey=Echo=0xC0B18051, State 1, Counter 9->324, Seq 18->648; low-byte
-  carry crossings 254->258 and 508->514 observed) and `stop` froze counter/seq
-  and held reset; 20/20 repeated start/stop rounds PASS, clean `rmmod`, no
-  Call Trace/WARNING/BUG/Oops/panic. Remaining limits: full 32-bit counter
+- **Stage 1 development (not a supported feature, not in image releases):**
+  the 8051 driver project is published in the source tree under `8051/`
+  (ABI v2 kernel module `corbian-8051.ko` GPL-2.0-only because it uses a
+  GPL-only kernel symbol; firmware heartbeat-v2 270 B, SHA-256 `9b60a340...`;
+  tool/firmware/docs CPUL-1.1; host tests 100 PASS / 0 FAIL; no auto-load,
+  read-only default `allow_write=0`, `owner_confirmed=0`, explicit opt-in
+  write path). Both board tests on a Milk-V Duo S completed on 2027-01-02
+  with PASS: RISC-V Round 2 on v0.4.0 SD (preflight accepts reset-default
+  CTRL0 `0x0520000c`, LOAD writes profile `0x05200084` masked under held
+  reset with SRAM readback; `start` with bootkey ran heartbeat-v2: 122
+  coherent samples over 2.5 s, Magic CB51, Version 2,
+  Hostkey=Echo=0xC0B18051, State 1, Counter 9->324, Seq 18->648, low-byte
+  carry crossings 254->258 and 508->514; `stop` froze 338/676; 20/20 repeated
+  rounds PASS) and ARM64 on v0.3.1-arm64 SD (read-only flags `0x03cb3ee7`;
+  LOAD OK, `CTRL0=0x05200084`, SRAM readback; `start` running with 229
+  coherent samples over 2.5 s, Counter 6->320, Seq 12->640, low-byte carry
+  crossings 254->256 and 510->512; `stop` froze 325/650; 20/20 rounds PASS;
+  clean `rmmod`, dmesg and health OK). Remaining limits: full 32-bit counter
   wrap is simulator-only (low-byte carry crossings observed on hardware),
-  ARM64 board test is open, RTC/alarm, SDIO and C906L-mailbox regression
-  tests are open. The project is **not part of any release or the APT
-  repository** (not in v0.4.0 / v0.3.1-arm64) and is not a supported feature.
+  RTC/alarm, SDIO and C906L-mailbox regression tests are open. Sources are
+  published on GitHub; distribution via APT package `corbian-8051` 0.2.1 is
+  in preparation. The project is **not part of any image release** (not in
+  v0.4.0 / v0.3.1-arm64).
 
 ## Download
 
@@ -362,8 +369,9 @@ independent security review of the experimental GhostWrite exemption;
 consolidated GPL/FIP source archive; legal review of licenses; recovery media
 planned; ARM64 WLAN association matrix and BLE pairing/audio; camera image
 quality/calibration/stress; 8051 driver remaining items - full 32-bit counter
-wrap is simulator-only, ARM64 board test and RTC/alarm, SDIO and C906L-mailbox
-regression tests are open (in development, not a supported feature).
+wrap is simulator-only, RTC/alarm, SDIO and C906L-mailbox regression tests are
+open (Stage 1 development, not a supported feature and not part of image
+releases).
 
 ## Hardware compatibility
 
@@ -408,6 +416,7 @@ Full document index: [docs/README.md](docs/README.md).
 | [Repository layout](docs/REPOSITORY-LAYOUT.md) | Single branch `main`: RISC-V sources at the root, ARM64 sources under `arm64/`, release/tag naming, multi-arch APT |
 | [ARM64 status 2027-01-02](docs/ARM64-STATUS-20270102.md) | ARM64 release `v0.3.1-arm64`, SD/eMMC board tests, TPU runtime, camera and open items |
 | [ARM64 sources](arm64/README.md) | ARM64 install pipeline, camera tools and release assets |
+| [8051 sources](8051/README.md) | Stage 1 8051 driver, firmware, tool, tests and docs (`8051/`); RISC-V and ARM64 board tests PASS, not in image releases |
 | [Hardware compatibility matrix](docs/HARDWARE-MATRIX.md) | Verified / supported / experimental / planned components, measurement limits |
 | [Release status and manifest](docs/RELEASE-MANIFEST.md) | Published APT versions, built images, validation evidence, open items |
 | [Release notes 0.3.1](docs/RELEASE-NOTES-0.3.1.md) | Historical release `v0.3.1` (2027-01-01), validation status and the v0.3.0 locked-root postmortem |
@@ -624,24 +633,35 @@ images were validated on 2027-01-01. Status is updated only from real board
 evidence - host or emulated results never count as hardware validation.
 
 **What about the 8051 driver?**
-An 8051 driver project is in development (ABI v2 kernel module
-`corbian-8051.ko`, firmware heartbeat-v2 270 B, SHA-256
-`9b60a340f6bae4c97d765dfd6a6e53e8ac5e8573bd63e7c4018a811b29469a83`, host
-tests 100 PASS / 0 FAIL, read-only default with `allow_write=0` and
-`owner_confirmed=0`). A Round-2 board test on a Milk-V Duo S (RISC-V v0.4.0
-SD) completed on 2027-01-02 with PASS: preflight fixes accept the
-reset-default CTRL0 `0x0520000c` as loadable and write the final profile
-`0x05200084` masked under held reset; with `allow_write=1`/`owner_confirmed=1`
-the module loaded heartbeat-v2 (state loaded, SRAM readback OK), `start` with
-bootkey ran the firmware (state running; 122 coherent samples over 2.5 s:
-Magic CB51, Version 2, Hostkey=Echo=0xC0B18051, State 1, Counter 9->324,
-Seq 18->648; low-byte carry crossings 254->258 and 508->514 observed) and
-`stop` froze counter/seq and held reset; 20/20 repeated start/stop rounds
-PASS, clean `rmmod`, no Call Trace/WARNING/BUG/Oops/panic. Remaining limits:
-full 32-bit counter wrap is simulator-only (low-byte carry crossings observed
-on hardware), ARM64 board test is open, and RTC/alarm, SDIO and C906L-mailbox
-regression tests are open. The driver is not part of any release (not in
-v0.4.0 or v0.3.1-arm64) or the APT repository and is not a supported feature.
+The 8051 driver project is published in this repository under `8051/` (ABI v2
+kernel module `corbian-8051.ko` GPL-2.0-only because it uses a GPL-only kernel
+symbol; firmware heartbeat-v2 270 B, SHA-256
+`9b60a340f6bae4c97d765dfd6a6e53e8ac5e8573bd63e7c4018a811b29469a83`; tool,
+firmware and docs CPUL-1.1; host tests 100 PASS / 0 FAIL; no auto-load,
+read-only default with `allow_write=0` and `owner_confirmed=0`, explicit
+opt-in write path). Both board tests on a Milk-V Duo S completed on 2027-01-02
+with PASS:
+- RISC-V Round 2 (v0.4.0 SD): preflight fixes accept the reset-default CTRL0
+  `0x0520000c` as loadable and write the final profile `0x05200084` masked
+  under held reset; with `allow_write=1`/`owner_confirmed=1` the module loaded
+  heartbeat-v2 (state loaded, SRAM readback OK), `start` with bootkey ran the
+  firmware (state running; 122 coherent samples over 2.5 s: Magic CB51,
+  Version 2, Hostkey=Echo=0xC0B18051, State 1, Counter 9->324, Seq 18->648;
+  low-byte carry crossings 254->258 and 508->514 observed) and `stop` froze
+  counter/seq at 338/676 and held reset; 20/20 repeated start/stop rounds
+  PASS, clean `rmmod`, no Call Trace/WARNING/BUG/Oops/panic.
+- ARM64 (v0.3.1-arm64 SD): read-only probe flags `0x03cb3ee7`; LOAD OK
+  (`CTRL0=0x05200084`, SRAM readback OK); `start` running (229 coherent
+  samples over 2.5 s: Counter 6->320, Seq 12->640; low-byte carry crossings
+  254->256 and 510->512 observed) and `stop` froze counter/seq at 325/650 and
+  held reset; 20/20 repeated rounds PASS, clean `rmmod`, dmesg clean, health
+  OK.
+Remaining limits: full 32-bit counter wrap is simulator-only (low-byte carry
+crossings observed on hardware), and RTC/alarm, SDIO and C906L-mailbox
+regression tests are open. The driver is not part of any image release (not
+in v0.4.0 or v0.3.1-arm64); source is published on GitHub and distribution
+via the APT package `corbian-8051` 0.2.1 is in preparation. It remains a
+Stage 1 development component and is not a supported feature.
 
 **Can I use CorBian for research, teaching or prototypes for free?**
 Yes. CPUL-1.1 includes the free Research and Prototype Use, granted

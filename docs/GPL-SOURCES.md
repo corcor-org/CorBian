@@ -11,6 +11,7 @@ corresponding sources for distributed binaries can be obtained.
 | --- | --- | --- |
 | CorBian kernel patches and kernel configuration (`7.3.10-corevo`, `7.3.10-corevo-xtheadvector-exp`) | GPL-2.0-only | this repository: `kernel/` (patches, config); base Linux 7.3.10 plus the Sophgo/Armbian patch set listed in `docs/HARDWARE-MATRIX.md` and `docs/RELEASE-NOTES-0.2.0.md` |
 | CorBian mailbox kernel module (`cvitek_rtos_cmdqu`) | GPL-2.0-only | this repository: `kernel/mailbox/` |
+| CorBian 8051 MCU51 platform driver (`corbian-8051.c`, Stage 1) | GPL-2.0-only | this repository: `8051/kernel/` (userspace tool, firmware and docs under `8051/` are CPUL-1.1) |
 | TPU driver (`cv181x_tpu`, inherited mainline port of the Cvitek vendor driver, base patch 0064) | GPL-2.0-or-later | this repository: patch 0064 of the Sophgo/Armbian patch set and CorBian integration patches in `kernel/` |
 | AIC8800 WLAN driver and firmware components | vendor/license terms in package copyright | `packaging/corbian-firmware-aic8800/`, provenance documented in `docs/LICENSES.md` |
 
@@ -49,8 +50,9 @@ CorBian provides corresponding sources through this public repository and, on
 request, to any recipient of a distributed binary. Requests can be sent to
 `apt@corcor.org` (please include the package name and version).
 
-**Status (2026-12-29):** CorBian kernel patches, the mailbox module and TPU
-integration sources are public in this repository. A consolidated source
-archive covering the FIP build inputs, C906L payload sources and packaged
-firmware is in preparation; open source-provisioning items are tracked in
+**Status (2027-01-02):** CorBian kernel patches, the mailbox module, TPU
+integration sources and the 8051 MCU51 driver, firmware, tool and docs
+(`8051/`) are public in this repository. A consolidated source archive
+covering the FIP build inputs, C906L payload sources and packaged firmware is
+in preparation; open source-provisioning items are tracked in
 `docs/RELEASE-MANIFEST.md`.

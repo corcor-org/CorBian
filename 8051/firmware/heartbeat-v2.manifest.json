@@ -1,0 +1,83 @@
+{
+  "profile": "corbian/sg2000/8051/heartbeat-v2",
+  "source": "heartbeat-v2.a51",
+  "file": "heartbeat-v2.bin",
+  "version": 2,
+  "size": 270,
+  "sha256": "9b60a340f6bae4c97d765dfd6a6e53e8ac5e8573bd63e7c4018a811b29469a83",
+  "code_limit": 4096,
+  "image_limit": 6144,
+  "status_block": [
+    5632,
+    5696
+  ],
+  "layout": {
+    "magic": "0x1600 u32 \"CB51\"",
+    "version": "0x1604 u32 LE (2)",
+    "host_bootkey": "0x1608 u32 LE",
+    "bootkey_echo": "0x160C u32 LE",
+    "counter": "0x1610 u32 LE",
+    "seq": "0x1614 u32 LE seqlock",
+    "state": "0x1618 u16 LE (1=running)"
+  },
+  "sfr_contract": {
+    "xdata_extension_sfr": [
+      "0xfc",
+      "0xfd"
+    ],
+    "value": 0
+  },
+  "data_refs": [
+    5632,
+    5633,
+    5634,
+    5635,
+    5636,
+    5637,
+    5638,
+    5639,
+    5640,
+    5641,
+    5642,
+    5643,
+    5644,
+    5645,
+    5646,
+    5647,
+    5648,
+    5649,
+    5650,
+    5651,
+    5652,
+    5653,
+    5654,
+    5655,
+    5656,
+    5657
+  ],
+  "symbols": {
+    "cnt_done": 199,
+    "dl1": 261,
+    "dl2": 263,
+    "loop": 115,
+    "main": 16,
+    "reset": 0,
+    "s1_b1": 152,
+    "s1_b2": 161,
+    "s1_done": 175,
+    "s1_lo": 174,
+    "s2_b1": 236,
+    "s2_b2": 245,
+    "s2_done": 259,
+    "s2_lo": 258
+  },
+  "fields": {
+    "0x1600": "FW_MAGIC CB51",
+    "0x1604": "FW_VERSION=2",
+    "0x1608": "HOST_BOOTKEY (host->FW)",
+    "0x160C": "FW_BOOTKEY_ECHO",
+    "0x1610": "FW_COUNTER u32 LE",
+    "0x1614": "FW_SEQ u32 LE",
+    "0x1618": "FW_STATE u16 LE"
+  }
+}

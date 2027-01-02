@@ -118,7 +118,9 @@ y en [docs/RELEASE-MANIFEST.md](docs/RELEASE-MANIFEST.md).
   `corbian-c906l` 0.1.4, `7.3.10-corevo-arm64` `linux-image`/`dtb` 1.0.1.
 - **Estructura del código:** una sola rama de GitHub `main`; las fuentes de
   RISC-V están en la raíz del repositorio ([riscv/README.md](riscv/README.md)),
-  las de ARM64 en `arm64/` (`arm64/install/`, `arm64/camera/`); véanse
+  las de ARM64 en `arm64/` (`arm64/install/`, `arm64/camera/`) y las fuentes
+  del driver/firmware 8051 en `8051/` (Stage 1, publicadas, distribución por
+  APT en preparación); véanse
   [docs/REPOSITORY-LAYOUT.md](docs/REPOSITORY-LAYOUT.md) y
   [docs/ARM64-STATUS-20270102.md](docs/ARM64-STATUS-20270102.md). La antigua
   rama `arm64` se fusionó en `main` y se eliminó el 2027-01-02.
@@ -231,27 +233,32 @@ afirmaciones de hardware requieren evidencia real en placa; véanse
   actualización, comprobación de salud, rollback de `/boot`, módulos y estado
   dpkg), `corbian-stock-rollback`, `corbian-boot-config` (inventario de
   `/boot`, copia/verificación y restauración) y `corbian-hw-detect`.
-- **En desarrollo (no es una función soportada):** se desarrolla en el árbol
-  de fuentes un proyecto de driver 8051 (módulo de kernel ABI v2
-  `corbian-8051.ko`, firmware heartbeat-v2 270 B, SHA-256 `9b60a340...`;
-  pruebas de host 100 PASS / 0 FAIL; modo de solo lectura por defecto
-  `allow_write=0`, `owner_confirmed=0`). La prueba en placa de Ronda 2 en un
-  Milk-V Duo S (RISC-V v0.4.0 SD, 2027-01-02) pasó (PASS): los arreglos de
-  preflight aceptan el CTRL0 por defecto de reset `0x0520000c` como cargable
-  y escriben el perfil final `0x05200084` enmascarado con reset retenido; con
-  `allow_write=1`/`owner_confirmed=1` el módulo cargó heartbeat-v2 (estado
-  loaded, lectura de vuelta de SRAM OK), `start` con bootkey ejecutó el
-  firmware (estado running; 122 muestras coherentes durante 2,5 s: Magic
-  CB51, Version 2, Hostkey=Echo=0xC0B18051, State 1, Counter 9->324,
-  Seq 18->648; cruces de acarreo del byte bajo 254->258 y 508->514
-  observados) y `stop` congeló counter/seq y mantuvo reset; 20/20 rondas
-  repetidas de start/stop PASS, `rmmod` limpio, sin
-  Call Trace/WARNING/BUG/Oops/panic. Límites pendientes: el wrap completo del
-  contador de 32 bits solo está probado en simulador (cruces de acarreo del
-  byte bajo observados en hardware), la prueba en placa ARM64 está abierta y
-  las regresiones de RTC/alarma, SDIO y mailbox C906L están abiertas. El
-  proyecto **no forma parte de ningún release ni del repositorio APT** (no
-  está en v0.4.0 / v0.3.1-arm64) y no es una función soportada.
+- **Desarrollo Stage 1 (no es una función soportada, no está en los releases
+  de imagen):** el proyecto de driver 8051 está publicado en el árbol de
+  fuentes bajo `8051/` (módulo de kernel ABI v2 `corbian-8051.ko`
+  GPL-2.0-only por un símbolo de kernel GPL-only; firmware heartbeat-v2 270 B,
+  SHA-256 `9b60a340...`; tool/firmware/documentación CPUL-1.1; pruebas de host
+  100 PASS / 0 FAIL; sin autoload, modo de solo lectura por defecto
+  `allow_write=0`, `owner_confirmed=0`, ruta de escritura opt-in explícita).
+  Las pruebas en placa en un Milk-V Duo S el 2027-01-02 pasaron ambas (PASS):
+  Ronda 2 en RISC-V v0.4.0 SD (preflight acepta el CTRL0 por defecto de reset
+  `0x0520000c`, LOAD escribe el perfil `0x05200084` enmascarado con reset
+  retenido y lectura de vuelta de SRAM; `start` con bootkey ejecutó
+  heartbeat-v2: 122 muestras coherentes durante 2,5 s, Magic CB51, Version 2,
+  Hostkey=Echo=0xC0B18051, State 1, Counter 9->324, Seq 18->648, cruces de
+  acarreo del byte bajo 254->258 y 508->514; `stop` congeló 338/676; 20/20
+  rondas repetidas PASS) y en ARM64 v0.3.1-arm64 SD (flags de solo lectura
+  `0x03cb3ee7`; LOAD OK, `CTRL0=0x05200084`, lectura de vuelta de SRAM;
+  `start` running con 229 muestras coherentes durante 2,5 s, Counter 6->320,
+  Seq 12->640, cruces de acarreo del byte bajo 254->256 y 510->512; `stop`
+  congeló 325/650; 20/20 rondas PASS; `rmmod` limpio, dmesg y health OK).
+  Límites pendientes: el wrap completo del contador de 32 bits solo está
+  probado en simulador (cruces de acarreo del byte bajo observados en
+  hardware), las regresiones de RTC/alarma, SDIO y mailbox C906L están
+  abiertas. Las fuentes están publicadas en GitHub; la distribución mediante
+  el paquete APT `corbian-8051` 0.2.1 está en preparación. El proyecto **no
+  forma parte de ningún release de imagen** (no está en v0.4.0 /
+  v0.3.1-arm64).
 
 ## Descarga
 
@@ -375,9 +382,9 @@ experimental GhostWrite; archivo consolidado de fuentes GPL/FIP; revisión
 legal de licencias; medios de recuperación planificados; matriz de asociación
 Wi-Fi ARM64 y emparejamiento BLE/audio; calidad/calibración/estrés de la
 cámara; puntos pendientes del driver 8051 - el wrap completo del contador de
-32 bits solo está probado en simulador, prueba en placa ARM64 y regresiones de
-RTC/alarma, SDIO y mailbox C906L abiertas (en desarrollo, no es una función
-soportada).
+32 bits solo está probado en simulador, regresiones de RTC/alarma, SDIO y
+mailbox C906L abiertas (desarrollo Stage 1, no es una función soportada ni
+forma parte de releases de imagen).
 
 ## Compatibilidad de hardware
 
@@ -422,6 +429,7 @@ detalles ARM64 están en [docs/ARM64-STATUS-20270102.md](docs/ARM64-STATUS-20270
 | [Estructura del repositorio](docs/REPOSITORY-LAYOUT.md) | Una sola rama `main`: fuentes RISC-V en la raíz, fuentes ARM64 en `arm64/`, nomenclatura de releases/etiquetas, APT multiarch |
 | [Estado ARM64 2027-01-02](docs/ARM64-STATUS-20270102.md) | Release ARM64 `v0.3.1-arm64`, pruebas en placa SD/eMMC, runtime TPU, cámara y puntos abiertos |
 | [Fuentes ARM64](arm64/README.md) | Pipeline de instalación ARM64, herramientas de cámara y assets del release |
+| [Fuentes 8051](8051/README.md) | Driver, firmware, tool, pruebas y documentación 8051 Stage 1 (`8051/`); pruebas en placa RISC-V y ARM64 PASS, no en releases de imagen |
 | [Matriz de compatibilidad de hardware](docs/HARDWARE-MATRIX.md) | Componentes verificados / soportados / experimentales / planificados, límites de medición |
 | [Estado y manifiesto del release](docs/RELEASE-MANIFEST.md) | Versiones APT publicadas, imágenes construidas, evidencia de validación, puntos abiertos |
 | [Notas de versión 0.3.1](docs/RELEASE-NOTES-0.3.1.md) | Release histórico `v0.3.1` (2027-01-01), estado de validación y postmortem del root bloqueado de v0.3.0 |
@@ -648,26 +656,39 @@ reinicio PASS. Las imágenes RISC-V v0.3.1 anteriores se validaron el
 resultados de host o emulador nunca cuentan como validación en hardware.
 
 **¿Qué pasa con el driver 8051?**
-Hay un proyecto de driver 8051 en desarrollo (módulo de kernel ABI v2
-`corbian-8051.ko`, firmware heartbeat-v2 270 B, SHA-256
-`9b60a340f6bae4c97d765dfd6a6e53e8ac5e8573bd63e7c4018a811b29469a83`,
-pruebas de host 100 PASS / 0 FAIL, modo de solo lectura por defecto con
-`allow_write=0` y `owner_confirmed=0`). Una prueba en placa de Ronda 2 en un
-Milk-V Duo S (RISC-V v0.4.0 SD) se completó el 2027-01-02 con PASS: los
-arreglos de preflight aceptan el CTRL0 por defecto de reset `0x0520000c`
-como cargable y escriben el perfil final `0x05200084` enmascarado con reset
-retenido; con `allow_write=1`/`owner_confirmed=1` el módulo cargó heartbeat-v2
-(estado loaded, lectura de vuelta de SRAM OK), `start` con bootkey ejecutó el
-firmware (estado running; 122 muestras coherentes durante 2,5 s: Magic CB51,
-Version 2, Hostkey=Echo=0xC0B18051, State 1, Counter 9->324, Seq 18->648;
-cruces de acarreo del byte bajo 254->258 y 508->514 observados) y `stop`
-congeló counter/seq y mantuvo reset; 20/20 rondas repetidas de start/stop
-PASS, `rmmod` limpio, sin Call Trace/WARNING/BUG/Oops/panic. Límites
-pendientes: el wrap completo del contador de 32 bits solo está probado en
-simulador (cruces de acarreo del byte bajo observados en hardware), la prueba
-en placa ARM64 está abierta y las regresiones de RTC/alarma, SDIO y mailbox
-C906L están abiertas. El driver no forma parte de ningún release (no está en
-v0.4.0 ni v0.3.1-arm64) ni del repositorio APT y no es una función soportada.
+Sí, el proyecto de driver 8051 está publicado en este repositorio bajo
+`8051/` (módulo de kernel ABI v2 `corbian-8051.ko` GPL-2.0-only por un
+símbolo de kernel GPL-only; firmware heartbeat-v2 270 B, SHA-256
+`9b60a340f6bae4c97d765dfd6a6e53e8ac5e8573bd63e7c4018a811b29469a83`; tool,
+firmware y documentación CPUL-1.1; pruebas de host 100 PASS / 0 FAIL; sin
+autoload, modo de solo lectura por defecto con `allow_write=0` y
+`owner_confirmed=0`, ruta de escritura opt-in explícita). Las dos pruebas en
+placa en un Milk-V Duo S se completaron el 2027-01-02 con PASS:
+- RISC-V Ronda 2 (v0.4.0 SD): los arreglos de preflight aceptan el CTRL0 por
+  defecto de reset `0x0520000c` como cargable y escriben el perfil final
+  `0x05200084` enmascarado con reset retenido; con
+  `allow_write=1`/`owner_confirmed=1` el módulo cargó heartbeat-v2 (estado
+  loaded, lectura de vuelta de SRAM OK), `start` con bootkey ejecutó el
+  firmware (estado running; 122 muestras coherentes durante 2,5 s: Magic
+  CB51, Version 2, Hostkey=Echo=0xC0B18051, State 1, Counter 9->324,
+  Seq 18->648; cruces de acarreo del byte bajo 254->258 y 508->514
+  observados) y `stop` congeló counter/seq en 338/676 y mantuvo reset; 20/20
+  rondas repetidas de start/stop PASS, `rmmod` limpio, sin
+  Call Trace/WARNING/BUG/Oops/panic.
+- ARM64 (v0.3.1-arm64 SD): flags de solo lectura `0x03cb3ee7`; LOAD OK
+  (`CTRL0=0x05200084`, lectura de vuelta de SRAM OK); `start` running (229
+  muestras coherentes durante 2,5 s: Counter 6->320, Seq 12->640; cruces de
+  acarreo del byte bajo 254->256 y 510->512 observados) y `stop` congeló
+  counter/seq en 325/650 y mantuvo reset; 20/20 rondas repetidas PASS,
+  `rmmod` limpio, dmesg y health OK.
+Límites pendientes: el wrap completo del contador de 32 bits solo está
+probado en simulador (cruces de acarreo del byte bajo observados en
+hardware); las regresiones de RTC/alarma, SDIO y mailbox C906L están
+abiertas. El driver no forma parte de ningún release de imagen (no está en
+v0.4.0 ni v0.3.1-arm64); las fuentes están publicadas en GitHub y la
+distribución mediante el paquete APT `corbian-8051` 0.2.1 está en
+preparación. Sigue siendo un componente de desarrollo Stage 1 y no una
+función soportada.
 
 **¿Puedo usar CorBian gratis para investigación, docencia o prototipos?**
 Sí. CPUL-1.1 incluye el Research and Prototype Use gratuito, concedido

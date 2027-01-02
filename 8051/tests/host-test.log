@@ -1,0 +1,71 @@
+PASS inspect_valid_firmware rc=0
+PASS inspect_valid_text
+PASS empty rc=4 reason=empty-image
+PASS size_1 rc=4 reason=invalid-reset-vector
+PASS size_2 rc=4 reason=invalid-reset-vector
+PASS size_3_bad_hash rc=4 reason=hash-mismatch
+PASS size_4_bad_hash rc=4 reason=hash-mismatch
+PASS bad_reset_target rc=4 reason=reset-target-outside-code
+PASS limit_0x1800_structural_ok rc=4 reason=hash-mismatch
+PASS limit_plus_1_overflow rc=4 reason=size-overflow
+PASS rounded_ok_17fe rc=4 reason=hash-mismatch
+PASS rounded_ok_17ff rc=4 reason=hash-mismatch
+PASS load_without_flag_locked rc=5
+PASS load_allow_write_no_driver rc=3
+PASS start_without_flag_locked rc=5
+PASS stop_without_flag_locked rc=5
+PASS info_ok rc=0
+PASS info_json_ok rc=0
+PASS plan_ok rc=0
+PASS plan_json_ok rc=0
+PASS probe_absent_driver_blocked rc=3
+PASS pinned_sha_matches_file
+PASS logic_unit_tests (test_logic PASS)
+PASS firmware_simulator_seq_wrap_and_300loops (13 checks)
+PASS firmware_assembler_runs
+PASS firmware_reproducible_bin
+PASS firmware_reproducible_hex
+PASS firmware_reproducible_manifest
+PASS firmware_bin_matches_repo
+PASS firmware_hex_matches_repo
+PASS firmware_manifest_matches_repo
+PASS firmware_blob_header_matches_repo
+PASS pinned_headers_generated_match
+PASS firmware_hash_v2
+PASS firmware_size_270
+PASS pinned_header_hash
+PASS manifest_has_26_data_refs
+PASS cli_mock_suite (31 checks)
+PASS module_arm64 machine_AArch64
+PASS module_arm64 vermagic
+PASS module_arm64 license_GPL
+PASS module_arm64 no_forbidden_refs
+PASS module_arm64 abi2
+PASS module_riscv64_exp machine_RISC-V
+PASS module_riscv64_exp vermagic
+PASS module_riscv64_exp license_GPL
+PASS module_riscv64_exp no_forbidden_refs
+PASS module_riscv64_exp abi2
+PASS module_riscv64_stable machine_RISC-V
+PASS module_riscv64_stable vermagic
+PASS module_riscv64_stable license_GPL
+PASS module_riscv64_stable no_forbidden_refs
+PASS module_riscv64_stable abi2
+PASS kernel_syscon_lookup
+PASS kernel_own_platform_device
+PASS allow_write_default_off_0400
+PASS owner_confirmed_default_off_0400
+PASS no_manual_sysfs_bind
+PASS platform_shutdown_impl
+PASS pm_freeze_thaw_poweroff_restore
+PASS pm_transition_blocks_ioctl
+PASS no_devmem_source
+PASS tool_aarch64 machine
+PASS tool_aarch64 fully_static
+PASS tool_aarch64 no_devmem_string
+PASS tool_aarch64 pinned_v2_hash
+PASS tool_riscv64 machine
+PASS tool_riscv64 fully_static
+PASS tool_riscv64 no_devmem_string
+PASS tool_riscv64 pinned_v2_hash
+summary: pass=100 fail=0

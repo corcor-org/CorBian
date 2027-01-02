@@ -1,0 +1,36 @@
+{
+  "profile": "corbian/sg2000/8051/heartbeat-v1",
+  "file": "heartbeat-v1.bin",
+  "size": 153,
+  "sha256": "5883c9098e7a4a5514fa08bc833fc3c04aa6a823766154137f0313c40d561f5e",
+  "code_limit": 4096,
+  "image_limit": 6144,
+  "status_block": [
+    5632,
+    5696
+  ],
+  "data_refs": [
+    5632,
+    5636,
+    5640,
+    5641,
+    5642,
+    5643,
+    5644,
+    5645,
+    5646,
+    5647,
+    5648,
+    5652,
+    5654
+  ],
+  "fields": {
+    "0x1600": "FW_MAGIC CB51",
+    "0x1604": "FW_VERSION=1",
+    "0x1608": "HOST_BOOTKEY (host->FW)",
+    "0x160C": "FW_BOOTKEY_ECHO",
+    "0x1610": "FW_COUNTER u32 LE",
+    "0x1614": "FW_SEQ u16 LE",
+    "0x1616": "FW_STATE u16 LE"
+  }
+}

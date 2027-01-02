@@ -21,7 +21,8 @@ Canonical external resources:
 - APT repository (multi-arch riscv64 + arm64): https://corbian.corcor.org/apt/
 - CorCor.org: https://corcor.org/
 - Repository: single branch `main` (RISC-V sources at the root, ARM64 sources
-  under `arm64/`); see [REPOSITORY-LAYOUT.md](REPOSITORY-LAYOUT.md).
+  under `arm64/`, 8051 driver/firmware sources under `8051/`); see
+  [REPOSITORY-LAYOUT.md](REPOSITORY-LAYOUT.md).
 
 ## Getting started and installation
 
@@ -58,6 +59,8 @@ Canonical external resources:
 | [ARM64 status 2027-01-02](ARM64-STATUS-20270102.md) | ARM64 release `v0.3.1-arm64`, SD/eMMC board tests, TPU runtime, camera, packaging and open items |
 | [ARM64 sources](../arm64/README.md) | ARM64 install pipeline, camera tools and release assets |
 | [RISC-V sources](../riscv/README.md) | RISC-V entry point (sources at the repository root) |
+| [8051 driver and firmware sources](../8051/README.md) | Stage 1 8051 driver, firmware heartbeat-v2, userspace tool, tests and docs (`8051/`); RISC-V and ARM64 board tests PASS, not in image releases |
+| [8051 board test results](../8051/docs/BOARD-TEST-20270102.md) | Summary of the 2027-01-02 RISC-V Round 2 and ARM64 board tests (both PASS) and verified artifact hashes |
 | [ARM64 feasibility](ARM64-FEASIBILITY.md) | Historical ARM64 bring-up assessment |
 | [Camera / ISP / VPU inventory](CAMERA-ISP-VPU.md) | Inventory/plan, experimental RISC-V OV5647 RAW path (v0.4.0) and open camera items |
 | [AIC8800 Bluetooth](AIC8800-BLUETOOTH.md) | AIC8800 Bluetooth status, bring-up notes and open items |
@@ -123,25 +126,33 @@ Canonical external resources:
   overlay opt-in and not enabled by default; camera quality/calibration/stress
   open; BLE pairing/audio/SPP untested (RISC-V) and BLE pairing/audio open
   (ARM64).
-- Development only (not in any release or APT, not a supported feature): 8051
-  driver project (ABI v2 module `corbian-8051.ko`, firmware heartbeat-v2
-  270 B, SHA-256 `9b60a340f6bae4c97d765dfd6a6e53e8ac5e8573bd63e7c4018a811b29469a83`;
-  host tests 100 PASS / 0 FAIL; read-only default `allow_write=0`,
-  `owner_confirmed=0`). Round-2 board test on Milk-V Duo S (RISC-V v0.4.0 SD,
-  2027-01-02) PASS: preflight fixes accept reset-default CTRL0 `0x0520000c`
-  and write final profile `0x05200084` masked under held reset; with
-  `allow_write=1`/`owner_confirmed=1` the module loaded heartbeat-v2 (state
-  loaded, SRAM readback OK), `start` with bootkey ran the firmware (state
-  running; 122 coherent samples over 2.5 s: Magic CB51, Version 2,
+- Stage 1 development (source published on GitHub under `8051/`, not part of
+  image releases v0.4.0/v0.3.1-arm64, not a supported feature; distribution
+  via APT package `corbian-8051` 0.2.1 in preparation): 8051 driver project
+  (ABI v2 module `corbian-8051.ko` GPL-2.0-only because it uses a GPL-only
+  kernel symbol; firmware heartbeat-v2 270 B, SHA-256
+  `9b60a340f6bae4c97d765dfd6a6e53e8ac5e8573bd63e7c4018a811b29469a83`; tool,
+  firmware and docs CPUL-1.1; host tests 100 PASS / 0 FAIL; no auto-load,
+  read-only default `allow_write=0`, `owner_confirmed=0`, explicit opt-in
+  write path). **Board tests on Milk-V Duo S (2027-01-02): RISC-V v0.4.0 SD
+  Round 2 PASS and ARM64 v0.3.1-arm64 SD PASS.** RISC-V: preflight accepts
+  reset-default CTRL0 `0x0520000c`, LOAD writes final profile `0x05200084`
+  masked under held reset with SRAM readback; `start` with bootkey ran
+  heartbeat-v2 (122 coherent samples over 2.5 s: Magic CB51, Version 2,
   Hostkey=Echo=0xC0B18051, State 1, Counter 9->324, Seq 18->648; low-byte
-  carry crossings 254->258 and 508->514 observed), `stop` froze counter/seq
-  and held reset; 20/20 repeated start/stop rounds PASS, clean `rmmod`, no
-  Call Trace/WARNING/BUG/Oops/panic. Stage
-  tarball r2 706,564 B, SHA-256
+  carry crossings 254->258 and 508->514 observed); `stop` froze counter/seq at
+  338/676; 20/20 repeated start/stop rounds PASS; clean `rmmod`, no Call
+  Trace/WARNING/BUG/Oops/panic. ARM64: read-only flags `0x03cb3ee7`; LOAD OK
+  (`CTRL0=0x05200084`, SRAM readback); `start` running (229 coherent samples
+  over 2.5 s: Counter 6->320, Seq 12->640; low-byte carry crossings 254->256
+  and 510->512 observed); `stop` froze counter/seq at 325/650; 20/20 repeated
+  rounds PASS; clean `rmmod`, dmesg clean, health OK. Stage tarball r2
+  706,564 B, SHA-256
   `d09de7dc3f494a991136b519eb051c404a700bcf4938756278ed4baa1ee950f2`.
   Remaining limits: full 32-bit counter wrap is simulator-only (low-byte
-  carry crossings observed on hardware), ARM64 board test is open, RTC/alarm,
-  SDIO and C906L-mailbox regression tests are open.
+  carry crossings observed on hardware); RTC/alarm, SDIO and C906L-mailbox
+  regression tests are open. Evidence summary:
+  `8051/docs/BOARD-TEST-20270102.md`; raw logs in the lab evidence archive.
 - License: CPUL-1.1 for original CorBian works (source-available, not OSI
   open source); kernel patches/mailbox GPL-2.0-only; TPU driver
   `cv181x_tpu` GPL-2.0-or-later; TPU runtime 1.4.0 GPL-2.0; ARM64 camera

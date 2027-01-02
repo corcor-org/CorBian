@@ -12,6 +12,7 @@ multi-arch releases are possible in the future.
 | `arm64/` | ARM64-specific sources: `arm64/install/` (full-install pipeline, multi-arch APT repo script, boot, packaging, license notes) and `arm64/camera/` (ARM64 camera tools) |
 | `riscv/` | Entry point for RISC-V-specific sources; these live historically at the repository root (see `riscv/README.md`) |
 | `apt/`, `packaging/`, `scripts/`, `kernel/`, `boot/` | Shared build, packaging, kernel, boot and APT repository tooling (RISC-V origin, multi-arch where applicable) |
+| `8051/` | Stage 1 8051 (SG2000 MCU51) driver, firmware, userspace tool, tests, docs and license texts; source published 2027-01-02, RISC-V and ARM64 board tests PASS, not part of image releases, distribution via APT package `corbian-8051` 0.2.1 in preparation |
 | `docs/` | Shared documentation; see `docs/README.md` for the index |
 | `tests/`, `evidence/`, `assets/`, `LICENSES/` | Tests, sanitized evidence, brand assets, license texts |
 
@@ -23,6 +24,10 @@ multi-arch releases are possible in the future.
   ARM64 parts (`kernel/patches/camera/arm64/`,
   `packaging/corbian-tpu-runtime/`, `docs/ARM64-STATUS-20270102.md`,
   `evidence/2027-01-01-arm64-camera/`, `evidence/2027-01-02-arm64-tpu/`).
+- Shared Stage 1 component: `8051/` (8051 MCU51 driver, firmware, userspace
+  tool, tests and docs; RISC-V and ARM64 board tests PASS on 2027-01-02;
+  source published, distribution via APT in preparation; not part of the
+  image releases or tags).
 
 ## Releases and tags
 

@@ -1,0 +1,32 @@
+SPDX-License-Identifier: LicenseRef-CPUL-1.1
+Copyright (c) 2027 CorBian Project <apt@corcor.org>. All rights reserved.
+
+corbian-8051 (Stage 1, 2027-01-02; source published in the CorBian repository
+under 8051/)
+
+License split
+- userspace tool (userspace/corbian-8051/), firmware (firmware/), docs (docs/),
+  tests (tests/), README, this NOTICE and PROVENANCE:
+  LicenseRef-CPUL-1.1, full text in LICENSES/CPUL-1.1.txt.
+- kernel module (kernel/corbian-8051.c, kernel/Makefile, kernel/pinned_fw.h):
+  GPL-2.0-only, full text in LICENSES/GPL-2.0.txt.
+  Reason: the module uses the GPL-only exported kernel symbol
+  syscon_regmap_lookup_by_compatible() (EXPORT_SYMBOL_GPL in both kernels) and
+  must be GPL-2.0 for kernel compatibility; this GPL-2.0 part was explicitly
+  permitted for the kernel component in the 2027-01-02 task and in the
+  2027-01-01 research document (section 5). No other license (MIT/BSD/Apache)
+  is used for own code.
+
+Clean-room statement
+- No source code was taken from milkv-duo/duo-8051 (8051_up.c, devmem.c,
+  devmem.h, demo firmware), from forks, from the Milk-V SDK/FSBL/U-Boot, or
+  from community loaders (lone0, NatTuck, ret7020, nuha-inc).
+- The design was implemented from the clean-room specification
+  (docs/8051-SPEC.md) and the register facts in docs/8051-REGISTER-MAP.md,
+  which paraphrase the SG2000 TRM v1.02 (Sophgo, sophgo-doc repo, BSD-2-Clause)
+  without copying tables, figures or manual pages.
+- The MCS-51 firmware was hand-encoded by our own encoder
+  (firmware/assemble_8051.py); no SDCC or third-party runtime is included.
+- SHA-256 is an own clean-room implementation (FIPS 180-4).
+
+No third-party binaries, no FIP/DTB/U-Boot/Kernel modifications are shipped.

@@ -82,40 +82,50 @@ fingerprint `5ACB75AB65C257A0CBF7B8716DF9DA8B6C860E7F`.
   `linux-image`/`dtb` 1.0.1.
 
 **Source:** single branch `main`; RISC-V sources at the root, ARM64 sources
-under `arm64/` ([REPOSITORY-LAYOUT.md](REPOSITORY-LAYOUT.md),
+under `arm64/`, 8051 driver/firmware sources under `8051/`
+([REPOSITORY-LAYOUT.md](REPOSITORY-LAYOUT.md),
 [ARM64-STATUS-20270102.md](ARM64-STATUS-20270102.md)). The former `arm64`
 branch was merged into `main` and removed on 2027-01-02.
 
-**Development only (not in any release or APT, not a supported feature):**
-8051 driver project - ABI v2 kernel module `corbian-8051.ko`, firmware
-heartbeat-v2 270 B, unchanged (SHA-256
-`9b60a340f6bae4c97d765dfd6a6e53e8ac5e8573bd63e7c4018a811b29469a83`), host
-tests 100 PASS / 0 FAIL, read-only default (`allow_write=0`,
-`owner_confirmed=0`). **Round-2 board test on Milk-V Duo S (RISC-V v0.4.0 SD,
-2027-01-02) PASS:** preflight fixes accept the reset-default CTRL0
-`0x0520000c` as loadable and write the final profile `0x05200084` masked
-under held reset; PMU bit29 idle gate and SRAM_CTRL override bits no longer
-false blockers; read-only diagnostic reads work on a non-foreign held-reset
-core; with `allow_write=1`/`owner_confirmed=1` the module loaded
+**Stage 1 development (source published on GitHub under `8051/`, not part of
+image releases and not currently in APT, not a supported feature):**
+8051 driver project - ABI v2 kernel module `corbian-8051.ko` GPL-2.0-only
+(uses the GPL-only kernel export `syscon_regmap_lookup_by_compatible`),
+firmware heartbeat-v2 270 B, unchanged (SHA-256
+`9b60a340f6bae4c97d765dfd6a6e53e8ac5e8573bd63e7c4018a811b29469a83`), tool,
+firmware and docs CPUL-1.1, host tests 100 PASS / 0 FAIL, no auto-load,
+read-only default (`allow_write=0`, `owner_confirmed=0`), explicit opt-in
+write path. Distribution via APT package `corbian-8051` 0.2.1 is in
+preparation. **Board tests on Milk-V Duo S (2027-01-02): RISC-V v0.4.0 SD
+Round 2 PASS and ARM64 v0.3.1-arm64 SD PASS.** Preflight fixes accept the
+reset-default CTRL0 `0x0520000c` as loadable and write the final profile
+`0x05200084` masked under held reset; PMU bit 29 idle gate and SRAM_CTRL
+override bits no longer false blockers; read-only diagnostic reads work on a
+non-foreign held-reset core; both boards report read-only probe flags
+`0x03cb3ee7`; with `allow_write=1`/`owner_confirmed=1` the module loaded
 heartbeat-v2 (state loaded, SRAM readback OK); `start` with bootkey ran
-heartbeat-v2 (state running; 122 coherent samples over 2.5 s: Magic CB51,
-Version 2, Hostkey=Echo=0xC0B18051, State 1, Counter 9->324, Seq 18->648;
-low-byte carry crossings 254->258 and 508->514 observed); `stop` froze
-counter/seq and held reset; 20/20 repeated start/stop rounds PASS; clean
-`rmmod`, no Call Trace/WARNING/BUG/Oops/panic, system healthy. Stage tarball
-r2 706,564 B SHA-256
+heartbeat-v2 and `stop` froze counter/seq and held reset; 20/20 repeated
+start/stop rounds PASS per architecture; clean `rmmod`, no
+Call Trace/WARNING/BUG/Oops/panic. RISC-V: 122 coherent samples over 2.5 s,
+Magic CB51, Version 2, Hostkey=Echo=0xC0B18051, State 1, Counter 9->324,
+Seq 18->648, low-byte carry crossings 254->258 and 508->514 observed, `stop`
+froze 338/676. ARM64: 229 coherent samples over 2.5 s, Counter 6->320, Seq
+12->640, low-byte carry crossings 254->256 and 510->512 observed, `stop`
+froze 325/650, dmesg clean, health OK. Stage tarball r2 706,564 B SHA-256
 `d09de7dc3f494a991136b519eb051c404a700bcf4938756278ed4baa1ee950f2`;
-riscv64 tool `2bcc1f5f8bf2251e273c1cc15ca46a3d1eb289140d563ba8f6c042cc266f3324`,
+riscv64 tool `b2cc1f5f8bf2251e273c1cc15ca46a3d1eb289140d563ba8f6c042cc266f3324`,
 riscv64 exp module
 `819a09f16a2bc3522c69374e405496df49ee2b2568a9a1a038e0763eeb0cd486`,
+riscv64 stable module
+`11546b44e6e0b6edd6967008e8f990562514c7d5a0fa13b529d5925be1d13ec5`,
 aarch64 tool `3eabb94875149cea416c4b286944122fe79367242169ab81a2d03eb05fb94b9f`,
 aarch64 module
 `5782798653613e8fa81dae823960e1480b0c04d8eb6476abc2c1f6309a356abe`.
 Remaining limits: full 32-bit counter wrap is simulator-only (low-byte carry
-crossings observed on hardware); ARM64 board test open; RTC/alarm, SDIO and
-C906L-mailbox regression tests open. Evidence:
-`evidence/ARM64-RISCV-8051-BOARD-TEST-ROUND2-20270102.md` (lab evidence
-directory) and `8051-board-round2-20270102.log`.
+crossings observed on hardware); RTC/alarm, SDIO and C906L-mailbox regression
+tests are open. Source: `8051/`; board test summary:
+`8051/docs/BOARD-TEST-20270102.md`; raw logs in the lab evidence archive
+(outside the repository).
 
 **Metadata note:** `docs/metadata/release.json`, `version.json` and
 `hardware-status.json` still describe the 2027-01-01 v0.3.1 snapshot and are
@@ -250,11 +260,11 @@ Evidence: `evidence/2027-01-01-v0.3.1-board/`,
   ARM64 WLAN association matrix open. USB-NCM gadget data transfer.
 - Current releases: OS string still reports `0.3.1`; no Wi-Fi configuration
   preinstalled; clock stale (NTP before `apt-get update`).
-- 8051 driver (development only, not in releases or APT, not supported):
-  Round-2 board test PASS (firmware heartbeat-v2 runs on RISC-V v0.4.0 SD,
-  20/20 start/stop rounds); remaining: full 32-bit counter wrap is
-  simulator-only, ARM64 board test, RTC/alarm, SDIO and C906L-mailbox
-  regression tests.
+- 8051 driver (Stage 1 development; source published under `8051/`, not in
+  image releases v0.4.0/v0.3.1-arm64, not supported; APT package in
+  preparation): RISC-V Round 2 and ARM64 board tests PASS (20/20 start/stop
+  rounds each); remaining: full 32-bit counter wrap is simulator-only,
+  RTC/alarm, SDIO and C906L-mailbox regression tests.
 - Boot-level fallback after a failed update/reboot; independent security
   review of the experimental GhostWrite exemption (`docs/SECURITY.md`);
   consolidated GPL/FIP source archive (`docs/GPL-SOURCES.md`); legal review of
