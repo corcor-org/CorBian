@@ -1,0 +1,308 @@
+SPDX-License-Identifier: GPL-2.0-only
+CorBian ARM64 userspace port patch for Cvitek cviruntime (minimal delta).
+Applies with patch -p1 after CRLF normalization of the pinned Cvitek source
+(commit cba032da44b61f2b711bfbd2da5c01f0f134f358). The patched files remain
+Cvitek-derived GPL-2.0 code (project owner classification 2027-01-02).
+
+
+--- a/src/common/section.cpp	2027-01-02 01:02:41.901664232 +0100
++++ b/src/common/section.cpp	2027-01-02 01:02:51.941709194 +0100
+@@ -10,7 +10,10 @@
+ #include <runtime/section.hpp>
+ #include <runtime/stream.hpp>
+ 
+-#if defined(__aarch64__) || defined(__arm__) || (__GNUC__ < 6)
++/* CorBian ARM64 port: glibc >= 2.27 (board: 2.41) already declares
++ * memfd_create(), so do not redefine it as static inline. */
++#if (defined(__aarch64__) || defined(__arm__) || (__GNUC__ < 6)) && \
++    !(defined(__GLIBC__) && (__GLIBC__ > 2 || (__GLIBC__ == 2 && __GLIBC_MINOR__ >= 27)))
+ #include <sys/syscall.h>
+ #include <fcntl.h>
+ 
+
+--- a/src/soc/181x/cvi181x_device_mem.cpp	2027-01-02 01:02:41.869664088 +0100
++++ b/src/soc/181x/cvi181x_device_mem.cpp	2027-01-02 01:02:51.889708962 +0100
+@@ -31,18 +31,30 @@
+   pdev->dev_fd = open(tpu_dev_name, O_RDWR);
+   if (pdev->dev_fd <= 0) {
+     TPU_LOG_WARNING("open %s failed\n", tpu_dev_name);
++    delete pdev;
+     return BM_ERR_FAILURE;
+   }
+ 
++  pdev->use_dma_heap = 0;
+   pdev->ion_fd = open(ION_DEV_NAME, O_RDWR);
+   if (pdev->ion_fd <= 0) {
+-    TPU_LOG_WARNING("open %s failed\n", ION_DEV_NAME);
+-    return BM_ERR_FAILURE;
++    /* CorBian ARM64 mainline: no ION, use dma-buf CMA heap */
++    if (dma_heap_open(pdev) != BM_SUCCESS) {
++      close(pdev->dev_fd);
++      delete pdev;
++      return BM_ERR_FAILURE;
++    }
++  } else if (ion_query_heap(pdev) != BM_SUCCESS) {
++    TPU_LOG_WARNING("ion heap query failed, falling back to dma_heap\n");
++    close(pdev->ion_fd);
++    pdev->ion_fd = -1;
++    if (dma_heap_open(pdev) != BM_SUCCESS) {
++      close(pdev->dev_fd);
++      delete pdev;
++      return BM_ERR_FAILURE;
++    }
+   }
+ 
+-  int ret = ion_query_heap(pdev);
+-  TPU_ASSERT(ret == BM_SUCCESS, NULL);
+-
+   *dev = pdev;
+ 
+   return BM_SUCCESS;
+@@ -69,6 +81,8 @@
+   TPU_ASSERT(device_mem->flags.u.type == BMMEM_TYPE_DEVICE, NULL);
+ 
+   if (!device_mem->flags.u.is_prealloc) {
++    if (ctx && ctx->dev && ctx->dev->use_dma_heap)
++      release_dmabuf(ctx->dev, device_mem->dma_fd);
+     mem_free(device_mem->v_addr, device_mem->size, device_mem->dma_fd);
+ 
+     for (int i = 0; i < MEMARRAY_MAX_CNT; i ++) {
+
+--- a/src/soc/181x/tpu_pmu.cpp	2027-01-02 01:02:41.873664106 +0100
++++ b/src/soc/181x/tpu_pmu.cpp	2027-01-02 01:02:51.897708997 +0100
+@@ -507,7 +507,7 @@
+     }
+ 
+     if (p_element[index].pmuEvent.type == TPU_PMUTYPE_TIU) {
+-#ifdef __riscv
++#if defined(__riscv) || defined(__aarch64__)
+         sprintf(lineStr, "%u, %u, %u, %u, %u, %u, %u, %u, %u, %s\n",
+ #else
+         sprintf(lineStr, "%llu, %llu, %llu, %llu, %u, %u, %u, %u, %u, %s\n",
+@@ -528,7 +528,7 @@
+       dstAddr = ((uint64_t)(p_element[index].tdmaReg.dst_base_addr_high) << 32) |
+                   (uint64_t)(p_element[index].tdmaReg.dst_base_addr_low);
+ 
+-#ifdef __riscv
++#if defined(__riscv) || defined(__aarch64__)
+       sprintf(lineStr, "%u, %u, %u, %u, %u, %u, %u, %u, %u, %s, 0x%" PRIu64 ", 0x%" PRIu64 ", \
+         %u, %u, %u, %u, %u, %u, %u, %u, %u, %u, %u, %u, %u, %u, %u, %u, %u\n",
+ #else
+
+--- a/src/soc/common/bm_types.h	2027-01-02 01:02:41.877664124 +0100
++++ b/src/soc/common/bm_types.h	2027-01-02 01:02:51.905709033 +0100
+@@ -39,6 +39,7 @@
+   int dev_fd;
+   int ion_fd;
+   u32 ion_heap_id;
++  int use_dma_heap; /* CorBian ARM64 mainline: 1 = /dev/dma_heap + CVITPU_GET_DMABUF_PADDR */
+   union {
+     bmk1880v2_chip_info_t info183x;
+     bmk1822_chip_info_t info182x;
+
+--- a/src/soc/common/cvi_device_mem.cpp	2027-01-02 01:02:41.877664124 +0100
++++ b/src/soc/common/cvi_device_mem.cpp	2027-01-02 01:02:51.901709015 +0100
+@@ -11,6 +11,7 @@
+ #include "bmruntime.h"
+ #include "cvitpu_debug.h"
+ #include "errno.h"
++#include <linux/dma-heap.h>
+ 
+ bmctx_t  CviDeviceMem::root_ctx_array[CTX_MAX_CNT] = {0};
+ uint16_t CviDeviceMem::root_submit_array[SUBMIT_QUEUE_MAX] = {0};
+@@ -191,6 +192,10 @@
+         TPU_LOG_WARNING("reopen tpu dev success");
+     } else if (flag == 2) {
+         // reopen ion
++        if (dev->use_dma_heap) {
++            close(dev->ion_fd);
++            return dma_heap_open(dev);
++        }
+         printf("reopen ion dev\n");
+         TPU_LOG_WARNING("reopen ion dev");
+         int ion_fd = open(ION_DEV_NAME, O_RDWR | O_DSYNC);
+@@ -277,6 +282,99 @@
+   }
+ }
+ 
++#include <dirent.h>
++#include <string>
++bmerr_t CviDeviceMem::dma_heap_open(bmdev_t dev) {
++  std::string env_path;
++  const char *env = std::getenv("TPU_DMA_HEAP");
++  if (env && env[0]) {
++    if (env[0] == '/')
++      env_path = env;
++    else
++      env_path = std::string("/dev/dma_heap/") + env;
++  }
++  const char *paths[4] = {
++    env_path.empty() ? nullptr : env_path.c_str(),
++    DMA_HEAP_DEV_NAME,
++    "/dev/dma_heap/linux,cma",
++    DMA_HEAP_DEV_FALLBACK
++  };
++  for (int i = 0; i < 4; i++) {
++    if (!paths[i] || !paths[i][0])
++      continue;
++    int fd = open(paths[i], O_RDWR | O_CLOEXEC);
++    if (fd >= 0) {
++      dev->ion_fd = fd;
++      dev->ion_heap_id = 0;
++      dev->use_dma_heap = 1;
++      TPU_LOG_WARNING("using dma_heap %s\n", paths[i]);
++      return BM_SUCCESS;
++    }
++  }
++  /* Last resort: scan /dev/dma_heap for a CMA/reserved heap (skip system). */
++  DIR *dir = opendir("/dev/dma_heap");
++  if (dir) {
++    struct dirent *de;
++    while ((de = readdir(dir)) != nullptr) {
++      if (de->d_name[0] == '.' || strcmp(de->d_name, "system") == 0)
++        continue;
++      std::string cand = std::string("/dev/dma_heap/") + de->d_name;
++      int fd = open(cand.c_str(), O_RDWR | O_CLOEXEC);
++      if (fd >= 0) {
++        closedir(dir);
++        dev->ion_fd = fd;
++        dev->ion_heap_id = 0;
++        dev->use_dma_heap = 1;
++        TPU_LOG_WARNING("using dma_heap %s\n", cand.c_str());
++        return BM_SUCCESS;
++      }
++    }
++    closedir(dir);
++  } else {
++    TPU_LOG_WARNING("opendir /dev/dma_heap failed\n");
++  }
++  TPU_LOG_WARNING("no usable dma-buf heap found in /dev/dma_heap\n");
++  return BM_ERR_FAILURE;
++}
++
++bmerr_t CviDeviceMem::dma_heap_alloc(bmdev_t dev, size_t size, uint64_t *paddr, int *dma_fd) {
++  struct dma_heap_allocation_data alloc_data;
++  struct cvi_dmabuf_paddr_arg parg;
++  int ret;
++
++  memset(&alloc_data, 0, sizeof(alloc_data));
++  alloc_data.len = size;
++  alloc_data.fd_flags = O_RDWR | O_CLOEXEC;
++  ret = ioctl(dev->ion_fd, DMA_HEAP_IOCTL_ALLOC, &alloc_data);
++  if (ret != 0) {
++    perror("dma_heap alloc ioctl fail:");
++    TPU_LOG_WARNING("dma_heap alloc failed, size = %zu, ret=%x\n", size, ret);
++    return BM_ERR_FAILURE;
++  }
++  memset(&parg, 0, sizeof(parg));
++  parg.fd = (int)alloc_data.fd;
++  ret = ioctl(dev->dev_fd, CVITPU_GET_DMABUF_PADDR, &parg);
++  if (ret != 0) {
++    perror("get dmabuf paddr ioctl fail:");
++    TPU_LOG_WARNING("get dmabuf paddr failed, fd = %d, ret=%x\n", (int)alloc_data.fd, ret);
++    close((int)alloc_data.fd);
++    return BM_ERR_FAILURE;
++  }
++  *paddr = (uint64_t)parg.paddr;
++  *dma_fd = (int)alloc_data.fd;
++  return BM_SUCCESS;
++}
++
++bmerr_t CviDeviceMem::release_dmabuf(bmdev_t dev, int dma_fd) {
++  if (!dev || dma_fd < 0)
++    return BM_SUCCESS;
++  int fd = dma_fd;
++  int ret = ioctl(dev->dev_fd, CVITPU_RELEASE_DMABUF, &fd);
++  if (ret != 0)
++    TPU_LOG_WARNING("release dmabuf fd=%d failed ret=%x\n", dma_fd, ret);
++  return ret == 0 ? BM_SUCCESS : BM_ERR_FAILURE;
++}
++
+ bmerr_t CviDeviceMem::mem_alloc(bmdev_t dev, size_t size, uint64_t *paddr,
+                       uint8_t **vaddr, int *dma_fd)
+ {
+@@ -285,6 +383,31 @@
+   unsigned int heap_id_mask = (1 << dev->ion_heap_id);
+   int err_flag = 0;
+ 
++  if (dev->use_dma_heap) {
++    ret = dma_heap_alloc(dev, size, paddr, dma_fd);
++    if (ret != BM_SUCCESS)
++      return ret;
++    user_addr = mmap(NULL, size, PROT_READ | PROT_WRITE, MAP_SHARED, *dma_fd, 0);
++    if (user_addr == MAP_FAILED) {
++      perror("mmap fail:");
++      TPU_LOG_WARNING("dma_heap map failed phy_addr[%" PRIx64 "] length[%zu] fd[%u]\n",
++                      *paddr, size, *dma_fd);
++      release_dmabuf(dev, *dma_fd);
++      close(*dma_fd);
++      return BM_ERR_FAILURE;
++    }
++    *paddr -= GLOBAL_MEM_START_ADDR;
++    *vaddr = (uint8_t *)user_addr;
++    ret = mem_invld_ext(dev, *dma_fd, *paddr, size);
++    if (ret != BM_SUCCESS) {
++      munmap(user_addr, size);
++      release_dmabuf(dev, *dma_fd);
++      close(*dma_fd);
++      TPU_LOG_WARNING("memory invalidate failed, ret=%x\n", ret);
++    }
++    return ret;
++  }
++
+   // In some special cases, third-party libraries may cause fd errors
+   // so if the ioctl fails, then reopen the device
+   for (int i = 0; i < 3; ++i) {
+@@ -544,6 +667,8 @@
+       for (int i = 0; i < MEMARRAY_MAX_CNT; i ++) {
+         if (root_pair[i].p_addr == p_addr) {
+           device_mem = (bm_memory_t *)(root_pair[i].mem);
++          if (root_ctx_array[j]->dev && root_ctx_array[j]->dev->use_dma_heap)
++            release_dmabuf(root_ctx_array[j]->dev, device_mem->dma_fd);
+           mem_free(device_mem->v_addr, device_mem->size, device_mem->dma_fd);
+ 
+           root_pair[i].p_addr = 0;
+
+--- a/src/soc/common/cvi_device_mem.h	2027-01-02 01:02:41.877664124 +0100
++++ b/src/soc/common/cvi_device_mem.h	2027-01-02 01:02:51.905709033 +0100
+@@ -10,6 +10,8 @@
+ 
+ #define TPU_DEV_NAME "/dev/cvi-tpu0"
+ #define ION_DEV_NAME "/dev/ion"
++#define DMA_HEAP_DEV_NAME "/dev/dma_heap/default_cma_region"
++#define DMA_HEAP_DEV_FALLBACK "/dev/dma_heap/reserved"
+ #define MAX_HEAP_COUNT ION_HEAP_TYPE_CUSTOM
+ 
+ typedef struct __tee_firewall_info {
+@@ -97,6 +99,10 @@
+ public:
+   virtual void bmmem_dump_mem_array(void);
+   bmerr_t ion_query_heap(bmdev_t dev);
++  /* CorBian ARM64 mainline dma-heap support */
++  bmerr_t dma_heap_open(bmdev_t dev);
++  bmerr_t dma_heap_alloc(bmdev_t dev, size_t size, uint64_t *paddr, int *dma_fd);
++  bmerr_t release_dmabuf(bmdev_t dev, int dma_fd);
+ #ifdef ION_CACHE_OPEN
+   virtual bmerr_t mem_flush_fd(bmdev_t dev, int dma_fd);
+   virtual bmerr_t mem_invld_fd(bmdev_t dev, int dma_fd);
+
+--- a/src/soc/common/linux/bm_npu_ioctl.h	2027-01-02 01:02:41.873664106 +0100
++++ b/src/soc/common/linux/bm_npu_ioctl.h	2027-01-02 01:02:51.897708997 +0100
+@@ -75,4 +75,17 @@
+ #define CVITPU_SUBMIT_TEE         _IOW('p', 0x09, unsigned long long)
+ #define CVITPU_UNLOAD_TEE         _IOW('p', 0x0A, unsigned long long)
+ 
++/* CorBian ARM64 mainline driver additions (must match cvi_tpu_ioctl.h) */
++struct cvi_dmabuf_paddr_arg {
++  int fd;
++  unsigned int reserved;
++  unsigned long long paddr;
++};
++
++#define CVITPU_SUBMIT_PIO         _IOW('p', 0x0B, unsigned long long)
++#define CVITPU_WAIT_PIO           _IOWR('p', 0x0C, unsigned long long)
++#define CVITPU_GET_USAGE          _IOWR('p', 0x0D, unsigned long long)
++#define CVITPU_GET_DMABUF_PADDR   _IOWR('p', 0x0E, unsigned long long)
++#define CVITPU_RELEASE_DMABUF     _IOW('p', 0x0F, unsigned long long)
++
+ #endif /* __BM_NPU_IOCTL_H__ */

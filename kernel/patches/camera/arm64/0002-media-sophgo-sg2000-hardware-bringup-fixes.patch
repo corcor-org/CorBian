@@ -1,0 +1,982 @@
+From: CorBian ARM64 camera bring-up <apt@corcor.org>
+Date: Fri, 1 Jan 2027 22:21:00 +0000
+Subject: [PATCH] media: sophgo: sg2000: hardware bring-up fixes
+SPDX-License-Identifier: GPL-2.0-only
+
+CorBian ARM64 camera bring-up fix for Linux 7.3.10 (Milk-V Duo S / SG2000).
+The patched kernel files remain GPL-2.0-only; this patch documents the delta.
+
+---
+diff --git a/drivers/media/platform/sophgo/sg2000/csi2/sg2000-csi2.c b/drivers/media/platform/sophgo/sg2000/csi2/sg2000-csi2.c
+--- a/drivers/media/platform/sophgo/sg2000/csi2/sg2000-csi2.c
++++ b/drivers/media/platform/sophgo/sg2000/csi2/sg2000-csi2.c
+@@ -10,6 +10,7 @@
+ #include <linux/cleanup.h>
+ #include <linux/container_of.h>
+ #include <linux/delay.h>
++#include <linux/math.h>
+ #include <linux/mfd/syscon.h>
+ #include <linux/module.h>
+ #include <linux/of.h>
+@@ -82,6 +83,62 @@
+ 				 reset_bit);
+ }
+ 
++/*
++ * The MIPI RX pads come up with their pull-downs on, which would load the
++ * lanes.  Clear the pulls on the lanes in use (shared sys pinctrl window).
++ */
++static void sg2000_csi2_pad_bias(struct sg2000_csi2_mac *mac)
++{
++	struct sg2000_csi2_dev *csi_dev = mac->csi_dev;
++	unsigned long used = BIT(mac->bus.clock_lane);
++	unsigned int i, lane;
++
++	if (!csi_dev->pad)
++		return;
++
++	for (i = 0; i < mac->bus.num_data_lanes; i++)
++		used |= BIT(mac->bus.data_lanes[i]);
++
++	for_each_set_bit(lane, &used, 6) {
++		void __iomem *n = csi_dev->pad + SG2000_MIPI_PAD_CONF(lane);
++
++		writel(readl(n) & ~(SG2000_MIPI_PAD_PULL_UP |
++				    SG2000_MIPI_PAD_PULL_DOWN), n);
++		writel(readl(n + 4) & ~(SG2000_MIPI_PAD_PULL_UP |
++					SG2000_MIPI_PAD_PULL_DOWN), n + 4);
++	}
++}
++
++/* MAC 0 runs from VIP_SYS_2 * (ratio + 1) / 32, needed at 400 MHz. */
++static void sg2000_csi2_mac_clock(struct sg2000_csi2_mac *mac)
++{
++	struct sg2000_csi2_dev *csi_dev = mac->csi_dev;
++	unsigned long src;
++	u32 ratio;
++
++	if (mac->id != 0 || !csi_dev->mac_src)
++		return;
++
++	src = clk_get_rate(csi_dev->mac_src);
++	if (!src)
++		return;
++
++	ratio = DIV_ROUND_UP_ULL(400ULL * 1000000 * 32, src);
++	ratio = clamp(ratio, 1U, 32U) - 1;
++
++	regmap_update_bits(csi_dev->vip_sys, SG2000_VIP_SYS_CLK_CTRL1,
++			   SG2000_VIP_SYS_CLK_MAC0_SRC,
++			   FIELD_PREP(SG2000_VIP_SYS_CLK_MAC0_SRC,
++				      SG2000_VIP_SYS_CLK_SRC_VIP_SYS_2));
++	regmap_update_bits(csi_dev->vip_sys, SG2000_VIP_SYS_DIV_CSI_MAC0,
++			   SG2000_VIP_SYS_DIV_RATIO | SG2000_VIP_SYS_DIV_EN,
++			   FIELD_PREP(SG2000_VIP_SYS_DIV_RATIO, ratio) |
++			   SG2000_VIP_SYS_DIV_EN);
++	regmap_write_bits(csi_dev->vip_sys, SG2000_VIP_SYS_DIV_CSI_MAC0,
++			  SG2000_VIP_SYS_DIV_UPDATE, SG2000_VIP_SYS_DIV_UPDATE);
++	udelay(5);
++}
++
+ static void sg2000_csi2_mac_enable(struct sg2000_csi2_mac *mac)
+ {
+ 	unsigned int lanes = mac->bus.num_data_lanes;
+@@ -145,6 +202,8 @@
+ 	if (ret)
+ 		return ret;
+ 
++	sg2000_csi2_pad_bias(mac);
++	sg2000_csi2_mac_clock(mac);
+ 	sg2000_dphy_enable(&mac->csi_dev->dphy, mac->id, &mac->bus);
+ 	sg2000_csi2_mac_enable(mac);
+ 
+@@ -409,6 +468,7 @@
+ 		"mac0", "mac1",
+ 	};
+ 	struct device *dev = &pdev->dev;
++	struct resource *res;
+ 	unsigned int i;
+ 
+ 	for (i = 0; i < SG2000_CSI2_NUM_MACS; i++) {
+@@ -425,6 +485,14 @@
+ 	csi_dev->dphy.base = devm_platform_ioremap_resource_byname(pdev, "dphy");
+ 	if (IS_ERR(csi_dev->dphy.base))
+ 		return PTR_ERR(csi_dev->dphy.base);
++
++	res = platform_get_resource_byname(pdev, IORESOURCE_MEM, "pad");
++	if (res) {
++		/* Shared with pinctrl: map without claiming the region. */
++		csi_dev->pad = devm_ioremap(dev, res->start, resource_size(res));
++		if (!csi_dev->pad)
++			return -ENOMEM;
++	}
+ 
+ 	csi_dev->vip_sys = syscon_regmap_lookup_by_phandle(dev->of_node,
+ 							   "sophgo,vip-syscon");
+@@ -691,6 +759,13 @@
+ 	ret = sg2000_csi2_get_clocks(csi_dev);
+ 	if (ret)
+ 		goto err_async_cleanup;
++
++	for (i = 0; i < csi_dev->num_clks; i++) {
++		if (!strcmp(csi_dev->clks[i].id, "sys")) {
++			csi_dev->mac_src = csi_dev->clks[i].clk;
++			break;
++		}
++	}
+ 
+ 	platform_set_drvdata(pdev, csi_dev);
+ 	pm_runtime_enable(dev);
+diff --git a/drivers/media/platform/sophgo/sg2000/csi2/sg2000-csi2.h b/drivers/media/platform/sophgo/sg2000/csi2/sg2000-csi2.h
+--- a/drivers/media/platform/sophgo/sg2000/csi2/sg2000-csi2.h
++++ b/drivers/media/platform/sophgo/sg2000/csi2/sg2000-csi2.h
+@@ -62,6 +62,8 @@
+ struct sg2000_csi2_dev {
+ 	struct device *dev;
+ 	struct regmap *vip_sys;
++	void __iomem *pad;
++	struct clk *mac_src;
+ 	struct reset_control *resets;
+ 	struct clk_bulk_data clks[SG2000_CSI2_MAX_CLKS];
+ 	int num_clks;
+diff --git a/drivers/media/platform/sophgo/sg2000/csi2/sg2000-csi2-regs.h b/drivers/media/platform/sophgo/sg2000/csi2/sg2000-csi2-regs.h
+--- a/drivers/media/platform/sophgo/sg2000/csi2/sg2000-csi2-regs.h
++++ b/drivers/media/platform/sophgo/sg2000/csi2/sg2000-csi2-regs.h
+@@ -11,9 +11,21 @@
+ #include <linux/bitfield.h>
+ #include <linux/bits.h>
+ 
+-/* VIP_SYS CSI MAC resets */
++/* VIP_SYS CSI MAC resets and MAC clock */
+ #define SG2000_VIP_SYS_RESETS				0x00
+ #define SG2000_VIP_SYS_RESET_CSI_MAC(id)		BIT(12 + (id))
++#define SG2000_VIP_SYS_CLK_CTRL1			0x1c
++#define SG2000_VIP_SYS_CLK_MAC0_SRC			GENMASK(5, 4)
++#define SG2000_VIP_SYS_CLK_SRC_VIP_SYS_2		2
++#define SG2000_VIP_SYS_DIV_CSI_MAC0			0x38
++#define SG2000_VIP_SYS_DIV_EN				BIT(0)
++#define SG2000_VIP_SYS_DIV_UPDATE			BIT(2)
++#define SG2000_VIP_SYS_DIV_RATIO			GENMASK(20, 16)
++
++/* MIPI RX pad configuration (inside the pinctrl sys window) */
++#define SG2000_MIPI_PAD_CONF(lane)			((5 - (lane)) * 8)
++#define SG2000_MIPI_PAD_PULL_UP				BIT(2)
++#define SG2000_MIPI_PAD_PULL_DOWN			BIT(3)
+ 
+ /* Offsets inside each macN window */
+ #define SG2000_MAC_TOP_OFFSET				0x000
+@@ -89,6 +101,13 @@
+ #define SG2000_PHY_TOP_MODE_1C2D_DUAL \
+ 	FIELD_PREP_CONST(SG2000_PHY_TOP_MODE_MASK, 1)
+ 
++/* Shared PHY top deskew / clock sampling */
++#define SG2000_PHY_TOP_DESKEW_CTRL			0x80
++#define SG2000_PHY_TOP_AD_CLK_INV			GENMASK(5, 0)
++#define SG2000_PHY_TOP_FORCE_DESKEW(lane)		BIT(16 + (lane))
++#define SG2000_PHY_TOP_DESKEW_CODE(lane)		(0x84 + 4 * ((lane) / 4))
++#define SG2000_PHY_TOP_DESKEW_CODE_SHIFT(lane)		(8 * ((lane) % 4))
++
+ /* PHY 4L and 2L wrappers */
+ #define SG2000_PHY_WRAP_MODE_CTRL			0x00
+ #define SG2000_PHY_WRAP_SENSOR_MODE_MASK		GENMASK(1, 0)
+diff --git a/drivers/media/platform/sophgo/sg2000/csi2/sg2000-dphy.c b/drivers/media/platform/sophgo/sg2000/csi2/sg2000-dphy.c
+--- a/drivers/media/platform/sophgo/sg2000/csi2/sg2000-dphy.c
++++ b/drivers/media/platform/sophgo/sg2000/csi2/sg2000-dphy.c
+@@ -5,6 +5,7 @@
+  * Copyright (C) 2026 Shuwei Wu <shuwei.wu@mailbox.org>
+  */
+ 
++#include <linux/bitops.h>
+ #include <linux/bits.h>
+ #include <linux/cleanup.h>
+ #include <linux/delay.h>
+@@ -45,6 +46,16 @@
+ /* Default T_HS_SETTLE count in D-PHY escape clock cycles. */
+ #define SG2000_PHY_HS_SETTLE_DEFAULT	8
+ 
++/*
++ * Deskew codes the vendor stack uses on SG2000, by where a lane sits
++ * relative to the clock lane.
++ */
++#define SG2000_DESKEW_CROSS_CLK		0x00
++#define SG2000_DESKEW_CROSS_DATA_NEAR	0x03
++#define SG2000_DESKEW_CROSS_DATA_FAR	0x08
++#define SG2000_DESKEW_CLK		0x00
++#define SG2000_DESKEW_DATA		0x03
++
+ struct sg2000_dphy_wrap_cfg {
+ 	u32 offset;
+ 	u32 lane_sel_mask;
+@@ -143,30 +154,43 @@
+ 					  const struct v4l2_mbus_config_mipi_csi2 *bus)
+ {
+ 	unsigned int base = cfg->first_lane;
++	unsigned long used = BIT(bus->clock_lane);
+ 	u32 mask = 0, val = 0;
+ 	unsigned int i;
+ 
+ 	/* The 2L wrapper numbers physical lanes 3..5 locally as 0..2. */
+ 	for (i = 0; i < bus->num_data_lanes; i++) {
++		unsigned int lane = bus->data_lanes[i];
++
++		used |= BIT(lane);
+ 		mask |= SG2000_PHY_WRAP_D_SEL_MASK(cfg->lane_sel_mask, i);
+-		val |= SG2000_PHY_WRAP_D_SEL(i, bus->data_lanes[i] - base);
++		val |= SG2000_PHY_WRAP_D_SEL(i, lane - base);
++	}
++	/* Park unused logical lanes on physical lanes nobody drives. */
++	for (; i < cfg->max_lanes; i++) {
++		unsigned int spare = ffz(used);
++
++		used |= BIT(spare);
++		mask |= SG2000_PHY_WRAP_D_SEL_MASK(cfg->lane_sel_mask, i);
++		val |= SG2000_PHY_WRAP_D_SEL(i, spare - base);
+ 	}
+ 	sg2000_csi2_update(wrap, SG2000_PHY_WRAP_DATA_LANE_SEL, mask, val);
+ 
+ 	mask = cfg->lane_sel_mask | SG2000_PHY_WRAP_CK_PNSWAP;
+-	val = bus->clock_lane - base;
++	val = (bus->clock_lane - base) & cfg->lane_sel_mask;
+ 	if (bus->lane_polarities[0])
+ 		val |= SG2000_PHY_WRAP_CK_PNSWAP;
+ 
++	for (i = 0; i < cfg->max_lanes; i++)
++		mask |= SG2000_PHY_WRAP_D_PNSWAP(i);
+ 	for (i = 0; i < bus->num_data_lanes; i++) {
+-		mask |= SG2000_PHY_WRAP_D_PNSWAP(i);
+ 		if (bus->lane_polarities[i + 1])
+ 			val |= SG2000_PHY_WRAP_D_PNSWAP(i);
+ 	}
+ 	sg2000_csi2_update(wrap, SG2000_PHY_WRAP_CLK_PNSWAP, mask, val);
+ }
+ 
+-static void sg2000_dphy_wrap_enable(void __iomem *wrap,
++static void sg2000_dphy_wrap_config(void __iomem *wrap,
+ 				    const struct sg2000_dphy_wrap_cfg *cfg,
+ 				    const struct v4l2_mbus_config_mipi_csi2 *bus)
+ {
+@@ -183,7 +207,12 @@
+ 			   SG2000_PHY_WRAP_HS_SETTLE(SG2000_PHY_HS_SETTLE_DEFAULT) |
+ 			   SG2000_PHY_WRAP_AUTO_IGNORE_DISABLE |
+ 			   SG2000_PHY_WRAP_AUTO_SYNC_DISABLE);
+-
++}
++
++static void sg2000_dphy_wrap_lane_enable(void __iomem *wrap,
++					 const struct sg2000_dphy_wrap_cfg *cfg,
++					 const struct v4l2_mbus_config_mipi_csi2 *bus)
++{
+ 	sg2000_csi2_update(wrap, SG2000_PHY_WRAP_DESKEW_EN, cfg->deskew_mask,
+ 			   SG2000_PHY_WRAP_DESKEW_LANES(bus->num_data_lanes));
+ }
+@@ -230,8 +259,8 @@
+ 	return SG2000_PHY_TOP_CLK_LOCAL;
+ }
+ 
+-static void sg2000_dphy_top_enable(struct sg2000_dphy *dphy,
+-				   const struct v4l2_mbus_config_mipi_csi2 *bus)
++static bool sg2000_dphy_top_prepare(struct sg2000_dphy *dphy,
++				    const struct v4l2_mbus_config_mipi_csi2 *bus)
+ {
+ 	u32 dir = sg2000_dphy_top_clk_dir(dphy, bus);
+ 	bool first = !dphy->active_clk_mask;
+@@ -256,29 +285,96 @@
+ 			   SG2000_PHY_TOP_CLK_CHANNEL(dphy->active_clk_mask) |
+ 			   dir);
+ 
++	return first;
++}
++
++static void sg2000_dphy_set_deskew(struct sg2000_dphy *dphy,
++				   unsigned int lane, u8 code)
++{
++	unsigned int shift = SG2000_PHY_TOP_DESKEW_CODE_SHIFT(lane);
++
++	sg2000_csi2_update(dphy->base, SG2000_PHY_TOP_DESKEW_CODE(lane),
++			   0xffU << shift, (u32)code << shift);
++	sg2000_csi2_update(dphy->base, SG2000_PHY_TOP_DESKEW_CTRL,
++			   SG2000_PHY_TOP_FORCE_DESKEW(lane),
++			   code ? SG2000_PHY_TOP_FORCE_DESKEW(lane) : 0);
++}
++
++static void sg2000_dphy_top_config_deskew(struct sg2000_dphy *dphy,
++					  const struct v4l2_mbus_config_mipi_csi2 *bus)
++{
++	unsigned int clk = bus->clock_lane;
++	bool clk_port = clk >= SG2000_PHY_PORT1_FIRST_LANE;
++	bool same_port = true;
++	unsigned int i;
++
++	/* Sample on the falling edge, as the vendor stack does on every lane. */
++	sg2000_csi2_update(dphy->base, SG2000_PHY_TOP_DESKEW_CTRL,
++			   SG2000_PHY_TOP_AD_CLK_INV,
++			   SG2000_PHY_TOP_AD_CLK_INV);
++
++	for (i = 0; i < bus->num_data_lanes; i++) {
++		if ((bus->data_lanes[i] >= SG2000_PHY_PORT1_FIRST_LANE) !=
++		    clk_port)
++			same_port = false;
++	}
++
++	if (same_port && clk_port && bus->num_data_lanes < 4) {
++		sg2000_dphy_set_deskew(dphy, clk, SG2000_DESKEW_CLK);
++		for (i = 0; i < bus->num_data_lanes; i++)
++			sg2000_dphy_set_deskew(dphy, bus->data_lanes[i],
++					       SG2000_DESKEW_DATA);
++	} else {
++		sg2000_dphy_set_deskew(dphy, clk, SG2000_DESKEW_CROSS_CLK);
++		for (i = 0; i < bus->num_data_lanes; i++) {
++			unsigned int lane = bus->data_lanes[i];
++			bool lane_port = lane >= SG2000_PHY_PORT1_FIRST_LANE;
++
++			sg2000_dphy_set_deskew(dphy, lane,
++					       lane_port == clk_port ?
++					       SG2000_DESKEW_CROSS_DATA_NEAR :
++					       SG2000_DESKEW_CROSS_DATA_FAR);
++		}
++	}
++}
++
++static void sg2000_dphy_top_disable(struct sg2000_dphy *dphy,
++				    const struct v4l2_mbus_config_mipi_csi2 *bus)
++{
++	dphy->active_clk_mask &= ~BIT(bus->clock_lane);
++	sg2000_csi2_update(dphy->base, SG2000_PHY_TOP_CLK_CTRL,
++			   SG2000_PHY_TOP_CLK_CHANNEL_MASK,
++			   SG2000_PHY_TOP_CLK_CHANNEL(dphy->active_clk_mask));
++
++	if (!dphy->active_clk_mask)
++		sg2000_dphy_top_power_off(dphy);
++}
++
++/* Stream control */
++
++void sg2000_dphy_enable(struct sg2000_dphy *dphy, unsigned int mac_id,
++			const struct v4l2_mbus_config_mipi_csi2 *bus)
++{
++	const struct sg2000_dphy_wrap_cfg *cfg = &sg2000_dphy_wraps[mac_id];
++	void __iomem *wrap = dphy->base + cfg->offset;
++	bool first;
++
++	guard(mutex)(&dphy->lock);
++
++	sg2000_dphy_wrap_disable(wrap, cfg);
++	first = sg2000_dphy_top_prepare(dphy, bus);
++	sg2000_dphy_top_config_deskew(dphy, bus);
++	sg2000_dphy_wrap_config(wrap, cfg, bus);
+ 	if (first) {
+ 		sg2000_dphy_top_power_on(dphy);
+ 		/* Allow the analog PHY and LP receivers to settle. */
+ 		usleep_range(20, 40);
+ 	}
+-}
+-
+-static void sg2000_dphy_top_disable(struct sg2000_dphy *dphy,
+-				    const struct v4l2_mbus_config_mipi_csi2 *bus)
+-{
+-	dphy->active_clk_mask &= ~BIT(bus->clock_lane);
+-	sg2000_csi2_update(dphy->base, SG2000_PHY_TOP_CLK_CTRL,
+-			   SG2000_PHY_TOP_CLK_CHANNEL_MASK,
+-			   SG2000_PHY_TOP_CLK_CHANNEL(dphy->active_clk_mask));
+-
+-	if (!dphy->active_clk_mask)
+-		sg2000_dphy_top_power_off(dphy);
+-}
+-
+-/* Stream control */
+-
+-void sg2000_dphy_enable(struct sg2000_dphy *dphy, unsigned int mac_id,
+-			const struct v4l2_mbus_config_mipi_csi2 *bus)
++	sg2000_dphy_wrap_lane_enable(wrap, cfg, bus);
++}
++
++void sg2000_dphy_disable(struct sg2000_dphy *dphy, unsigned int mac_id,
++			 const struct v4l2_mbus_config_mipi_csi2 *bus)
+ {
+ 	const struct sg2000_dphy_wrap_cfg *cfg = &sg2000_dphy_wraps[mac_id];
+ 	void __iomem *wrap = dphy->base + cfg->offset;
+@@ -286,18 +382,5 @@
+ 	guard(mutex)(&dphy->lock);
+ 
+ 	sg2000_dphy_wrap_disable(wrap, cfg);
+-	sg2000_dphy_top_enable(dphy, bus);
+-	sg2000_dphy_wrap_enable(wrap, cfg, bus);
+-}
+-
+-void sg2000_dphy_disable(struct sg2000_dphy *dphy, unsigned int mac_id,
+-			 const struct v4l2_mbus_config_mipi_csi2 *bus)
+-{
+-	const struct sg2000_dphy_wrap_cfg *cfg = &sg2000_dphy_wraps[mac_id];
+-	void __iomem *wrap = dphy->base + cfg->offset;
+-
+-	guard(mutex)(&dphy->lock);
+-
+-	sg2000_dphy_wrap_disable(wrap, cfg);
+ 	sg2000_dphy_top_disable(dphy, bus);
+ }
+diff --git a/drivers/media/platform/sophgo/sg2000/isp/sg2000-isp-common.h b/drivers/media/platform/sophgo/sg2000/isp/sg2000-isp-common.h
+--- a/drivers/media/platform/sophgo/sg2000/isp/sg2000-isp-common.h
++++ b/drivers/media/platform/sophgo/sg2000/isp/sg2000-isp-common.h
+@@ -34,6 +34,7 @@
+ struct sg2000_isp;
+ struct sg2000_capture_buffer;
+ struct device;
++struct regmap;
+ 
+ struct sg2000_csibdg_status {
+ 	u32 int0;
+@@ -60,6 +61,7 @@
+ 	dma_addr_t scratch_dma;
+ 	struct completion last_frame_done;
+ 	u32 sequence;
++	u32 skip_frames;
+ 	bool streaming;
+ 	bool stopping;
+ 	bool frame_error;
+@@ -69,6 +71,7 @@
+ struct sg2000_isp {
+ 	struct device *dev;
+ 	void __iomem *regs;
++	struct regmap *vip_sys;
+ 	struct clk_bulk_data *clks;
+ 	struct reset_control *resets;
+ 	int irq;
+@@ -128,6 +131,7 @@
+ 
+ int sg2000_isp_captures_register(struct sg2000_isp *isp);
+ void sg2000_isp_captures_unregister(struct sg2000_isp *isp);
+-void sg2000_isp_capture_irq(struct sg2000_capture *cap, bool frame_done);
++bool sg2000_isp_capture_irq(struct sg2000_capture *cap, bool frame_done,
++			    bool frame_error_event, bool dma_error_event);
+ 
+ #endif
+diff --git a/drivers/media/platform/sophgo/sg2000/isp/sg2000-isp-regs.h b/drivers/media/platform/sophgo/sg2000/isp/sg2000-isp-regs.h
+--- a/drivers/media/platform/sophgo/sg2000/isp/sg2000-isp-regs.h
++++ b/drivers/media/platform/sophgo/sg2000/isp/sg2000-isp-regs.h
+@@ -19,7 +19,22 @@
+ #define SG2000_FE_CSIBDG_OFFSET				0x0800
+ #define SG2000_FE_DMA_OFFSET				0x0b00
+ 
++/* VIP_SYS shared control */
++#define SG2000_VIP_SYS_RESETS				0x00
++#define SG2000_VIP_SYS_RESET_ISP_TOP			BIT(1)
++#define SG2000_VIP_SYS_RESET_ISP_TOP_APB		BIT(17)
++#define SG2000_VIP_SYS_RESERVE				0x04
++#define SG2000_VIP_SYS_AXI_ISP_TOP_CLK_EN		BIT(0)
++#define SG2000_VIP_SYS_AXI_SW				0x10
++#define SG2000_VIP_SYS_AXI_SW_SC_TOP			BIT(0)
++#define SG2000_VIP_SYS_AXI_SW_ISP_RAW			BIT(1)
++#define SG2000_VIP_SYS_AXI_SW_ISP_YUV			BIT(2)
++
+ /* PRERAW_FE */
++#define SG2000_FE_CTRL					0x00
++#define SG2000_FE_BAYER_TYPE_LE				GENMASK(3, 0)
++#define SG2000_FE_BAYER_TYPE_SE				GENMASK(7, 4)
++#define SG2000_FE_FRAME_SIZE				0x04
+ /* Latches the next DMA buffer for hardware-triggered frame start. */
+ #define SG2000_FE_FRAME_VLD				0x28
+ #define SG2000_FE_FRAME_VLD_CH0				BIT(0)
+@@ -50,9 +65,11 @@
+ #define SG2000_CSIBDG_DISABLE				0
+ #define SG2000_CSIBDG_TGEN_MASK				BIT(25)
+ #define SG2000_CSIBDG_TGEN_DISABLE			0
++#define SG2000_CSIBDG_CSI_UP_REG			BIT(31)
+ 
+ /* Enable bits and status bits have different positions. */
+ #define SG2000_CSIBDG_INT_CTRL				0x04
++#define SG2000_CSIBDG_INT_EN_CH0_VS			BIT(0)
+ #define SG2000_CSIBDG_INT_EN_CH0_FRAME_DROP		BIT(2)
+ #define SG2000_CSIBDG_INT_EN_CH0_SIZE_ERROR		BIT(3)
+ #define SG2000_CSIBDG_INT_EN_DMA_ERROR			BIT(29)
+@@ -80,6 +97,7 @@
+ 
+ #define SG2000_CSIBDG_INT_STATUS0			0xe0
+ #define SG2000_CSIBDG_INT0_CH0_FRAME_DROP		BIT(0)
++#define SG2000_CSIBDG_INT0_CH0_VS			BIT(1)
+ #define SG2000_CSIBDG_INT0_CH0_SIZE_ERROR		GENMASK(7, 4)
+ 
+ #define SG2000_CSIBDG_INT0_ERRORS \
+@@ -125,10 +143,15 @@
+ #define SG2000_ISPTOP_INT_EVENT0_EN			0x10
+ #define SG2000_ISPTOP_INT_EVENT1_EN			0x14
+ #define SG2000_ISPTOP_INT_EVENT2_EN			0x18
++#define SG2000_ISPTOP_SW_CTRL_0				0x20
++#define SG2000_ISPTOP_SW_CTRL_1				0x24
+ #define SG2000_ISPTOP_EVENT0_FE_DONE(id)		BIT((id) * 4)
+ #define SG2000_ISPTOP_EVENT0_FE_DONE_DISABLE		0
++#define SG2000_ISPTOP_EVENT2_FRAME_START(id)		BIT((id) * 4)
+ #define SG2000_ISPTOP_EVENT2_FRAME_ERROR		BIT(8)
+ #define SG2000_ISPTOP_EVENT2_DMA_ERROR			BIT(16)
++#define SG2000_ISPTOP_PQ_UP_FE(id)			BIT((id) * 4)
++#define SG2000_ISPTOP_SHADOW_UP_FE(id)			BIT(16 + (id) * 4)
+ 
+ #define SG2000_ISPTOP_CTRL_MODE_SEL0			0x28
+ /* FE0 CH0 and FE1 CH0 use bits 0 and 4 in each selector group. */
+@@ -136,8 +159,15 @@
+ #define SG2000_ISPTOP_TRIG_STR_SEL_HW(id)		BIT((id) * 4)
+ #define SG2000_ISPTOP_SHADOW_UP_SEL_HW(id) \
+ 	BIT(SG2000_ISPTOP_SHADOW_UP_SHIFT + (id) * 4)
++#define SG2000_ISPTOP_CTRL_MODE_SEL1			0x2c
++#define SG2000_ISPTOP_PQ_UP_SEL_HW(id)			BIT((id) * 4)
+ 
+ #define SG2000_ISPTOP_SCENARIOS_CTRL			0x30
+ #define SG2000_ISPTOP_FE_DMA_SHARE_ENABLE		BIT(22)
+ 
++#define SG2000_ISPTOP_SW_RST				0x34
++#define SG2000_ISPTOP_SW_RST_AXI			BIT(6)
++#define SG2000_ISPTOP_SW_RST_ALL			0x37f
++#define SG2000_ISPTOP_BLK_IDLE				0x38
++
+ #endif
+diff --git a/drivers/media/platform/sophgo/sg2000/isp/sg2000-isp-dev.c b/drivers/media/platform/sophgo/sg2000/isp/sg2000-isp-dev.c
+--- a/drivers/media/platform/sophgo/sg2000/isp/sg2000-isp-dev.c
++++ b/drivers/media/platform/sophgo/sg2000/isp/sg2000-isp-dev.c
+@@ -12,9 +12,11 @@
+ #include <linux/delay.h>
+ #include <linux/dma-mapping.h>
+ #include <linux/interrupt.h>
++#include <linux/mfd/syscon.h>
+ #include <linux/module.h>
+ #include <linux/of.h>
+ #include <linux/platform_device.h>
++#include <linux/regmap.h>
+ #include <linux/pm_runtime.h>
+ #include <linux/slab.h>
+ 
+@@ -67,6 +69,37 @@
+ 
+ /* Shared ISP_TOP control and IRQ dispatch */
+ 
++static void sg2000_isp_hw_reset(struct sg2000_isp *isp)
++{
++	void __iomem *top = isp->regs + SG2000_ISP_TOP_OFFSET;
++	u32 rst = SG2000_VIP_SYS_RESET_ISP_TOP |
++		  SG2000_VIP_SYS_RESET_ISP_TOP_APB;
++
++	if (isp->vip_sys) {
++		/* Raw traffic on the offline AXI port, as the vendor stack sets it. */
++		regmap_set_bits(isp->vip_sys, SG2000_VIP_SYS_RESERVE,
++				SG2000_VIP_SYS_AXI_ISP_TOP_CLK_EN);
++		regmap_update_bits(isp->vip_sys, SG2000_VIP_SYS_AXI_SW,
++				   SG2000_VIP_SYS_AXI_SW_SC_TOP |
++				   SG2000_VIP_SYS_AXI_SW_ISP_RAW |
++				   SG2000_VIP_SYS_AXI_SW_ISP_YUV,
++				   SG2000_VIP_SYS_AXI_SW_SC_TOP |
++				   SG2000_VIP_SYS_AXI_SW_ISP_RAW);
++		regmap_set_bits(isp->vip_sys, SG2000_VIP_SYS_RESETS, rst);
++		udelay(20);
++		regmap_clear_bits(isp->vip_sys, SG2000_VIP_SYS_RESETS, rst);
++	}
++
++	/* ISP top soft reset, AXI first. */
++	sg2000_isp_write(top, SG2000_ISPTOP_INT_EVENT0_EN, 0);
++	sg2000_isp_write(top, SG2000_ISPTOP_INT_EVENT1_EN, 0);
++	sg2000_isp_write(top, SG2000_ISPTOP_INT_EVENT2_EN, 0);
++	sg2000_isp_write(top, SG2000_ISPTOP_SW_RST, SG2000_ISPTOP_SW_RST_AXI);
++	sg2000_isp_write(top, SG2000_ISPTOP_SW_RST, SG2000_ISPTOP_SW_RST_ALL);
++	sg2000_isp_write(top, SG2000_ISPTOP_SW_RST, SG2000_ISPTOP_SW_RST_AXI);
++	sg2000_isp_write(top, SG2000_ISPTOP_SW_RST, 0);
++}
++
+ static void sg2000_isp_top_init(struct sg2000_isp *isp)
+ {
+ 	void __iomem *top = isp->regs + SG2000_ISP_TOP_OFFSET;
+@@ -75,12 +108,15 @@
+ 	sg2000_isp_write(top, SG2000_ISPTOP_SCENARIOS_CTRL,
+ 			 SG2000_ISPTOP_FE_DMA_SHARE_ENABLE);
+ 
+-	/* Let hardware start frames and update shadow registers for CH0. */
++	/* Let hardware start frames and update shadow registers. */
+ 	sg2000_isp_write(top, SG2000_ISPTOP_CTRL_MODE_SEL0,
+ 			 SG2000_ISPTOP_TRIG_STR_SEL_HW(0) |
+ 			 SG2000_ISPTOP_TRIG_STR_SEL_HW(1) |
+ 			 SG2000_ISPTOP_SHADOW_UP_SEL_HW(0) |
+ 			 SG2000_ISPTOP_SHADOW_UP_SEL_HW(1));
++	sg2000_isp_write(top, SG2000_ISPTOP_CTRL_MODE_SEL1,
++			 SG2000_ISPTOP_PQ_UP_SEL_HW(0) |
++			 SG2000_ISPTOP_PQ_UP_SEL_HW(1));
+ 
+ 	sg2000_isp_write(top, SG2000_ISPTOP_INT_EVENT0_EN, 0);
+ 	sg2000_isp_write(top, SG2000_ISPTOP_INT_EVENT1_EN, 0);
+@@ -112,6 +148,7 @@
+ 	if (ret)
+ 		return ret;
+ 
++	sg2000_isp_hw_reset(isp);
+ 	sg2000_isp_top_init(isp);
+ 
+ 	return 0;
+@@ -121,15 +158,15 @@
+ {
+ 	struct sg2000_isp *isp = cap->isp;
+ 	void __iomem *top = isp->regs + SG2000_ISP_TOP_OFFSET;
++	u32 ev2 = SG2000_ISPTOP_EVENT2_FRAME_ERROR |
++		  SG2000_ISPTOP_EVENT2_DMA_ERROR;
++	unsigned int i;
+ 
+ 	guard(spinlock_irqsave)(&isp->hw_lock);
+ 
+ 	if (!isp->active_channels) {
+ 		sg2000_isp_write(top, SG2000_ISPTOP_INT_EVENT0, ~0);
+ 		sg2000_isp_write(top, SG2000_ISPTOP_INT_EVENT2, ~0);
+-		sg2000_isp_write(top, SG2000_ISPTOP_INT_EVENT2_EN,
+-				 SG2000_ISPTOP_EVENT2_FRAME_ERROR |
+-				 SG2000_ISPTOP_EVENT2_DMA_ERROR);
+ 	} else {
+ 		sg2000_isp_write(top, SG2000_ISPTOP_INT_EVENT0,
+ 				 SG2000_ISPTOP_EVENT0_FE_DONE(cap->id));
+@@ -138,13 +175,19 @@
+ 	sg2000_isp_update(top, SG2000_ISPTOP_INT_EVENT0_EN,
+ 			  SG2000_ISPTOP_EVENT0_FE_DONE(cap->id),
+ 			  SG2000_ISPTOP_EVENT0_FE_DONE(cap->id));
++
+ 	isp->active_channels |= BIT(cap->id);
++	for_each_set_bit(i, &isp->active_channels, SG2000_ISP_NUM_CHANNELS)
++		ev2 |= SG2000_ISPTOP_EVENT2_FRAME_START(i);
++	sg2000_isp_write(top, SG2000_ISPTOP_INT_EVENT2_EN, ev2);
+ }
+ 
+ void sg2000_isp_top_stop(struct sg2000_capture *cap)
+ {
+ 	struct sg2000_isp *isp = cap->isp;
+ 	void __iomem *top = isp->regs + SG2000_ISP_TOP_OFFSET;
++	u32 ev2 = 0;
++	unsigned int i;
+ 
+ 	guard(spinlock_irqsave)(&isp->hw_lock);
+ 
+@@ -155,10 +198,14 @@
+ 			 SG2000_ISPTOP_EVENT0_FE_DONE(cap->id));
+ 
+ 	isp->active_channels &= ~BIT(cap->id);
+-	if (!isp->active_channels) {
+-		sg2000_isp_write(top, SG2000_ISPTOP_INT_EVENT2_EN, 0);
++	for_each_set_bit(i, &isp->active_channels, SG2000_ISP_NUM_CHANNELS)
++		ev2 |= SG2000_ISPTOP_EVENT2_FRAME_START(i);
++	if (ev2)
++		ev2 |= SG2000_ISPTOP_EVENT2_FRAME_ERROR |
++		       SG2000_ISPTOP_EVENT2_DMA_ERROR;
++	sg2000_isp_write(top, SG2000_ISPTOP_INT_EVENT2_EN, ev2);
++	if (!ev2)
+ 		sg2000_isp_write(top, SG2000_ISPTOP_INT_EVENT2, ~0);
+-	}
+ }
+ 
+ static struct sg2000_isp_top_status
+@@ -182,13 +229,10 @@
+ {
+ 	struct sg2000_isp *isp = data;
+ 	struct sg2000_isp_top_status top;
+-	bool frame_error, dma_error;
++	bool frame_error, dma_error, handled;
+ 	unsigned int i;
+ 
+ 	top = sg2000_isp_top_read_status(isp);
+-	if (!top.event0 && !top.event2)
+-		return IRQ_NONE;
+-
+ 	frame_error = top.event2 & SG2000_ISPTOP_EVENT2_FRAME_ERROR;
+ 	dma_error = top.event2 & SG2000_ISPTOP_EVENT2_DMA_ERROR;
+ 	if (dma_error)
+@@ -196,14 +240,16 @@
+ 				     "ISP_TOP DMA error: event2=%#x\n",
+ 				     top.event2);
+ 
++	handled = top.event0 || top.event2;
+ 	for_each_set_bit(i, &top.active_channels, SG2000_ISP_NUM_CHANNELS) {
+ 		bool frame_done = top.event0 & SG2000_ISPTOP_EVENT0_FE_DONE(i);
+ 
+-		if (frame_done || frame_error || dma_error)
+-			sg2000_isp_capture_irq(&isp->captures[i], frame_done);
+-	}
+-
+-	return IRQ_HANDLED;
++		if (sg2000_isp_capture_irq(&isp->captures[i], frame_done,
++					   frame_error, dma_error))
++			handled = true;
++	}
++
++	return handled ? IRQ_HANDLED : IRQ_NONE;
+ }
+ 
+ /* V4L2 async notifier operations */
+@@ -250,6 +296,7 @@
+ 		return ret;
+ 	}
+ 
++	sg2000_isp_hw_reset(isp);
+ 	sg2000_isp_top_init(isp);
+ 	enable_irq(isp->irq);
+ 
+@@ -310,6 +357,13 @@
+ 	if (IS_ERR(isp->resets))
+ 		return dev_err_probe(dev, PTR_ERR(isp->resets),
+ 				     "failed to get resets\n");
++
++	isp->vip_sys = syscon_regmap_lookup_by_phandle(dev->of_node,
++						       "sophgo,vip-syscon");
++	if (IS_ERR(isp->vip_sys)) {
++		dev_warn(dev, "missing sophgo,vip-syscon; skipping VIP_SYS setup\n");
++		isp->vip_sys = NULL;
++	}
+ 
+ 	return 0;
+ }
+diff --git a/drivers/media/platform/sophgo/sg2000/isp/sg2000-isp-fe.c b/drivers/media/platform/sophgo/sg2000/isp/sg2000-isp-fe.c
+--- a/drivers/media/platform/sophgo/sg2000/isp/sg2000-isp-fe.c
++++ b/drivers/media/platform/sophgo/sg2000/isp/sg2000-isp-fe.c
+@@ -8,6 +8,7 @@
+ #include <linux/io.h>
+ #include <linux/iopoll.h>
+ #include <linux/lockdep.h>
++#include <linux/media-bus-format.h>
+ 
+ #include "sg2000-isp-common.h"
+ #include "sg2000-isp-regs.h"
+@@ -55,8 +56,36 @@
+ 	sg2000_isp_write(bridge, SG2000_CSIBDG_INT_STATUS1, ~0);
+ }
+ 
+-static void sg2000_csibdg_start(void __iomem *bridge,
+-				const struct v4l2_pix_format *fmt)
++static u32 sg2000_isp_bayer(struct sg2000_capture *cap)
++{
++	switch (cap->mbus_code) {
++	case MEDIA_BUS_FMT_SGBRG10_1X10:
++		return 1;
++	case MEDIA_BUS_FMT_SGRBG10_1X10:
++		return 2;
++	case MEDIA_BUS_FMT_SRGGB10_1X10:
++		return 3;
++	case MEDIA_BUS_FMT_SBGGR10_1X10:
++	default:
++		return 0;
++	}
++}
++
++static void sg2000_fe_config(void __iomem *fe, struct sg2000_capture *cap)
++{
++	u32 bayer = sg2000_isp_bayer(cap);
++
++	sg2000_isp_update(fe, SG2000_FE_CTRL,
++			  SG2000_FE_BAYER_TYPE_LE | SG2000_FE_BAYER_TYPE_SE,
++			  FIELD_PREP(SG2000_FE_BAYER_TYPE_LE, bayer) |
++			  FIELD_PREP(SG2000_FE_BAYER_TYPE_SE, bayer));
++	sg2000_isp_write(fe, SG2000_FE_FRAME_SIZE,
++			 FIELD_PREP(GENMASK(12, 0), cap->format.width - 1) |
++			 FIELD_PREP(GENMASK(28, 16), cap->format.height - 1));
++}
++
++static void sg2000_csibdg_config(void __iomem *bridge,
++				 const struct v4l2_pix_format *fmt)
+ {
+ 	sg2000_isp_write(bridge, SG2000_CSIBDG_CH0_SIZE,
+ 			 SG2000_CSIBDG_CH0_WIDTH(fmt->width) |
+@@ -68,7 +97,8 @@
+ 
+ 	sg2000_csibdg_clear_irqs(bridge);
+ 	sg2000_isp_write(bridge, SG2000_CSIBDG_INT_CTRL,
+-			 SG2000_CSIBDG_ERROR_IRQS);
++			 SG2000_CSIBDG_ERROR_IRQS |
++			 SG2000_CSIBDG_INT_EN_CH0_VS);
+ 
+ 	sg2000_isp_update(bridge, SG2000_CSIBDG_TOP_CTRL,
+ 			  SG2000_CSIBDG_MODE_MASK |
+@@ -79,7 +109,8 @@
+ 			  SG2000_CSIBDG_RESET_MODE_MASK |
+ 			  SG2000_CSIBDG_VS_MODE_MASK |
+ 			  SG2000_CSIBDG_ENABLE_MASK |
+-			  SG2000_CSIBDG_TGEN_MASK,
++			  SG2000_CSIBDG_TGEN_MASK |
++			  SG2000_CSIBDG_CSI_UP_REG,
+ 			  SG2000_CSIBDG_MODE_ONLINE |
+ 			  SG2000_CSIBDG_CSI_IN_FORMAT_RAW |
+ 			  SG2000_CSIBDG_CH_NUM(1) |
+@@ -87,15 +118,24 @@
+ 			  SG2000_CSIBDG_PXL_DATA_SEL_CSI |
+ 			  SG2000_CSIBDG_RESET_MODE_IMMEDIATE |
+ 			  SG2000_CSIBDG_VS_MODE_NORMAL |
++			  SG2000_CSIBDG_TGEN_DISABLE);
++}
++
++static void sg2000_csibdg_enable(void __iomem *bridge)
++{
++	sg2000_isp_update(bridge, SG2000_CSIBDG_TOP_CTRL,
++			  SG2000_CSIBDG_ENABLE_MASK |
++			  SG2000_CSIBDG_CSI_UP_REG,
+ 			  SG2000_CSIBDG_ENABLE |
+-			  SG2000_CSIBDG_TGEN_DISABLE);
++			  SG2000_CSIBDG_CSI_UP_REG);
+ }
+ 
+ static void sg2000_csibdg_stop(void __iomem *bridge)
+ {
+ 	sg2000_isp_update(bridge, SG2000_CSIBDG_TOP_CTRL,
+ 			  SG2000_CSIBDG_CH0_DMA_WR_MASK |
+-			  SG2000_CSIBDG_ENABLE_MASK,
++			  SG2000_CSIBDG_ENABLE_MASK |
++			  SG2000_CSIBDG_CSI_UP_REG,
+ 			  SG2000_CSIBDG_CH0_DMA_WR_DISABLE |
+ 			  SG2000_CSIBDG_DISABLE);
+ 	sg2000_isp_write(bridge, SG2000_CSIBDG_INT_CTRL, 0);
+@@ -132,19 +172,36 @@
+ 
+ void sg2000_isp_fe_start(struct sg2000_capture *cap, dma_addr_t addr)
+ {
++	struct sg2000_isp *isp = cap->isp;
++	void __iomem *top = isp->regs + SG2000_ISP_TOP_OFFSET;
+ 	void __iomem *fe = sg2000_isp_fe_base(cap);
++	void __iomem *bridge = fe + SG2000_FE_CSIBDG_OFFSET;
+ 
+ 	sg2000_dma_config(fe + SG2000_FE_DMA_OFFSET, &cap->format);
+-	sg2000_isp_fe_rearm(cap, addr);
+-	sg2000_csibdg_start(fe + SG2000_FE_CSIBDG_OFFSET, &cap->format);
++	sg2000_dma_set_addr(fe + SG2000_FE_DMA_OFFSET, addr);
++	sg2000_fe_config(fe, cap);
++	sg2000_csibdg_config(bridge, &cap->format);
++	if (!cap->skip_frames)
++		sg2000_isp_fe_rearm(cap, addr);
++	/* Same order as the tested driver: shadow kick right before bridge enable. */
++	sg2000_isp_update(top, SG2000_ISPTOP_SW_CTRL_1,
++			  SG2000_ISPTOP_PQ_UP_FE(cap->id),
++			  SG2000_ISPTOP_PQ_UP_FE(cap->id));
++	sg2000_isp_update(top, SG2000_ISPTOP_SW_CTRL_0,
++			  SG2000_ISPTOP_SHADOW_UP_FE(cap->id),
++			  SG2000_ISPTOP_SHADOW_UP_FE(cap->id));
++	sg2000_csibdg_enable(bridge);
+ }
+ 
+ void sg2000_isp_fe_stop(struct sg2000_capture *cap)
+ {
+ 	void __iomem *fe = sg2000_isp_fe_base(cap);
+ 
++	/* Disarm while the source may still run: after a short frame the
++	 * front end would otherwise never go idle.
++	 */
++	sg2000_isp_write(fe, SG2000_FE_FRAME_VLD, 0);
+ 	sg2000_csibdg_stop(fe + SG2000_FE_CSIBDG_OFFSET);
+-	sg2000_isp_write(fe, SG2000_FE_FRAME_VLD, 0);
+ }
+ 
+ /*
+diff --git a/drivers/media/platform/sophgo/sg2000/isp/sg2000-isp-capture.c b/drivers/media/platform/sophgo/sg2000/isp/sg2000-isp-capture.c
+--- a/drivers/media/platform/sophgo/sg2000/isp/sg2000-isp-capture.c
++++ b/drivers/media/platform/sophgo/sg2000/isp/sg2000-isp-capture.c
+@@ -12,6 +12,7 @@
+ #include <linux/interrupt.h>
+ #include <linux/jiffies.h>
+ #include <linux/ktime.h>
++#include <linux/moduleparam.h>
+ #include <linux/pm_runtime.h>
+ 
+ #include <media/v4l2-ioctl.h>
+@@ -19,6 +20,7 @@
+ #include <media/videobuf2-dma-contig.h>
+ 
+ #include "sg2000-isp-common.h"
++#include "sg2000-isp-regs.h"
+ 
+ /*
+  *   sg2000-csi2-0 ---> sg2000-capture-0 ---> /dev/video0
+@@ -28,6 +30,15 @@
+ #define SG2000_EOF_MS			500
+ #define SG2000_RAW12P_PAIR_PIXELS	2
+ #define SG2000_DMA_STRIDE_ALIGN		16
++
++/*
++ * The first frame after the sensor starts is usually short.  The bridge
++ * drops it, but a front end armed for it never finishes, so let one frame
++ * pass before arming FE_FRAME_VLD.  Set to 0 for debugging.
++ */
++static unsigned int skip_frames = 1;
++module_param(skip_frames, uint, 0644);
++MODULE_PARM_DESC(skip_frames, "sensor frames to let pass before arming the front end");
+ 
+ struct sg2000_capture_format {
+ 	u32 pixelformat;
+@@ -111,19 +122,35 @@
+ 	return done;
+ }
+ 
+-void sg2000_isp_capture_irq(struct sg2000_capture *cap, bool frame_done)
++bool sg2000_isp_capture_irq(struct sg2000_capture *cap, bool frame_done,
++			    bool frame_error_event, bool dma_error_event)
+ {
+ 	struct sg2000_capture_buffer *done = NULL;
+ 	enum vb2_buffer_state state = VB2_BUF_STATE_DONE;
+-	struct sg2000_csibdg_status bridge;
++	struct sg2000_csibdg_status bridge = { };
++	bool handled;
+ 
+ 	scoped_guard(spinlock_irqsave, &cap->qlock) {
+ 		if (!cap->streaming)
+-			return;
++			return false;
+ 
+ 		bridge = sg2000_isp_fe_read_status(cap);
+-		if (bridge.error)
++		handled = frame_done || frame_error_event || dma_error_event ||
++			  bridge.int0 || bridge.int1;
++		if (bridge.error || frame_error_event)
+ 			cap->frame_error = true;
++
++		if ((bridge.int0 & SG2000_CSIBDG_INT0_CH0_VS) &&
++		    cap->skip_frames) {
++			cap->skip_frames--;
++			if (!cap->skip_frames) {
++				dma_addr_t addr = cap->active ?
++						  cap->active->dma_addr :
++						  cap->scratch_dma;
++
++				sg2000_isp_fe_rearm(cap, addr);
++			}
++		}
+ 
+ 		if (frame_done) {
+ 			if (cap->stopping) {
+@@ -143,6 +170,8 @@
+ 
+ 	if (done)
+ 		vb2_buffer_done(&done->vb.vb2_buf, state);
++
++	return handled;
+ }
+ 
+ /* Videobuf2 queue operations */
+@@ -307,22 +336,29 @@
+ 		goto err_scratch;
+ 	}
+ 
+-	ret = v4l2_subdev_enable_streams(src_sd, src_pad->index, BIT_ULL(0));
+-	if (ret) {
+-		mutex_unlock(&isp->recover_lock);
+-		goto err_pm;
+-	}
+-
+ 	reinit_completion(&cap->last_frame_done);
+ 	cap->sequence = 0;
+ 	cap->frame_error = false;
+-
++	cap->skip_frames = skip_frames;
++
++	/* Set the front end up before the sensor starts sending frames. */
+ 	scoped_guard(spinlock_irqsave, &cap->qlock) {
+ 		dma_addr_t addr = sg2000_capture_next_buffer(cap);
+ 
+ 		sg2000_isp_top_start(cap);
+ 		sg2000_isp_fe_start(cap, addr);
+ 		cap->streaming = true;
++	}
++
++	ret = v4l2_subdev_enable_streams(src_sd, src_pad->index, BIT_ULL(0));
++	if (ret) {
++		scoped_guard(spinlock_irqsave, &cap->qlock) {
++			cap->streaming = false;
++			sg2000_isp_fe_stop(cap);
++			sg2000_isp_top_stop(cap);
++		}
++		mutex_unlock(&isp->recover_lock);
++		goto err_pm;
+ 	}
+ 
+ 	mutex_unlock(&isp->recover_lock);

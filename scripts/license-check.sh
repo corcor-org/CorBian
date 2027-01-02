@@ -36,7 +36,7 @@ mapfile -t code_files < <({
 } | sort -u)
 for f in "${code_files[@]}"; do
   case "$f" in
-    kernel/mailbox/*) expected='SPDX-License-Identifier: GPL-2.0-only' ;;
+    kernel/mailbox/*|arm64/camera/tools/*) expected='SPDX-License-Identifier: GPL-2.0-only' ;;
     packaging/corbian-firmware-aic8800/files/lib/firmware/*|packaging/corbian-firmware-fip/files/fip-duos-emmc.bin|packaging/corbian-firmware-fip/files/fip-duos-emmc.bin.sha256|packaging/corbian-firmware-fip/files/fip-duos-sd.bin|packaging/corbian-firmware-fip/files/fip-duos-sd.bin.sha256)
       # Upstream/vendor firmware blobs: provenance/license documented in
       # the package debian/copyright.
@@ -99,10 +99,10 @@ while IFS= read -r f; do
         esac
       done < <(grep -o 'SPDX-License-Identifier: [A-Za-z0-9.-]*' "$f" || true)
       ;;
-    kernel/mailbox/*|kernel/patches/*.patch)
+    kernel/mailbox/*|kernel/patches/*.patch|arm64/camera/tools/*|packaging/corbian-tpu-runtime/patches/*|packaging/corbian-tpu-runtime/debian/copyright)
       while IFS= read -r id; do
         [ "$id" = 'SPDX-License-Identifier: GPL-2.0-only' ] ||
-          err "unexpected SPDX identifier in kernel path: $f ($id)"
+          err "unexpected SPDX identifier in GPL path: $f ($id)"
       done < <(grep -o 'SPDX-License-Identifier: [A-Za-z0-9.-]*' "$f" || true)
       ;;
     *)

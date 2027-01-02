@@ -1,0 +1,13 @@
+Package: corbian-tpu-runtime
+Version: 1.4.0~arm64lab1
+Architecture: arm64
+Maintainer: CorBian Maintainers <apt@corcor.org>
+Section: admin
+Priority: optional
+Depends: libc6, libstdc++6, libgcc-s1
+Description: CorBian TPU runtime and diagnostics (ARM64)
+ Cvitek-derived libcviruntime.so/libcvikernel.so 1.4.0 with the CorBian
+ mainline dma-buf heap port, plus the runtime health check, isolated
+ latency benchmark, cvimodel inference diagnostic and INT8 JIT GEMM
+ example. Built and board-tested on Milk-V Duo S (SG2000, Cortex-A53,
+ Linux 7.3.10).

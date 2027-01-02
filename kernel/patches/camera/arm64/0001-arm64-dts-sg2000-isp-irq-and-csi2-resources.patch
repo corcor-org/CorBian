@@ -1,0 +1,64 @@
+From: CorBian ARM64 camera bring-up <apt@corcor.org>
+Date: Fri, 1 Jan 2027 22:21:00 +0000
+Subject: [PATCH] arm64: dts: sg2000: fix ISP IRQ and CSI2 resources
+SPDX-License-Identifier: GPL-2.0-only
+
+CorBian ARM64 camera bring-up fix for Linux 7.3.10 (Milk-V Duo S / SG2000).
+The patched kernel files remain GPL-2.0-only; this patch documents the delta.
+
+---
+diff --git a/arch/arm64/boot/dts/sophgo/sg2000.dtsi b/arch/arm64/boot/dts/sophgo/sg2000.dtsi
+--- a/arch/arm64/boot/dts/sophgo/sg2000.dtsi
++++ b/arch/arm64/boot/dts/sophgo/sg2000.dtsi
+@@ -98,13 +98,22 @@
+ 		isp: isp@a000000 {
+ 			compatible = "sophgo,sg2000-isp";
+ 			reg = <0x0a000000 0x80000>;
+-			interrupts = <GIC_SPI 24 IRQ_TYPE_LEVEL_HIGH>;
++			/* Peripheral interrupt 8: RISC-V sees PLIC 8+16, ARM64 GIC SPI 8. */
++			interrupts = <GIC_SPI 8 IRQ_TYPE_LEVEL_HIGH>;
+ 			clocks = <&clk CLK_SRC_VIP_SYS_0>,
++				 <&clk CLK_SRC_VIP_SYS_1>,
++				 <&clk CLK_SRC_VIP_SYS_2>,
++				 <&clk CLK_SRC_VIP_SYS_3>,
++				 <&clk CLK_AXI_VIP>,
++				 <&clk CLK_CFG_REG_VIP>,
++				 <&clk CLK_ISP_TOP_VIP>,
++				 <&clk CLK_CSI_BE_VIP>,
+ 				 <&clk CLK_RAW_VIP>,
+-				 <&clk CLK_ISP_TOP_VIP>,
+-				 <&clk CLK_CFG_REG_VIP>;
+-			clock-names = "sys", "raw", "top", "cfg";
++				 <&clk CLK_CSI_MAC0_VIP>;
++			clock-names = "sys0", "sys1", "sys2", "sys3", "axi",
++				      "cfg", "top", "be", "raw", "mac0";
+ 			resets = <&rst RST_VIPSYS>;
++			sophgo,vip-syscon = <&vip_sys>;
+ 			status = "disabled";
+ 			ports {
+ 				#address-cells = <1>;
+@@ -118,8 +127,9 @@
+ 			compatible = "sophgo,sg2000-csi2";
+ 			reg = <0x0a0c2000 0x1000>,
+ 			      <0x0a0c4000 0x1000>,
+-			      <0x0a0d0000 0x1000>;
+-			reg-names = "mac0", "mac1", "dphy";
++			      <0x0a0d0000 0x1000>,
++			      <0x03001c30 0x30>;
++			reg-names = "mac0", "mac1", "dphy", "pad";
+ 			clocks = <&clk CLK_SRC_VIP_SYS_2>,
+ 				 <&clk CLK_CSI_BE_VIP>,
+ 				 <&clk CLK_CSI_MAC0_VIP>,
+@@ -128,8 +138,10 @@
+ 				 <&clk CLK_CSI1_RX_VIP>,
+ 				 <&clk CLK_CFG_REG_VIP>;
+ 			clock-names = "sys", "be", "mac0", "mac1", "rx0", "rx1", "cfg";
+-			resets = <&rst RST_VIPSYS>, <&rst RST_VIP_CAM0>;
+-			reset-names = "vip", "cam0";
++			/* 70/71 are the CSI PHY and PHY-APB resets (as in the tested driver). */
++			resets = <&rst RST_VIPSYS>, <&rst RST_VIP_CAM0>,
++				 <&rst 70>, <&rst 71>;
++			reset-names = "vip", "cam0", "phy", "phy-apb";
+ 			sophgo,vip-syscon = <&vip_sys>;
+ 			status = "disabled";
+ 			ports {

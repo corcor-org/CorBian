@@ -1,0 +1,19 @@
+SPDX-License-Identifier: GPL-2.0-only
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: CorBian TPU runtime (Cvitek cviruntime/cvikernel, CorBian ARM64 port)
+Source: https://github.com/sophgo/cviruntime (commit cba032da44b61f2b711bfbd2da5c01f0f134f358)
+Source: https://github.com/sophgo/cvikernel (commit d94f5d4f6f57b9d05099c9721845fb147fb8049d)
+License: GPL-2.0-only
+ Per project owner decision (2027-01-02) the Sophgo/Cvitek TPU sources and
+ the derived runtime libraries are classified GPL-2.0. The mainline dma-buf
+ heap port and the CorBian packaging are GPL-2.0-compatible. Can be used as
+ GPL-2.0-only for distribution; the full GPL-2.0 text is in the repository
+ LICENSES/GPL-2.0 and on Debian systems in /usr/share/common-licenses/GPL-2.0.
+Files: sources/*
+Copyright: 2027 CorBian Project <apt@corcor.org>
+License: LicenseRef-CPUL-1.1
+ The CorBian test/diagnostic tool sources under sources/ are original CorBian
+ work under the CorBian Personal Use License 1.1 (CPUL-1.1,
+ LicenseRef-CPUL-1.1); full text in LICENSES/CPUL-1.1.txt. They are included
+ as source reference; the project owner classified the distributed TPU
+ runtime package as GPL-2.0 on 2027-01-02.
