@@ -2,6 +2,12 @@
 
 Platform: Milk-V Duo S (Sophgo SG2000, T-Head C906 / C906L, riscv64).
 
+Scope note (2027-01-02): this matrix documents the RISC-V platform. CorBian
+also supports ARM64 (Cortex-A53) on the same board; ARM64 results are in
+[ARM64-STATUS-20270102.md](ARM64-STATUS-20270102.md), and the main README has
+a combined RISC-V / ARM64 compatibility matrix. Current RISC-V release is
+`v0.4.0` (2027-01-02).
+
 Reference platform note: the Milk-V Duo S is the platform CorBian is currently
 tested and validated on. It stands representatively for the Sophgo RISC-V
 family (CV1800B, SG2002, SG2000, CV181x; e.g. Milk-V Duo 64M, Duo 256M, Duo S

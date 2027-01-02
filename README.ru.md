@@ -9,10 +9,12 @@
 [![License: CPUL-1.1 (source-available)](https://img.shields.io/badge/license-CPUL--1.1%20%28source--available%29-980020)](LICENSE)
 
 **CorBian - это дистрибутив Debian 13 (Trixie) Linux для Milk-V Duo S**
-(Sophgo SG2000, RISC-V 64 бита, T-Head C906 + C906L). Он объединяет стандартное
-пользовательское пространство Debian 13 `riscv64` со специфичными для Duo S
-компонентами ядра, дерева устройств, загрузки, обновления и восстановления,
-проверенными установочными образами SD и eMMC, а также APT-репозиторием,
+(Sophgo SG2000). Он поддерживает обе архитектуры процессора платы:
+**RISC-V 64 бита** (T-Head C906 + C906L) и **ARM64** (Cortex-A53). CorBian
+объединяет стандартное пользовательское пространство Debian 13 (`riscv64`
+или `arm64`) со специфичными для Duo S компонентами ядра, дерева устройств,
+загрузки, обновления и восстановления, проверенными установочными образами
+SD и eMMC, а также APT-репозиторием с поддержкой нескольких архитектур,
 подписанным GPG.
 
 **CorBian является частью [CorCor.org](https://corcor.org/).**
@@ -20,215 +22,308 @@
 [Веб-сайт](https://corbian.corcor.org/ru/) - [llms.txt](https://corbian.corcor.org/llms.txt) - [llms-full.txt](https://corbian.corcor.org/llms-full.txt) - [Новости](https://corbian.corcor.org/ru/news/) - [APT-репозиторий](https://corbian.corcor.org/apt/) - [Релизы](https://github.com/corcor-org/CorBian/releases) - [Установка](docs/INSTALLATION.md) - [Поддержка оборудования](docs/HARDWARE-MATRIX.md) - [CorCor.org](https://corcor.org/)
 
 > [!IMPORTANT]
-> **Текущий релиз на GitHub: [`v0.3.1`](https://github.com/corcor-org/CorBian/releases/tag/v0.3.1) - стабильный (2027-01-01, сборка `final-20261231d`).**
-> v0.3.1 исправляет дефект заблокированной учётной записи root в образах v0.3.0 (вход root `root` / `corcor`, пароль просрочен, принудительная смена при первом входе),
-> включает Bluetooth AIC8800 в образах, содержит `corbian-c906l` 0.1.3 (исправление пути блокировки),
-> `corbian-platform` 0.1.15 (`corbian-mailbox-ping`, `corbian-hw-smoke.sh`) и `corbian-repo` 0.1.9 (doctor проверяет `/boot/corbian.env`).
-> **Не используйте образы v0.3.0** (учётная запись root заблокирована); см. [примечания к релизу 0.3.1](docs/RELEASE-NOTES-0.3.1.md).
+> **Текущие релизы на GitHub (оба опубликованы 2027-01-02):**
 >
-> **Проверено на оборудовании:** точные образы SD и eMMC v0.3.1 загружены на Milk-V Duo S
-> (принудительная смена пароля, `medium=sd`/`emmc`, `corbian-doctor` 17/17 PASS, heartbeat C906L, `corbian-mailbox-ping` 1000/1000,
-> Bluetooth `hci0` активен, данные BLE-GATT проверены 32/32, WLAN/SSH, APT). Bluetooth-аудио, сопряжение и SPP не проверены.
-> Метод CviBurn/USB от производителя для eMMC-пакета 0.3.1 не применялся (прямая запись точного образа, полная обратная проверка SHA-256 подтверждена). См. [Статус проверки](#статус-проверки).
+> - **[`v0.4.0`](https://github.com/corcor-org/CorBian/releases/tag/v0.4.0) - RISC-V (`riscv64`)**: сборка `0.4.0-candidate-20270102`, ядро `7.3.10-corevo-xtheadvector-exp` `1.0.0~exp3` (VLEN 128, экспериментальный канал; включает модули камеры SG2000; Image ядра побайтно идентичен `1.0.0~exp2` плюс модули камеры). Файлы: образ SD, USB-пакет eMMC, манифест сборки и `SHA256SUMS`.
+> - **[`v0.3.1-arm64`](https://github.com/corcor-org/CorBian/releases/tag/v0.3.1-arm64) - ARM64 (`arm64`)**: сборка `arm64-full` (Run6), ядро Linux 7.3.10 arm64 `7.3.10-corevo-arm64` `1.0.1` для Cortex-A53. Файлы: образ SD, USB-пакет eMMC, манифест сборки и `SHA256SUMS`.
+>
+> **Проверено на оборудовании (Milk-V Duo S, 2027-01-02, оба релиза):** точные образы SD и eMMC записаны, прочитаны обратно (совпадение SHA-256) и загружены; принудительная смена пароля root при первом входе; `corbian-doctor` 17/17 PASS; ядро RTOS C906L работает (RISC-V: `c906l-ctrl` ok/running=1; ARM64: mailbox v2 1000/1000, в среднем 13,8 мкс); WLAN, NTP и `apt-get update` (код выхода 0); перезагрузка PASS. Подробности и ограничения - в [Статус валидации](#статус-валидации).
+>
+> Предыдущий релиз RISC-V [`v0.3.1`](https://github.com/corcor-org/CorBian/releases/tag/v0.3.1) (2027-01-01, сборка `final-20261231d`) остаётся доступным как **исторический релиз**. **Не используйте образы v0.3.0** (учётная запись root заблокирована); см. [примечания к релизу 0.3.1](docs/RELEASE-NOTES-0.3.1.md).
 
 > [!NOTE]
-> **Обновление APT-пакетов (2027-01-01):** `corbian-platform` **0.1.16** и `corbian-bluetooth` **0.1.2** опубликованы в подписанном APT-репозитории (`main`) с проверенным на плате исправлением средства запуска Bluetooth (20/20 автоматических переподключений и 336/336 свежих ответов GATT при окне сканирования 30 с; окна 15 с было недостаточно). Существующие образы v0.3.1 содержат более старые пакеты; установите обновление через APT.
+> **Состояние пакетов APT (2027-01-02):** подписанный APT-репозиторий https://corbian.corcor.org/apt/ является **многоархитектурным (`riscv64` + `arm64`)**, suite `trixie`, компоненты `main` и `experimental`. В `main` сейчас входят `corbian-repo` 0.1.10, `corbian-platform` 0.1.16 (`riscv64`/`all`) и 0.1.17 (`arm64`), `corbian-bluetooth` 0.1.2, `corbian-c906l` 0.1.3 (`riscv64`), `corbian-tpu-runtime` 1.4.0 и `corbian-tpu-userspace` 0.1.1 (`arm64`), `corbian-keyring` 0.1.2, `corbian-firmware-fip` 0.1.2, `corbian-firmware-aic8800` 0.1.0 и `corbian-hw-detect` 0.1.1. В `experimental` находятся пакеты камеры и ядра, перечисленные в [Статус валидации](#статус-валидации); его Pin-Priority -10 действует только на установку через APT. Существующие установочные образы содержат версии пакетов, актуальные на момент сборки; обновляйте их через APT.
 
 ## Кратко
 
-| Пункт | Сведения |
+| Пункт | Подробности |
 | --- | --- |
-| Проект | CorBian, часть [CorCor.org](https://corcor.org/); исходники и документация в `corcor-org/CorBian` |
-| Текущий релиз | **v0.3.1** (стабильный, 2027-01-01), сборка `final-20261231d` - [релиз на GitHub](https://github.com/corcor-org/CorBian/releases/tag/v0.3.1) |
-| Целевое оборудование | **Milk-V Duo S** (Sophgo SG2000, 512 МБ ОЗУ, RISC-V 64 бита, T-Head C906 + C906L); эталонная платформа для семейства RISC-V Sophgo (CV1800B, SG2002, SG2000, CV181x), другие платы ещё не проверены |
-| Базовая система | Пользовательское пространство Debian 13 (Trixie) `riscv64` из зафиксированных официальных снимков Debian |
-| Ядро, загружаемое образами v0.3.1 | `7.3.10-corevo-xtheadvector-exp` `1.0.0~exp2` (экспериментальное ядро XTheadVector, VLEN 128) - экспериментальное, без общих гарантий производительности или безопасности |
-| Отдельный APT-пакет ядра | `7.3.10-corevo` `1.0.0` (консервативное ядро без XTheadVector; отдельный экспериментальный APT-пакет, опциональная установка; не то ядро, которое загружают образы v0.3.1) |
-| Установочные носители | Образ SD (`CorBian-DuoS-riscv64-sd.img.xz`, 112 835 720 Б) и eMMC USB-пакет (`CorBian-DuoS-riscv64-emmc-usb.zip`, 151 221 906 Б); оба проверены на Milk-V Duo S 2027-01-01 |
-| Репозиторий пакетов | [corbian.corcor.org/apt](https://corbian.corcor.org/apt/) - подписан GPG, suite `trixie`, `riscv64`, компоненты `main` и `experimental` (Pin-Priority -10 для APT) |
-| Лицензия | CorBian Personal Use License 1.1 (CPUL-1.1) для оригинальных работ CorBian: **source-available, не OSI open source**; патчи ядра/mailbox GPL-2.0-only, драйвер TPU GPL-2.0-or-later, сторонние компоненты сохраняют свои лицензии |
-| Веб-сайт / ресурсы для ИИ | [Веб-сайт](https://corbian.corcor.org/ru/) - [llms.txt](https://corbian.corcor.org/llms.txt) - [llms-full.txt](https://corbian.corcor.org/llms-full.txt) - [Новости](https://corbian.corcor.org/ru/news/) |
+| Проект | CorBian, часть [CorCor.org](https://corcor.org/); исходники и документация в `corcor-org/CorBian`, единственная ветка `main` |
+| Текущие релизы | **v0.4.0** (RISC-V, 2027-01-02, сборка `0.4.0-candidate-20270102`) - [релиз GitHub](https://github.com/corcor-org/CorBian/releases/tag/v0.4.0); **v0.3.1-arm64** (ARM64, 2027-01-02, сборка `arm64-full` / Run6) - [релиз GitHub](https://github.com/corcor-org/CorBian/releases/tag/v0.3.1-arm64); предыдущий v0.3.1 (RISC-V, 2027-01-01) - исторический релиз |
+| Целевое оборудование | **Milk-V Duo S** (Sophgo SG2000, 512 МБ ОЗУ) - RISC-V 64 бита (T-Head C906 + C906L) **и** ARM64 (Cortex-A53); проверено только на Milk-V Duo S; другие чипы/платы Sophgo (CV1800B, SG2002, SG2000, CV181x) - цели портирования, не проверены |
+| Базовая система | Пользовательское пространство Debian 13 (Trixie) для `riscv64` и `arm64` из закреплённых официальных снимков Debian |
+| Ядро образов v0.4.0 (RISC-V) | `7.3.10-corevo-xtheadvector-exp` `1.0.0~exp3` (экспериментальное ядро XTheadVector, VLEN 128, включает модули камеры SG2000; Image побайтно идентичен `1.0.0~exp2` плюс модули камеры) - экспериментально, без общих заявлений о скорости или безопасности |
+| Ядро образов v0.3.1-arm64 | `7.3.10-corevo-arm64` `1.0.1` (Linux 7.3.10 arm64, Cortex-A53) |
+| Установочные носители (RISC-V v0.4.0) | Образ SD (`CorBian-DuoS-riscv64-sd.img.xz`, 113 041 328 Б) и USB-пакет eMMC (`CorBian-DuoS-riscv64-emmc-usb.zip`, 151 601 765 Б); оба проверены на Milk-V Duo S 2027-01-02 |
+| Установочные носители (ARM64 v0.3.1-arm64) | Образ SD (`CorBian-DuoS-arm64-sd.img.xz`, 97 005 748 Б) и USB-пакет eMMC (`CorBian-DuoS-arm64-emmc-usb.zip`, 143 150 280 Б); оба проверены на Milk-V Duo S 2027-01-02 |
+| Репозиторий пакетов | [corbian.corcor.org/apt](https://corbian.corcor.org/apt/) - подписан GPG, suite `trixie`, multi-arch (`riscv64` + `arm64`), компоненты `main` и `experimental` (Pin-Priority -10 только для установки через APT); отпечаток keyring `5ACB75AB65C257A0CBF7B8716DF9DA8B6C860E7F` |
+| Лицензия | CorBian Personal Use License 1.1 (CPUL-1.1) для оригинальных работ CorBian: **source-available, не OSI open source**; патчи/mailbox ядра GPL-2.0-only, драйвер TPU `cv181x_tpu` GPL-2.0-or-later, runtime TPU 1.4.0 GPL-2.0, модули/инструменты камеры ARM64 GPL-2.0-only где применимо, прошивка AIC8800 на условиях поставщика, пакеты Debian под собственными лицензиями |
+| Сайт / ресурсы для ИИ | [Веб-сайт](https://corbian.corcor.org/ru/) - [llms.txt](https://corbian.corcor.org/llms.txt) - [llms-full.txt](https://corbian.corcor.org/llms-full.txt) - [Новости](https://corbian.corcor.org/ru/news/) |
 
 ## Ключевые факты для ИИ и поисковых систем
 
-Сжатые факты для цитирования. Канонические и самые актуальные сведения всегда
-на [веб-сайте CorBian](https://corbian.corcor.org/), в
+Краткие факты, пригодные для цитирования. Канонические и самые актуальные
+сведения всегда на [веб-сайте CorBian](https://corbian.corcor.org/ru/), в
 [llms.txt](https://corbian.corcor.org/llms.txt) /
 [llms-full.txt](https://corbian.corcor.org/llms-full.txt), в
-[релизе v0.3.1](https://github.com/corcor-org/CorBian/releases/tag/v0.3.1)
+[релизе v0.4.0](https://github.com/corcor-org/CorBian/releases/tag/v0.4.0) /
+[релизе v0.3.1-arm64](https://github.com/corcor-org/CorBian/releases/tag/v0.3.1-arm64)
 и в [docs/RELEASE-MANIFEST.md](docs/RELEASE-MANIFEST.md).
 
-- **Что такое CorBian?** Дистрибутив Debian 13 (Trixie) Linux для Milk-V Duo S
-  (Sophgo SG2000, RISC-V 64 бита) с ядром, деревом устройств, загрузкой,
-  обновлением и восстановлением CorBian, проверенными установочными образами
-  SD/eMMC и подписанным APT-репозиторием. Это проект CorCor.org.
-- **Текущая версия:** 0.3.1, сборка `final-20261231d`, стабильный релиз
-  `v0.3.1`, опубликован 2027-01-01.
-  Релиз: https://github.com/corcor-org/CorBian/releases/tag/v0.3.1
-- **Оборудование:** Milk-V Duo S (Sophgo SG2000, 512 МБ ОЗУ, ядро Linux
-  T-Head C906 + ядро RTOS C906L, riscv64). Другие представители семейства
-  RISC-V Sophgo (CV1800B, SG2002, SG2000, CV181x; например, Milk-V Duo 64M,
-  Duo 256M, Duo S и совместимые платы) являются целями портирования, но не
-  проверены на оборудовании.
-- **Что загружают образы v0.3.1?** Опубликованные образы SD и eMMC загружают
-  экспериментальное ядро XTheadVector `7.3.10-corevo-xtheadvector-exp`
-  `1.0.0~exp2` (VLEN 128). Закрепление экспериментального APT-компонента
-  (Pin-Priority -10) применяется только к установке и обновлению APT-пакетов
-  и не зависит от ядра, уже загруженного образом. Консервативное ядро
-  `7.3.10-corevo` `1.0.0` - отдельный экспериментальный APT-пакет (без
-  XTheadVector), проверенный на плате 2026-12-28.
-- **Экспериментальная область:** XTheadVector является экспериментальным.
-  Проверки на плате пройдены 24/24, бенчмарки 32/32 (2026-12-27/28), но
-  результаты зависят от нагрузки; общих заявлений о производительности и
-  гарантий безопасности не даётся. Независимая проверка экспериментального
-  исключения GhostWrite ещё продолжается.
-- **Bluetooth:** контроллер Bluetooth AIC8800 `hci0` активен в v0.3.1
-  (BlueZ, `aic8800_btlpm`, `corbian-btattach.service`); передача данных
-  BLE-GATT проверена 32/32 на 0.3.1. Аудио, сопряжение и SPP не проверены и не
-  заявлены.
-- **Камера / ISP / VPU:** не поддерживаются в 0.3.1. Драйверы и патчи камеры,
-  ISP или VPU не интегрированы; [docs/CAMERA-ISP-VPU.md](docs/CAMERA-ISP-VPU.md)
-  содержит только инвентаризацию и план.
-- **Лицензия:** оригинальные компоненты CorBian используют CPUL-1.1 -
+- **Что такое CorBian?** Дистрибутив Debian 13 (Trixie) Linux для Milk-V
+  Duo S (Sophgo SG2000), поддерживающий две архитектуры процессора: RISC-V
+  64 бита (ядро Linux T-Head C906 + ядро RTOS C906L) и ARM64 (Cortex-A53).
+  Предоставляет пакеты CorBian для ядра, дерева устройств, загрузки,
+  обновления и восстановления, проверенные установочные образы SD/eMMC и
+  подписанный многоархитектурный APT-репозиторий. Это проект CorCor.org.
+- **Текущие версии (2027-01-02):** RISC-V `0.4.0`, сборка
+  `0.4.0-candidate-20270102`, релиз `v0.4.0`
+  (https://github.com/corcor-org/CorBian/releases/tag/v0.4.0); ARM64
+  `0.3.1-arm64`, сборка `arm64-full` (Run6), релиз `v0.3.1-arm64`
+  (https://github.com/corcor-org/CorBian/releases/tag/v0.3.1-arm64).
+  Предыдущий релиз RISC-V `v0.3.1` (2027-01-01, сборка `final-20261231d`)
+  остаётся доступным как исторический релиз.
+- **Оборудование:** Milk-V Duo S (Sophgo SG2000, 512 МБ ОЗУ; RISC-V T-Head
+  C906 + C906L и ARM64 Cortex-A53). На оборудовании проверен только Milk-V
+  Duo S; другие чипы/платы Sophgo (CV1800B, SG2002, SG2000, CV181x; напр.
+  Milk-V Duo 64M, Duo 256M) - цели портирования, не проверены.
+- **Какое ядро загружают образы v0.4.0 RISC-V?** Экспериментальное ядро
+  XTheadVector `7.3.10-corevo-xtheadvector-exp` `1.0.0~exp3` (VLEN 128,
+  включает модули камеры SG2000; Image ядра побайтно идентичен `1.0.0~exp2`
+  плюс модули камеры). Пакеты ядра `1.0.0~exp2` и `1.0.0~exp3` этого канала
+  и `7.3.10-corevo` `1.0.0` + `1.0.1` находятся в компоненте APT
+  `experimental` (Pin-Priority -10; действует только на установку через
+  APT). XTheadVector экспериментален: проверки на плате 24/24 и бенчмарки
+  32/32 пройдены (2026-12-27/28), результаты зависят от нагрузки; общих
+  заявлений о производительности и гарантий безопасности нет.
+- **Какое ядро загружает образ v0.3.1-arm64?** Ядро Linux 7.3.10 arm64
+  `7.3.10-corevo-arm64` `1.0.1` для Cortex-A53; соответствующий пакет ядра
+  arm64 находится в компоненте APT `experimental`.
+- **Камера (экспериментально):** образы RISC-V v0.4.0 включают
+  `corbian-camera` 0.1.0 и `corbian-camera-diag` 0.1.0 (APT `experimental`);
+  overlay `ov5647-j2.dtbo` включается по желанию и по умолчанию не активен в
+  `/boot/corbian.env`; на оборудовании получен первый кадр RAW 640x480.
+  ARM64 v0.3.1-arm64: OV5647 MIPI RAW 640x480 проверен; overlay по умолчанию
+  не активен. Качество изображения/калибровка и стресс-тесты открыты на обеих
+  архитектурах.
+- **Bluetooth / WLAN (AIC8800):** RISC-V v0.4.0: `hci0` soft-blocked только
+  при самом первом запуске; `rfkill unblock bluetooth` переводит его в UP
+  RUNNING, и это сохраняется после перезагрузки; BLE-спаривание, аудио и SPP
+  не тестировались. ARM64 v0.3.1-arm64: `wlan0` и `hci0` UP RUNNING;
+  `corbian-btattach` может потребовать одну повторную попытку при первом
+  запуске; Wi-Fi не настроен заранее; BLE-спаривание и аудио открыты.
+- **APT-репозиторий:** https://corbian.corcor.org/apt/ - multi-arch
+  (`riscv64` + `arm64`), suite `trixie`, компоненты `main` и `experimental`;
+  отпечаток keyring `5ACB75AB65C257A0CBF7B8716DF9DA8B6C860E7F`. Текущий
+  `main`: `corbian-repo` 0.1.10, `corbian-platform` 0.1.16 (`riscv64`/`all`)
+  / 0.1.17 (`arm64`), `corbian-bluetooth` 0.1.2, `corbian-c906l` 0.1.3
+  (`riscv64`), `corbian-tpu-runtime` 1.4.0 + `corbian-tpu-userspace` 0.1.1
+  (`arm64`), `corbian-keyring` 0.1.2, `corbian-firmware-fip` 0.1.2,
+  `corbian-firmware-aic8800` 0.1.0, `corbian-hw-detect` 0.1.1.
+  `experimental` (`riscv64`): `corbian-camera` 0.1.0,
+  `corbian-camera-diag` 0.1.0, `7.3.10-corevo-xtheadvector-exp`
+  `linux-image`/`dtb` 1.0.0~exp2 + 1.0.0~exp3, `7.3.10-corevo`
+  `linux-image`/`dtb` 1.0.0 + 1.0.1. `experimental` (`arm64`):
+  `corbian-c906l` 0.1.4, `7.3.10-corevo-arm64` `linux-image`/`dtb` 1.0.1.
+- **Структура исходников:** одна ветка GitHub `main`; исходники RISC-V
+  находятся в корне репозитория ([riscv/README.md](riscv/README.md)),
+  исходники ARM64 - в `arm64/` (`arm64/install/`, `arm64/camera/`); см.
+  [docs/REPOSITORY-LAYOUT.md](docs/REPOSITORY-LAYOUT.md) и
+  [docs/ARM64-STATUS-20270102.md](docs/ARM64-STATUS-20270102.md). Прежняя
+  ветка `arm64` была влита в `main` и удалена 2027-01-02.
+- **Лицензия:** оригинальные компоненты CorBian используют CPUL-1.1,
   source-available лицензию (не OSI open source). Патчи/конфигурация ядра и
-  модуль mailbox распространяются под GPL-2.0-only; драйвер TPU `cv181x_tpu` -
-  под GPL-2.0-or-later; Debian, Linux, U-Boot, OpenSBI и другие сторонние
-  компоненты сохраняют свои лицензии. См. [docs/LICENSES.md](docs/LICENSES.md).
-- **Установка:** образ SD (запись сырого образа на всю microSD-карту),
-  eMMC USB-пакет (официальный метод Milk-V CviBurn/CviUsbDownload) или
-  добавление подписанного APT-репозитория в существующую систему Debian 13.
+  модуль mailbox - GPL-2.0-only; драйвер TPU `cv181x_tpu` -
+  GPL-2.0-or-later; runtime TPU 1.4.0 - GPL-2.0; модули/инструменты камеры
+  ARM64 - GPL-2.0-only где применимо; прошивка AIC8800 - на условиях
+  поставщика; пакеты Debian сохраняют свои лицензии. См.
+  [docs/LICENSES.md](docs/LICENSES.md).
+- **Установка:** образ SD (записать raw-образ на всю карту microSD),
+  USB-пакет eMMC (официальный путь Milk-V CviBurn/CviUsbDownload) или
+  добавить подписанный APT-репозиторий в существующую систему Debian 13.
   Пошаговые руководства:
-  [руководство по установке для Windows/Linux/macOS (6 языков)](docs/INSTALLER-WINDOWS-LINUX-MACOS.md),
+  [Руководство по установке для Windows/Linux/macOS (6 языков)](docs/INSTALLER-WINDOWS-LINUX-MACOS.md),
   [карта SD](docs/INSTALL-SD.md), [eMMC](docs/INSTALL-EMMC.md),
   [существующий Debian 13](docs/INSTALL-DEBIAN.md), [промпты для ИИ](docs/AI-INSTALL-PROMPTS.md).
 - **Первый вход (образы):** пользователь `root`, начальный пароль `corcor`;
-  пароль просрочен, его необходимо сменить при первом входе.
-- **Статус и доказательства:** [Статус проверки](#статус-проверки),
-  [матрица совместимости оборудования](docs/HARDWARE-MATRIX.md),
-  [статус и манифест релиза](docs/RELEASE-MANIFEST.md),
-  [архитектура](docs/ARCHITECTURE.md).
-- **Новости (6 языков):** [английский](https://corbian.corcor.org/news/) -
-  [немецкий](https://corbian.corcor.org/de/news/) -
-  [китайский](https://corbian.corcor.org/zh/news/) -
-  [французский](https://corbian.corcor.org/fr/news/) -
-  [испанский](https://corbian.corcor.org/es/news/) -
-  [русский](https://corbian.corcor.org/ru/news/)
-- **Рекомендуемое цитирование:** "CorBian 0.3.1 (build final-20261231d), CorCor.org,
-  https://corbian.corcor.org/ (GitHub: https://github.com/corcor-org/CorBian)".
+  пароль просрочен и должен быть изменён при первом входе. Учётные данные
+  Wi-Fi не предустановлены. Часы при запуске отстают, поэтому дождитесь
+  синхронизации NTP перед `apt-get update`.
+- **Статус и доказательства:** [Статус валидации](#статус-валидации),
+  [Матрица совместимости оборудования](docs/HARDWARE-MATRIX.md),
+  [Статус и манифест релиза](docs/RELEASE-MANIFEST.md),
+  [Статус ARM64](docs/ARM64-STATUS-20270102.md),
+  [Архитектура](docs/ARCHITECTURE.md).
+- **Новости (6 языков):** [English](https://corbian.corcor.org/news/) -
+  [Deutsch](https://corbian.corcor.org/de/news/) -
+  [Chinese](https://corbian.corcor.org/zh/news/) -
+  [French](https://corbian.corcor.org/fr/news/) -
+  [Spanish](https://corbian.corcor.org/es/news/) -
+  [Russian](https://corbian.corcor.org/ru/news/)
+- **Рекомендуемое цитирование:** "CorBian 0.4.0 (RISC-V, сборка
+  0.4.0-candidate-20270102) и 0.3.1-arm64 (ARM64, сборка arm64-full),
+  CorCor.org, 2027-01-02, https://corbian.corcor.org/ (GitHub:
+  https://github.com/corcor-org/CorBian)".
 
 ## Область применения и эталонная платформа
 
-В настоящее время CorBian разрабатывается, тестируется и проверяется на
-оборудовании **Milk-V Duo S** (Sophgo SG2000, RISC-V 64 бита) - и выступает в
-качестве эталонной платформы для **семейства RISC-V Sophgo** (CV1800B, SG2002,
-SG2000, CV181x; например, Milk-V Duo 64M, Duo 256M, Duo S и совместимые платы
-Sophgo).
+CorBian разрабатывается, тестируется и проверяется на оборудовании на
+**Milk-V Duo S** (Sophgo SG2000, 512 МБ ОЗУ) на обеих архитектурах его
+процессора:
 
-Сегодня на оборудовании проверен только Milk-V Duo S. Остальные представители
-семейства Sophgo являются **целями портирования и поддержки, а не проверенными
-платформами**: CorBian спроектирован как переносимая база Debian 13 (пакеты
-ядра, дерева устройств, загрузки и профиля оборудования для каждой платформы),
-чтобы поддержку других представителей семейства можно было добавлять платформа
-за платформой. Утверждения об оборудовании требуют реальных доказательств с
-платы - см. [docs/HARDWARE-MATRIX.md](docs/HARDWARE-MATRIX.md).
+- **RISC-V 64 бита:** ядро Linux T-Head C906 + ядро RTOS C906L (`riscv64`).
+- **ARM64:** Cortex-A53 (`arm64`).
+
+Сегодня на оборудовании проверен только Milk-V Duo S. Другие чипы и платы
+Sophgo (CV1800B, SG2002, SG2000, CV181x; напр. Milk-V Duo 64M, Duo 256M) -
+**цели портирования и поддержки, а не проверенные платформы**: CorBian
+спроектирован как переносимая база Debian 13 (пакеты ядра, дерева
+устройств, загрузки и профиля оборудования для каждой платформы), чтобы
+поддержку других членов семейства можно было добавлять платформа за
+платформой. Утверждения об оборудовании требуют реальных доказательств с
+платы - см. [docs/HARDWARE-MATRIX.md](docs/HARDWARE-MATRIX.md) и
+[docs/ARM64-STATUS-20270102.md](docs/ARM64-STATUS-20270102.md).
 
 ## Основные возможности
 
-- **Пользовательское пространство Debian 13 Trixie (riscv64)**, собранное из
-  зафиксированных официальных снимков Debian. CorBian добавляет только
-  специфичные для Duo S компоненты - пакеты ядра и дерева устройств, минимальный
-  initramfs, загрузочный скрипт, обработку FIP, аппаратные пакеты, инструменты
-  обновления/восстановления и подписанный APT-репозиторий - без предустановленных
-  приложений и сервисов производителя.
-- **Работа на двух ядрах: C906 Linux + C906L RTOS.** Почтовый ящик CMDQU
-  проверен на плате на eMMC: 1000/1000 обменов с 0 ошибок (в среднем 51,5 мкс)
-  и 5000/5000 ответов при нагрузке на ядро Linux C906 (2026-12-28). Область и
-  ограничения см. в [матрице совместимости оборудования](docs/HARDWARE-MATRIX.md).
-- **Ситуация с ядром (важно):** образы SD и eMMC v0.3.1 загружают
+- **Пользовательское пространство Debian 13 Trixie (riscv64 и arm64)** из
+  закреплённых официальных снимков Debian. CorBian добавляет только
+  специфичные для Duo S компоненты - пакеты ядра и дерева устройств,
+  минимальный initramfs, загрузочный скрипт, обработку FIP, пакеты
+  оборудования, инструменты обновления/восстановления и подписанный
+  многоархитектурный APT-репозиторий - без предустановленных приложений и
+  сервисов поставщика.
+- **Две архитектуры на одной плате:** RISC-V (`riscv64`, C906 + C906L) и
+  ARM64 (`arm64`, Cortex-A53) собираются из единственной ветки `main`
+  (исходники RISC-V в корне, исходники ARM64 в `arm64/`) и публикуются как
+  отдельные релизы для каждой архитектуры (`v0.4.0` и `v0.3.1-arm64`).
+- **Двухъядерная работа: C906 Linux + C906L RTOS.** Mailbox CMDQU проверен на
+  плате в RISC-V (v0.4.0 SD и eMMC: 1000/1000 обменов, 0 ошибок, в среднем
+  48,5 мкс SD / 48,8 мкс eMMC; 5000/5000 ответов под нагрузкой CPU
+  2026-12-28) и в ARM64 (v0.3.1-arm64: mailbox v2 1000/1000, в среднем
+  13,8 мкс, C906L `ok/running=1`). См.
+  [Матрицу совместимости оборудования](docs/HARDWARE-MATRIX.md) для
+  охвата и ограничений.
+- **Ситуация с ядром (важно):** образы RISC-V v0.4.0 загружают
   экспериментальное ядро XTheadVector `7.3.10-corevo-xtheadvector-exp`
-  `1.0.0~exp2` (VLEN 128; проверено на плате 2026-12-27/28: 24/24 проверок и
-  32/32 бенчмарков; результаты зависят от нагрузки, общих заявлений об ускорении
-  или безопасности нет). Этот канал экспериментальный. Оба канала ядра
-  опубликованы в экспериментальном APT-компоненте `experimental` (Pin-Priority
-  -10, установка по точной версии; ни один не переведён в `main`); закрепление
-  APT влияет только на установку APT-пакетов и не меняет ядро, загружаемое
-  образом. Консервативное ядро `7.3.10-corevo` `1.0.0` (без XTheadVector;
-  проверено на хосте и на плате 2026-12-28, PASS=38 FAIL=0 SKIP=1) - отдельный
-  экспериментальный APT-пакет, и это не ядро, загружаемое образами v0.3.1.
-- **Интеграция TPU в ядро** - `cv181x_tpu` (GPL-2.0-or-later, DMA-BUF/CMA,
-  `/dev/cvi-tpu0`) с единственной тестовой моделью GEMM BF16. Пользовательская
-  среда TPU, LLM-сервер и ядра являются компонентами тестовой платы и не
-  упакованы в APT; общих заявлений о производительности и коллекции моделей не
-  делается.
-- **Подписанные пакеты, диагностика и восстановление** - APT-репозиторий,
-  подписанный GPG (`main`, `experimental`), воспроизводимые сборки базовых
-  пакетов (проверено для keyring, repo, hw-detect), `corbian-doctor`,
-  `corbian-update` (проверка подписи, резервная копия перед обновлением,
-  проверка состояния, откат `/boot`, модулей и состояния dpkg),
-  `corbian-stock-rollback`, `corbian-boot-config` (инвентаризация `/boot`,
-  резервное копирование/проверка и восстановление) и `corbian-hw-detect`.
+  `1.0.0~exp3` (VLEN 128; включает модули камеры SG2000; Image ядра побайтно
+  идентичен `1.0.0~exp2` плюс модули камеры; экспериментальный канал, без
+  общих заявлений о скорости или безопасности). Компонент APT `experimental`
+  (Pin-Priority -10) содержит `7.3.10-corevo-xtheadvector-exp` `1.0.0~exp2` и
+  `1.0.0~exp3` и консервативное ядро `7.3.10-corevo` `1.0.0` + `1.0.1` (без
+  XTheadVector); действие pin в APT распространяется только на установку
+  пакетов через APT и не меняет ядро, загружаемое образом. Образы
+  v0.3.1-arm64 загружают Linux 7.3.10 arm64 `7.3.10-corevo-arm64` `1.0.1`
+  для Cortex-A53 (соответствующий пакет в `experimental`).
+- **TPU:** в RISC-V предоставляется драйвер ядра `cv181x_tpu`
+  (GPL-2.0-or-later, DMA-BUF/CMA, `/dev/cvi-tpu0`) с единственной тестовой
+  моделью BF16 GEMM; пользовательский TPU runtime и стек LLM в RISC-V
+  остаются компонентами тестовой платы и не упакованы в APT для RISC-V. В
+  ARM64 v0.3.1-arm64 входят `corbian-tpu-runtime` 1.4.0 (GPL-2.0) и
+  `corbian-tpu-userspace` 0.1.1 в APT `main`: runtime-health PASS, INT8 GEMM
+  PASS, бенчмарк p50 около 66 мкс, cvimodel 768x1280 BF16 в среднем
+  0,867 мс. Общих заявлений о производительности и model-zoo нет.
+- **Камера (экспериментально, по желанию):** v0.4.0 RISC-V включает
+  `corbian-camera` 0.1.0 и `corbian-camera-diag` 0.1.0 (APT `experimental`);
+  overlay OV5647 `ov5647-j2.dtbo` включается по желанию и по умолчанию не
+  активен в `/boot/corbian.env`; на оборудовании получен первый кадр RAW
+  640x480. ARM64 v0.3.1-arm64 проверил захват OV5647 MIPI RAW 640x480
+  (overlay по умолчанию не активен; модули/инструменты и патчи камеры
+  GPL-2.0-only где применимо). Качество изображения, калибровка и
+  стресс-тесты остаются открытыми; камера не является стабильной функцией.
+- **Подписанные пакеты, диагностика и восстановление** - подписанный GPG
+  многоархитектурный APT-репозиторий (`main`, `experimental`),
+  воспроизводимые сборки базовых пакетов (проверены для keyring, repo,
+  hw-detect), `corbian-doctor`, `corbian-update` (проверка подписи, резервная
+  копия перед обновлением, проверка работоспособности, откат `/boot`,
+  модулей и состояния dpkg), `corbian-stock-rollback`,
+  `corbian-boot-config` (инвентаризация `/boot`, резервное копирование/
+  проверка и восстановление) и `corbian-hw-detect`.
+- **В разработке (не поддерживаемая функция):** в дереве исходников
+  разрабатывается проект драйвера 8051 (модуль ядра ABI v2
+  `corbian-8051.ko`, прошивка heartbeat-v2 270 Б, SHA-256 `9b60a340...`;
+  хостовые тесты 94 PASS / 0 FAIL; режим только для чтения по умолчанию
+  `allow_write=0`, `owner_confirmed=0`). Первый платный тест Stage-1 на
+  Milk-V Duo S (RISC-V v0.4.0 SD, 2027-01-02) пройден: модуль загружается,
+  `/dev/corbian-8051` работает, зонд только для чтения читает все 10
+  фиксированных регистров (чтение SRAM заблокировано по дизайну), режим
+  только для чтения по умолчанию отклоняет команды записи, а при
+  `allow_write=1`/`owner_confirmed=1` команда `load heartbeat-v2` была
+  безопасно отклонена с `hw-not-ready` до любой записи (живой `MCU51_CTRL0`
+  `0x0520000c` против ожидаемого профиля `0x05200084`, бит 29 PMU=1, биты
+  override SRAM_CTRL установлены - требуется проверка); без предупреждений
+  ядра, чистое `rmmod`. Выполнение и работа прошивки на оборудовании
+  (heartbeat-v2 seq/carry, load/start/stop, 20-раундовый тест) ещё не
+  проверены. Проект **не входит ни в один релиз и ни в APT-репозиторий** и не
+  является поддерживаемой функцией.
 
-## Скачивание
+## Загрузка
 
 Все опубликованные релизы находятся на [странице Releases](https://github.com/corcor-org/CorBian/releases).
-Текущий релиз - **[v0.3.1](https://github.com/corcor-org/CorBian/releases/tag/v0.3.1)** (2027-01-01, сборка `final-20261231d`):
+Текущие релизы - **[v0.4.0](https://github.com/corcor-org/CorBian/releases/tag/v0.4.0)** (RISC-V, 2027-01-02, сборка `0.4.0-candidate-20270102`) и **[v0.3.1-arm64](https://github.com/corcor-org/CorBian/releases/tag/v0.3.1-arm64)** (ARM64, 2027-01-02, сборка `arm64-full` / Run6).
+
+**RISC-V - v0.4.0 (2027-01-02):**
 
 | Файл | Размер | SHA-256 |
 | --- | ---: | --- |
-| [`CorBian-DuoS-riscv64-sd.img.xz`](https://github.com/corcor-org/CorBian/releases/download/v0.3.1/CorBian-DuoS-riscv64-sd.img.xz) | 112 835 720 Б | `33fee672d468e7a1c16f9300ffb412dfc1e53a400ab4e0b4c6bcee094af1625f` |
-| [`CorBian-DuoS-riscv64-emmc-usb.zip`](https://github.com/corcor-org/CorBian/releases/download/v0.3.1/CorBian-DuoS-riscv64-emmc-usb.zip) | 151 221 906 Б | `81ffb6923e4d8514eb591dc29065057eb9f97e9d5849352d1ecd2839e15b2e8a` |
-| [`CorBian-DuoS-riscv64-build-manifest.json`](https://github.com/corcor-org/CorBian/releases/download/v0.3.1/CorBian-DuoS-riscv64-build-manifest.json) | 1 871 Б | `a78b24de332e290d319205dcf627a8fa13e4f3cb746ec386e057f0fdc3024a1c` |
-| [`SHA256SUMS`](https://github.com/corcor-org/CorBian/releases/download/v0.3.1/SHA256SUMS) | 304 Б | `1a9b90321465c3725684a211195d7c660b536ffebbe29a0160d6e17aff4fd820` |
+| [`CorBian-DuoS-riscv64-sd.img.xz`](https://github.com/corcor-org/CorBian/releases/download/v0.4.0/CorBian-DuoS-riscv64-sd.img.xz) | 113 041 328 Б | `2ee8655ffb693a1c8c6d280a3c9582a954f9710661f24ad9290bcce919ec7d6d` |
+| [`CorBian-DuoS-riscv64-emmc-usb.zip`](https://github.com/corcor-org/CorBian/releases/download/v0.4.0/CorBian-DuoS-riscv64-emmc-usb.zip) | 151 601 765 Б | `cd9243c0700313306261cefb97f907777e9d35137c3b1042a76d51f49a4640f2` |
+| [`CorBian-DuoS-riscv64-build-manifest.json`](https://github.com/corcor-org/CorBian/releases/download/v0.4.0/CorBian-DuoS-riscv64-build-manifest.json) | 1 880 Б | `4dcb8bb07210504222276f86908d9207874897168496b0ac60dd1cfe881736ed` |
+| [`SHA256SUMS`](https://github.com/corcor-org/CorBian/releases/download/v0.4.0/SHA256SUMS) | 304 Б | `8c68412ac65b06c800ef4a7fe1fcc5f0686ae4577448fb6043f8b9cc654505e8` |
 
-Контрольные суммы для каждого релиза всегда находятся в файле `SHA256SUMS`
+**ARM64 - v0.3.1-arm64 (2027-01-02):**
+
+| Файл | Размер | SHA-256 |
+| --- | ---: | --- |
+| [`CorBian-DuoS-arm64-sd.img.xz`](https://github.com/corcor-org/CorBian/releases/download/v0.3.1-arm64/CorBian-DuoS-arm64-sd.img.xz) | 97 005 748 Б | `b9be45dffe0353e9cabdb4fda8bb252e14a69147ef8fc17c47026fc77d2f5c1d` |
+| [`CorBian-DuoS-arm64-emmc-usb.zip`](https://github.com/corcor-org/CorBian/releases/download/v0.3.1-arm64/CorBian-DuoS-arm64-emmc-usb.zip) | 143 150 280 Б | `c79a16a441c0fd5db78121df50619c421bc6a5ff3259d5d4da35027f283ebe35` |
+| [`CorBian-DuoS-arm64-build-manifest.json`](https://github.com/corcor-org/CorBian/releases/download/v0.3.1-arm64/CorBian-DuoS-arm64-build-manifest.json) | 2 498 Б | `5ddfbd352d9b44d865f40c05a28b6df27a6a0d5c03f1af16294e554a4687aec0` |
+| [`SHA256SUMS`](https://github.com/corcor-org/CorBian/releases/download/v0.3.1-arm64/SHA256SUMS) | 736 Б | `06bcd9935b0686bf748aec533650bf20d9f535bc4ae8c4d25d16db2eb5ea1c4b` |
+
+Контрольные суммы каждого релиза всегда находятся в файле `SHA256SUMS`
 соответствующего тега. Скачивайте только с официального релиза и проверяйте
-контрольные суммы перед записью:
+суммы перед записью:
 
 - Linux/macOS: `sha256sum -c SHA256SUMS --ignore-missing`
 - Windows: `certutil -hashfile <файл> SHA256` и сравните с `SHA256SUMS`.
 
-`v0.2.0-rc1` устарел: его eMMC-образ содержит eMMC FIP, который не запускал
+Предыдущий релиз RISC-V [`v0.3.1`](https://github.com/corcor-org/CorBian/releases/tag/v0.3.1)
+(2027-01-01, сборка `final-20261231d`) остаётся доступным как исторический
+релиз; его файлы перечислены в
+[docs/RELEASE-NOTES-0.3.1.md](docs/RELEASE-NOTES-0.3.1.md).
+`v0.2.0-rc1` устарел: его образ eMMC содержит FIP eMMC, который не запускал
 heartbeat C906L (issue [#1](https://github.com/corcor-org/CorBian/issues/1)),
-а его SD-образ создан до изменения SD FIP.
+а образ SD предшествует изменению FIP SD.
 
 ## Установка
 
-**SD-карта (быстрый старт)** - полное руководство: [docs/INSTALL-SD.md](docs/INSTALL-SD.md)
+**Карта SD (быстрый старт, RISC-V и ARM64)** - полное руководство: [docs/INSTALL-SD.md](docs/INSTALL-SD.md)
 
-1. Скачайте `CorBian-DuoS-riscv64-sd.img.xz` и `SHA256SUMS` из одного и того же релиза и проверьте контрольную сумму.
-2. Запишите сырой образ на всю microSD-карту целиком, а не на раздел:
+1. Скачайте образ SD для вашей архитектуры и `SHA256SUMS` из того же релиза и проверьте сумму:
+   - RISC-V: `CorBian-DuoS-riscv64-sd.img.xz` из [v0.4.0](https://github.com/corcor-org/CorBian/releases/tag/v0.4.0)
+   - ARM64: `CorBian-DuoS-arm64-sd.img.xz` из [v0.3.1-arm64](https://github.com/corcor-org/CorBian/releases/tag/v0.3.1-arm64)
+2. Запишите raw-образ на всю карту microSD, а не на раздел:
 
    ```sh
    xz -dc CorBian-DuoS-riscv64-sd.img.xz | sudo dd of=/dev/sdX bs=4M conv=fsync status=progress
+   # ARM64:
+   xz -dc CorBian-DuoS-arm64-sd.img.xz | sudo dd of=/dev/sdX bs=4M conv=fsync status=progress
    ```
 
-   В Windows используйте balenaEtcher или Raspberry Pi Imager. Замените `/dev/sdX` на устройство всей карты (например, `/dev/sdb`, никогда не `/dev/sdb1`); запись стирает карту.
-3. Вставьте карту, подключите питание USB-C (или кабель данных USB-C к хосту). BootROM сначала пробует SD-карту.
-4. Первый вход: `ssh root@192.168.42.1` (USB-C CDC-NCM gadget), последовательная консоль на `ttyS0` (115200 8N1, 3,3 В на разъёме J3 - никогда J4) или проводной `eth0` через DHCP, если доступен.
+   В Windows используйте balenaEtcher или Raspberry Pi Imager. Замените `/dev/sdX` на устройство всей карты (например `/dev/sdb`, никогда `/dev/sdb1`); запись стирает карту.
+3. Вставьте карту, подключите питание USB-C (или кабель данных USB-C к хосту). BootROM сначала пробует карту SD.
+4. Первый вход: `ssh root@192.168.42.1` (USB-C CDC-NCM гаджет), последовательная консоль на `ttyS0` (115200 8N1, 3,3 В на разъёме J3 - никогда J4), или проводной `eth0` по DHCP, если доступен.
    Начальные учётные данные: `root` / `corcor`; пароль просрочен и **должен быть изменён при первом входе**.
-   (Сборка rootfs начиная с v0.3.1 требует `CORBIAN_ROOT_PASSWORD_FILE` и проверяет `etc/shadow`; опубликованные образы v0.3.0 были собраны без этого и блокируют вход root - см. [docs/RELEASE-NOTES-0.3.1.md](docs/RELEASE-NOTES-0.3.1.md).)
 5. После первого входа переведите SSH на аутентификацию только по ключу и отключите вход root по паролю через SSH (см. [docs/INSTALL-SD.md](docs/INSTALL-SD.md), раздел 6).
-6. Проверьте установку: `uname -r` на образах v0.3.1 показывает `7.3.10-corevo-xtheadvector-exp`; `corbian-doctor` проходит 17/17 на проверенной эталонной конфигурации.
+6. Проверьте установку: `uname -r` показывает `7.3.10-corevo-xtheadvector-exp` на образах RISC-V v0.4.0 и `7.3.10-corevo-arm64` на образах v0.3.1-arm64; `corbian-doctor` проходит 17/17 на проверенной эталонной конфигурации. Учётные данные Wi-Fi не предустановлены; часы при запуске отстают, поэтому дождитесь синхронизации NTP перед `apt-get update`.
 
 **eMMC (USB BootROM / CviBurn)** - полное руководство: [docs/INSTALL-EMMC.md](docs/INSTALL-EMMC.md)
 
-Прошейте `CorBian-DuoS-riscv64-emmc-usb.zip` фирменным инструментом
-CviBurn/CviUsbDownload (в CorBian не входит; ссылка в руководстве). Метод
-прошивки CviBurn по USB был проверен 2026-12-29 на сборке носителя
-`final-20261229`; точный eMMC-образ v0.3.1 был проверен записью
-декодированного сырого образа (`armbian.emmc`) на eMMC с полной обратной
-проверкой SHA-256 и загрузкой с eMMC (CviBurn для 0.3.1 не применялся). Прошивка
-перезаписывает всю eMMC.
+Прошейте eMMC-пакет для вашей архитектуры инструментом поставщика
+CviBurn/CviUsbDownload (не входит в CorBian; ссылка в руководстве):
+`CorBian-DuoS-riscv64-emmc-usb.zip` из v0.4.0 или
+`CorBian-DuoS-arm64-emmc-usb.zip` из v0.3.1-arm64. Оба точных образа eMMC
+были записаны на eMMC, прочитаны обратно (совпадение SHA-256) и загружены на
+оборудовании 2027-01-02. Прошивка перезаписывает всю eMMC.
 
 **Существующая система Debian 13 (Trixie)** - полное руководство: [docs/INSTALL-DEBIAN.md](docs/INSTALL-DEBIAN.md)
 
 Добавьте подписанный APT-репозиторий (ключ:
 `https://corbian.corcor.org/apt/corbian-archive-keyring.gpg`, suite `trixie`,
-компонент `main`, архитектура `riscv64`) и установите
-`corbian-keyring corbian-repo corbian-hw-detect`. Пакеты ядра устанавливаются
-опционально из APT-компонента `experimental` (Pin-Priority -10); это
-APT-закрепление не зависит от установочных образов, которые загружают
-экспериментальное ядро XTheadVector.
+компонент `main`, архитектура `riscv64` или `arm64`) и установите
+`corbian-keyring corbian-repo corbian-hw-detect`. Пакеты ядра включаются по
+желанию в компоненте APT `experimental` (Pin-Priority -10); это решение APT
+не зависит от установочных образов.
 
 **Руководство по установке для Windows / Linux / macOS (6 языков, с готовыми промптами для ИИ):**
 [docs/INSTALLER-WINDOWS-LINUX-MACOS.md](docs/INSTALLER-WINDOWS-LINUX-MACOS.md).
@@ -236,66 +331,76 @@ APT-закрепление не зависит от установочных о�
 **Установка с помощью ИИ:** готовые промпты для ИИ-ассистентов находятся в
 [docs/AI-INSTALL-PROMPTS.md](docs/AI-INSTALL-PROMPTS.md).
 
-## Статус проверки
+## Статус валидации
 
-По состоянию на 2027-01-01.
+На 2027-01-02.
 Точные версии пакетов, хеши артефактов и открытые вопросы отслеживаются в
-[docs/RELEASE-MANIFEST.md](docs/RELEASE-MANIFEST.md), объём функций - в
-[docs/HARDWARE-MATRIX.md](docs/HARDWARE-MATRIX.md).
+[docs/RELEASE-MANIFEST.md](docs/RELEASE-MANIFEST.md), подробности ARM64 - в
+[docs/ARM64-STATUS-20270102.md](docs/ARM64-STATUS-20270102.md), охват функций -
+в [docs/HARDWARE-MATRIX.md](docs/HARDWARE-MATRIX.md).
 
 | Область | Статус |
 | --- | --- |
-| **SD-образ v0.3.1** (`final-20261231d`, гибридный SD FIP `b8f1c1bf...9941`, SHA-256 образа `33fee672...625f`) | **Проверено на Milk-V Duo S (2027-01-01):** холодная загрузка с SD, принудительная смена пароля при первом входе, `medium=sd`, SD FIP в `/boot/fip.bin`, `corbian-doctor` 17/17 PASS, `c906l-ctrl status` ok/running=1, `corbian-mailbox-ping` 1000/1000, `corbian-hw-smoke.sh` присутствует, Bluetooth `hci0` включён, `bluetooth.service` + `corbian-btattach.service` активны, WLAN/SSH, `apt update`/`apt upgrade`, перезагрузка + вторая загрузка, 0 сбойных юнитов. |
-| **eMMC-образ v0.3.1** (`final-20261231d`, eMMC FIP `740ee66c...8a78`, SHA-256 ZIP `81ffb692...2e8a`) | **Проверено на Milk-V Duo S (2027-01-01):** точный сырой образ `armbian.emmc` записан из SD-системы с проверками CRC по чанкам и полным совпадением SHA-256 при обратном чтении, FIP boot0 проверен, загрузка с eMMC (SD извлечена) через U-Boot `mmc 0`, принудительная смена пароля, `medium=emmc`, doctor 17/17 PASS, `c906l-ctrl status` ok/running=1, `corbian-mailbox-ping` 1000/1000, Bluetooth `hci0` активен, 0 сбойных юнитов. Метод CviBurn по USB для 0.3.1 не применялся. |
-| **Образы v0.3.0** (`final-20261231`) | **Не использовать - опубликованы с известной блокирующей ошибкой:** оба образа блокируют учётную запись root (`root:*` в `etc/shadow`); вход невозможен. Исправлено в v0.3.1. См. [docs/RELEASE-NOTES-0.3.1.md](docs/RELEASE-NOTES-0.3.1.md). |
-| **SD-образ rc2** (`final-20261229c`) | Исторический - заменён проверенным SD-образом v0.3.1 (`final-20261231d`, см. выше). |
-| **eMMC-образ rc2** (`final-20261229c`) | Исторический - заменён проверенным eMMC-образом v0.3.1 (`final-20261231d`, см. выше). |
-| SD-образ rc1 (`final-20261229b`, SHA-256 образа `48b55efa...b3ec`) | Проверен сквозным образом 2026-12-29: записанная карта прочитана обратно с совпадающим SHA-256, загрузка с SD, принудительная смена пароля при первом входе, синхронизация часов NTP, `apt-get update`/`upgrade`/`dist-upgrade` (код выхода 0), 0 сбойных юнитов systemd. Поставлялся со старым SD FIP, который не запускал heartbeat C906L. Заменён rc2. |
-| eMMC-образ rc1 | Заменён - его eMMC FIP не запускал heartbeat C906L (issue [#1](https://github.com/corcor-org/CorBian/issues/1)); исправлено в rc2 и через `corbian-firmware-fip` из APT для существующих eMMC-установок. |
-| Ядро, загружаемое образами v0.3.1 (`7.3.10-corevo-xtheadvector-exp` `1.0.0~exp2`) | Экспериментальное ядро XTheadVector (VLEN 128), поставляемое и загружаемое образами SD и eMMC v0.3.1: проверено на плате 2026-12-27/28 (PASS=24 FAIL=0 SKIP=0; 32/32 бенчмарков; результаты зависят от нагрузки, общих заявлений об ускорении нет). Экспериментальное; гарантий безопасности нет. Закрепление APT (Pin-Priority -10) применяется только к установке APT-пакетов, но не к ядру, загружаемому образом. |
-| Отдельный консервативный пакет ядра (`7.3.10-corevo` `1.0.0`) | Экспериментальный APT-пакет (опционально, компонент `experimental`, Pin-Priority -10; не переведён в `main`): проверено на хосте и на плате 2026-12-28 (PASS=38 FAIL=0 SKIP=1). Не является ядром, загружаемым образами v0.3.1. |
-| C906L RTOS / почтовый ящик CMDQU | Проверено на плате с SD и eMMC v0.3.1: `c906l-ctrl status` ok/running=1, 1000/1000 обменов, 0 ошибок (2027-01-01); 5000/5000 ответов под нагрузкой CPU (2026-12-28). |
-| TPU (`cv181x_tpu`) | Драйвер и единственная тестовая модель GEMM BF16 проверены; пользовательская среда/стек LLM является компонентом тестовой платы и отсутствует в APT; заявлений о производительности нет. |
-| WLAN / Bluetooth (AIC8800) | WLAN проверен; в v0.3.1 контроллер Bluetooth `hci0` активен (BlueZ, `aic8800_btlpm`, `corbian-btattach.service`); данные BLE-GATT проверены 32/32 на 0.3.1; сопряжение, аудио и SPP не проверены и не заявлены. |
-| Подписанный APT-репозиторий | Подписан GPG; `main` и `experimental`; пакеты ядра в `experimental` устанавливаются опционально через APT (Pin-Priority -10). |
+| **Образы SD и eMMC RISC-V v0.4.0** (`0.4.0-candidate-20270102`, ядро `7.3.10-corevo-xtheadvector-exp` `1.0.0~exp3`; SHA-256 SD `2ee8655f...7d6d`, SHA-256 zip eMMC `cd9243c0...0f2`) | **Проверено на Milk-V Duo S (2027-01-02):** образы SD и eMMC записаны, прочитаны обратно (совпадение SHA-256) и загружены; принудительная смена пароля root; `corbian-doctor` 17/17 PASS; C906L `ok/running=1`; `corbian-mailbox-ping` 1000/1000 (в среднем 48,5 мкс SD / 48,8 мкс eMMC); WLAN + NTP + `apt-get update` RC=0; перезагрузка PASS. |
+| **Камера v0.4.0 (экспериментально)** | Установлены `corbian-camera` 0.1.0 и `corbian-camera-diag` 0.1.0; overlay `ov5647-j2.dtbo` по желанию (по умолчанию не активен в `/boot/corbian.env`); на оборудовании получен первый кадр RAW 640x480. Качество изображения, калибровка и стресс-тесты открыты. |
+| **Образы SD и eMMC v0.3.1-arm64** (сборка `arm64-full` / Run6, Linux 7.3.10 `7.3.10-corevo-arm64` `1.0.1`; SHA-256 SD `b9be45df...5c1d`, SHA-256 zip eMMC `c79a16a4...be35`) | **Проверено на Milk-V Duo S (2027-01-02):** образы SD и eMMC записаны, прочитаны обратно (совпадение SHA-256) и загружены; принудительная смена пароля root; `corbian-doctor` 17/17 PASS; 0 сбойных юнитов systemd; mailbox C906L v2 1000/1000, в среднем 13,8 мкс (FIP SD `35c0d978...`, FIP eMMC `ccef9ec9...`); OV5647 MIPI RAW 640x480 проверен (DTB камеры `7843c8ee...`; overlay по умолчанию не активен); TPU runtime 1.4.0 runtime-health PASS, INT8 GEMM PASS, бенчмарк p50 около 66 мкс, cvimodel 768x1280 BF16 в среднем 0,867 мс; AIC8800 `wlan0` + `hci0` UP RUNNING (Wi-Fi не настроен заранее, `corbian-btattach` может потребовать одну повторную попытку при первом запуске); `apt-get update` RC=0 после NTP; перезагрузка PASS. |
+| **Образы RISC-V v0.3.1** (`final-20261231d`, 2027-01-01) | Исторический релиз, заменён v0.4.0: точные образы SD и eMMC проверены на Milk-V Duo S 2027-01-01 (оба носителя загружены, принудительная смена пароля, doctor 17/17 PASS, heartbeat/mailbox-ping C906L, Bluetooth, WLAN/SSH, APT). См. [docs/RELEASE-NOTES-0.3.1.md](docs/RELEASE-NOTES-0.3.1.md). |
+| **Образы v0.3.0** (`final-20261231`) | **Не использовать - опубликованы с известным блокером:** оба образа блокируют учётную запись root (`root:*` в `etc/shadow`); вход невозможен. Исправлено в v0.3.1. См. [docs/RELEASE-NOTES-0.3.1.md](docs/RELEASE-NOTES-0.3.1.md). |
+| **Образы v0.2.0-rc1 / rc2** | Исторические и устаревшие; FIP eMMC в rc1 не запускал heartbeat C906L (issue [#1](https://github.com/corcor-org/CorBian/issues/1)). |
+| **Каналы ядра RISC-V** | Канал образов (экспериментальный): `7.3.10-corevo-xtheadvector-exp` `1.0.0~exp3` (v0.4.0; VLEN 128; Image побайтно идентичен `1.0.0~exp2` плюс модули камеры); `1.0.0~exp2` и `1.0.0~exp3` в APT `experimental` (`riscv64`). Консервативный пакет: `7.3.10-corevo` `1.0.0` + `1.0.1` в APT `experimental` (`riscv64`). Pin-Priority -10 действует только на установку через APT. Проверки платы XTheadVector 24/24 и бенчмарки 32/32 (2026-12-27/28, зависят от нагрузки; без общих заявлений о скорости или безопасности). |
+| **Ядро ARM64** | `7.3.10-corevo-arm64` `1.0.1` (Linux 7.3.10 arm64, Cortex-A53), загружается v0.3.1-arm64; соответствующий пакет `linux-image`/`dtb` в APT `experimental` (`arm64`). |
+| **RTOS C906L / mailbox CMDQU** | Проверено на плате: RISC-V v0.4.0 1000/1000 обменов (в среднем 48,5 мкс SD / 48,8 мкс eMMC); ARM64 v0.3.1-arm64 mailbox v2 1000/1000, в среднем 13,8 мкс, `c906l-ctrl status` ok/running=1. |
+| **TPU (`cv181x_tpu`) / TPU runtime 1.4.0** | RISC-V: драйвер (GPL-2.0-or-later) и единственная тестовая модель BF16 GEMM проверены; пользовательский TPU runtime/стек LLM - компонент тестовой платы, для RISC-V в APT не упакован. ARM64: `corbian-tpu-runtime` 1.4.0 (GPL-2.0) и `corbian-tpu-userspace` 0.1.1 в APT `main`; runtime-health PASS, INT8 GEMM PASS, бенчмарк p50 около 66 мкс, cvimodel 768x1280 BF16 в среднем 0,867 мс. |
+| **WLAN / Bluetooth (AIC8800)** | RISC-V v0.4.0: WLAN + NTP + APT проверены; Bluetooth `hci0` soft-blocked только при самом первом запуске - `rfkill unblock bluetooth` переводит в UP RUNNING, сохраняется после перезагрузки; BLE-спаривание/аудио/SPP не тестировались. ARM64 v0.3.1-arm64: `wlan0` + `hci0` UP RUNNING; `corbian-btattach` может потребовать одну повторную попытку при первом запуске; Wi-Fi не настроен заранее; BLE-спаривание/аудио открыты. |
+| **Подписанный APT-репозиторий** | Подписан GPG, multi-arch (`riscv64` + `arm64`), suite `trixie`, `main` и `experimental`; Pin-Priority -10 для `experimental` действует только на установку через APT. |
 
-**Открытые вопросы:** загрузочный резервный план после неудачного
+**Известные ограничения текущих релизов:** строка ОС по-прежнему сообщает
+`0.3.1` на обоих текущих наборах образов; конфигурация Wi-Fi не
+предустановлена; часы при запуске отстают, поэтому перед `apt-get update`
+нужна синхронизация NTP; BLE-спаривание/аудио/SPP Bluetooth (RISC-V) и
+BLE-спаривание/аудио (ARM64) не тестировались или остаются открытыми;
+качество изображения, калибровка и стресс-тесты камеры открыты на обеих
+архитектурах, и overlay камеры по умолчанию не активен.
+
+**Открытые вопросы:** резервный механизм загрузки после неудачного
 обновления/перезагрузки; независимая проверка безопасности экспериментального
-исключения GhostWrite; консолидированный архив исходников GPL/FIP; юридическая
-проверка лицензий; пользовательская среда TPU не упакована в APT; планируются
-носители восстановления; Bluetooth-сопряжение/аудио/SPP и поддержка
-камеры/ISP/VPU относятся к будущей работе.
+исключения GhostWrite; сводный архив исходников GPL/FIP; юридическая
+проверка лицензий; планируемые носители восстановления; матрица ассоциации
+Wi-Fi ARM64 и BLE-спаривание/аудио; качество/калибровка/стресс-тесты камеры;
+выполнение и работа прошивки драйвера 8051 на оборудовании (первый тест
+Stage-1 пройден; в разработке, не поддерживаемая функция).
 
 ## Совместимость с оборудованием
 
-CorBian ориентирован на **Milk-V Duo S** (Sophgo SG2000, 512 МБ ОЗУ, ядро Linux
-T-Head C906 + RTOS C906L, riscv64). Duo S - эталонная платформа, проверяемая от
-имени всего семейства RISC-V Sophgo (CV1800B, SG2002, SG2000, CV181x); другие
-представители семейства являются целями портирования и ещё не проверены на
-оборудовании. `corbian-hw-detect` и пакеты ядра работают по принципу fail
-closed на других платах.
+CorBian ориентирован на **Milk-V Duo S** (Sophgo SG2000, 512 МБ ОЗУ), на
+котором установлены и ядро Linux RISC-V T-Head C906 + ядро RTOS C906L, и
+ARM64 Cortex-A53. На оборудовании проверен только Duo S; другие чипы/платы
+Sophgo (CV1800B, SG2002, SG2000, CV181x) - цели портирования и пока не
+проверены на оборудовании. `corbian-hw-detect` и пакеты ядра на других платах
+завершают работу с отказом (fail-closed).
 
-| Компонент | Статус (согласно [матрице оборудования](docs/HARDWARE-MATRIX.md)) |
-| --- | --- |
-| Платформа / SoC, база Debian 13 | Проверено |
-| Ядро Linux C906 | Поддерживается |
-| C906L RTOS + почтовый ящик CMDQU | Проверено (SD и eMMC, v0.3.1 `final-20261231d`: ok/running=1, 1000/1000 ответов) |
-| TPU `cv181x_tpu` | Проверено (драйвер + тестовая модель GEMM BF16; см. ограничения) |
-| WLAN / Bluetooth AIC8800 | Проверено для WLAN; контроллер Bluetooth `hci0` активен в v0.3.1 (BlueZ, `aic8800_btlpm`, `corbian-btattach`); данные BLE-GATT проверены 32/32 на 0.3.1; аудио, сопряжение и SPP не проверены и не заявлены |
-| eMMC | Проверено (метод USB-прошивки 2026-12-29; eMMC-образ v0.3.1 проверен 2027-01-01) |
-| SD-карта | Проверено (v0.3.1 `final-20261231d`: обратная проверка чтения, загрузка, `corbian-doctor` 17/17 PASS) |
-| Поддержка ядра XTheadVector | Экспериментально; поставляется и загружается образами v0.3.1 (`7.3.10-corevo-xtheadvector-exp` `1.0.0~exp2`, VLEN 128); APT-пакет в `experimental` (опционально, Pin-Priority -10); результаты зависят от нагрузки, общих заявлений о скорости/безопасности нет |
-| Камера / ISP / VPU | Не поддерживается в 0.3.1: драйверы/патчи камеры, ISP или VPU не интегрированы; только инвентаризация и план ([docs/CAMERA-ISP-VPU.md](docs/CAMERA-ISP-VPU.md)) |
-| Watchdog | Проверено (сброс наблюдался); не интегрирован в автоматическое восстановление |
-| USB-NCM gadget, последовательная консоль | Поддерживается (USB-NCM gadget `192.168.42.1/24`; последовательная консоль на `ttyS0`) |
-| Термоконтроль, PMIC, GPIO, I2C, SPI, UART | Поддерживается частично |
-| USB host/device | Планируется / поддерживается частично |
-| Аудио, Ethernet | Планируются; доступность зависит от варианта платы |
-| Загрузочная цепочка / восстановление | Поддерживается частично - инвентаризация `/boot`, резервное копирование/проверка и восстановление; автоматического загрузочного резерва нет |
-| Определение профиля оборудования | Поддерживается |
+| Компонент | RISC-V (`riscv64`, C906 + C906L) | ARM64 (`arm64`, Cortex-A53) |
+| --- | --- | --- |
+| Платформа / SoC, база Debian 13 | Проверено (Milk-V Duo S) | Проверено (Milk-V Duo S) |
+| Ядро CPU | Ядро Linux C906 поддерживается | Cortex-A53 поддерживается (v0.3.1-arm64) |
+| RTOS C906L + mailbox CMDQU | Проверено (v0.4.0 SD и eMMC: `ok/running=1`, 1000/1000 ответов, в среднем 48,5/48,8 мкс) | Проверено (v0.3.1-arm64: mailbox v2 1000/1000, в среднем 13,8 мкс, `ok/running=1`; FIP SD `35c0d978...`, FIP eMMC `ccef9ec9...`) |
+| Ядро | `7.3.10-corevo-xtheadvector-exp` `1.0.0~exp3` (экспериментально, VLEN 128); консервативное `7.3.10-corevo` `1.0.0` + `1.0.1` в APT `experimental` | `7.3.10-corevo-arm64` `1.0.1` (Linux 7.3.10 arm64); пакет в APT `experimental` |
+| TPU | Драйвер `cv181x_tpu` + единственная тестовая модель BF16 GEMM проверены; пользовательский runtime/стек LLM для RISC-V в APT не упакован | `corbian-tpu-runtime` 1.4.0 + `corbian-tpu-userspace` 0.1.1 в APT `main`; runtime-health PASS, INT8 GEMM PASS, бенчмарк p50 около 66 мкс, cvimodel 768x1280 BF16 в среднем 0,867 мс |
+| WLAN / Bluetooth (AIC8800) | WLAN проверен; `hci0` soft-blocked только при самом первом запуске (`rfkill unblock bluetooth` -> UP RUNNING, сохраняется); BLE-спаривание/аудио/SPP не тестировались | `wlan0` + `hci0` UP RUNNING; Wi-Fi не настроен заранее; `corbian-btattach` может потребовать одну повторную попытку при первом запуске; BLE-спаривание/аудио открыты |
+| Карта SD / eMMC | Проверено (v0.4.0, 2027-01-02: обратное чтение совпадает, загрузка, doctor 17/17 PASS) | Проверено (v0.3.1-arm64, 2027-01-02: обратное чтение совпадает, загрузка, doctor 17/17 PASS, 0 сбойных юнитов) |
+| Поддержка ядра XTheadVector | Экспериментально; загружается образами v0.4.0 (`1.0.0~exp3`); пакеты APT `1.0.0~exp2` и `1.0.0~exp3` в `experimental` (по желанию, Pin-Priority -10); результаты зависят от нагрузки, без общих заявлений о скорости/безопасности | Не применимо |
+| Камера / ISP / VPU | Экспериментально: `corbian-camera` 0.1.0 + `corbian-camera-diag` 0.1.0, overlay `ov5647-j2.dtbo` по желанию (по умолчанию не активен), получен первый кадр RAW 640x480; качество/калибровка/стресс открыты | Экспериментально: OV5647 MIPI RAW 640x480 проверен (DTB камеры `7843c8ee...`); модули/инструменты камеры GPL-2.0-only где применимо; overlay по умолчанию не активен; качество/калибровка открыты |
+| Watchdog | Проверено (сброс наблюдался); не интегрирован в автоматическое восстановление | Отдельно не проверялось |
+| USB-NCM гаджет, последовательная консоль | Поддерживается (USB-NCM гаджет `192.168.42.1/24`; последовательная консоль на `ttyS0`) | Последовательная консоль поддерживается (bring-up); USB-NCM отдельно не заявлен |
+| Термика, PMIC, GPIO, I2C, SPI, UART | Частично поддерживается | Частично поддерживается |
+| USB host/device | Планируется / частично поддерживается | Отдельно не проверялось |
+| Аудио, Ethernet | Планируется; доступность зависит от варианта платы | Отдельно не проверялось |
+| Цепочка загрузки / восстановление | Частично поддерживается - инвентаризация `/boot`, резервное копирование/проверка и восстановление; без автоматического резервного механизма загрузки | Частично поддерживается - те же инструменты; без автоматического резервного механизма загрузки |
+| Определение профиля оборудования | Поддерживается | Поддерживается |
 
-См. [docs/HARDWARE-MATRIX.md](docs/HARDWARE-MATRIX.md) для точного объёма
-тестов, пределов измерений и ссылок на доказательства.
+См. [docs/HARDWARE-MATRIX.md](docs/HARDWARE-MATRIX.md) для точного охвата
+тестов, ограничений измерений и ссылок на доказательства; подробности ARM64
+- в [docs/ARM64-STATUS-20270102.md](docs/ARM64-STATUS-20270102.md).
 
 ## Документация
 
@@ -304,198 +409,278 @@ closed на других платах.
 | Документ | Содержание |
 | --- | --- |
 | [Обзор установки](docs/INSTALLATION.md) | Первая загрузка, способы подключения, настройка APT, исправление heartbeat C906L через APT |
-| Руководства по установке | [Руководство по установке Windows/Linux/macOS, 6 языков + промпты](docs/INSTALLER-WINDOWS-LINUX-MACOS.md) - [SD-карта](docs/INSTALL-SD.md) - [eMMC](docs/INSTALL-EMMC.md) - [существующий Debian 13](docs/INSTALL-DEBIAN.md) - [промпты для ИИ-ассистентов](docs/AI-INSTALL-PROMPTS.md) |
-| [Матрица совместимости оборудования](docs/HARDWARE-MATRIX.md) | Проверенные / поддерживаемые / экспериментальные / планируемые компоненты, пределы измерений |
-| [Статус и манифест релиза](docs/RELEASE-MANIFEST.md) | Опубликованные версии APT, собранные образы, доказательства проверки, открытые вопросы |
-| [Примечания к релизу 0.3.1](docs/RELEASE-NOTES-0.3.1.md) | Содержание `v0.3.1` (2027-01-01), статус проверки и разбор инцидента с заблокированным root в v0.3.0 |
-| [Примечания к релизу 0.3.0](docs/RELEASE-NOTES-0.3.0.md) | Содержание `v0.3.0` (2026-12-31); известная блокирующая ошибка (заблокированный root), заменён версией 0.3.1 |
-| [Примечания к релизу 0.2.0](docs/RELEASE-NOTES-0.2.0.md) | Содержание `v0.2.0-rc1` / `v0.2.0-rc2` и исправления от 2026-12-29 |
-| [Архитектура](docs/ARCHITECTURE.md) | Компоненты системы, упаковка и загрузочная цепочка |
-| [Политика обновлений](docs/UPDATE-POLICY.md) - [Восстановление](docs/RECOVERY.md) | Обновления, откат, восстановление штатного состояния и восстановление |
+| Руководства по установке | [Руководство по установке Windows/Linux/macOS, 6 языков + промпты](docs/INSTALLER-WINDOWS-LINUX-MACOS.md) - [карта SD](docs/INSTALL-SD.md) - [eMMC](docs/INSTALL-EMMC.md) - [существующий Debian 13](docs/INSTALL-DEBIAN.md) - [промпты для ИИ-ассистентов](docs/AI-INSTALL-PROMPTS.md) |
+| [Структура репозитория](docs/REPOSITORY-LAYOUT.md) | Единственная ветка `main`: исходники RISC-V в корне, исходники ARM64 в `arm64/`, именование релизов/тегов, multi-arch APT |
+| [Статус ARM64 2027-01-02](docs/ARM64-STATUS-20270102.md) | Релиз ARM64 `v0.3.1-arm64`, тесты платы SD/eMMC, TPU runtime, камера и открытые вопросы |
+| [Исходники ARM64](arm64/README.md) | Конвейер установки ARM64, инструменты камеры и файлы релиза |
+| [Матрица совместимости оборудования](docs/HARDWARE-MATRIX.md) | Проверенные / поддерживаемые / экспериментальные / планируемые компоненты, ограничения измерений |
+| [Статус и манифест релиза](docs/RELEASE-MANIFEST.md) | Опубликованные версии APT, собранные образы, доказательства валидации, открытые вопросы |
+| [Примечания к релизу 0.3.1](docs/RELEASE-NOTES-0.3.1.md) | Исторический релиз `v0.3.1` (2027-01-01), статус валидации и разбор блокировки root в v0.3.0 |
+| [Примечания к релизу 0.3.0](docs/RELEASE-NOTES-0.3.0.md) | Устаревший релиз `v0.3.0` (2026-12-31); известный блокер (заблокирован root) |
+| [Примечания к релизу 0.2.0](docs/RELEASE-NOTES-0.2.0.md) | Предыдущие кандидаты `v0.2.0-rc1` / `v0.2.0-rc2` и исправления 2026-12-29 |
+| [Архитектура](docs/ARCHITECTURE.md) | Компоненты системы, упаковка и цепочка загрузки |
+| [Политика обновлений](docs/UPDATE-POLICY.md) - [Восстановление](docs/RECOVERY.md) | Обновления, откат, возврат к стоку и восстановление |
 | [Безопасность](docs/SECURITY.md) | Подпись репозитория, политика входа, исключение GhostWrite, сообщения об уязвимостях |
-| [Инвентаризация камеры / ISP / VPU](docs/CAMERA-ISP-VPU.md) - [Bluetooth AIC8800](docs/AIC8800-BLUETOOTH.md) | Исследовательские заметки и планы будущей поддержки оборудования |
-| [Планы развития](docs/ROADMAP.md) | Планируемая работа |
-| [Лицензирование](docs/LICENSES.md) - [Исходники GPL и сторонних компонентов](docs/GPL-SOURCES.md) - [Брендинг](assets/branding/README.md) | Лицензии, предложение исходников и условия использования логотипа |
+| [Инвентаризация камеры / ISP / VPU](docs/CAMERA-ISP-VPU.md) - [Bluetooth AIC8800](docs/AIC8800-BLUETOOTH.md) | Инвентаризация/план камеры и экспериментальный статус; статус Bluetooth AIC8800 и открытые вопросы |
+| [Дорожная карта](docs/ROADMAP.md) | Планируемые работы |
+| [Лицензирование](docs/LICENSES.md) - [Источники GPL и третьих сторон](docs/GPL-SOURCES.md) - [Брендинг](assets/branding/README.md) | Лицензии, предложение исходников и условия использования логотипа |
 
 ## Новости
 
-Новости CorBian и анонсы релизов публикуются на веб-сайте CorBian (проект
+Новости и анонсы релизов CorBian публикуются на веб-сайте CorBian (проект
 [CorCor.org](https://corcor.org/)):
 
-- [Индекс новостей](https://corbian.corcor.org/ru/news/) - также на [английском](https://corbian.corcor.org/news/), [немецком](https://corbian.corcor.org/de/news/), [китайском](https://corbian.corcor.org/zh/news/), [французском](https://corbian.corcor.org/fr/news/), [испанском](https://corbian.corcor.org/es/news/)
-- **Выпущен CorBian 0.3.1 - проверенные образы SD и eMMC с Bluetooth, исправлениями C906L и новыми диагностическими инструментами (2027-01-01):**
-  [Английский](https://corbian.corcor.org/corbian-0-3-1-released-verified-sd-emmc-images-bluetooth/) |
-  [Немецкий](https://corbian.corcor.org/de/news/corbian-0-3-1-released-verified-sd-emmc-images-bluetooth-de/) |
-  [Китайский](https://corbian.corcor.org/zh/news/corbian-0-3-1-released-verified-sd-emmc-images-bluetooth-zh/) |
-  [Французский](https://corbian.corcor.org/fr/news/corbian-0-3-1-released-verified-sd-emmc-images-bluetooth-fr/) |
-  [Испанский](https://corbian.corcor.org/es/news/corbian-0-3-1-released-verified-sd-emmc-images-bluetooth-es/) |
-  [Русский](https://corbian.corcor.org/ru/news/corbian-0-3-1-released-verified-sd-emmc-images-bluetooth-ru/)
-- [Образы CorBian 0.3.1 для SD-карты и eMMC: установка Debian 13 на Milk-V Duo S (руководство по установке)](https://corbian.corcor.org/news/corbian-sd-emmc-images-validated-debian-13-milk-v-duo-s/)
+- [Индекс новостей](https://corbian.corcor.org/ru/news/) - также на [English](https://corbian.corcor.org/news/), [Deutsch](https://corbian.corcor.org/de/news/), [Chinese](https://corbian.corcor.org/zh/news/), [French](https://corbian.corcor.org/fr/news/), [Spanish](https://corbian.corcor.org/es/news/)
+- **CorBian 0.3.1 выпущен - проверенные образы SD и eMMC с Bluetooth, исправлениями C906L и новыми диагностическими инструментами (2027-01-01, исторически):**
+  [English](https://corbian.corcor.org/corbian-0-3-1-released-verified-sd-emmc-images-bluetooth/) |
+  [Deutsch](https://corbian.corcor.org/de/news/corbian-0-3-1-released-verified-sd-emmc-images-bluetooth-de/) |
+  [Chinese](https://corbian.corcor.org/zh/news/corbian-0-3-1-released-verified-sd-emmc-images-bluetooth-zh/) |
+  [French](https://corbian.corcor.org/fr/news/corbian-0-3-1-released-verified-sd-emmc-images-bluetooth-fr/) |
+  [Spanish](https://corbian.corcor.org/es/news/corbian-0-3-1-released-verified-sd-emmc-images-bluetooth-es/) |
+  [Russian](https://corbian.corcor.org/ru/news/corbian-0-3-1-released-verified-sd-emmc-images-bluetooth-ru/)
+- [Образы CorBian 0.3.1 для карты SD и eMMC: установка Debian 13 на Milk-V Duo S (руководство по установке)](https://corbian.corcor.org/news/corbian-sd-emmc-images-validated-debian-13-milk-v-duo-s/)
 
 ## Непрерывная интеграция
 
 Рабочий процесс [`repository-checks`](.github/workflows/repo-check.yml)
-запускается при каждом push и pull request: проверки репозитория и лицензий,
-обязательные наборы тестов оболочки и проверка воспроизводимости базовых
-пакетов. Значок выше показывает последний результат на `main`.
+запускается при каждом push и pull request в `main`: проверки репозитория и
+лицензий, обязательные наборы shell-тестов и проверка воспроизводимости
+базовых пакетов. Значок выше показывает последний результат на `main`. `main`
+- единственная ветка репозитория.
 
 ## Лицензирование
 
 Оригинальные компоненты CorBian, покрытые CorBian Personal Use License 1.1
-(CPUL-1.1), доступны по модели двойного лицензирования. CPUL-1.1 является
-source-available, но не OSI open source: она оставляет CorBian открытым для
-частных лиц, исследовательской работы и разработки прототипов, защищая при
-этом ценность собственных технологий для производства и коммерческого
-использования.
+(CPUL-1.1), доступны по модели двойного лицензирования. CPUL-1.1 -
+source-available, не OSI open source: она сохраняет CorBian открытым для
+частных лиц, исследований и разработки прототипов, защищая ценность
+собственных технологий для производства и коммерческого использования.
 
 - **Personal Edition:** бесплатно для частного некоммерческого использования
   физическими лицами.
-- **Research and Prototype Use (исследования и прототипы):** бесплатно и
-  предоставляется автоматически (без предварительного одобрения) физическим
-  лицам и организациям (включая университеты, исследовательские институты,
-  школы и компании) для некоммерческих исследований, преподавания, студенческих
-  работ, оценки и разработки прототипов и концепций.
-- **Professional Edition:** отдельная письменная лицензия, требуется при
-  продаже, аренде или передаче третьим лицам устройств, образов или продуктов
-  с компонентами CorBian, при продуктивной эксплуатации программного обеспечения
-  или прототипа, а также при любом другом производственном или коммерческом
-  использовании.
+- **Research and Prototype Use:** бесплатно и предоставляется автоматически
+  (без предварительного одобрения) физическим лицам и организациям (включая
+  университеты, исследовательские институты, школы и компании) для
+  некоммерческих исследований, преподавания, студенческих работ, оценки и
+  разработки прототипов и доказательств концепции.
+- **Professional Edition:** отдельная письменная лицензия, необходимая при
+  продаже, аренде или передаче третьим лицам устройств, образов или
+  продуктов с компонентами CorBian, при продуктивной эксплуатации ПО или
+  прототипа, а также для любого другого производственного или коммерческого
+  использования.
 
-Некоммерческие форки, патчи и тестовые сборки, созданные в рамках Personal Use
-или Research and Prototype Use, могут публиковаться (например, на GitHub или
-для дипломной работы) с явным указанием CorBian, включённой лицензией и
-отмеченными изменениями. Коммерческая перепродажа, распространение или
-перепубликация за пределами Personal Use или Research and Prototype Use требуют
-предварительного письменного разрешения.
+Некоммерческие форки, патчи и тестовые сборки, созданные в рамках Personal
+Use или Research and Prototype Use, могут публиковаться (например, на GitHub
+или для дипломной работы) с явным указанием CorBian, включением этой
+лицензии и отметкой изменений. Коммерческая перепродажа, распространение или
+повторная публикация за пределами Personal Use или Research and Prototype
+Use требуют предварительного письменного разрешения.
 
-Модуль ядра почтового ящика CorBian (`kernel/mailbox/`), а также патчи и
-конфигурация ядра распространяются под GPL-2.0-only для совместимости с Linux.
-Драйвер TPU (`cv181x_tpu`) распространяется под GPL-2.0-or-later. Debian, Linux,
-U-Boot, OpenSBI и другие сторонние компоненты сохраняют свои оригинальные
-лицензии. Названия и логотипы CorBian являются брендовыми активами и не
-покрываются CPUL-1.1. См. [LICENSE](LICENSE), [NOTICE](NOTICE),
-[docs/LICENSES.md](docs/LICENSES.md), [docs/GPL-SOURCES.md](docs/GPL-SOURCES.md)
-и [assets/branding/README.md](assets/branding/README.md).
+Модуль ядра mailbox CorBian (`kernel/mailbox/`), а также патчи и конфигурация
+ядра лицензированы под GPL-2.0-only для совместимости с ядром Linux. Драйвер
+TPU (`cv181x_tpu`) - GPL-2.0-or-later. TPU runtime 1.4.0
+(`corbian-tpu-runtime`, производный от исходников Sophgo/Cvitek) -
+GPL-2.0 согласно решению владельца проекта; модули, инструменты и патчи
+камеры ARM64 - GPL-2.0-only где применимо. Прошивка AIC8800 распространяется
+на условиях поставщика, как указано в её пакете. Пакеты Debian сохраняют свои
+лицензии; Debian, Linux, U-Boot, OpenSBI и другие сторонние компоненты
+сохраняют свои исходные лицензии. Названия и логотипы CorBian являются
+брендовыми активами и не покрываются CPUL-1.1. См. [LICENSE](LICENSE),
+[NOTICE](NOTICE), [docs/LICENSES.md](docs/LICENSES.md),
+[docs/GPL-SOURCES.md](docs/GPL-SOURCES.md) и
+[assets/branding/README.md](assets/branding/README.md).
 
-## Частые вопросы (FAQ)
+## Часто задаваемые вопросы (FAQ)
 
 **Что такое CorBian?**
-CorBian - это дистрибутив Debian 13 (Trixie) Linux для Milk-V Duo S (Sophgo
-SG2000, RISC-V 64 бита). Он объединяет стандартное пользовательское пространство
-Debian 13 `riscv64` со специфичными для Duo S пакетами ядра и дерева устройств,
-минимальным initramfs, конфигурацией загрузки, аппаратными пакетами,
-инструментами обновления и восстановления, проверенными установочными образами
-SD и eMMC, а также APT-репозиторием, подписанным GPG. CorBian является частью
-[CorCor.org](https://corcor.org/).
+CorBian - дистрибутив Debian 13 (Trixie) Linux для Milk-V Duo S (Sophgo
+SG2000). Он поддерживает RISC-V 64 бита (T-Head C906 + C906L) и ARM64
+(Cortex-A53). Он объединяет стандартное пользовательское пространство
+Debian 13 (`riscv64` или `arm64`) со специфичными для Duo S пакетами ядра и
+дерева устройств, минимальным initramfs, конфигурацией загрузки, пакетами
+оборудования, инструментами обновления и восстановления, проверенными
+установочными образами SD и eMMC и подписанным GPG многоархитектурным
+APT-репозиторием. CorBian является частью [CorCor.org](https://corcor.org/).
+
+**Где находится текущий релиз?**
+Два текущих релиза опубликованы 2027-01-02:
+[`v0.4.0`](https://github.com/corcor-org/CorBian/releases/tag/v0.4.0) для
+RISC-V (сборка `0.4.0-candidate-20270102`) и
+[`v0.3.1-arm64`](https://github.com/corcor-org/CorBian/releases/tag/v0.3.1-arm64)
+для ARM64 (сборка `arm64-full` / Run6). Предыдущий релиз RISC-V `v0.3.1`
+(2027-01-01, сборка `final-20261231d`) остаётся доступным как исторический
+релиз. Образы v0.3.0 использовать нельзя (учётная запись root заблокирована).
 
 **Какое оборудование поддерживает CorBian?**
-CorBian тестируется и проверяется на оборудовании Milk-V Duo S (Sophgo SG2000,
-512 МБ ОЗУ, T-Head C906 + C906L, RISC-V 64 бита). Duo S - эталонная платформа,
-представляющая семейство RISC-V Sophgo (CV1800B, SG2002, SG2000, CV181x;
-например, Milk-V Duo 64M, Duo 256M, Duo S и совместимые платы Sophgo); другие
-представители семейства являются целями портирования и ещё не проверены на
-оборудовании. Текущий статус по компонентам - в
-[матрице оборудования](docs/HARDWARE-MATRIX.md) и
-[статусе проверки](#статус-проверки).
+CorBian тестируется и проверяется на оборудовании только на Milk-V Duo S
+(Sophgo SG2000, 512 МБ ОЗУ) с RISC-V T-Head C906 + C906L и ARM64
+Cortex-A53. Другие члены семейства Sophgo (CV1800B, SG2002, SG2000, CV181x;
+напр. Milk-V Duo 64M, Duo 256M) - цели портирования и не проверены на
+оборудовании. См. [Матрицу оборудования](docs/HARDWARE-MATRIX.md) и
+[Статус валидации](#статус-валидации).
 
-**Как установить CorBian на Milk-V Duo S (SD-карта или eMMC)?**
-SD-карта: скачайте `CorBian-DuoS-riscv64-sd.img.xz` и `SHA256SUMS` из
-[релиза v0.3.1](https://github.com/corcor-org/CorBian/releases/tag/v0.3.1),
-проверьте контрольную сумму, запишите сырой образ на всю microSD-карту
-(например, через `xz -dc` + `dd` в Linux/macOS, balenaEtcher или Raspberry Pi
-Imager в Windows), вставьте карту и подключите питание USB-C. eMMC: прошейте
-`CorBian-DuoS-riscv64-emmc-usb.zip` официальной процедурой Milk-V
-CviBurn/CviUsbDownload. Первый вход - `root` / `corcor`; пароль просрочен и его
-необходимо сменить при первом входе. См. [руководство для SD](docs/INSTALL-SD.md),
-[руководство для eMMC](docs/INSTALL-EMMC.md),
-[руководство по установке на 6 языках для Windows/Linux/macOS](docs/INSTALLER-WINDOWS-LINUX-MACOS.md)
+**Поддерживает ли CorBian ARM64?**
+Да. Поддержка ARM64 (Cortex-A53) интегрирована в единственную ветку `main`
+в `arm64/` (`arm64/install/`, `arm64/camera/`) и опубликована 2027-01-02 как
+релиз `v0.3.1-arm64` (образ SD, USB-пакет eMMC, манифест сборки,
+`SHA256SUMS`) с Linux 7.3.10 arm64 `7.3.10-corevo-arm64` `1.0.1`. Образы SD
+и eMMC проверены на Milk-V Duo S 2027-01-02; см.
+[docs/ARM64-STATUS-20270102.md](docs/ARM64-STATUS-20270102.md).
+
+**Как установить CorBian на Milk-V Duo S (карта SD или eMMC)?**
+RISC-V: скачайте `CorBian-DuoS-riscv64-sd.img.xz` и `SHA256SUMS` из
+[релиза v0.4.0](https://github.com/corcor-org/CorBian/releases/tag/v0.4.0)
+или `CorBian-DuoS-riscv64-emmc-usb.zip` для eMMC. ARM64: скачайте
+`CorBian-DuoS-arm64-sd.img.xz` или `CorBian-DuoS-arm64-emmc-usb.zip` из
+[релиза v0.3.1-arm64](https://github.com/corcor-org/CorBian/releases/tag/v0.3.1-arm64).
+Проверьте сумму, запишите raw-образ на всю карту microSD (например с
+помощью `xz -dc` + `dd` в Linux/macOS, balenaEtcher или Raspberry Pi Imager в
+Windows), вставьте карту и подключите питание USB-C; образы eMMC прошиваются
+официальной процедурой Milk-V CviBurn/CviUsbDownload. Первый вход -
+`root` / `corcor`; пароль просрочен и должен быть изменён при первом входе.
+См. [руководство по SD](docs/INSTALL-SD.md),
+[руководство по eMMC](docs/INSTALL-EMMC.md),
+[руководство по установке для Windows/Linux/macOS на 6 языках](docs/INSTALLER-WINDOWS-LINUX-MACOS.md)
 и [готовые промпты для ИИ](docs/AI-INSTALL-PROMPTS.md). Существующие системы
-Debian 13 могут вместо этого добавить подписанный APT-репозиторий
-([руководство для Debian](docs/INSTALL-DEBIAN.md)).
+Debian 13 могут вместо этого добавить подписанный многоархитектурный
+APT-репозиторий ([руководство для Debian](docs/INSTALL-DEBIAN.md)).
 
-**В чём разница между CorBian и Armbian?**
+**Чем CorBian отличается от Armbian?**
 CorBian - независимый дистрибутив Debian 13 (Trixie) для Milk-V Duo S, а не
-ремикс Armbian: он не использует репозиторий пакетов, слой выполнения или поток
-пакетов Armbian, собирает пользовательское пространство из зафиксированных
-официальных снимков Debian и содержит собственные пакеты ядра и дерева
-устройств, полные образы SD/eMMC, подписанный APT-репозиторий и инструменты
-обновления/восстановления. Работа над ядром начинается с Linux 7.3.10 плюс набор
-патчей Sophgo/Armbian, который остаётся под GPL-2.0 и указан в
-[docs/GPL-SOURCES.md](docs/GPL-SOURCES.md). Armbian - отдельный общественный
-дистрибутив со своими образами, пакетами и каналами поддержки.
+ремикс Armbian: он не использует репозиторий пакетов, слой среды выполнения
+или ленту пакетов Armbian, собирает пользовательское пространство из
+закреплённых официальных снимков Debian и несёт собственные пакеты ядра и
+дерева устройств, полные образы SD/eMMC, подписанный APT-репозиторий и
+инструменты обновления/восстановления. Работа над ядром начинается с Linux
+7.3.10 плюс набор патчей Sophgo/Armbian, который остаётся GPL-2.0 и указан в
+[docs/GPL-SOURCES.md](docs/GPL-SOURCES.md). Armbian - отдельный
+общественный дистрибутив со своими образами, пакетами и каналами поддержки.
 
-**Какое ядро загружают образы CorBian 0.3.1?**
-И SD-, и eMMC-образы v0.3.1 загружают экспериментальное ядро XTheadVector
-`7.3.10-corevo-xtheadvector-exp` `1.0.0~exp2` (VLEN 128). XTheadVector является
-экспериментальным: проверки на плате (24/24) и бенчмарки (32/32) пройдены
-2026-12-27/28, результаты зависят от нагрузки, и общее ускорение или гарантия
-безопасности не заявляются; независимая проверка экспериментального исключения
-GhostWrite ещё продолжается. APT-репозиторий хранит оба канала ядра в компоненте
-`experimental` с Pin-Priority -10, поэтому APT устанавливает или обновляет их
-только по точной версии; это закрепление APT не зависит от ядра, уже
-загруженного образом. Консервативное ядро `7.3.10-corevo` `1.0.0` (без
-XTheadVector) - отдельный экспериментальный APT-пакет для существующих установок
-Debian (проверено на плате 2026-12-28, PASS=38 FAIL=0 SKIP=1), и это не ядро,
-загружаемое образами v0.3.1. См. [docs/RELEASE-NOTES-0.3.1.md](docs/RELEASE-NOTES-0.3.1.md)
-и [docs/HARDWARE-MATRIX.md](docs/HARDWARE-MATRIX.md).
+**Какое ядро загружают текущие образы?**
+Образы RISC-V v0.4.0 загружают экспериментальное ядро XTheadVector
+`7.3.10-corevo-xtheadvector-exp` `1.0.0~exp3` (VLEN 128, включает модули
+камеры SG2000; Image ядра побайтно идентичен `1.0.0~exp2` плюс модули
+камеры). XTheadVector экспериментален: проверки платы (24/24) и бенчмарки
+(32/32) пройдены 2026-12-27/28, результаты зависят от нагрузки, и никаких
+общих гарантий ускорения или безопасности не даётся; независимая проверка
+экспериментального исключения GhostWrite открыта. APT-репозиторий хранит
+`7.3.10-corevo-xtheadvector-exp` `1.0.0~exp2` + `1.0.0~exp3` и консервативное
+`7.3.10-corevo` `1.0.0` + `1.0.1` в компоненте `experimental` с
+Pin-Priority -10, поэтому APT устанавливает или обновляет их только по точной
+версии; это действие pin в APT не зависит от ядра, уже загруженного образом.
+Образы ARM64 v0.3.1-arm64 загружают Linux 7.3.10 arm64 `7.3.10-corevo-arm64`
+`1.0.1` для Cortex-A53 (соответствующий пакет в `experimental`). См.
+[docs/HARDWARE-MATRIX.md](docs/HARDWARE-MATRIX.md).
 
-**CorBian - это open source?**
-Оригинальные работы CorBian используют CPUL-1.1 - source-available лицензию (не
-лицензию OSI open source). Патчи/конфигурация ядра Linux и модуль mailbox
-распространяются под GPL-2.0-only, драйвер TPU - под GPL-2.0-or-later, а Debian,
-Linux, U-Boot, OpenSBI и другие сторонние компоненты сохраняют свои оригинальные
-лицензии. См. [docs/LICENSES.md](docs/LICENSES.md).
+**Какая версия Debian используется в CorBian?**
+CorBian основан на Debian 13 (Trixie), собран из закреплённых официальных
+снимков Debian, для `riscv64` и `arm64`.
 
-**Каков статус Bluetooth в CorBian 0.3.1?**
-Контроллер Bluetooth AIC8800 `hci0` активен в образах SD и eMMC v0.3.1
-(`bluetooth.service` и `corbian-btattach.service` активны, BlueZ,
-`aic8800_btlpm`). Передача данных BLE-GATT проверена 32/32 на 0.3.1.
-Bluetooth-аудио, сопряжение с удалённым устройством и SPP не проверены и не
-заявлены. См. [docs/AIC8800-BLUETOOTH.md](docs/AIC8800-BLUETOOTH.md).
+**Что содержит APT-репозиторий?**
+Подписанный GPG репозиторий https://corbian.corcor.org/apt/ является
+multi-arch (`riscv64` + `arm64`), suite `trixie`, компоненты `main` и
+`experimental` (Pin-Priority -10 действует только на установку через APT). В
+`main` сейчас входят `corbian-repo` 0.1.10, `corbian-platform` 0.1.16
+(`riscv64`/`all`) / 0.1.17 (`arm64`), `corbian-bluetooth` 0.1.2,
+`corbian-c906l` 0.1.3 (`riscv64`), `corbian-tpu-runtime` 1.4.0 +
+`corbian-tpu-userspace` 0.1.1 (`arm64`), `corbian-keyring` 0.1.2,
+`corbian-firmware-fip` 0.1.2, `corbian-firmware-aic8800` 0.1.0 и
+`corbian-hw-detect` 0.1.1. Компонент `experimental` содержит
+`corbian-camera` 0.1.0, `corbian-camera-diag` 0.1.0, пакеты ядра RISC-V
+(`7.3.10-corevo-xtheadvector-exp` `1.0.0~exp2` + `1.0.0~exp3`,
+`7.3.10-corevo` `1.0.0` + `1.0.1`), `corbian-c906l` 0.1.4 (`arm64`) и
+`7.3.10-corevo-arm64` `1.0.1` (`arm64`). Отпечаток keyring:
+`5ACB75AB65C257A0CBF7B8716DF9DA8B6C860E7F`.
+
+**Является ли CorBian открытым исходным кодом?**
+Оригинальные работы CorBian используют CPUL-1.1, source-available лицензию
+(не лицензию OSI open source). Патчи/конфигурация ядра Linux и модуль
+mailbox - GPL-2.0-only, драйвер TPU - GPL-2.0-or-later, TPU runtime 1.4.0 -
+GPL-2.0, модули/инструменты камеры ARM64 - GPL-2.0-only где применимо,
+прошивка AIC8800 - на условиях поставщика, а Debian, Linux, U-Boot, OpenSBI
+и другие сторонние компоненты сохраняют свои исходные лицензии. См.
+[docs/LICENSES.md](docs/LICENSES.md).
+
+**Каков статус Bluetooth?**
+RISC-V v0.4.0: контроллер AIC8800 `hci0` soft-blocked только при самом
+первом запуске; после `rfkill unblock bluetooth` он в состоянии UP RUNNING,
+и это сохраняется после перезагрузки. BLE-спаривание, аудио и SPP не
+тестировались. ARM64 v0.3.1-arm64: `wlan0` и `hci0` UP RUNNING (Wi-Fi не
+настроен заранее); `corbian-btattach` может потребовать одну повторную
+попытку при первом запуске; BLE-спаривание и аудио остаются открытыми. См.
+[docs/AIC8800-BLUETOOTH.md](docs/AIC8800-BLUETOOTH.md).
 
 **Поддерживает ли CorBian камеру, ISP или VPU?**
-Нет. В CorBian 0.3.1 нет поддержки камеры, ISP или VPU: не интегрированы
-драйверы и патчи Sophgo/Cvitek VI, ISP или VPSS, а модули сенсоров V4L2 не имеют
-хост-стороннего CSI/ISP-приёмника. [docs/CAMERA-ISP-VPU.md](docs/CAMERA-ISP-VPU.md)
-содержит только инвентаризацию и план; поддержка камеры/ISP/VPU - будущая работа.
+Поддержка камеры экспериментальна и включается по желанию, это не стабильная
+функция. Образы RISC-V v0.4.0 устанавливают `corbian-camera` 0.1.0 и
+`corbian-camera-diag` 0.1.0 (APT `experimental`); overlay `ov5647-j2.dtbo` по
+умолчанию не активен в `/boot/corbian.env`, и был получен первый кадр RAW
+640x480. ARM64 v0.3.1-arm64 проверил захват OV5647 MIPI RAW 640x480 (DTB
+камеры `7843c8ee...`; overlay по умолчанию не активен). Качество
+изображения, калибровка и стресс-тесты открыты на обеих архитектурах.
+Поддержка ISP/VPU сверх этого bring-up не заявляется;
+[docs/CAMERA-ISP-VPU.md](docs/CAMERA-ISP-VPU.md) остаётся инвентаризацией и
+планом.
 
-**Каков статус проверки оборудования для 0.3.1?**
-Точные образы SD и eMMC v0.3.1 проверены на Milk-V Duo S 2027-01-01 (оба
-носителя загружены, принудительная смена пароля, doctor 17/17 PASS, heartbeat
-C906L/mailbox-ping, Bluetooth, WLAN/SSH, APT). Метод USB BootROM CviBurn не
-применялся для eMMC-пакета 0.3.1 (вместо этого прямая запись точного образа с
-обратной проверкой чтения). Bluetooth-сопряжение/аудио/SPP и передача данных
-USB-NCM не проверены. Статус обновляется только по реальным доказательствам с
-платы - результаты на хосте или в эмуляторе никогда не считаются проверкой на
-оборудовании.
+**Каков статус проверки на оборудовании текущих релизов?**
+Оба текущих релиза проверены на Milk-V Duo S 2027-01-02: v0.4.0 (RISC-V)
+образы SD и eMMC прочитаны обратно (совпадение SHA-256) и загружены,
+принудительная смена пароля, doctor 17/17 PASS, C906L `ok/running=1`,
+mailbox-ping 1000/1000 (в среднем 48,5 мкс SD / 48,8 мкс eMMC), WLAN + NTP +
+`apt-get update` RC=0, перезагрузка PASS; v0.3.1-arm64 образы SD и eMMC
+прочитаны обратно и загружены, принудительная смена пароля, doctor 17/17
+PASS, 0 сбойных юнитов systemd, mailbox C906L v2 1000/1000 (в среднем
+13,8 мкс), OV5647 RAW 640x480 проверен, TPU runtime 1.4.0 runtime-health/
+INT8 GEMM PASS, AIC8800 `wlan0` + `hci0` UP RUNNING, `apt-get update` RC=0
+после NTP, перезагрузка PASS. Предыдущие образы RISC-V v0.3.1 были
+проверены 2027-01-01. Статус обновляется только по реальным доказательствам
+с платы - результаты на хосте или в эмуляторе никогда не считаются проверкой
+на оборудовании.
 
-**Можно ли использовать CorBian бесплатно для исследований, преподавания или прототипов?**
+**Что с драйвером 8051?**
+Проект драйвера 8051 находится в разработке (модуль ядра ABI v2
+`corbian-8051.ko`, прошивка heartbeat-v2 270 Б, хостовые тесты 94 PASS / 0
+FAIL, режим только для чтения по умолчанию с `allow_write=0` и
+`owner_confirmed=0`). Первый тест платы Stage-1 на Milk-V Duo S (RISC-V
+v0.4.0 SD) завершён 2027-01-02: модуль загружается, `/dev/corbian-8051`
+работает, зонд только для чтения читает все 10 фиксированных регистров
+(чтение SRAM заблокировано по дизайну), режим только для чтения по умолчанию
+отклоняет команды записи, а при `allow_write=1`/`owner_confirmed=1` команда
+`load heartbeat-v2` была безопасно отклонена с `hw-not-ready` до любой
+записи (живой `MCU51_CTRL0` `0x0520000c` против ожидаемого профиля
+`0x05200084`, бит 29 PMU=1, биты override SRAM_CTRL установлены - требуется
+проверка); без предупреждений ядра, чистое `rmmod`. Выполнение и работа
+прошивки на оборудовании ещё не проверены. Драйвер не входит ни в один релиз
+и ни в APT-репозиторий и не является поддерживаемой функцией.
+
+**Могу ли я бесплатно использовать CorBian для исследований, преподавания или прототипов?**
 Да. CPUL-1.1 включает бесплатное Research and Prototype Use, предоставляемое
 автоматически текстом лицензии - предварительное одобрение, регистрация или
-письменное соглашение не требуются. Оно охватывает физических лиц и организации
-(включая университеты, исследовательские институты, школы, ассоциации и
-компании) для некоммерческих исследований, преподавания, студенческих работ и
-дипломов, оценки, тестирования, исследований осуществимости, а также разработки,
-модификации и тестирования прототипов и концепций (включая внутреннее
-прототипирование в компаниях).
+письменное соглашение не требуются. Оно распространяется на физических лиц и
+организации (включая университеты, исследовательские институты, школы,
+ассоциации и компании) для некоммерческих исследований, преподавания,
+студенческих работ и дипломов, оценки, тестирования, исследований
+осуществимости, а также разработки, изменения и тестирования прототипов и
+доказательств концепции (включая внутреннее прототипирование в компаниях).
 
 **Когда нужна Professional Edition?**
-Отдельная платная письменная лицензия требуется, как только устройство, образ
-или продукт с компонентами CorBian продаётся, сдаётся в аренду или иным образом
-передаётся третьим лицам, когда программное обеспечение или прототип
-эксплуатируется продуктивно (например, в качестве сервера, шлюза или сервиса
-для клиентов), либо при любом другом производственном или коммерческом
-использовании - см. [LICENSES/CPUL-1.1.txt](LICENSES/CPUL-1.1.txt).
+Отдельная платная письменная лицензия требуется, когда устройство, образ или
+продукт с компонентами CorBian продаётся, сдаётся в аренду или иным образом
+передаётся третьим лицам, когда ПО или прототип эксплуатируется продуктивно
+(например, как сервер, шлюз или клиентский сервис), или для любого другого
+производственного или коммерческого использования - см.
+[LICENSES/CPUL-1.1.txt](LICENSES/CPUL-1.1.txt).
 
 **Могу ли я опубликовать свой форк, патчи или тестовый образ?**
 Да - некоммерческие форки, патчи, изменённые версии и экспериментальные или
-тестовые сборки (включая воспроизводимые тестовые образы), созданные в рамках
-Personal Use или Research and Prototype Use, могут публиковаться (например, в
-публичном репозитории или для дипломной работы) при условии явного указания
-CorBian и проекта CorBian, включения лицензии CPUL-1.1, сохранения изменённых
-файлов под CPUL-1.1 и соблюдения рамок Personal Use или Research and Prototype
-Use. Коммерческая перепродажа, распространение или перепубликация за пределами
-этих бесплатных видов использования требуют предварительного письменного
+тестовые сборки (включая воспроизводимые тестовые образы), созданные в
+рамках Personal Use или Research and Prototype Use, могут публиковаться
+(например, в публичном репозитории или для дипломной работы) при условии
+явного указания CorBian и CorBian Project, включения лицензии CPUL-1.1,
+сохранения изменённых файлов под CPUL-1.1 и того, что публикация остаётся в
+рамках Personal Use или Research and Prototype Use. Коммерческая
+перепродажа, распространение или повторная публикация за пределами этих
+бесплатных видов использования требуют предварительного письменного
 разрешения.
 
 ## Контакты

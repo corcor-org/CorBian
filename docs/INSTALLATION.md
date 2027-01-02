@@ -1,9 +1,22 @@
 # CorBian - Installation
 
 CorBian is built on Debian 13 (trixie). Installation is performed on a
-Milk-V Duo S running Debian Trixie (riscv64).
+Milk-V Duo S (Sophgo SG2000), on RISC-V 64-bit (`riscv64`) or ARM64
+(`arm64`).
 
-Status (2027-01-01): release 0.3.1, build `final-20261231d`. The exact v0.3.1
+**Current status (2027-01-02):** current releases are
+[`v0.4.0`](https://github.com/corcor-org/CorBian/releases/tag/v0.4.0)
+(RISC-V, build `0.4.0-candidate-20270102`, kernel
+`7.3.10-corevo-xtheadvector-exp` `1.0.0~exp3`) and
+[`v0.3.1-arm64`](https://github.com/corcor-org/CorBian/releases/tag/v0.3.1-arm64)
+(ARM64, build `arm64-full` / Run6, kernel `7.3.10-corevo-arm64` `1.0.1`).
+Both were validated on a Milk-V Duo S on 2027-01-02 (SD and eMMC read-back
+and boot, forced root password change, `corbian-doctor` 17/17 PASS, C906L,
+WLAN/NTP/APT, reboot). The APT repository is multi-arch (`riscv64` + `arm64`).
+See [RELEASE-MANIFEST.md](RELEASE-MANIFEST.md),
+[ARM64-STATUS-20270102.md](ARM64-STATUS-20270102.md) and the main README.
+
+Historical status (2027-01-01, v0.3.1): release 0.3.1, build `final-20261231d`. The exact v0.3.1
 SD and eMMC images were validated on a Milk-V Duo S on 2027-01-01 (boot,
 `corbian-doctor` 17/17 PASS, C906L, Bluetooth `hci0`, WLAN/SSH, APT). The
 v0.3.0 images are superseded (locked root account; do not use). The v0.3.1

@@ -5,7 +5,22 @@ image is a complete Debian 13 (Trixie) riscv64 system with the CorBian kernel
 and device tree, minimal initramfs, boot script and the FIP with the C906L
 RTOS heartbeat.
 
-Status (2027-01-01): release 0.3.1, build `final-20261231d`. The SD-card
+**Current status (2027-01-02):** the current RISC-V release is
+[`v0.4.0`](https://github.com/corcor-org/CorBian/releases/tag/v0.4.0) (build
+`0.4.0-candidate-20270102`): `CorBian-DuoS-riscv64-sd.img.xz` (113,041,328 B,
+SHA-256
+`2ee8655ffb693a1c8c6d280a3c9582a954f9710661f24ad9290bcce919ec7d6d`, kernel
+`7.3.10-corevo-xtheadvector-exp` `1.0.0~exp3`), validated on a Milk-V Duo S
+on 2027-01-02. The current ARM64 SD image is `CorBian-DuoS-arm64-sd.img.xz`
+from [`v0.3.1-arm64`](https://github.com/corcor-org/CorBian/releases/tag/v0.3.1-arm64)
+(97,005,748 B, SHA-256
+`b9be45dffe0353e9cabdb4fda8bb252e14a69147ef8fc17c47026fc77d2f5c1d`, kernel
+`7.3.10-corevo-arm64` `1.0.1`), also validated on 2027-01-02; see
+[ARM64-STATUS-20270102.md](ARM64-STATUS-20270102.md). The steps below apply
+to both images; the status block and checksum table further down describe the
+historical v0.3.1 RISC-V images.
+
+Historical status (2027-01-01, v0.3.1): release 0.3.1, build `final-20261231d`. The SD-card
 image was validated on a Milk-V Duo S on 2027-01-01: the written image was
 verified by read-back, the board cold-booted from the SD card,
 `corbian-doctor` passed 17/17 checks, `c906l-ctrl status` reported ok/running=1,

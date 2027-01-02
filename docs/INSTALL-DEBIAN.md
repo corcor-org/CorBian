@@ -1,21 +1,34 @@
 # CorBian - Install on an existing Debian 13 system
 
 This guide adds CorBian to a Milk-V Duo S that already runs Debian 13
-(Trixie) riscv64. It installs the signed CorBian APT repository tooling and
-optionally the CorBian kernel/device-tree packages; no disk image is written
-and the existing Debian userland is kept.
+(Trixie) `riscv64` or `arm64`. It installs the signed CorBian APT repository
+tooling and optionally the CorBian kernel/device-tree packages; no disk image
+is written and the existing Debian userland is kept.
 
-Status: ready with the published signed APT packages. The public repository
-(`main`) provides `corbian-keyring` 0.1.2, `corbian-repo` 0.1.9 (including
-`corbian-doctor` and `corbian-boot-config`), `corbian-platform` 0.1.15,
+**Current APT state (2027-01-02):** the public signed repository is
+multi-arch (`riscv64` + `arm64`), suite `trixie`, components `main` and
+`experimental` (Pin-Priority -10 applies to APT installs only); use the
+architecture of your system (`riscv64` or `arm64`). `main` currently provides
+`corbian-keyring` 0.1.2, `corbian-repo` 0.1.10, `corbian-platform` 0.1.16
+(`riscv64`/`all`) / 0.1.17 (`arm64`), `corbian-hw-detect` 0.1.1,
+`corbian-c906l` 0.1.3 (`riscv64`), `corbian-bluetooth` 0.1.2,
+`corbian-firmware-fip` 0.1.2, `corbian-firmware-aic8800` 0.1.0,
+`corbian-tpu-runtime` 1.4.0 and `corbian-tpu-userspace` 0.1.1 (`arm64`).
+`experimental` provides `corbian-camera` 0.1.0, `corbian-camera-diag` 0.1.0,
+the RISC-V kernel packages (`7.3.10-corevo-xtheadvector-exp` `1.0.0~exp2` +
+`1.0.0~exp3`, `7.3.10-corevo` `1.0.0` + `1.0.1`), `corbian-c906l` 0.1.4
+(`arm64`) and `7.3.10-corevo-arm64` `1.0.1` (`arm64`). Exact versions are
+listed in [RELEASE-MANIFEST.md](RELEASE-MANIFEST.md).
+
+Historical status (v0.3.1 snapshot): the public repository (`main`) provided
+`corbian-keyring` 0.1.2, `corbian-repo` 0.1.9, `corbian-platform` 0.1.15,
 `corbian-hw-detect` 0.1.1, `corbian-c906l` 0.1.3, `corbian-bluetooth` 0.1.1,
-`corbian-firmware-fip` 0.1.2 and `corbian-firmware-aic8800` 0.1.0; both kernel
-channels are in the `experimental` APT component (Pin-Priority -10). This APT
-opt-in applies to APT package installation and upgrades only and is
-independent of the install images, which boot the experimental XTheadVector
-kernel `7.3.10-corevo-xtheadvector-exp` `1.0.0~exp2`. Exact published and
-validated package versions are listed in
-[RELEASE-MANIFEST.md](RELEASE-MANIFEST.md).
+`corbian-firmware-fip` 0.1.2 and `corbian-firmware-aic8800` 0.1.0; both
+RISC-V kernel channels are in the `experimental` APT component
+(Pin-Priority -10). This APT opt-in applies to APT package installation and
+upgrades only and is independent of the install images; the v0.3.1 images
+booted the experimental XTheadVector kernel `7.3.10-corevo-xtheadvector-exp`
+`1.0.0~exp2`, the current v0.4.0 images boot `1.0.0~exp3`.
 
 ## 1. Requirements and preflight checks
 
@@ -108,9 +121,11 @@ anything else is `unsupported` (fail-closed).
 
 Both kernel channels are in the `experimental` component with Pin-Priority
 -10: they are never installed or upgraded automatically and must be selected
-by exact version. This APT opt-in is independent of the install images, whose
-v0.3.1 release boots the experimental XTheadVector kernel
-`7.3.10-corevo-xtheadvector-exp` `1.0.0~exp2`. Check available versions first:
+by exact version. This APT opt-in is independent of the install images: the
+current RISC-V v0.4.0 images boot `7.3.10-corevo-xtheadvector-exp`
+`1.0.0~exp3` (the historical v0.3.1 images booted `1.0.0~exp2`), and the
+current ARM64 v0.3.1-arm64 images boot `7.3.10-corevo-arm64` `1.0.1`
+(`arm64`). Check available versions first:
 
 ```
 apt-cache madison corbian-linux-image-7.3.10-corevo-xtheadvector-exp

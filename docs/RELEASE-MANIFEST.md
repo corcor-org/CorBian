@@ -1,11 +1,111 @@
 # CorBian - Release Status and Manifest
 
-As of 2027-01-01 (release 0.3.1, build label `final-20261231d`). This page
-separates **what is published in the public APT repository**, **what is
-published as GitHub release assets**, **what is validated on hardware**, and
-**what remains open**.
+As of 2027-01-02. This page separates **what is published in the public APT
+repository**, **what is published as GitHub release assets**, **what is
+validated on hardware**, and **what remains open**.
 
-## 1. Public APT repository
+## 0. Current state (2027-01-02)
+
+**Current public releases (both published 2027-01-02):**
+
+- **v0.4.0 - RISC-V (`riscv64`)**, build `0.4.0-candidate-20270102`:
+  https://github.com/corcor-org/CorBian/releases/tag/v0.4.0
+  - Kernel: `7.3.10-corevo-xtheadvector-exp` `1.0.0~exp3` (VLEN 128,
+    experimental channel; includes SG2000 camera modules; Image
+    byte-identical to `1.0.0~exp2` plus camera modules).
+  - `CorBian-DuoS-riscv64-sd.img.xz` - 113,041,328 B - SHA-256
+    `2ee8655ffb693a1c8c6d280a3c9582a954f9710661f24ad9290bcce919ec7d6d`
+  - `CorBian-DuoS-riscv64-emmc-usb.zip` - 151,601,765 B - SHA-256
+    `cd9243c0700313306261cefb97f907777e9d35137c3b1042a76d51f49a4640f2`
+  - `CorBian-DuoS-riscv64-build-manifest.json` - 1,880 B - SHA-256
+    `4dcb8bb07210504222276f86908d9207874897168496b0ac60dd1cfe881736ed`
+  - `SHA256SUMS` - 304 B - SHA-256
+    `8c68412ac65b06c800ef4a7fe1fcc5f0686ae4577448fb6043f8b9cc654505e8`
+  - Board validation 2027-01-02 (Milk-V Duo S): SD + eMMC read-back verified
+    and booted; forced root password change; `corbian-doctor` 17/17 PASS;
+    C906L `ok/running=1`; `corbian-mailbox-ping` 1000/1000 (avg 48.5 us SD /
+    48.8 us eMMC); WLAN + NTP + `apt-get update` RC=0; reboot PASS.
+  - Camera (experimental): `corbian-camera` 0.1.0 + `corbian-camera-diag`
+    0.1.0 installed; overlay `ov5647-j2.dtbo` opt-in (not enabled in
+    `/boot/corbian.env` by default); first 640x480 RAW frame captured;
+    quality/calibration/stress tests open.
+  - Limits: OS string still reports `0.3.1`; no Wi-Fi configuration
+    preinstalled; clock stale (NTP before `apt-get update`); Bluetooth
+    `hci0` soft-blocked on very first boot only (`rfkill unblock bluetooth`
+    -> UP RUNNING, persists across reboot); BLE pairing/audio/SPP untested.
+- **v0.3.1-arm64 - ARM64 (`arm64`)**, build `arm64-full` (Run6):
+  https://github.com/corcor-org/CorBian/releases/tag/v0.3.1-arm64
+  - Kernel: Linux 7.3.10 arm64 `7.3.10-corevo-arm64` `1.0.1` (Cortex-A53).
+  - `CorBian-DuoS-arm64-sd.img.xz` - 97,005,748 B - SHA-256
+    `b9be45dffe0353e9cabdb4fda8bb252e14a69147ef8fc17c47026fc77d2f5c1d`
+  - `CorBian-DuoS-arm64-emmc-usb.zip` - 143,150,280 B - SHA-256
+    `c79a16a441c0fd5db78121df50619c421bc6a5ff3259d5d4da35027f283ebe35`
+  - `CorBian-DuoS-arm64-build-manifest.json` - 2,498 B - SHA-256
+    `5ddfbd352d9b44d865f40c05a28b6df27a6a0d5c03f1af16294e554a4687aec0`
+  - `SHA256SUMS` - 736 B - SHA-256
+    `06bcd9935b0686bf748aec533650bf20d9f535bc4ae8c4d25d16db2eb5ea1c4b`
+  - Board validation 2027-01-02 (Milk-V Duo S): SD + eMMC read-back verified
+    and booted; forced root password change; `corbian-doctor` 17/17 PASS;
+    0 failed systemd units; C906L mailbox v2 1000/1000, avg 13.8 us (SD FIP
+    `35c0d978...`, eMMC FIP `ccef9ec9...`); OV5647 MIPI RAW 640x480 verified
+    (camera DTB `7843c8ee...`; overlay not enabled by default; quality/
+    calibration open); TPU runtime 1.4.0 (GPL-2.0) runtime-health PASS,
+    INT8 GEMM PASS, bench p50 about 66 us, cvimodel 768x1280 BF16 avg
+    0.867 ms; AIC8800 `wlan0` + `hci0` UP RUNNING (Wi-Fi not preconfigured,
+    `corbian-btattach` may need one retry on first boot); `apt-get update`
+    RC=0 after NTP; reboot PASS.
+  - Limits: OS string still reports `0.3.1`; camera quality/calibration and
+    BLE pairing/audio open.
+
+**Historical release:** `v0.3.1` (RISC-V, 2027-01-01, build
+`final-20261231d`) remains published; its assets and evidence are documented
+in sections 1-3 below (2027-01-01 snapshot) and in
+[RELEASE-NOTES-0.3.1.md](RELEASE-NOTES-0.3.1.md). Other earlier releases
+(`v0.3.0`, `v0.2.0-rc2`, `v0.2.0-rc1`) are superseded; v0.3.0 images must not
+be used (locked root account).
+
+**Public APT repository (2027-01-02):** https://corbian.corcor.org/apt/ -
+multi-arch (`riscv64` + `arm64`), suite `trixie`, components `main` and
+`experimental` (Pin-Priority -10 applies only to APT installs), keyring
+fingerprint `5ACB75AB65C257A0CBF7B8716DF9DA8B6C860E7F`.
+
+- `main` current: `corbian-repo` 0.1.10, `corbian-platform` 0.1.16
+  (`riscv64`/`all`) / 0.1.17 (`arm64`), `corbian-bluetooth` 0.1.2,
+  `corbian-c906l` 0.1.3 (`riscv64`), `corbian-tpu-runtime` 1.4.0 +
+  `corbian-tpu-userspace` 0.1.1 (`arm64`), `corbian-keyring` 0.1.2,
+  `corbian-firmware-fip` 0.1.2, `corbian-firmware-aic8800` 0.1.0,
+  `corbian-hw-detect` 0.1.1.
+- `experimental` (`riscv64`): `corbian-camera` 0.1.0, `corbian-camera-diag`
+  0.1.0, `7.3.10-corevo-xtheadvector-exp` `linux-image`/`dtb` 1.0.0~exp2 +
+  1.0.0~exp3, `7.3.10-corevo` `linux-image`/`dtb` 1.0.0 + 1.0.1.
+- `experimental` (`arm64`): `corbian-c906l` 0.1.4, `7.3.10-corevo-arm64`
+  `linux-image`/`dtb` 1.0.1.
+
+**Source:** single branch `main`; RISC-V sources at the root, ARM64 sources
+under `arm64/` ([REPOSITORY-LAYOUT.md](REPOSITORY-LAYOUT.md),
+[ARM64-STATUS-20270102.md](ARM64-STATUS-20270102.md)). The former `arm64`
+branch was merged into `main` and removed on 2027-01-02.
+
+**Development only (not in any release or APT, not a supported feature):**
+8051 driver project - ABI v2 kernel module `corbian-8051.ko`, firmware
+heartbeat-v2 270 B (SHA-256 `9b60a340...`), host tests 94 PASS / 0 FAIL,
+read-only default (`allow_write=0`, `owner_confirmed=0`); initial Stage-1
+board test on Milk-V Duo S (RISC-V v0.4.0 SD, 2027-01-02) passed (module
+binds, `/dev/corbian-8051` works, read-only probe reads all 10 fixed
+registers, SRAM read blocked by design, default read-only denies write
+commands, `load heartbeat-v2` with `allow_write=1`/`owner_confirmed=1` safely
+refused with `hw-not-ready` before any write; live `MCU51_CTRL0` `0x0520000c`
+vs expected `0x05200084`, PMU bit29=1, SRAM_CTRL override bits set - needs
+review); firmware execution/runtime on hardware still not validated.
+
+**Metadata note:** `docs/metadata/release.json`, `version.json` and
+`hardware-status.json` still describe the 2027-01-01 v0.3.1 snapshot and are
+updated separately from this page.
+
+## 1. Public APT repository (2027-01-01 v0.3.1 snapshot)
+
+Historical snapshot as of 2027-01-01 (release 0.3.1, build label
+`final-20261231d`):
 
 Repository: `https://corbian.corcor.org/apt/` (suite `trixie`, architecture
 `riscv64`, GPG-signed).
@@ -36,7 +136,7 @@ snapshot is kept as a timestamped `apt.prev.*` backup directory on the host.
 state: `docs/metadata/release.json`, `version.json`, `hardware-status.json`
 (metadata documents are updated separately from this page).
 
-## 2. GitHub release 0.3.1 images (build label `final-20261231d`)
+## 2. GitHub release 0.3.1 images (historical, build label `final-20261231d`)
 
 Built from rootfs tarball SHA-256
 `a68646f781904d9f1c5209c8f045c2d307b5e3750afed2158a72c05d8e213ef1`
@@ -122,14 +222,23 @@ Evidence: `evidence/2027-01-01-v0.3.1-board/`,
   `tests/test-boot-cma.sh`, `tests/test-seo-check.sh`,
   `apt/verify-repo.sh "$PWD/apt/repo"`.
 
-## 5. Open items
+## 5. Open items (updated 2027-01-02)
 
-- Bluetooth pairing/audio/SPP with a remote device; USB-NCM gadget data transfer; camera/ISP/VPU support (inventory and plan only).
-- ARM64 (aarch64) bring-up: kernel/DTB/FIP/rootfs/packages/Bluetooth, QEMU
-  pre-tests and coordinated board test (not started).
+- Camera: image quality/calibration/stress tests open on RISC-V and ARM64;
+  camera overlay not enabled by default. ISP/VPU beyond the camera bring-up
+  is not claimed; see `docs/CAMERA-ISP-VPU.md`.
+- Bluetooth: BLE pairing/audio/SPP untested on RISC-V; BLE pairing/audio and
+  ARM64 WLAN association matrix open. USB-NCM gadget data transfer.
+- Current releases: OS string still reports `0.3.1`; no Wi-Fi configuration
+  preinstalled; clock stale (NTP before `apt-get update`).
+- 8051 driver (development only, not in releases or APT, not supported):
+  firmware execution/runtime on hardware still not validated; `load
+  heartbeat-v2` refused with `hw-not-ready` (MCU51_CTRL0 profile mismatch
+  needs review).
 - Boot-level fallback after a failed update/reboot; independent security
   review of the experimental GhostWrite exemption (`docs/SECURITY.md`);
   consolidated GPL/FIP source archive (`docs/GPL-SOURCES.md`); legal review of
-  licenses; TPU/LMM runtime not packaged in APT; recovery media planned.
-- TPU userspace runtime and ARM64 BL31 questions remain open in
-  `docs/OPEN-LICENSE-QUESTIONS.md`.
+  licenses; RISC-V TPU userland/LLM runtime not packaged in APT; recovery
+  media planned.
+- Legal/licensing questions (BL31/FIP provenance, Cvitek source licensing)
+  remain open in `docs/OPEN-LICENSE-QUESTIONS.md`.

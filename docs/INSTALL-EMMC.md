@@ -4,7 +4,22 @@ This guide installs CorBian on the Milk-V Duo S eMMC using the USB BootROM
 package. The eMMC is written through the vendor USB download tool; no
 microSD card is used during flashing.
 
-Status (2027-01-01): release 0.3.1, build `final-20261231d`. The exact v0.3.1
+**Current status (2027-01-02):** the current RISC-V eMMC package is
+`CorBian-DuoS-riscv64-emmc-usb.zip` from
+[`v0.4.0`](https://github.com/corcor-org/CorBian/releases/tag/v0.4.0)
+(151,601,765 B, SHA-256
+`cd9243c0700313306261cefb97f907777e9d35137c3b1042a76d51f49a4640f2`, kernel
+`7.3.10-corevo-xtheadvector-exp` `1.0.0~exp3`); the current ARM64 eMMC package
+is `CorBian-DuoS-arm64-emmc-usb.zip` from
+[`v0.3.1-arm64`](https://github.com/corcor-org/CorBian/releases/tag/v0.3.1-arm64)
+(143,150,280 B, SHA-256
+`c79a16a441c0fd5db78121df50619c421bc6a5ff3259d5d4da35027f283ebe35`, kernel
+`7.3.10-corevo-arm64` `1.0.1`). Both eMMC images were written, read back
+(SHA-256 match) and booted on a Milk-V Duo S on 2027-01-02; see
+[ARM64-STATUS-20270102.md](ARM64-STATUS-20270102.md) and the main README.
+The status block below describes the historical v0.3.1 RISC-V package.
+
+Historical status (2027-01-01, v0.3.1): release 0.3.1, build `final-20261231d`. The exact v0.3.1
 eMMC raw image (`armbian.emmc` from `CorBian-DuoS-riscv64-emmc-usb.zip`) was
 validated on a Milk-V Duo S on 2027-01-01 by writing it from the SD system to
 the on-board eMMC with full read-back SHA-256 verification and booting from

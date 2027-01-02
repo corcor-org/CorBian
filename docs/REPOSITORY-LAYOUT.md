@@ -1,8 +1,9 @@
 # Repository layout (main, ARM64 + RISC-V unified)
 
-Status: 2027-01-02. `main` is the common branch for both architectures.
-Releases and tags stay architecture-specific; shared multi-arch releases are
-possible in the future.
+Status: 2027-01-02. `main` is the single branch of the repository and carries
+both architectures. The former `arm64` branch was merged into `main` and
+removed on 2027-01-02. Releases and tags stay architecture-specific; shared
+multi-arch releases are possible in the future.
 
 ## Top-level
 
@@ -29,8 +30,9 @@ possible in the future.
   published 2027-01-02.
 - `v0.3.1-arm64` - ARM64 0.3.1 (SD + eMMC images), published 2027-01-02.
 - `v0.3.1`, `v0.3.0`, `v0.2.0-rc2`, `v0.2.0-rc1` - earlier RISC-V releases.
-- Tags are never moved or rewritten; `arm64` is kept as a branch pointing to
-  the same commit as `main` (fast-forward).
+- Tags are never moved or rewritten. The former `arm64` branch was merged
+  into `main` (commit b30563e) and removed on 2027-01-02; `main` is the only
+  branch (local and on `origin`).
 
 ## APT
 
