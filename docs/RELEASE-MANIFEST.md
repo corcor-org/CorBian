@@ -74,7 +74,8 @@ fingerprint `5ACB75AB65C257A0CBF7B8716DF9DA8B6C860E7F`.
   `corbian-c906l` 0.1.3 (`riscv64`), `corbian-tpu-runtime` 1.4.0 +
   `corbian-tpu-userspace` 0.1.1 (`arm64`), `corbian-keyring` 0.1.2,
   `corbian-firmware-fip` 0.1.2, `corbian-firmware-aic8800` 0.1.0,
-  `corbian-hw-detect` 0.1.1.
+  `corbian-hw-detect` 0.1.1, `corbian-8051` 0.2.1 (`riscv64`/`arm64`,
+  separate Stage 1 package).
 - `experimental` (`riscv64`): `corbian-camera` 0.1.0, `corbian-camera-diag`
   0.1.0, `7.3.10-corevo-xtheadvector-exp` `linux-image`/`dtb` 1.0.0~exp2 +
   1.0.0~exp3, `7.3.10-corevo` `linux-image`/`dtb` 1.0.0 + 1.0.1.
@@ -82,21 +83,35 @@ fingerprint `5ACB75AB65C257A0CBF7B8716DF9DA8B6C860E7F`.
   `linux-image`/`dtb` 1.0.1.
 
 **Source:** single branch `main`; RISC-V sources at the root, ARM64 sources
-under `arm64/`, 8051 driver/firmware sources under `8051/`
+under `arm64/`, 8051 driver/firmware sources and packaging under `8051/`
 ([REPOSITORY-LAYOUT.md](REPOSITORY-LAYOUT.md),
 [ARM64-STATUS-20270102.md](ARM64-STATUS-20270102.md)). The former `arm64`
 branch was merged into `main` and removed on 2027-01-02.
 
-**Stage 1 development (source published on GitHub under `8051/`, not part of
-image releases and not currently in APT, not a supported feature):**
-8051 driver project - ABI v2 kernel module `corbian-8051.ko` GPL-2.0-only
+**Stage 1 development (source published on GitHub under `8051/`, Debian
+package `corbian-8051` 0.2.1 live in the signed multi-arch APT repository
+`main` for `riscv64` and `arm64`; not part of image releases, not a supported
+feature):** 8051 driver project - ABI v2 kernel module `corbian-8051.ko`
+GPL-2.0-only
 (uses the GPL-only kernel export `syscon_regmap_lookup_by_compatible`),
 firmware heartbeat-v2 270 B, unchanged (SHA-256
 `9b60a340f6bae4c97d765dfd6a6e53e8ac5e8573bd63e7c4018a811b29469a83`), tool,
 firmware and docs CPUL-1.1, host tests 100 PASS / 0 FAIL, no auto-load,
 read-only default (`allow_write=0`, `owner_confirmed=0`), explicit opt-in
-write path. Distribution via APT package `corbian-8051` 0.2.1 is in
-preparation. **Board tests on Milk-V Duo S (2027-01-02): RISC-V v0.4.0 SD
+write path. Debian package `corbian-8051` 0.2.1 is live in APT `main`
+(suite `trixie`, pool `pool/main/c/corbian-8051/`): `riscv64` 309,296 B
+SHA-256
+`a48ec5d69c5bed7bb54fa679fbb0adaa7d01df540ee92450b90d7099fbb016f9`;
+`arm64` 317,132 B SHA-256
+`acbd6faa5063092809309a074406d34e5582ad55c4b78bcbdd127a5b58509d48`;
+`Depends: kmod`; installs `/usr/bin/corbian-8051`, firmware under
+`/usr/share/corbian/8051/`, kernel modules under
+`/lib/modules/<kver>/extra/corbian-8051.ko` (RISC-V exp + stable, ARM64) and
+docs/licenses; no autoload, default read-only (`allow_write=0`,
+`owner_confirmed=0`), write path explicit opt-in. Packaging metadata:
+`8051/packaging/corbian-8051/`. Isolated APT install tests passed for both
+architectures and existing packages were preserved. **Board tests on Milk-V
+Duo S (2027-01-02): RISC-V v0.4.0 SD
 Round 2 PASS and ARM64 v0.3.1-arm64 SD PASS.** Preflight fixes accept the
 reset-default CTRL0 `0x0520000c` as loadable and write the final profile
 `0x05200084` masked under held reset; PMU bit 29 idle gate and SRAM_CTRL
@@ -123,9 +138,9 @@ aarch64 module
 `5782798653613e8fa81dae823960e1480b0c04d8eb6476abc2c1f6309a356abe`.
 Remaining limits: full 32-bit counter wrap is simulator-only (low-byte carry
 crossings observed on hardware); RTC/alarm, SDIO and C906L-mailbox regression
-tests are open. Source: `8051/`; board test summary:
-`8051/docs/BOARD-TEST-20270102.md`; raw logs in the lab evidence archive
-(outside the repository).
+tests are open. Source: `8051/`; packaging: `8051/packaging/`; board test
+summary: `8051/docs/BOARD-TEST-20270102.md`; raw logs in the lab evidence
+archive (outside the repository).
 
 **Metadata note:** `docs/metadata/release.json`, `version.json` and
 `hardware-status.json` still describe the 2027-01-01 v0.3.1 snapshot and are
@@ -260,11 +275,12 @@ Evidence: `evidence/2027-01-01-v0.3.1-board/`,
   ARM64 WLAN association matrix open. USB-NCM gadget data transfer.
 - Current releases: OS string still reports `0.3.1`; no Wi-Fi configuration
   preinstalled; clock stale (NTP before `apt-get update`).
-- 8051 driver (Stage 1 development; source published under `8051/`, not in
-  image releases v0.4.0/v0.3.1-arm64, not supported; APT package in
-  preparation): RISC-V Round 2 and ARM64 board tests PASS (20/20 start/stop
-  rounds each); remaining: full 32-bit counter wrap is simulator-only,
-  RTC/alarm, SDIO and C906L-mailbox regression tests.
+- 8051 driver (Stage 1 development; source published under `8051/`,
+  `corbian-8051` 0.2.1 live in signed APT `main` for `riscv64` + `arm64`,
+  packaging under `8051/packaging/`, not in image releases
+  v0.4.0/v0.3.1-arm64, not supported): RISC-V Round 2 and ARM64 board tests
+  PASS (20/20 start/stop rounds each); remaining: full 32-bit counter wrap is
+  simulator-only, RTC/alarm, SDIO and C906L-mailbox regression tests.
 - Boot-level fallback after a failed update/reboot; independent security
   review of the experimental GhostWrite exemption (`docs/SECURITY.md`);
   consolidated GPL/FIP source archive (`docs/GPL-SOURCES.md`); legal review of

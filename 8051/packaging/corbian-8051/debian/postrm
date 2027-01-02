@@ -1,0 +1,22 @@
+#!/bin/sh
+# SPDX-License-Identifier: LicenseRef-CPUL-1.1
+# Refresh the module dependency index after removal so modules.dep no longer
+# references the removed corbian-8051.ko.
+set -e
+
+refresh_depmod() {
+    root="${DPKG_ROOT:-/}"
+    command -v depmod >/dev/null 2>&1 || return 0
+    for kver in @KVERS@; do
+        if [ -d "${root%/}/lib/modules/$kver" ]; then
+            if ! depmod -b "$root" -a "$kver" >/dev/null 2>&1; then
+                echo "corbian-8051: warning: depmod -a $kver failed (modules.dep may list the removed module)" >&2
+            fi
+        fi
+    done
+}
+
+case "${1:-}" in
+    remove|purge) refresh_depmod ;;
+esac
+exit 0

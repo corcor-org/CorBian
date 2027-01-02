@@ -31,7 +31,7 @@ Debian 13 用户空间（`riscv64` 或 `arm64`）与 Duo S 专属的内核、设
 > 较早的 RISC-V 版本 [`v0.3.1`](https://github.com/corcor-org/CorBian/releases/tag/v0.3.1)（2027-01-01，构建 `final-20261231d`）作为**历史版本**继续提供。**请勿使用 v0.3.0 镜像**（root 账户被锁定）；请参阅 [0.3.1 发布说明](docs/RELEASE-NOTES-0.3.1.md)。
 
 > [!NOTE]
-> **APT 软件包状态（2027-01-02）：** https://corbian.corcor.org/apt/ 处的签名 APT 仓库为**多架构（`riscv64` + `arm64`）**，suite `trixie`，组件 `main` 和 `experimental`。`main` 当前包含 `corbian-repo` 0.1.10、`corbian-platform` 0.1.16（`riscv64`/`all`）和 0.1.17（`arm64`）、`corbian-bluetooth` 0.1.2、`corbian-c906l` 0.1.3（`riscv64`）、`corbian-tpu-runtime` 1.4.0 和 `corbian-tpu-userspace` 0.1.1（`arm64`）、`corbian-keyring` 0.1.2、`corbian-firmware-fip` 0.1.2、`corbian-firmware-aic8800` 0.1.0 以及 `corbian-hw-detect` 0.1.1。`experimental` 包含[验证状态](#验证状态)中列出的摄像头和内核软件包；其 Pin-Priority -10 仅适用于通过 APT 安装。现有安装镜像包含构建时最新的软件包版本；请通过 APT 更新。
+> **APT 软件包状态（2027-01-02）：** https://corbian.corcor.org/apt/ 处的签名 APT 仓库为**多架构（`riscv64` + `arm64`）**，suite `trixie`，组件 `main` 和 `experimental`。`main` 当前包含 `corbian-repo` 0.1.10、`corbian-platform` 0.1.16（`riscv64`/`all`）和 0.1.17（`arm64`）、`corbian-bluetooth` 0.1.2、`corbian-c906l` 0.1.3（`riscv64`）、`corbian-tpu-runtime` 1.4.0 和 `corbian-tpu-userspace` 0.1.1（`arm64`）、`corbian-keyring` 0.1.2、`corbian-firmware-fip` 0.1.2、`corbian-firmware-aic8800` 0.1.0、`corbian-hw-detect` 0.1.1 以及 `corbian-8051` 0.2.1（`riscv64`/`arm64`，独立 Stage 1 软件包）。`experimental` 包含[验证状态](#验证状态)中列出的摄像头和内核软件包；其 Pin-Priority -10 仅适用于通过 APT 安装。现有安装镜像包含构建时最新的软件包版本；请通过 APT 更新。
 
 ## 概览
 
@@ -102,7 +102,8 @@ Debian 13 用户空间（`riscv64` 或 `arm64`）与 Duo S 专属的内核、设
   `corbian-bluetooth` 0.1.2、`corbian-c906l` 0.1.3（`riscv64`）、
   `corbian-tpu-runtime` 1.4.0 + `corbian-tpu-userspace` 0.1.1（`arm64`）、
   `corbian-keyring` 0.1.2、`corbian-firmware-fip` 0.1.2、
-  `corbian-firmware-aic8800` 0.1.0、`corbian-hw-detect` 0.1.1。
+  `corbian-firmware-aic8800` 0.1.0、`corbian-hw-detect` 0.1.1、
+  `corbian-8051` 0.2.1（`riscv64`/`arm64`，独立 Stage 1 软件包）。
   `experimental`（`riscv64`）：`corbian-camera` 0.1.0、`corbian-camera-diag`
   0.1.0、`7.3.10-corevo-xtheadvector-exp` `linux-image`/`dtb` 1.0.0~exp2 +
   1.0.0~exp3、`7.3.10-corevo` `linux-image`/`dtb` 1.0.0 + 1.0.1。
@@ -111,7 +112,8 @@ Debian 13 用户空间（`riscv64` 或 `arm64`）与 Duo S 专属的内核、设
 - **源码布局：** 单一 GitHub 分支 `main`；RISC-V 源码位于仓库根目录
   （[riscv/README.md](riscv/README.md)），ARM64 源码位于 `arm64/`
   （`arm64/install/`、`arm64/camera/`），8051 驱动/固件源码位于 `8051/`
-  （Stage 1，已发布，APT 分发准备中）；参见
+  （Stage 1，已发布，packaging 位于 `8051/packaging/`，可通过 APT `main`
+  安装 `corbian-8051` 0.2.1）；参见
   [docs/REPOSITORY-LAYOUT.md](docs/REPOSITORY-LAYOUT.md) 和
   [docs/ARM64-STATUS-20270102.md](docs/ARM64-STATUS-20270102.md)。原 `arm64`
   分支已于 2027-01-02 合并到 `main` 并删除。
@@ -219,8 +221,10 @@ SG2000、CV181x；例如 Milk-V Duo 64M、Duo 256M）是**可移植性和支持�
   冻结 325/650；20/20 次测试 PASS；`rmmod` 干净，dmesg 与健康检查 OK）。
   剩余限制：完整的 32 位计数器回绕仅在模拟器中验证（硬件上观察到低字节进位
   跨越），RTC/闹钟、SDIO 和 C906L-mailbox 回归测试待完成。源码已在 GitHub
-  发布；通过 APT 软件包 `corbian-8051` 0.2.1 的分发正在准备中。该项目
-  **不属于任何镜像发布版本**（不在 v0.4.0 / v0.3.1-arm64 中）。
+  发布，packaging 位于 `8051/packaging/`；`corbian-8051` 0.2.1 可从签名的
+  多架构 APT 仓库（`main`，riscv64 + arm64）安装。该项目**不属于任何镜像
+  发布版本**（不在 v0.4.0 / v0.3.1-arm64 中）；默认只读，写路径需显式
+  opt-in。
 
 ## 下载
 
@@ -379,7 +383,7 @@ Duo S 经过硬件验证；其他 Sophgo 芯片/板卡（CV1800B、SG2002、SG20
 | [仓库布局](docs/REPOSITORY-LAYOUT.md) | 单一分支 `main`：RISC-V 源码在根目录，ARM64 源码在 `arm64/`，版本/tag 命名，多架构 APT |
 | [ARM64 状态 2027-01-02](docs/ARM64-STATUS-20270102.md) | ARM64 版本 `v0.3.1-arm64`、SD/eMMC 板级测试、TPU runtime、摄像头和待办事项 |
 | [ARM64 源码](arm64/README.md) | ARM64 安装流水线、摄像头工具和版本资源 |
-| [8051 源码](8051/README.md) | Stage 1 8051 驱动、固件、工具、测试和文档（`8051/`）；RISC-V 和 ARM64 板级测试 PASS，不包含在镜像发布版本中 |
+| [8051 源码](8051/README.md) | Stage 1 8051 驱动、固件、工具、测试、文档和 packaging（`8051/`）；RISC-V 和 ARM64 板级测试 PASS，可从 APT `main` 安装（`corbian-8051` 0.2.1），不包含在镜像发布版本中 |
 | [硬件兼容性矩阵](docs/HARDWARE-MATRIX.md) | 已验证 / 支持 / 实验性 / 计划组件，测量限制 |
 | [发布状态与清单](docs/RELEASE-MANIFEST.md) | 已发布 APT 版本、已构建镜像、验证证据、待办事项 |
 | [0.3.1 发布说明](docs/RELEASE-NOTES-0.3.1.md) | 历史版本 `v0.3.1`（2027-01-01）、验证状态以及 v0.3.0 root 锁定事后分析 |
@@ -527,7 +531,8 @@ https://corbian.corcor.org/apt/ 处的 GPG 签名仓库为多架构（`riscv64` 
 `corbian-bluetooth` 0.1.2、`corbian-c906l` 0.1.3（`riscv64`）、
 `corbian-tpu-runtime` 1.4.0 + `corbian-tpu-userspace` 0.1.1（`arm64`）、
 `corbian-keyring` 0.1.2、`corbian-firmware-fip` 0.1.2、
-`corbian-firmware-aic8800` 0.1.0 以及 `corbian-hw-detect` 0.1.1。`experimental`
+`corbian-firmware-aic8800` 0.1.0、`corbian-hw-detect` 0.1.1 以及
+`corbian-8051` 0.2.1（`riscv64`/`arm64`，独立 Stage 1 软件包）。`experimental`
 组件包含 `corbian-camera` 0.1.0、`corbian-camera-diag` 0.1.0、RISC-V 内核软件包
 （`7.3.10-corevo-xtheadvector-exp` `1.0.0~exp2` + `1.0.0~exp3`、
 `7.3.10-corevo` `1.0.0` + `1.0.1`）、`corbian-c906l` 0.1.4（`arm64`）以及
@@ -593,9 +598,10 @@ Milk-V Duo S 上的两项板级测试均 PASS：
   测试 PASS，`rmmod` 干净，dmesg 与健康检查 OK。
 剩余限制：完整的 32 位计数器回绕仅在模拟器中验证（硬件上观察到低字节进位
 跨越），RTC/闹钟、SDIO 和 C906L-mailbox 回归测试待完成。该驱动不属于任何
-镜像发布版本（不在 v0.4.0 或 v0.3.1-arm64 中）；源码已在 GitHub 发布，通过
-APT 软件包 `corbian-8051` 0.2.1 的分发正在准备中。它仍是 Stage 1 开发组件，
-不是受支持的功能。
+镜像发布版本（不在 v0.4.0 或 v0.3.1-arm64 中）；源码已在 GitHub 发布，
+packaging 位于 `8051/packaging/`。`corbian-8051` 0.2.1 可从签名的多架构
+APT 仓库（`main`，riscv64 + arm64）安装；默认只读，写路径需显式 opt-in。
+它仍是 Stage 1 开发组件，不是受支持的功能。
 
 **我可以免费将 CorBian 用于研究、教学或原型吗？**
 可以。CPUL-1.1 包含免费的 Research and Prototype Use，由许可证文本自动授予——

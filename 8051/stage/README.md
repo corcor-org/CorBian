@@ -14,3 +14,6 @@ Prebuilt tool/module binaries, firmware copies and staging tarballs are build
 artifacts and are not tracked in git. Firmware sources and generated images
 are in `../firmware/`, sources and build instructions in `../README.md`, and
 the verified hashes and board results in `../docs/BOARD-TEST-20270102.md`.
+The Debian package `corbian-8051` 0.2.1 is built from the repository tree via
+`../packaging/corbian-8051/build-deb.sh` and is live in APT `main` for
+riscv64 and arm64.

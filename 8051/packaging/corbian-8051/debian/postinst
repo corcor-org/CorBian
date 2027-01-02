@@ -1,0 +1,23 @@
+#!/bin/sh
+# SPDX-License-Identifier: LicenseRef-CPUL-1.1
+# Refresh the module dependency index for the shipped kernel versions when
+# the matching /lib/modules/<kver> directory exists. The module is NEVER
+# autoloaded and no modprobe/modules-load/udev configuration is installed.
+set -e
+
+refresh_depmod() {
+    root="${DPKG_ROOT:-/}"
+    command -v depmod >/dev/null 2>&1 || return 0
+    for kver in @KVERS@; do
+        if [ -d "${root%/}/lib/modules/$kver" ]; then
+            if ! depmod -b "$root" -a "$kver" >/dev/null 2>&1; then
+                echo "corbian-8051: warning: depmod -a $kver failed (module installed, modules.dep may be stale)" >&2
+            fi
+        fi
+    done
+}
+
+case "${1:-}" in
+    configure) refresh_depmod ;;
+esac
+exit 0

@@ -1,0 +1,29 @@
+Package: corbian-8051
+Version: @VERSION@
+Architecture: riscv64
+Maintainer: CorBian Project <apt@corcor.org>
+Homepage: https://corbian.corcor.org/
+Section: misc
+Priority: optional
+Depends: kmod
+Suggests: corbian-linux-image-7.3.10-corevo-xtheadvector-exp | corbian-linux-image-7.3.10-corevo
+Installed-Size: @INSTALLED_SIZE@
+Description: SG2000 MCU51 (8051) diagnostic tool, module and test firmware (RISC-V)
+ Clean-room stage-1 controller tooling for the SG2000 RTC-subsystem MCU51
+ (8051) on the Milk-V Duo S, built for RISC-V (riscv64): the static
+ userspace tool corbian-8051 0.2.1 (probe/info/plan/inspect are read-only
+ via driver ioctls; load/start/stop require --allow-write), the kernel
+ modules for 7.3.10-corevo-xtheadvector-exp and 7.3.10-corevo under
+ /lib/modules/<kver>/extra, and the heartbeat-v2 test firmware under
+ /usr/share/corbian/8051.
+ .
+ The kernel module defaults to read-only (allow_write=0,
+ owner_confirmed=0), creates /dev/corbian-8051 with mode 0600 and is not
+ autoloaded. The write path is an unvalidated development feature and
+ stays locked unless explicitly enabled at module load. Board-tested on
+ Milk-V Duo S (RISC-V SD, 2027-01-02, 20/20 load/start/stop rounds); not
+ a production feature.
+ .
+ Tool, firmware and documentation are under LicenseRef-CPUL-1.1
+ (source-available); the kernel module is GPL-2.0-only. License texts
+ and provenance are shipped in /usr/share/doc/corbian-8051.

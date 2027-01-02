@@ -32,7 +32,7 @@ eMMC validées, et un dépôt APT multi-architectures signé GPG.
 > Le release RISC-V précédent [`v0.3.1`](https://github.com/corcor-org/CorBian/releases/tag/v0.3.1) (2027-01-01, build `final-20261231d`) reste disponible comme **release historique**. **Ne pas utiliser les images v0.3.0** (compte root verrouillé) ; voir les [notes de version 0.3.1](docs/RELEASE-NOTES-0.3.1.md).
 
 > [!NOTE]
-> **État des paquets APT (2027-01-02) :** le dépôt APT signé sur https://corbian.corcor.org/apt/ est **multi-arch (`riscv64` + `arm64`)**, suite `trixie`, composants `main` et `experimental`. `main` contient actuellement `corbian-repo` 0.1.10, `corbian-platform` 0.1.16 (`riscv64`/`all`) et 0.1.17 (`arm64`), `corbian-bluetooth` 0.1.2, `corbian-c906l` 0.1.3 (`riscv64`), `corbian-tpu-runtime` 1.4.0 et `corbian-tpu-userspace` 0.1.1 (`arm64`), `corbian-keyring` 0.1.2, `corbian-firmware-fip` 0.1.2, `corbian-firmware-aic8800` 0.1.0 et `corbian-hw-detect` 0.1.1. `experimental` contient les paquets caméra et noyau listés dans [État de validation](#état-de-validation) ; son Pin-Priority -10 ne s'applique qu'aux installations APT. Les images d'installation existantes embarquent les versions de paquets en vigueur à leur date de build ; mettez-les à jour avec APT.
+> **État des paquets APT (2027-01-02) :** le dépôt APT signé sur https://corbian.corcor.org/apt/ est **multi-arch (`riscv64` + `arm64`)**, suite `trixie`, composants `main` et `experimental`. `main` contient actuellement `corbian-repo` 0.1.10, `corbian-platform` 0.1.16 (`riscv64`/`all`) et 0.1.17 (`arm64`), `corbian-bluetooth` 0.1.2, `corbian-c906l` 0.1.3 (`riscv64`), `corbian-tpu-runtime` 1.4.0 et `corbian-tpu-userspace` 0.1.1 (`arm64`), `corbian-keyring` 0.1.2, `corbian-firmware-fip` 0.1.2, `corbian-firmware-aic8800` 0.1.0, `corbian-hw-detect` 0.1.1 et `corbian-8051` 0.2.1 (`riscv64`/`arm64`, paquet Stage 1 séparé). `experimental` contient les paquets caméra et noyau listés dans [État de validation](#état-de-validation) ; son Pin-Priority -10 ne s'applique qu'aux installations APT. Les images d'installation existantes embarquent les versions de paquets en vigueur à leur date de build ; mettez-les à jour avec APT.
 
 ## En bref
 
@@ -114,7 +114,8 @@ et dans [docs/RELEASE-MANIFEST.md](docs/RELEASE-MANIFEST.md).
   `corbian-c906l` 0.1.3 (`riscv64`), `corbian-tpu-runtime` 1.4.0 +
   `corbian-tpu-userspace` 0.1.1 (`arm64`), `corbian-keyring` 0.1.2,
   `corbian-firmware-fip` 0.1.2, `corbian-firmware-aic8800` 0.1.0,
-  `corbian-hw-detect` 0.1.1. `experimental` (`riscv64`) : `corbian-camera`
+  `corbian-hw-detect` 0.1.1, `corbian-8051` 0.2.1 (`riscv64`/`arm64`, paquet
+  Stage 1 séparé). `experimental` (`riscv64`) : `corbian-camera`
   0.1.0, `corbian-camera-diag` 0.1.0, `7.3.10-corevo-xtheadvector-exp`
   `linux-image`/`dtb` 1.0.0~exp2 + 1.0.0~exp3, `7.3.10-corevo`
   `linux-image`/`dtb` 1.0.0 + 1.0.1. `experimental` (`arm64`) :
@@ -122,8 +123,9 @@ et dans [docs/RELEASE-MANIFEST.md](docs/RELEASE-MANIFEST.md).
 - **Structure du code :** une seule branche GitHub `main` ; les sources
   RISC-V sont à la racine du dépôt ([riscv/README.md](riscv/README.md)), les
   sources ARM64 sous `arm64/` (`arm64/install/`, `arm64/camera/`) et les
-  sources du pilote/firmware 8051 sous `8051/` (Stage 1, publiées,
-  distribution via APT en préparation) ; voir
+  sources du pilote/firmware 8051 sous `8051/` (Stage 1, publiées, packaging
+  sous `8051/packaging/`, installable comme `corbian-8051` 0.2.1 depuis APT
+  `main`) ; voir
   [docs/REPOSITORY-LAYOUT.md](docs/REPOSITORY-LAYOUT.md) et
   [docs/ARM64-STATUS-20270102.md](docs/ARM64-STATUS-20270102.md). L'ancienne
   branche `arm64` a été fusionnée dans `main` et supprimée le 2027-01-02.
@@ -257,9 +259,11 @@ et [docs/ARM64-STATUS-20270102.md](docs/ARM64-STATUS-20270102.md).
   Limites restantes : le wrap complet du compteur 32 bits n'est validé qu'en
   simulateur (passages de retenue de l'octet bas observés sur matériel), les
   régressions RTC/alarme, SDIO et mailbox C906L sont ouvertes. Les sources
-  sont publiées sur GitHub ; la distribution via le paquet APT `corbian-8051`
-  0.2.1 est en préparation. Le projet **ne fait partie d'aucun release
-  d'image** (pas dans v0.4.0 / v0.3.1-arm64).
+  sont publiées sur GitHub et le packaging est sous `8051/packaging/` ;
+  `corbian-8051` 0.2.1 est installable depuis le dépôt APT multi-arch signé
+  (`main`, riscv64 + arm64). Le projet **ne fait partie d'aucun release
+  d'image** (pas dans v0.4.0 / v0.3.1-arm64) ; lecture seule par défaut,
+  chemin d'écriture opt-in explicite.
 
 ## Téléchargement
 
@@ -430,7 +434,7 @@ Index complet des documents : [docs/README.md](docs/README.md).
 | [Structure du dépôt](docs/REPOSITORY-LAYOUT.md) | Branche unique `main` : sources RISC-V à la racine, sources ARM64 sous `arm64/`, nommage des releases/tags, APT multi-arch |
 | [État ARM64 2027-01-02](docs/ARM64-STATUS-20270102.md) | Release ARM64 `v0.3.1-arm64`, tests carte SD/eMMC, runtime TPU, caméra et points ouverts |
 | [Sources ARM64](arm64/README.md) | Pipeline d'installation ARM64, outils caméra et assets du release |
-| [Sources 8051](8051/README.md) | Pilote, firmware, outil, tests et documentation 8051 Stage 1 (`8051/`) ; tests carte RISC-V et ARM64 PASS, pas dans les releases d'image |
+| [Sources 8051](8051/README.md) | Pilote, firmware, outil, tests, documentation et packaging 8051 Stage 1 (`8051/`) ; tests carte RISC-V et ARM64 PASS, installable depuis APT `main` (`corbian-8051` 0.2.1), pas dans les releases d'image |
 | [Matrice de compatibilité matérielle](docs/HARDWARE-MATRIX.md) | Composants vérifiés / pris en charge / expérimentaux / planifiés, limites de mesure |
 | [État et manifeste du release](docs/RELEASE-MANIFEST.md) | Versions APT publiées, images construites, preuves de validation, points ouverts |
 | [Notes de version 0.3.1](docs/RELEASE-NOTES-0.3.1.md) | Release historique `v0.3.1` (2027-01-01), état de validation et postmortem du root verrouillé de v0.3.0 |
@@ -608,8 +612,9 @@ contient actuellement `corbian-repo` 0.1.10, `corbian-platform` 0.1.16
 (`riscv64`/`all`) / 0.1.17 (`arm64`), `corbian-bluetooth` 0.1.2,
 `corbian-c906l` 0.1.3 (`riscv64`), `corbian-tpu-runtime` 1.4.0 +
 `corbian-tpu-userspace` 0.1.1 (`arm64`), `corbian-keyring` 0.1.2,
-`corbian-firmware-fip` 0.1.2, `corbian-firmware-aic8800` 0.1.0 et
-`corbian-hw-detect` 0.1.1. Le composant `experimental` contient
+`corbian-firmware-fip` 0.1.2, `corbian-firmware-aic8800` 0.1.0,
+`corbian-hw-detect` 0.1.1 et `corbian-8051` 0.2.1 (`riscv64`/`arm64`, paquet
+Stage 1 séparé). Le composant `experimental` contient
 `corbian-camera` 0.1.0, `corbian-camera-diag` 0.1.0, les paquets de noyau
 RISC-V (`7.3.10-corevo-xtheadvector-exp` `1.0.0~exp2` + `1.0.0~exp3`,
 `7.3.10-corevo` `1.0.0` + `1.0.1`), `corbian-c906l` 0.1.4 (`arm64`) et
@@ -690,9 +695,11 @@ Limites restantes : le wrap complet du compteur 32 bits n'est validé qu'en
 simulateur (passages de retenue de l'octet bas observés sur matériel), les
 régressions RTC/alarme, SDIO et mailbox C906L sont ouvertes. Le pilote ne
 fait partie d'aucun release d'image (pas dans v0.4.0 ni v0.3.1-arm64) ; les
-sources sont publiées sur GitHub et la distribution via le paquet APT
-`corbian-8051` 0.2.1 est en préparation. Il reste un composant de
-développement Stage 1 et non une fonction supportée.
+sources sont publiées sur GitHub et le packaging est sous `8051/packaging/`.
+`corbian-8051` 0.2.1 est installable depuis le dépôt APT multi-arch signé
+(`main`, riscv64 + arm64) ; lecture seule par défaut, chemin d'écriture
+opt-in explicite. Il reste un composant de développement Stage 1 et non une
+fonction supportée.
 
 **Puis-je utiliser CorBian gratuitement pour la recherche, l'enseignement ou des prototypes ?**
 Oui. CPUL-1.1 inclut le Research and Prototype Use gratuit, accordé

@@ -96,8 +96,10 @@ evidence archive outside the repository. Test harness sources:
 - Only the `heartbeat-v2` test firmware exists; no further 8051 application
   firmware.
 - The 8051 component is not part of the image releases v0.4.0 or
-  v0.3.1-arm64; source is published on GitHub under `8051/` and distribution
-  via the APT package `corbian-8051` 0.2.1 is in preparation. It remains a
-  Stage 1 development component, not a supported feature, with default
-  read-only module parameters (`allow_write=0`, `owner_confirmed=0`), no
+  v0.3.1-arm64; source is published on GitHub under `8051/`, packaging is in
+  `8051/packaging/`, and `corbian-8051` 0.2.1 is installable from the signed
+  multi-arch APT repository (suite `trixie`, component `main`, `riscv64` and
+  `arm64`). It remains a Stage 1 development component, not a supported
+  feature, with default read-only module parameters (`allow_write=0`,
+  `owner_confirmed=0`), no
   auto-load and an explicit opt-in write path.

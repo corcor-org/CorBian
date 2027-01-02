@@ -1,0 +1,45 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: corbian-8051
+Upstream-Contact: CorBian Project <apt@corcor.org>
+Source: https://corbian.corcor.org/
+Comment: Clean-room stage-1 SG2000 MCU51 (8051) controller package for the
+ Milk-V Duo S. License split: userspace tool, firmware, documentation and
+ packaging are CorBian Personal Use License 1.1 (CPUL-1.1, SPDX
+ LicenseRef-CPUL-1.1, source-available, not an open-source license); the
+ kernel module is GPL-2.0-only because it uses the GPL-only kernel export
+ syscon_regmap_lookup_by_compatible(). Full license texts are shipped in
+ /usr/share/doc/corbian-8051/CPUL-1.1.txt and
+ /usr/share/doc/corbian-8051/GPL-2.0.txt.
+
+Files: *
+Copyright: 2027 CorBian Project <apt@corcor.org>
+License: LicenseRef-CPUL-1.1
+ CorBian Personal Use License 1.1 (CPUL-1.1), SPDX LicenseRef-CPUL-1.1.
+ Free Personal Edition for individual natural persons for private,
+ non-commercial use only. Organizations (companies, associations/Vereine
+ including non-profit, foundations, schools, universities, public
+ authorities, municipalities) and any commercial use require a separate
+ paid Professional Edition license. Resale, re-publication and
+ redistribution without written permission are prohibited.
+ Full license text: /usr/share/doc/corbian-8051/CPUL-1.1.txt
+ (upstream: LICENSES/CPUL-1.1.txt).
+
+Files: lib/modules/*/extra/corbian-8051.ko
+Copyright: 2027 CorBian Project <apt@corcor.org>
+License: GPL-2.0-only
+ Kernel module corbian-8051.ko built from kernel/corbian-8051.c,
+ kernel/pinned_fw.h and kernel/Makefile (SPDX-License-Identifier:
+ GPL-2.0-only; module license=GPL). Uses the GPL-only exported symbol
+ syscon_regmap_lookup_by_compatible().
+ Full license text: /usr/share/doc/corbian-8051/GPL-2.0.txt
+ (upstream: LICENSES/GPL-2.0.txt).
+
+Files: usr/share/doc/corbian-8051/GPL-2.0.txt
+Copyright: 1991 Free Software Foundation, Inc.
+License: GPL-2.0-only
+ Unmodified GNU General Public License version 2 text.
+
+Files: usr/share/doc/corbian-8051/CPUL-1.1.txt
+Copyright: 2027 CorBian Project <apt@corcor.org>
+License: LicenseRef-CPUL-1.1
+ Unmodified CorBian Personal Use License 1.1 text.

@@ -60,9 +60,14 @@
 ## Publication / distribution
 
 - Source published on GitHub in `corcor-org/CorBian` under `8051/`
-  (2027-01-02). Distribution via APT package (`corbian-8051` 0.2.1) is in
-  preparation. The 8051 component is not part of image releases v0.4.0 or
-  v0.3.1-arm64.
+  (2027-01-02). Debian package `corbian-8051` 0.2.1 is live in the signed
+  multi-arch APT repository (suite `trixie`, component `main`) for `riscv64`
+  (309,296 B, sha256
+  `a48ec5d69c5bed7bb54fa679fbb0adaa7d01df540ee92450b90d7099fbb016f9`) and
+  `arm64` (317,132 B, sha256
+  `acbd6faa5063092809309a074406d34e5582ad55c4b78bcbdd127a5b58509d48`);
+  packaging metadata is in `8051/packaging/`. The 8051 component is not part
+  of image releases v0.4.0 or v0.3.1-arm64.
 
 ## License split
 

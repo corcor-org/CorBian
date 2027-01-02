@@ -6,7 +6,7 @@ under 8051/)
 
 License split
 - userspace tool (userspace/corbian-8051/), firmware (firmware/), docs (docs/),
-  tests (tests/), README, this NOTICE and PROVENANCE:
+  tests (tests/), packaging (packaging/), README, this NOTICE and PROVENANCE:
   LicenseRef-CPUL-1.1, full text in LICENSES/CPUL-1.1.txt.
 - kernel module (kernel/corbian-8051.c, kernel/Makefile, kernel/pinned_fw.h):
   GPL-2.0-only, full text in LICENSES/GPL-2.0.txt.

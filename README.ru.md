@@ -33,7 +33,7 @@ SD и eMMC, а также APT-репозиторием с поддержкой �
 > Предыдущий релиз RISC-V [`v0.3.1`](https://github.com/corcor-org/CorBian/releases/tag/v0.3.1) (2027-01-01, сборка `final-20261231d`) остаётся доступным как **исторический релиз**. **Не используйте образы v0.3.0** (учётная запись root заблокирована); см. [примечания к релизу 0.3.1](docs/RELEASE-NOTES-0.3.1.md).
 
 > [!NOTE]
-> **Состояние пакетов APT (2027-01-02):** подписанный APT-репозиторий https://corbian.corcor.org/apt/ является **многоархитектурным (`riscv64` + `arm64`)**, suite `trixie`, компоненты `main` и `experimental`. В `main` сейчас входят `corbian-repo` 0.1.10, `corbian-platform` 0.1.16 (`riscv64`/`all`) и 0.1.17 (`arm64`), `corbian-bluetooth` 0.1.2, `corbian-c906l` 0.1.3 (`riscv64`), `corbian-tpu-runtime` 1.4.0 и `corbian-tpu-userspace` 0.1.1 (`arm64`), `corbian-keyring` 0.1.2, `corbian-firmware-fip` 0.1.2, `corbian-firmware-aic8800` 0.1.0 и `corbian-hw-detect` 0.1.1. В `experimental` находятся пакеты камеры и ядра, перечисленные в [Статус валидации](#статус-валидации); его Pin-Priority -10 действует только на установку через APT. Существующие установочные образы содержат версии пакетов, актуальные на момент сборки; обновляйте их через APT.
+> **Состояние пакетов APT (2027-01-02):** подписанный APT-репозиторий https://corbian.corcor.org/apt/ является **многоархитектурным (`riscv64` + `arm64`)**, suite `trixie`, компоненты `main` и `experimental`. В `main` сейчас входят `corbian-repo` 0.1.10, `corbian-platform` 0.1.16 (`riscv64`/`all`) и 0.1.17 (`arm64`), `corbian-bluetooth` 0.1.2, `corbian-c906l` 0.1.3 (`riscv64`), `corbian-tpu-runtime` 1.4.0 и `corbian-tpu-userspace` 0.1.1 (`arm64`), `corbian-keyring` 0.1.2, `corbian-firmware-fip` 0.1.2, `corbian-firmware-aic8800` 0.1.0, `corbian-hw-detect` 0.1.1 и `corbian-8051` 0.2.1 (`riscv64`/`arm64`, отдельный пакет Stage 1). В `experimental` находятся пакеты камеры и ядра, перечисленные в [Статус валидации](#статус-валидации); его Pin-Priority -10 действует только на установку через APT. Существующие установочные образы содержат версии пакетов, актуальные на момент сборки; обновляйте их через APT.
 
 ## Кратко
 
@@ -110,7 +110,8 @@ SD и eMMC, а также APT-репозиторием с поддержкой �
   / 0.1.17 (`arm64`), `corbian-bluetooth` 0.1.2, `corbian-c906l` 0.1.3
   (`riscv64`), `corbian-tpu-runtime` 1.4.0 + `corbian-tpu-userspace` 0.1.1
   (`arm64`), `corbian-keyring` 0.1.2, `corbian-firmware-fip` 0.1.2,
-  `corbian-firmware-aic8800` 0.1.0, `corbian-hw-detect` 0.1.1.
+  `corbian-firmware-aic8800` 0.1.0, `corbian-hw-detect` 0.1.1,
+  `corbian-8051` 0.2.1 (`riscv64`/`arm64`, отдельный пакет Stage 1).
   `experimental` (`riscv64`): `corbian-camera` 0.1.0,
   `corbian-camera-diag` 0.1.0, `7.3.10-corevo-xtheadvector-exp`
   `linux-image`/`dtb` 1.0.0~exp2 + 1.0.0~exp3, `7.3.10-corevo`
@@ -120,7 +121,8 @@ SD и eMMC, а также APT-репозиторием с поддержкой �
   находятся в корне репозитория ([riscv/README.md](riscv/README.md)),
   исходники ARM64 - в `arm64/` (`arm64/install/`, `arm64/camera/`) и
   исходники драйвера/прошивки 8051 в `8051/` (Stage 1, опубликованы,
-  распространение через APT готовится); см.
+  packaging в `8051/packaging/`, доступен для установки как `corbian-8051`
+  0.2.1 из APT `main`); см.
   [docs/REPOSITORY-LAYOUT.md](docs/REPOSITORY-LAYOUT.md) и
   [docs/ARM64-STATUS-20270102.md](docs/ARM64-STATUS-20270102.md). Прежняя
   ветка `arm64` была влита в `main` и удалена 2027-01-02.
@@ -254,9 +256,11 @@ Sophgo (CV1800B, SG2002, SG2000, CV181x; напр. Milk-V Duo 64M, Duo 256M) -
   health OK). Оставшиеся ограничения: полный 32-битный перенос счётчика
   проверен только в симуляторе (переходы переноса младшего байта наблюдались
   на оборудовании), регрессионные тесты RTC/alarm, SDIO и C906L-mailbox
-  открыты. Исходники опубликованы на GitHub; распространение через
-  APT-пакет `corbian-8051` 0.2.1 готовится. Проект **не входит ни в один
-  релиз образа** (нет в v0.4.0 / v0.3.1-arm64).
+  открыты. Исходники опубликованы на GitHub, packaging находится в
+  `8051/packaging/`; `corbian-8051` 0.2.1 доступен для установки из
+  подписанного multi-arch APT-репозитория (`main`, riscv64 + arm64). Проект
+  **не входит ни в один релиз образа** (нет в v0.4.0 / v0.3.1-arm64); по
+  умолчанию только чтение, путь записи - явный opt-in.
 
 ## Загрузка
 
@@ -426,7 +430,7 @@ Sophgo (CV1800B, SG2002, SG2000, CV181x) - цели портирования и 
 | [Структура репозитория](docs/REPOSITORY-LAYOUT.md) | Единственная ветка `main`: исходники RISC-V в корне, исходники ARM64 в `arm64/`, именование релизов/тегов, multi-arch APT |
 | [Статус ARM64 2027-01-02](docs/ARM64-STATUS-20270102.md) | Релиз ARM64 `v0.3.1-arm64`, тесты платы SD/eMMC, TPU runtime, камера и открытые вопросы |
 | [Исходники ARM64](arm64/README.md) | Конвейер установки ARM64, инструменты камеры и файлы релиза |
-| [Исходники 8051](8051/README.md) | Драйвер, прошивка, tool, тесты и документация 8051 Stage 1 (`8051/`); тесты платы RISC-V и ARM64 PASS, не в релизах образов |
+| [Исходники 8051](8051/README.md) | Драйвер, прошивка, tool, тесты, документация и packaging 8051 Stage 1 (`8051/`); тесты платы RISC-V и ARM64 PASS, доступен для установки из APT `main` (`corbian-8051` 0.2.1), не в релизах образов |
 | [Матрица совместимости оборудования](docs/HARDWARE-MATRIX.md) | Проверенные / поддерживаемые / экспериментальные / планируемые компоненты, ограничения измерений |
 | [Статус и манифест релиза](docs/RELEASE-MANIFEST.md) | Опубликованные версии APT, собранные образы, доказательства валидации, открытые вопросы |
 | [Примечания к релизу 0.3.1](docs/RELEASE-NOTES-0.3.1.md) | Исторический релиз `v0.3.1` (2027-01-01), статус валидации и разбор блокировки root в v0.3.0 |
@@ -598,8 +602,9 @@ multi-arch (`riscv64` + `arm64`), suite `trixie`, компоненты `main` и
 (`riscv64`/`all`) / 0.1.17 (`arm64`), `corbian-bluetooth` 0.1.2,
 `corbian-c906l` 0.1.3 (`riscv64`), `corbian-tpu-runtime` 1.4.0 +
 `corbian-tpu-userspace` 0.1.1 (`arm64`), `corbian-keyring` 0.1.2,
-`corbian-firmware-fip` 0.1.2, `corbian-firmware-aic8800` 0.1.0 и
-`corbian-hw-detect` 0.1.1. Компонент `experimental` содержит
+`corbian-firmware-fip` 0.1.2, `corbian-firmware-aic8800` 0.1.0,
+`corbian-hw-detect` 0.1.1 и `corbian-8051` 0.2.1 (`riscv64`/`arm64`,
+отдельный пакет Stage 1). Компонент `experimental` содержит
 `corbian-camera` 0.1.0, `corbian-camera-diag` 0.1.0, пакеты ядра RISC-V
 (`7.3.10-corevo-xtheadvector-exp` `1.0.0~exp2` + `1.0.0~exp3`,
 `7.3.10-corevo` `1.0.0` + `1.0.1`), `corbian-c906l` 0.1.4 (`arm64`) и
@@ -681,9 +686,11 @@ Milk-V Duo S завершены 2027-01-02 с PASS:
 в симуляторе (переходы переноса младшего байта наблюдались на
 оборудовании), регрессионные тесты RTC/alarm, SDIO и C906L-mailbox открыты.
 Драйвер не входит ни в один релиз образа (нет в v0.4.0 и v0.3.1-arm64);
-исходники опубликованы на GitHub, распространение через APT-пакет
-`corbian-8051` 0.2.1 готовится. Он остаётся компонентом разработки
-Stage 1, а не поддерживаемой функцией.
+исходники опубликованы на GitHub, packaging находится в `8051/packaging/`.
+`corbian-8051` 0.2.1 доступен для установки из подписанного multi-arch
+APT-репозитория (`main`, riscv64 + arm64); по умолчанию только чтение,
+путь записи - явный opt-in. Он остаётся компонентом разработки Stage 1, а
+не поддерживаемой функцией.
 
 **Могу ли я бесплатно использовать CorBian для исследований, преподавания или прототипов?**
 Да. CPUL-1.1 включает бесплатное Research and Prototype Use, предоставляемое

@@ -51,8 +51,12 @@ request, to any recipient of a distributed binary. Requests can be sent to
 `apt@corcor.org` (please include the package name and version).
 
 **Status (2027-01-02):** CorBian kernel patches, the mailbox module, TPU
-integration sources and the 8051 MCU51 driver, firmware, tool and docs
-(`8051/`) are public in this repository. A consolidated source archive
+integration sources and the 8051 MCU51 driver, firmware, tool, docs and
+packaging (`8051/`) are public in this repository. The Debian package
+`corbian-8051` 0.2.1 (riscv64/arm64) distributed in APT `main` corresponds to
+the sources in `8051/` (kernel module sources under `8051/kernel/`,
+GPL-2.0-only); packaging metadata is in `8051/packaging/corbian-8051/`. A
+consolidated source archive
 covering the FIP build inputs, C906L payload sources and packaged firmware is
 in preparation; open source-provisioning items are tracked in
 `docs/RELEASE-MANIFEST.md`.

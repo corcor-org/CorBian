@@ -63,8 +63,10 @@ third-party components remain under their original open-source licenses.
 - The 8051 MCU51 platform driver in `8051/kernel/corbian-8051.c` is
   **GPL-2.0-only** because it uses the GPL-only kernel export
   `syscon_regmap_lookup_by_compatible()`; the 8051 firmware, userspace tool,
-  docs and tests are CPUL-1.1 (`8051/NOTICE`, `8051/PROVENANCE.md`,
-  `8051/LICENSES/`).
+  docs, tests and packaging are CPUL-1.1 (`8051/NOTICE`,
+  `8051/PROVENANCE.md`, `8051/LICENSES/`). The `corbian-8051` 0.2.1 Debian
+  package (riscv64/arm64, signed APT `main`) ships tool, firmware and docs
+  under CPUL-1.1 and the kernel module under GPL-2.0-only.
 - The TPU driver (`cv181x_tpu`, `drivers/soc/sophgo/tpu/`) is an inherited
   mainline port of the Cvitek vendor driver (`duo-buildroot-sdk-v2`, author
   Wellken Chen, Copyright Cvitek Co., Ltd.) and is licensed

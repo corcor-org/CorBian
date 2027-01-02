@@ -18,7 +18,16 @@ code from third-party implementations.
   over 2.5 s, Counter 6->320, Seq 12->640, low-byte carries 254->256 and
   510->512, STOP frozen at 325/650, 20/20 repeated rounds PASS, clean
   `rmmod`, dmesg and health OK.
-- Distribution via APT package (`corbian-8051` 0.2.1) is in preparation.
+- `corbian-8051` 0.2.1 is installable from the signed multi-arch CorBian APT
+  repository (https://corbian.corcor.org/apt/, suite `trixie`, component
+  `main`, `riscv64` and `arm64`; `Depends: kmod`; pool
+  `pool/main/c/corbian-8051/`): `riscv64` 309,296 B SHA-256
+  `a48ec5d69c5bed7bb54fa679fbb0adaa7d01df540ee92450b90d7099fbb016f9`,
+  `arm64` 317,132 B SHA-256
+  `acbd6faa5063092809309a074406d34e5582ad55c4b78bcbdd127a5b58509d48`.
+  No autoload; default read-only (`allow_write=0`, `owner_confirmed=0`);
+  write path explicit opt-in. The OS image releases v0.4.0 and v0.3.1-arm64
+  do not include 8051.
 - The 8051 driver remains a separate Stage 1 development component, not a
   supported feature and **not part of the image releases** v0.4.0 or
   v0.3.1-arm64. Default is read-only (`allow_write=0`, `owner_confirmed=0`);
@@ -61,6 +70,10 @@ code from third-party implementations.
 - `stage/MANIFEST.sha256` - manifest of the verified Round-2 board test
   package. Prebuilt tool/module binaries, firmware copies and the staging
   tarball are build artifacts and not tracked in git; see `stage/README.md`.
+- `packaging/corbian-8051/` - reproducible Debian packaging for
+  `corbian-8051` 0.2.1 (build script, control files, maintainer scripts,
+  `SOURCE_DATE_EPOCH`, packaging notes); live in APT `main` for riscv64 and
+  arm64.
 - `LICENSES/CPUL-1.1.txt`, `LICENSES/GPL-2.0.txt`, `NOTICE`, `PROVENANCE.md`.
 
 ## Build
@@ -84,6 +97,8 @@ make -C "$KDIR" ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- \
    M="$PWD/build/mod-arm64" -j2 modules
 python3 firmware/assemble_8051.py --out build/fwout  # reproduces heartbeat-v2
 sh tests/test_tool_host.sh
+# Debian packages (after building tools/modules above; pinned SHA-256):
+bash packaging/corbian-8051/build-deb.sh
 ```
 
 The host test script also inspects built tool binaries

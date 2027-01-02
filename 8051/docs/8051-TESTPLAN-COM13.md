@@ -6,7 +6,9 @@ inklusive 20 Start/Stop-Runden auf RISC-V SD (CorBian v0.4.0) und ARM64 SD
 Abschnitt 5 und `docs/BOARD-TEST-20270102.md`). Die Basisregression
 (RTC/Alarm, SDIO, C906L-Mailbox) bleibt offen; Schreib-/Starttest weiterhin
 nur mit ausdruecklicher Inhaberfreigabe, `allow_write=1` +
-`owner_confirmed=1`.
+`owner_confirmed=1`. Das Debian-Paket `corbian-8051` 0.2.1 ist im
+signierten Multi-Arch-APT-Repository (main, riscv64 + arm64) installierbar;
+Packaging unter `8051/packaging/`.
 
 ## Paket / Hashes (stage/MANIFEST.sha256)
 - aarch64/bin/corbian-8051 (statisch aarch64, 755880 B, Tool 0.2.1)

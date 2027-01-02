@@ -59,7 +59,8 @@ Canonical external resources:
 | [ARM64 status 2027-01-02](ARM64-STATUS-20270102.md) | ARM64 release `v0.3.1-arm64`, SD/eMMC board tests, TPU runtime, camera, packaging and open items |
 | [ARM64 sources](../arm64/README.md) | ARM64 install pipeline, camera tools and release assets |
 | [RISC-V sources](../riscv/README.md) | RISC-V entry point (sources at the repository root) |
-| [8051 driver and firmware sources](../8051/README.md) | Stage 1 8051 driver, firmware heartbeat-v2, userspace tool, tests and docs (`8051/`); RISC-V and ARM64 board tests PASS, not in image releases |
+| [8051 driver and firmware sources](../8051/README.md) | Stage 1 8051 driver, firmware heartbeat-v2, userspace tool, tests, docs and packaging (`8051/`); RISC-V and ARM64 board tests PASS, installable from APT `main` (`corbian-8051` 0.2.1), not in image releases |
+| [8051 packaging](../8051/packaging/corbian-8051/PACKAGING.md) | Reproducible Debian packaging for `corbian-8051` 0.2.1 (riscv64/arm64): installed files, safety defaults, apt install and rebuild notes |
 | [8051 board test results](../8051/docs/BOARD-TEST-20270102.md) | Summary of the 2027-01-02 RISC-V Round 2 and ARM64 board tests (both PASS) and verified artifact hashes |
 | [ARM64 feasibility](ARM64-FEASIBILITY.md) | Historical ARM64 bring-up assessment |
 | [Camera / ISP / VPU inventory](CAMERA-ISP-VPU.md) | Inventory/plan, experimental RISC-V OV5647 RAW path (v0.4.0) and open camera items |
@@ -115,7 +116,8 @@ Canonical external resources:
   `corbian-bluetooth` 0.1.2, `corbian-c906l` 0.1.3 (`riscv64`),
   `corbian-tpu-runtime` 1.4.0 + `corbian-tpu-userspace` 0.1.1 (`arm64`),
   `corbian-keyring` 0.1.2, `corbian-firmware-fip` 0.1.2,
-  `corbian-firmware-aic8800` 0.1.0, `corbian-hw-detect` 0.1.1.
+  `corbian-firmware-aic8800` 0.1.0, `corbian-hw-detect` 0.1.1,
+  `corbian-8051` 0.2.1 (`riscv64`/`arm64`, separate Stage 1 package).
   `experimental` (`riscv64`): `corbian-camera` 0.1.0,
   `corbian-camera-diag` 0.1.0, `7.3.10-corevo-xtheadvector-exp`
   `linux-image`/`dtb` 1.0.0~exp2 + 1.0.0~exp3, `7.3.10-corevo`
@@ -126,9 +128,11 @@ Canonical external resources:
   overlay opt-in and not enabled by default; camera quality/calibration/stress
   open; BLE pairing/audio/SPP untested (RISC-V) and BLE pairing/audio open
   (ARM64).
-- Stage 1 development (source published on GitHub under `8051/`, not part of
-  image releases v0.4.0/v0.3.1-arm64, not a supported feature; distribution
-  via APT package `corbian-8051` 0.2.1 in preparation): 8051 driver project
+- Stage 1 development (source published on GitHub under `8051/`; Debian
+  package `corbian-8051` 0.2.1 live in the signed multi-arch APT repository
+  `main` for `riscv64` and `arm64`, packaging in `8051/packaging/`; not part
+  of image releases v0.4.0/v0.3.1-arm64, not a supported feature): 8051
+  driver project
   (ABI v2 module `corbian-8051.ko` GPL-2.0-only because it uses a GPL-only
   kernel symbol; firmware heartbeat-v2 270 B, SHA-256
   `9b60a340f6bae4c97d765dfd6a6e53e8ac5e8573bd63e7c4018a811b29469a83`; tool,
@@ -151,8 +155,15 @@ Canonical external resources:
   `d09de7dc3f494a991136b519eb051c404a700bcf4938756278ed4baa1ee950f2`.
   Remaining limits: full 32-bit counter wrap is simulator-only (low-byte
   carry crossings observed on hardware); RTC/alarm, SDIO and C906L-mailbox
-  regression tests are open. Evidence summary:
-  `8051/docs/BOARD-TEST-20270102.md`; raw logs in the lab evidence archive.
+  regression tests are open. **APT package:** `corbian-8051` 0.2.1 is live in
+  `main` (`trixie`, signed multi-arch repository, pool
+  `pool/main/c/corbian-8051/`): `riscv64` 309,296 B SHA-256
+  `a48ec5d69c5bed7bb54fa679fbb0adaa7d01df540ee92450b90d7099fbb016f9`;
+  `arm64` 317,132 B SHA-256
+  `acbd6faa5063092809309a074406d34e5582ad55c4b78bcbdd127a5b58509d48`;
+  `Depends: kmod`; no autoload, default read-only, write path explicit
+  opt-in. Evidence summary: `8051/docs/BOARD-TEST-20270102.md`; raw logs in
+  the lab evidence archive.
 - License: CPUL-1.1 for original CorBian works (source-available, not OSI
   open source); kernel patches/mailbox GPL-2.0-only; TPU driver
   `cv181x_tpu` GPL-2.0-or-later; TPU runtime 1.4.0 GPL-2.0; ARM64 camera
