@@ -1,0 +1,38 @@
+# Repository layout (main, ARM64 + RISC-V unified)
+
+Status: 2027-01-02. `main` is the common branch for both architectures.
+Releases and tags stay architecture-specific; shared multi-arch releases are
+possible in the future.
+
+## Top-level
+
+| Path | Content |
+|---|---|
+| `arm64/` | ARM64-specific sources: `arm64/install/` (full-install pipeline, multi-arch APT repo script, boot, packaging, license notes) and `arm64/camera/` (ARM64 camera tools) |
+| `riscv/` | Entry point for RISC-V-specific sources; these live historically at the repository root (see `riscv/README.md`) |
+| `apt/`, `packaging/`, `scripts/`, `kernel/`, `boot/` | Shared build, packaging, kernel, boot and APT repository tooling (RISC-V origin, multi-arch where applicable) |
+| `docs/` | Shared documentation; see `docs/README.md` for the index |
+| `tests/`, `evidence/`, `assets/`, `LICENSES/` | Tests, sanitized evidence, brand assets, license texts |
+
+## Architecture-specific roots
+
+- RISC-V: root-level directories and files (`apt/`, `packaging/`, `scripts/`,
+  `kernel/`, `boot/`, `board/`, `docs/`, `tests/`, `evidence/`), see `riscv/README.md`.
+- ARM64: `arm64/install/`, `arm64/camera/`, plus shared locations that carry
+  ARM64 parts (`kernel/patches/camera/arm64/`,
+  `packaging/corbian-tpu-runtime/`, `docs/ARM64-STATUS-20270102.md`,
+  `evidence/2027-01-01-arm64-camera/`, `evidence/2027-01-02-arm64-tpu/`).
+
+## Releases and tags
+
+- `v0.4.0` - RISC-V 0.4.0 (SD + eMMC images, experimental camera opt-in),
+  published 2027-01-02.
+- `v0.3.1-arm64` - ARM64 0.3.1 (SD + eMMC images), published 2027-01-02.
+- `v0.3.1`, `v0.3.0`, `v0.2.0-rc2`, `v0.2.0-rc1` - earlier RISC-V releases.
+- Tags are never moved or rewritten; `arm64` is kept as a branch pointing to
+  the same commit as `main` (fast-forward).
+
+## APT
+
+The public APT repository https://corbian.corcor.org/apt/ is multi-arch
+(riscv64 + arm64), suite `trixie`, components `main` and `experimental`.

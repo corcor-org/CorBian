@@ -67,7 +67,7 @@ DISK_ID_EMMC="0x41523636"
 FIP_SD="$ROOT/assets/fip/fip-arm64-sd-hybrid-handoff-ca53-v2.bin"
 EXPECT_FIP_SD_SHA="35c0d9786232bc2f46a83cab5a1b8ae6f02dddfa6821476195276f1d830903b8"
 FIP_EMMC="$ROOT/assets/fip/fip-arm64-emmc-hybrid-handoff-ca53-v2.bin"
-EXPECT_FIP_EMMC_SHA="fcf7967721e412b0e4167f80e55f4403f69a40c96e8ac7e443f466b50f3bb237"
+EXPECT_FIP_EMMC_SHA="ccef9ec90245a8573cdf26350530982b8a42b125d8263e1b064cfc5f75394b79"
 CAM_DTB="$ROOT/assets/camera/sg2000-milkv-duo-s-arm64-cam-c906l.dtb"
 EXPECT_DTB_SHA="7843c8ee175dfbbfde6d29bd77166137e50eab0807bac81158ba361861dd7281"
 
@@ -190,8 +190,12 @@ MED
   debugfs -R "stat /opt/corbian/mailbox/corbian_cmdqu_diag.ko" "$ext4" 2>/dev/null | grep -q 'Inode:' || die "$medium: ext4 missing mailbox diag module"
   debugfs -R 'cat /etc/corbian/image-medium' "$ext4" 2>/dev/null | grep -q "^medium=$medium$" || die "$medium: ext4 image-medium mismatch"
   debugfs -R 'cat /etc/corbian/image-medium' "$ext4" 2>/dev/null | grep -q "^fip_medium=$medium$" || die "$medium: ext4 image-medium fip mismatch"
-  debugfs -R 'cat /etc/shadow' "$ext4" 2>/dev/null | awk -F: '$1=="root"{ if ($2 ~ /^\$[56y]\$/ && $3=="0") ok=1 } END{ exit ok?0:1 }' \
-    || die "$medium: root password not provisioned/expired in ext4"
+  if [ "${CORBIAN_ALLOW_LOCKED_ROOT:-0}" != "1" ]; then
+    debugfs -R 'cat /etc/shadow' "$ext4" 2>/dev/null | awk -F: '$1=="root"{ if ($2 ~ /^\$[56y]\$/ && $3=="0") ok=1 } END{ exit ok?0:1 }' \
+      || die "$medium: root password not provisioned/expired in ext4"
+  else
+    echo "build-arm64-media: WARNING: CORBIAN_ALLOW_LOCKED_ROOT=1, skipping root-password check (test build only)" >&2
+  fi
 
   local p2_start p2_sect total_bytes total_kb
   p2_start=$((P1_START_SECT + P1_SECT))
@@ -348,7 +352,7 @@ with zipfile.ZipFile(dst, 'w', compression=zipfile.ZIP_DEFLATED, compresslevel=9
         zi = zipfile.ZipInfo(name, date_time=dt)
         zi.compress_type = zipfile.ZIP_DEFLATED
         zi.external_attr = 0o644 << 16
-        with z.open(zi, 'w') as zf:
+        with z.open(zi, 'w', force_zip64=True) as zf:
             for chunk in mod._iter_file(os.path.join(src, name)):
                 zf.write(chunk)
 PY

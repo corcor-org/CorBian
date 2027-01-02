@@ -131,16 +131,19 @@ export CORBIAN_ARM64_STAGE="$stage"
 export CORBIAN_CHECK_SHADOW="$stage/check-shadow.sh"
 
 # apt 3.0 executes mmdebstrap's Pre-Install-Pkgs hook ("cat >&N") with
-# /bin/sh (dash), which cannot redirect multi-digit fds. The helper below runs
-# under bash. If the installed mmdebstrap copy does not use it, point
-# CORBIAN_MMDEBSTRAP_BIN to a patched mmdebstrap executable.
+# /bin/sh (dash), which cannot redirect multi-digit fds. A locally patched
+# mmdebstrap copy (tools/mmdebstrap-arm64-aptfix, not committed; see README)
+# runs a bash helper instead; otherwise a system mmdebstrap is used.
 cat > "$stage/apt-preinstall-hook.sh" <<'HLP'
 #!/bin/bash
 exec cat >&"${1:?}"
 HLP
 chmod 0755 "$stage/apt-preinstall-hook.sh"
 export MMDEBSTRAP_HOOK_HELPER="$stage/apt-preinstall-hook.sh"
-MMDEBSTRAP_BIN="${CORBIAN_MMDEBSTRAP_BIN:-$(command -v mmdebstrap || true)}"
+MMDEBSTRAP_BIN="${CORBIAN_MMDEBSTRAP_BIN:-$ROOT/tools/mmdebstrap-arm64-aptfix}"
+if [ ! -f "$MMDEBSTRAP_BIN" ]; then
+  MMDEBSTRAP_BIN="$(command -v mmdebstrap || true)"
+fi
 [ -n "$MMDEBSTRAP_BIN" ] && [ -x "$MMDEBSTRAP_BIN" ] || die "missing mmdebstrap (set CORBIAN_MMDEBSTRAP_BIN to a patched copy)"
 
 for var in CORBIAN_WIFI_CONF CORBIAN_SSH_AUTHORIZED_KEY_FILE CORBIAN_ROOT_PASSWORD_FILE; do
@@ -152,7 +155,7 @@ for var in CORBIAN_WIFI_CONF CORBIAN_SSH_AUTHORIZED_KEY_FILE CORBIAN_ROOT_PASSWO
 done
 
 pkg_list="systemd-sysv,udev,dosfstools,openssh-server,sudo,wpasupplicant,systemd-resolved,systemd-timesyncd,busybox-static,kmod,zstd,xz-utils,e2fsprogs,util-linux,iproute2,ca-certificates,curl,gpgv,tar,gzip,fake-hwclock,procps,passwd,iputils-ping,file,bluez,rfkill"
-"$MMDEBSTRAP_BIN" \
+perl "$MMDEBSTRAP_BIN" \
   --mode=unshare --arch=arm64 --variant=minbase \
   --keyring=/usr/share/keyrings/debian-archive-keyring.gpg \
   --aptopt='Acquire::Check-Valid-Until "false"' \

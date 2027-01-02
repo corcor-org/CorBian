@@ -220,11 +220,10 @@ mkdir -p "$root/usr/share/corbian/apt-repo"
 cp -a "$stage/corbian-repo/." "$root/usr/share/corbian/apt-repo/"
 cat > "$root/etc/apt/sources.list.d/corbian.sources" <<'SRC'
 # SPDX-License-Identifier: LicenseRef-CPUL-1.1
-# CorBian ARM64 signed repository (offline snapshot embedded in the image;
-# no live/published archive is contacted). For the public rollout replace the
-# URI with the published signed archive URL.
+# CorBian ARM64 signed public repository (multi-arch riscv64/arm64).
+# The embedded offline copy remains at /usr/share/corbian/apt-repo.
 Types: deb
-URIs: file:/usr/share/corbian/apt-repo
+URIs: https://corbian.corcor.org/apt
 Suites: trixie
 Components: main experimental
 Architectures: arm64
@@ -300,6 +299,20 @@ UNIT
 # corbian-c906l.socket is enabled by its package postinst; verify.
 [ -L "$root/etc/systemd/system/sockets.target.wants/corbian-c906l.socket" ] \
   || die "corbian-c906l.socket not enabled"
+
+# --- TPU runtime prerequisites (ARM64): dma-buf heaps + library search path ---
+if ! grep -qx 'cma_heap' "$root/etc/modules-load.d/corbian.conf" 2>/dev/null; then
+  printf 'cma_heap\nsystem_heap\n' >> "$root/etc/modules-load.d/corbian.conf"
+fi
+mkdir -p "$root/etc/ld.so.conf.d"
+printf '/usr/lib/corbian-tpu/lib\n' > "$root/etc/ld.so.conf.d/corbian-tpu.conf"
+
+# --- boot confirmation waits for IPv4 (Wi-Fi DHCP can finish after network-online) ---
+mkdir -p "$root/etc/systemd/system/corbian-boot-confirm.service.d"
+cat > "$root/etc/systemd/system/corbian-boot-confirm.service.d/10-wait-ip.conf" <<'UNIT'
+[Service]
+ExecStartPre=/bin/sh -c 'i=0; while [ $i -lt 60 ]; do ip -4 -o addr show scope global 2>/dev/null | grep -q " inet " && exit 0; i=$((i+1)); sleep 1; done; exit 0'
+UNIT
 
 # --- fail-closed verification ----------------------------------------------
 if chroot "$root" "${CHROOT_ENV[@]}" dpkg-query -W -f='${Package}\n' 2>/dev/null | grep -q '^armbian'; then

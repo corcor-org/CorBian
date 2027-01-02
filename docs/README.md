@@ -57,6 +57,8 @@ Canonical external resources:
 | [TPU userspace package](TPU-USERS-PACKAGE.md) | Test-board TPU userspace stack notes |
 | [Boot memory policy](BOOT-MEMORY-POLICY.md) | CMA and boot memory notes |
 | [ARM64 feasibility](ARM64-FEASIBILITY.md) | ARM64 bring-up assessment |
+| [ARM64 status 2027-01-02](ARM64-STATUS-20270102.md) | ARM64 release `v0.3.1-arm64`, SD/eMMC board tests, packaging and open items |
+| [Repository layout](REPOSITORY-LAYOUT.md) | Unified `main` layout for ARM64 and RISC-V, release/tag naming and APT |
 | [CPUL-1.1 license text](../LICENSES/CPUL-1.1.txt) | Full CorBian Personal Use License 1.1 text |
 | [Branding](../assets/branding/README.md) | Logo and brand asset terms |
 | [Repository metadata](metadata/SCHEMA.md) | Schema for machine-readable metadata documents |
