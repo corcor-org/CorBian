@@ -203,16 +203,19 @@ SG2000、CV181x；例如 Milk-V Duo 64M、Duo 256M）是**可移植性和支持�
   （`/boot` 清单、备份/校验与恢复）以及 `corbian-hw-detect`。
 - **开发中（非受支持功能）：** 源码树中正在开发 8051 驱动项目（ABI v2 内核
   模块 `corbian-8051.ko`，固件 heartbeat-v2 270 B，SHA-256 `9b60a340...`；主机
-  测试 94 PASS / 0 FAIL；默认只读 `allow_write=0`、`owner_confirmed=0`）。
-  在 Milk-V Duo S（RISC-V v0.4.0 SD，2027-01-02）上的首次 Stage-1 板级测试
-  已通过：模块绑定成功，`/dev/corbian-8051` 可用，只读探测可读取全部 10 个固定
-  寄存器（SRAM 读取按设计被阻止），默认只读模式拒绝写入命令，在
-  `allow_write=1`/`owner_confirmed=1` 时 `load heartbeat-v2` 在任何写入之前被
-  安全拒绝为 `hw-not-ready`（实际 `MCU51_CTRL0` `0x0520000c` 与预期配置
-  `0x05200084` 不符，PMU bit29=1，SRAM_CTRL override 位已置位——需要审查）；
-  无内核警告，`rmmod` 干净。硬件上的固件执行/运行时（heartbeat-v2 seq/carry、
-  load/start/stop、20 轮测试）尚未验证。该项目**不属于任何发布版本或 APT
-  仓库**，也不是受支持的功能。
+  测试 100 PASS / 0 FAIL；默认只读 `allow_write=0`、`owner_confirmed=0`）。
+  在 Milk-V Duo S（RISC-V v0.4.0 SD，2027-01-02）上的第二轮（Round 2）板级
+  测试通过（PASS）：preflight 修复接受复位默认 CTRL0 `0x0520000c` 为可加载，
+  并在保持复位状态下按掩码写入最终配置 `0x05200084`；在
+  `allow_write=1`/`owner_confirmed=1` 时模块加载 heartbeat-v2（状态 loaded，
+  SRAM 回读 OK），使用 bootkey 的 `start` 运行了固件（状态 running；2.5 秒内
+  122 个一致采样：Magic CB51、Version 2、Hostkey=Echo=0xC0B18051、State 1、
+  Counter 9->324、Seq 18->648；观察到低字节进位跨越 254->258 和 508->514），
+  `stop` 冻结 counter/seq 并保持复位；20/20 次重复 start/stop 测试 PASS，
+  `rmmod` 干净，无 Call Trace/WARNING/BUG/Oops/panic。剩余限制：完整的 32 位
+  计数器回绕仅在模拟器中验证（硬件上观察到低字节进位跨越），ARM64 板级测试
+  待完成，RTC/闹钟、SDIO 和 C906L-mailbox 回归测试待完成。该项目**不属于任何
+  发布版本或 APT 仓库**（不在 v0.4.0 / v0.3.1-arm64 中），也不是受支持的功能。
 
 ## 下载
 
@@ -325,8 +328,9 @@ Wi-Fi 配置；启动时时钟滞后，因此 `apt-get update` 前需要 NTP 同
 
 **待办事项：** 更新/重启失败后的启动级回退；实验性 GhostWrite 豁免的独立安全
 审查；整合的 GPL/FIP 源码归档；许可证法律审查；计划中的恢复介质；ARM64 WLAN
-关联矩阵和 BLE 配对/音频；摄像头图像质量/校准/压力测试；8051 驱动固件在硬件
-上的执行/运行时（首次 Stage-1 板级测试已通过；开发中，非受支持功能）。
+关联矩阵和 BLE 配对/音频；摄像头图像质量/校准/压力测试；8051 驱动：完整的
+32 位计数器回绕仅在模拟器中验证，ARM64 板级测试以及 RTC/闹钟、SDIO 和
+C906L-mailbox 回归测试待完成（开发中，非受支持功能）。
 
 ## 硬件兼容性
 
@@ -561,15 +565,21 @@ UP RUNNING，NTP 后 `apt-get update` RC=0，重启 PASS。较早的 v0.3.1 RISC
 
 **8051 驱动是什么情况？**
 8051 驱动项目正在开发中（ABI v2 内核模块 `corbian-8051.ko`，固件 heartbeat-v2
-270 B，主机测试 94 PASS / 0 FAIL，默认只读 `allow_write=0`、`owner_confirmed=0`）。
-2027-01-02 在 Milk-V Duo S（RISC-V v0.4.0 SD）上完成了首次 Stage-1 板级测试：
-模块绑定成功，`/dev/corbian-8051` 可用，只读探测读取全部 10 个固定寄存器
-（SRAM 读取按设计被阻止），默认只读模式拒绝写入命令，在
-`allow_write=1`/`owner_confirmed=1` 时 `load heartbeat-v2` 在任何写入之前被
-安全拒绝为 `hw-not-ready`（实际 `MCU51_CTRL0` `0x0520000c` 与预期配置
-`0x05200084` 不符，PMU bit29=1，SRAM_CTRL override 位已置位——需要审查）；无
-内核警告，`rmmod` 干净。硬件上的固件执行/运行时尚未验证。该驱动不属于任何发布
-版本或 APT 仓库，也不是受支持的功能。
+270 B，SHA-256
+`9b60a340f6bae4c97d765dfd6a6e53e8ac5e8573bd63e7c4018a811b29469a83`，主机测试
+100 PASS / 0 FAIL，默认只读 `allow_write=0`、`owner_confirmed=0`）。2027-01-02
+在 Milk-V Duo S（RISC-V v0.4.0 SD）上完成了第二轮（Round 2）板级测试并 PASS：
+preflight 修复接受复位默认 CTRL0 `0x0520000c` 为可加载，并在保持复位状态下按
+掩码写入最终配置 `0x05200084`；在 `allow_write=1`/`owner_confirmed=1` 时模块
+加载 heartbeat-v2（状态 loaded，SRAM 回读 OK），使用 bootkey 的 `start` 运行了
+固件（状态 running；2.5 秒内 122 个一致采样：Magic CB51、Version 2、
+Hostkey=Echo=0xC0B18051、State 1、Counter 9->324、Seq 18->648；观察到低字节
+进位跨越 254->258 和 508->514），`stop` 冻结 counter/seq 并保持复位；20/20 次
+重复 start/stop 测试 PASS，`rmmod` 干净，无 Call Trace/WARNING/BUG/Oops/panic。
+剩余限制：完整的 32 位计数器回绕仅在模拟器中验证（硬件上观察到低字节进位
+跨越），ARM64 板级测试待完成，RTC/闹钟、SDIO 和 C906L-mailbox 回归测试待完成。
+该驱动不属于任何发布版本（不在 v0.4.0 或 v0.3.1-arm64 中）或 APT 仓库，也不是
+受支持的功能。
 
 **我可以免费将 CorBian 用于研究、教学或原型吗？**
 可以。CPUL-1.1 包含免费的 Research and Prototype Use，由许可证文本自动授予——

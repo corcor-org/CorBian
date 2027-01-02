@@ -234,20 +234,24 @@ afirmaciones de hardware requieren evidencia real en placa; véanse
 - **En desarrollo (no es una función soportada):** se desarrolla en el árbol
   de fuentes un proyecto de driver 8051 (módulo de kernel ABI v2
   `corbian-8051.ko`, firmware heartbeat-v2 270 B, SHA-256 `9b60a340...`;
-  pruebas de host 94 PASS / 0 FAIL; modo de solo lectura por defecto
-  `allow_write=0`, `owner_confirmed=0`). Una primera prueba en placa Stage-1
-  en un Milk-V Duo S (RISC-V v0.4.0 SD, 2027-01-02) pasó: el módulo se enlaza,
-  `/dev/corbian-8051` funciona, la sonda de solo lectura lee los 10 registros
-  fijos (la lectura de SRAM está bloqueada por diseño), el modo de solo
-  lectura por defecto deniega los comandos de escritura y con
-  `allow_write=1`/`owner_confirmed=1` `load heartbeat-v2` se rechazó de forma
-  segura con `hw-not-ready` antes de cualquier escritura (`MCU51_CTRL0` en
-  vivo `0x0520000c` frente al perfil esperado `0x05200084`, bit 29 de PMU=1,
-  bits de override de SRAM_CTRL activados - requiere revisión); sin avisos del
-  kernel, `rmmod` limpio. La ejecución y el runtime del firmware en hardware
-  (heartbeat-v2 seq/carry, load/start/stop, prueba de 20 rondas) aún no están
-  validados. El proyecto **no forma parte de ningún release ni del repositorio
-  APT** y no es una función soportada.
+  pruebas de host 100 PASS / 0 FAIL; modo de solo lectura por defecto
+  `allow_write=0`, `owner_confirmed=0`). La prueba en placa de Ronda 2 en un
+  Milk-V Duo S (RISC-V v0.4.0 SD, 2027-01-02) pasó (PASS): los arreglos de
+  preflight aceptan el CTRL0 por defecto de reset `0x0520000c` como cargable
+  y escriben el perfil final `0x05200084` enmascarado con reset retenido; con
+  `allow_write=1`/`owner_confirmed=1` el módulo cargó heartbeat-v2 (estado
+  loaded, lectura de vuelta de SRAM OK), `start` con bootkey ejecutó el
+  firmware (estado running; 122 muestras coherentes durante 2,5 s: Magic
+  CB51, Version 2, Hostkey=Echo=0xC0B18051, State 1, Counter 9->324,
+  Seq 18->648; cruces de acarreo del byte bajo 254->258 y 508->514
+  observados) y `stop` congeló counter/seq y mantuvo reset; 20/20 rondas
+  repetidas de start/stop PASS, `rmmod` limpio, sin
+  Call Trace/WARNING/BUG/Oops/panic. Límites pendientes: el wrap completo del
+  contador de 32 bits solo está probado en simulador (cruces de acarreo del
+  byte bajo observados en hardware), la prueba en placa ARM64 está abierta y
+  las regresiones de RTC/alarma, SDIO y mailbox C906L están abiertas. El
+  proyecto **no forma parte de ningún release ni del repositorio APT** (no
+  está en v0.4.0 / v0.3.1-arm64) y no es una función soportada.
 
 ## Descarga
 
@@ -370,8 +374,10 @@ reinicio fallidos; revisión de seguridad independiente de la excepción
 experimental GhostWrite; archivo consolidado de fuentes GPL/FIP; revisión
 legal de licencias; medios de recuperación planificados; matriz de asociación
 Wi-Fi ARM64 y emparejamiento BLE/audio; calidad/calibración/estrés de la
-cámara; ejecución y runtime del firmware del driver 8051 en hardware (primera
-prueba en placa Stage-1 superada; en desarrollo, no es una función soportada).
+cámara; puntos pendientes del driver 8051 - el wrap completo del contador de
+32 bits solo está probado en simulador, prueba en placa ARM64 y regresiones de
+RTC/alarma, SDIO y mailbox C906L abiertas (en desarrollo, no es una función
+soportada).
 
 ## Compatibilidad de hardware
 
@@ -643,20 +649,25 @@ resultados de host o emulador nunca cuentan como validación en hardware.
 
 **¿Qué pasa con el driver 8051?**
 Hay un proyecto de driver 8051 en desarrollo (módulo de kernel ABI v2
-`corbian-8051.ko`, firmware heartbeat-v2 270 B, pruebas de host 94 PASS / 0
-FAIL, modo de solo lectura por defecto con `allow_write=0` y
-`owner_confirmed=0`). Una primera prueba en placa Stage-1 en un Milk-V Duo S
-(RISC-V v0.4.0 SD) se completó el 2027-01-02: el módulo se enlaza,
-`/dev/corbian-8051` funciona, la sonda de solo lectura lee los 10 registros
-fijos (la lectura de SRAM está bloqueada por diseño), el modo de solo lectura
-por defecto deniega los comandos de escritura y con
-`allow_write=1`/`owner_confirmed=1` `load heartbeat-v2` se rechazó de forma
-segura con `hw-not-ready` antes de cualquier escritura (`MCU51_CTRL0` en vivo
-`0x0520000c` frente al perfil esperado `0x05200084`, bit 29 de PMU=1, bits de
-override de SRAM_CTRL activados - requiere revisión); sin avisos del kernel,
-`rmmod` limpio. La ejecución y el runtime del firmware en hardware aún no
-están validados. El driver no forma parte de ningún release ni del repositorio
-APT y no es una función soportada.
+`corbian-8051.ko`, firmware heartbeat-v2 270 B, SHA-256
+`9b60a340f6bae4c97d765dfd6a6e53e8ac5e8573bd63e7c4018a811b29469a83`,
+pruebas de host 100 PASS / 0 FAIL, modo de solo lectura por defecto con
+`allow_write=0` y `owner_confirmed=0`). Una prueba en placa de Ronda 2 en un
+Milk-V Duo S (RISC-V v0.4.0 SD) se completó el 2027-01-02 con PASS: los
+arreglos de preflight aceptan el CTRL0 por defecto de reset `0x0520000c`
+como cargable y escriben el perfil final `0x05200084` enmascarado con reset
+retenido; con `allow_write=1`/`owner_confirmed=1` el módulo cargó heartbeat-v2
+(estado loaded, lectura de vuelta de SRAM OK), `start` con bootkey ejecutó el
+firmware (estado running; 122 muestras coherentes durante 2,5 s: Magic CB51,
+Version 2, Hostkey=Echo=0xC0B18051, State 1, Counter 9->324, Seq 18->648;
+cruces de acarreo del byte bajo 254->258 y 508->514 observados) y `stop`
+congeló counter/seq y mantuvo reset; 20/20 rondas repetidas de start/stop
+PASS, `rmmod` limpio, sin Call Trace/WARNING/BUG/Oops/panic. Límites
+pendientes: el wrap completo del contador de 32 bits solo está probado en
+simulador (cruces de acarreo del byte bajo observados en hardware), la prueba
+en placa ARM64 está abierta y las regresiones de RTC/alarma, SDIO y mailbox
+C906L están abiertas. El driver no forma parte de ningún release (no está en
+v0.4.0 ni v0.3.1-arm64) ni del repositorio APT y no es una función soportada.
 
 **¿Puedo usar CorBian gratis para investigación, docencia o prototipos?**
 Sí. CPUL-1.1 incluye el Research and Prototype Use gratuito, concedido

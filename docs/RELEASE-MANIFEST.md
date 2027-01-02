@@ -88,15 +88,34 @@ branch was merged into `main` and removed on 2027-01-02.
 
 **Development only (not in any release or APT, not a supported feature):**
 8051 driver project - ABI v2 kernel module `corbian-8051.ko`, firmware
-heartbeat-v2 270 B (SHA-256 `9b60a340...`), host tests 94 PASS / 0 FAIL,
-read-only default (`allow_write=0`, `owner_confirmed=0`); initial Stage-1
-board test on Milk-V Duo S (RISC-V v0.4.0 SD, 2027-01-02) passed (module
-binds, `/dev/corbian-8051` works, read-only probe reads all 10 fixed
-registers, SRAM read blocked by design, default read-only denies write
-commands, `load heartbeat-v2` with `allow_write=1`/`owner_confirmed=1` safely
-refused with `hw-not-ready` before any write; live `MCU51_CTRL0` `0x0520000c`
-vs expected `0x05200084`, PMU bit29=1, SRAM_CTRL override bits set - needs
-review); firmware execution/runtime on hardware still not validated.
+heartbeat-v2 270 B, unchanged (SHA-256
+`9b60a340f6bae4c97d765dfd6a6e53e8ac5e8573bd63e7c4018a811b29469a83`), host
+tests 100 PASS / 0 FAIL, read-only default (`allow_write=0`,
+`owner_confirmed=0`). **Round-2 board test on Milk-V Duo S (RISC-V v0.4.0 SD,
+2027-01-02) PASS:** preflight fixes accept the reset-default CTRL0
+`0x0520000c` as loadable and write the final profile `0x05200084` masked
+under held reset; PMU bit29 idle gate and SRAM_CTRL override bits no longer
+false blockers; read-only diagnostic reads work on a non-foreign held-reset
+core; with `allow_write=1`/`owner_confirmed=1` the module loaded
+heartbeat-v2 (state loaded, SRAM readback OK); `start` with bootkey ran
+heartbeat-v2 (state running; 122 coherent samples over 2.5 s: Magic CB51,
+Version 2, Hostkey=Echo=0xC0B18051, State 1, Counter 9->324, Seq 18->648;
+low-byte carry crossings 254->258 and 508->514 observed); `stop` froze
+counter/seq and held reset; 20/20 repeated start/stop rounds PASS; clean
+`rmmod`, no Call Trace/WARNING/BUG/Oops/panic, system healthy. Stage tarball
+r2 706,564 B SHA-256
+`d09de7dc3f494a991136b519eb051c404a700bcf4938756278ed4baa1ee950f2`;
+riscv64 tool `2bcc1f5f8bf2251e273c1cc15ca46a3d1eb289140d563ba8f6c042cc266f3324`,
+riscv64 exp module
+`819a09f16a2bc3522c69374e405496df49ee2b2568a9a1a038e0763eeb0cd486`,
+aarch64 tool `3eabb94875149cea416c4b286944122fe79367242169ab81a2d03eb05fb94b9f`,
+aarch64 module
+`5782798653613e8fa81dae823960e1480b0c04d8eb6476abc2c1f6309a356abe`.
+Remaining limits: full 32-bit counter wrap is simulator-only (low-byte carry
+crossings observed on hardware); ARM64 board test open; RTC/alarm, SDIO and
+C906L-mailbox regression tests open. Evidence:
+`evidence/ARM64-RISCV-8051-BOARD-TEST-ROUND2-20270102.md` (lab evidence
+directory) and `8051-board-round2-20270102.log`.
 
 **Metadata note:** `docs/metadata/release.json`, `version.json` and
 `hardware-status.json` still describe the 2027-01-01 v0.3.1 snapshot and are
@@ -232,9 +251,10 @@ Evidence: `evidence/2027-01-01-v0.3.1-board/`,
 - Current releases: OS string still reports `0.3.1`; no Wi-Fi configuration
   preinstalled; clock stale (NTP before `apt-get update`).
 - 8051 driver (development only, not in releases or APT, not supported):
-  firmware execution/runtime on hardware still not validated; `load
-  heartbeat-v2` refused with `hw-not-ready` (MCU51_CTRL0 profile mismatch
-  needs review).
+  Round-2 board test PASS (firmware heartbeat-v2 runs on RISC-V v0.4.0 SD,
+  20/20 start/stop rounds); remaining: full 32-bit counter wrap is
+  simulator-only, ARM64 board test, RTC/alarm, SDIO and C906L-mailbox
+  regression tests.
 - Boot-level fallback after a failed update/reboot; independent security
   review of the experimental GhostWrite exemption (`docs/SECURITY.md`);
   consolidated GPL/FIP source archive (`docs/GPL-SOURCES.md`); legal review of

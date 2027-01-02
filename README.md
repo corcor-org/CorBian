@@ -227,19 +227,22 @@ added platform by platform. Hardware claims require real board evidence - see
   `corbian-hw-detect`.
 - **In development (not a supported feature):** an 8051 driver project
   (ABI v2 kernel module `corbian-8051.ko`, firmware heartbeat-v2 270 B,
-  SHA-256 `9b60a340...`; host tests 94 PASS / 0 FAIL; read-only default
-  `allow_write=0`, `owner_confirmed=0`) is developed in the source tree. An
-  initial Stage-1 board test on a Milk-V Duo S (RISC-V v0.4.0 SD, 2027-01-02)
-  passed: the module binds, `/dev/corbian-8051` works, the read-only probe
-  reads all 10 fixed registers (SRAM read blocked by design), the default
-  read-only mode denies write commands, and with
-  `allow_write=1`/`owner_confirmed=1` `load heartbeat-v2` was safely refused
-  with `hw-not-ready` before any write (live `MCU51_CTRL0` `0x0520000c` vs
-  expected profile `0x05200084`, PMU bit29=1, SRAM_CTRL override bits set -
-  needs review); no kernel warnings, clean `rmmod`. Firmware execution and
-  runtime on hardware (heartbeat-v2 seq/carry, load/start/stop, 20-round
-  test) are not yet validated. The project is **not part of any release or
-  the APT repository** and is not a supported feature.
+  SHA-256 `9b60a340...`; host tests 100 PASS / 0 FAIL; read-only default
+  `allow_write=0`, `owner_confirmed=0`) is developed in the source tree.
+  Round-2 board test on a Milk-V Duo S (RISC-V v0.4.0 SD, 2027-01-02) PASS:
+  preflight fixes accept the reset-default CTRL0 `0x0520000c` as loadable and
+  write the final profile `0x05200084` masked under held reset; with
+  `allow_write=1`/`owner_confirmed=1` the module loaded heartbeat-v2 (state
+  loaded, SRAM readback OK), `start` with bootkey ran the firmware (state
+  running; 122 coherent samples over 2.5 s: Magic CB51, Version 2,
+  Hostkey=Echo=0xC0B18051, State 1, Counter 9->324, Seq 18->648; low-byte
+  carry crossings 254->258 and 508->514 observed) and `stop` froze counter/seq
+  and held reset; 20/20 repeated start/stop rounds PASS, clean `rmmod`, no
+  Call Trace/WARNING/BUG/Oops/panic. Remaining limits: full 32-bit counter
+  wrap is simulator-only (low-byte carry crossings observed on hardware),
+  ARM64 board test is open, RTC/alarm, SDIO and C906L-mailbox regression
+  tests are open. The project is **not part of any release or the APT
+  repository** (not in v0.4.0 / v0.3.1-arm64) and is not a supported feature.
 
 ## Download
 
@@ -358,9 +361,9 @@ both architectures and the camera overlay is not enabled by default.
 independent security review of the experimental GhostWrite exemption;
 consolidated GPL/FIP source archive; legal review of licenses; recovery media
 planned; ARM64 WLAN association matrix and BLE pairing/audio; camera image
-quality/calibration/stress; 8051 driver firmware execution/runtime on
-hardware (initial Stage-1 board test passed; in development, not a supported
-feature).
+quality/calibration/stress; 8051 driver remaining items - full 32-bit counter
+wrap is simulator-only, ARM64 board test and RTC/alarm, SDIO and C906L-mailbox
+regression tests are open (in development, not a supported feature).
 
 ## Hardware compatibility
 
@@ -622,18 +625,23 @@ evidence - host or emulated results never count as hardware validation.
 
 **What about the 8051 driver?**
 An 8051 driver project is in development (ABI v2 kernel module
-`corbian-8051.ko`, firmware heartbeat-v2 270 B, host tests 94 PASS / 0 FAIL,
-read-only default with `allow_write=0` and `owner_confirmed=0`). An initial
-Stage-1 board test on a Milk-V Duo S (RISC-V v0.4.0 SD) completed on
-2027-01-02: the module binds, `/dev/corbian-8051` works, the read-only probe
-reads all 10 fixed registers (SRAM read blocked by design), the default
-read-only mode denies write commands, and with
-`allow_write=1`/`owner_confirmed=1` `load heartbeat-v2` was safely refused
-with `hw-not-ready` before any write (live `MCU51_CTRL0` `0x0520000c` vs
-expected profile `0x05200084`, PMU bit29=1, SRAM_CTRL override bits set -
-needs review); no kernel warnings, clean `rmmod`. Firmware execution and
-runtime on hardware are still not validated. The driver is not part of any
-release or the APT repository and is not a supported feature.
+`corbian-8051.ko`, firmware heartbeat-v2 270 B, SHA-256
+`9b60a340f6bae4c97d765dfd6a6e53e8ac5e8573bd63e7c4018a811b29469a83`, host
+tests 100 PASS / 0 FAIL, read-only default with `allow_write=0` and
+`owner_confirmed=0`). A Round-2 board test on a Milk-V Duo S (RISC-V v0.4.0
+SD) completed on 2027-01-02 with PASS: preflight fixes accept the
+reset-default CTRL0 `0x0520000c` as loadable and write the final profile
+`0x05200084` masked under held reset; with `allow_write=1`/`owner_confirmed=1`
+the module loaded heartbeat-v2 (state loaded, SRAM readback OK), `start` with
+bootkey ran the firmware (state running; 122 coherent samples over 2.5 s:
+Magic CB51, Version 2, Hostkey=Echo=0xC0B18051, State 1, Counter 9->324,
+Seq 18->648; low-byte carry crossings 254->258 and 508->514 observed) and
+`stop` froze counter/seq and held reset; 20/20 repeated start/stop rounds
+PASS, clean `rmmod`, no Call Trace/WARNING/BUG/Oops/panic. Remaining limits:
+full 32-bit counter wrap is simulator-only (low-byte carry crossings observed
+on hardware), ARM64 board test is open, and RTC/alarm, SDIO and C906L-mailbox
+regression tests are open. The driver is not part of any release (not in
+v0.4.0 or v0.3.1-arm64) or the APT repository and is not a supported feature.
 
 **Can I use CorBian for research, teaching or prototypes for free?**
 Yes. CPUL-1.1 includes the free Research and Prototype Use, granted

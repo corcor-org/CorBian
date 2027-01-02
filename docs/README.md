@@ -125,10 +125,23 @@ Canonical external resources:
   (ARM64).
 - Development only (not in any release or APT, not a supported feature): 8051
   driver project (ABI v2 module `corbian-8051.ko`, firmware heartbeat-v2
-  270 B, host tests 94 PASS / 0 FAIL); initial Stage-1 board test on Milk-V
-  Duo S (RISC-V v0.4.0 SD, 2027-01-02) passed read-only probe and safe
-  refusal of `load heartbeat-v2` with `hw-not-ready` before any write; firmware
-  execution/runtime on hardware not yet validated.
+  270 B, SHA-256 `9b60a340f6bae4c97d765dfd6a6e53e8ac5e8573bd63e7c4018a811b29469a83`;
+  host tests 100 PASS / 0 FAIL; read-only default `allow_write=0`,
+  `owner_confirmed=0`). Round-2 board test on Milk-V Duo S (RISC-V v0.4.0 SD,
+  2027-01-02) PASS: preflight fixes accept reset-default CTRL0 `0x0520000c`
+  and write final profile `0x05200084` masked under held reset; with
+  `allow_write=1`/`owner_confirmed=1` the module loaded heartbeat-v2 (state
+  loaded, SRAM readback OK), `start` with bootkey ran the firmware (state
+  running; 122 coherent samples over 2.5 s: Magic CB51, Version 2,
+  Hostkey=Echo=0xC0B18051, State 1, Counter 9->324, Seq 18->648; low-byte
+  carry crossings 254->258 and 508->514 observed), `stop` froze counter/seq
+  and held reset; 20/20 repeated start/stop rounds PASS, clean `rmmod`, no
+  Call Trace/WARNING/BUG/Oops/panic. Stage
+  tarball r2 706,564 B, SHA-256
+  `d09de7dc3f494a991136b519eb051c404a700bcf4938756278ed4baa1ee950f2`.
+  Remaining limits: full 32-bit counter wrap is simulator-only (low-byte
+  carry crossings observed on hardware), ARM64 board test is open, RTC/alarm,
+  SDIO and C906L-mailbox regression tests are open.
 - License: CPUL-1.1 for original CorBian works (source-available, not OSI
   open source); kernel patches/mailbox GPL-2.0-only; TPU driver
   `cv181x_tpu` GPL-2.0-or-later; TPU runtime 1.4.0 GPL-2.0; ARM64 camera
